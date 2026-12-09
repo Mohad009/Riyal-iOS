@@ -113,6 +113,13 @@ Carried over from the Android repo's owner rules, translated to iOS:
   `org.json` (key order, whole numbers, `optString` of null is "null", reference
   semantics), so Store and Backup port line for line and read Android's files. Sets and
   maps are written sorted, for a stable file.
+- **Parity corpus:** `tools/parity/run.sh` regenerates it (JDK 21 and kotlinc 2.5.0 are in
+  `~/.local/opt` on the server: `JAVA_HOME=~/.local/opt/jdk21
+  KOTLINC=~/.local/opt/kotlinc/bin/kotlinc tools/parity/run.sh`). Nothing is added to the
+  Android repo. Add a message shape to `messages.txt` whenever a new one turns up, and
+  regenerate after `SmsParser.VERSION` or `Skeleton.VERSION` changes (a test says so). It
+  runs on the JVM's regex engine, not the phone's ICU: keep its messages to plain spaces
+  and digits, which both read alike.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -132,9 +139,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
   SmsParser, TemplateFields, Categorizer, Learning, WordLearner, Stats, Goals,
   MoneySenders, TransferMatcher, AccountDiscovery, SenderLists, Store, Backup, ScanEngine
-  the UI maths and the small data files ported, 485 engine tests, all Android cases
-  passing unchanged on ICU.
-- **Next:** M3 — the parity corpus, then CI green.
+  the UI maths and the small data files ported, 490 engine tests, all Android cases
+  passing unchanged on ICU, and the parity corpus matching Android field for field.
+- **Next:** M3's last box is CI green on the next push; then M4 — the Android backup
+  importer (tested with a made-up backup), paste, exporter files.
 
 ## Milestones and tasks
 
@@ -176,8 +184,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   against sideload expiry, which TestFlight removes.
 
 ### M3 — Engine port (bottom-up; each task = Kotlin file(s) + their tests)
-- [ ] Parity corpus: Kotlin JVM test in `../Riyal` writes made-up messages + engine output
-      to JSON; Swift test loads and compares (extend as each part lands)
+- [x] Parity corpus: `tools/parity` compiles `../Riyal`'s pure engine files on a plain JVM
+      (stand-ins for R and the Android names) and writes what Android makes of
+      `messages.txt` (made-up) to `Parity/expected.json`; ParityTests compares every field —
+      2026-12-09, 41 messages, 490 tests total, all matching
 - [x] `core/Money`, `Numerals`, `Dates` (+ `KotlinText`, `JavaDecimal` helpers) —
       MoneyFormatTest, NumeralsTest — 2026-12-09, 38 tests total. `Language` is Android
       UI plumbing; its iOS equivalent (in-app language, Latin digits) is in M5.

@@ -1,0 +1,56 @@
+# The parity corpus's messages. All made up: names, amounts, balances, account digits and
+# shops are invented, in the shapes Omani banks send. One per line:
+#   sender@@hours after the corpus's base time@@body ("\n" for a line break)
+# Add a shape here when a new one turns up, then run tools/parity/run.sh.
+#
+# ── Bank Muscat, one current account in English, a balance line ──
+BankMuscat@@0@@OMR 500.000 is credited to your a/c 0427XXXXXXXX1234 on 01/03/2027 08:00:00. New Available Balance is OMR 600.000.
+BankMuscat@@2@@OMR 12.500 is debited from your a/c 0427XXXXXXXX1234 on 01/03/2027 10:05:11. New Available Balance is OMR 587.500.
+BankMuscat@@5@@Withdrawal of RO 20.000 from a/c ...1234 at ATM EXAMPLE BRANCH on 01/03/27. Avl Bal RO 567.500
+BankMuscat@@9@@Dear Customer, You have sent OMR 8.000 to EXAMPLE PERSON from your a/c 0427XXXXXXXX1234 on 01/03/2027 19:41:05 using Mobile Payment services. Txn Id BMCT001. Avl Bal OMR 559.500.
+BankMuscat@@20@@Purchase of OMR 3.250 at EXAMPLE CAFE MUSCAT with card ending 1234 on 02/03/2027. Avl Bal OMR 556.250
+BankMuscat@@26@@Your Debit Card ending 1234 was used for OMR 4.500 at EXAMPLE BAKERY on 02/03/2027. Avl Bal OMR 551.750
+BankMuscat@@30@@OMR 1.000 is debited from your a/c 0427XXXXXXXX1234 on 02/03/2027 14:05:11. New Available Balance is OMR 550.750.
+# ── the same bank, a second account in Arabic ──
+BankMuscat@@1@@عزيزي الزبون، لقد استلمت OMR 2.000 من EXAMPLE SENDER في حسابك 0630XXXXXXXX0001 باستخدام خدمات الدفع عبر الهاتف النقال/ المحفظة الإلكترونية. رصيدك الحالي هو OMR 45.000
+BankMuscat@@3@@تم خصم 3.400 OMR من حسابك رقم 0630XXXXXXXX0001 بإستخدام بطاقة الخصم المباشر في 5842-Example Food Co LLC بتاريخ 01/03/2027 19:02:41. رصيدك الحالي هو 41.600 OMR.
+BankMuscat@@7@@تم خصم 20.000 OMR من حسابك رقم  0630XXXXXXXX0001بتاريخ 02/03/2027 13:41:05عن طريق MBI.رصيدك الحالي في الحساب هو 21.600 OMR.
+BankMuscat@@11@@عزيزي الزبون، لقد قمت بإرسال OMR 5.000 إلى EXAMPLE FRIEND من حسابك 0630XXXXXXXX0001 باستخدام خدمات الدفع عبر االهاتف النقال/ المحفظة الإلكترونية. رقم المعاملةMTHQ001. رصيدك الحالي هو OMR 16.600.
+# ── a move between the two, as two messages ──
+BankMuscat@@40@@OMR 100.000 is debited from your a/c 0427XXXXXXXX1234 on 03/03/2027 09:00:00 for transfer to own account. New Available Balance is OMR 450.750.
+BankMuscat@@40@@OMR 100.000 is credited to your a/c 0630XXXXXXXX0001 on 03/03/2027 09:00:00 transfer from own account. New Available Balance is OMR 116.600.
+# ── one message naming both ends ──
+BankMuscat@@44@@OMR 10.000 debited from your A/C 0427XXXXXXXX1234 and credited to your A/C 0630XXXXXXXX0001 on 03/03/2027. Avl Bal OMR 440.750
+# ── Bank Nizwa, one account written several ways ──
+BankNizwa@@50@@تم سحب 6.000 ر.ع من حساب رقم 00350######005 الى EXAM####PLE. الرصيد المتوفر هو 304.420 ر.ع
+BankNizwa@@52@@تم سحب 2.000 ر.ع من حساب رقم 00350######005 الى SAMP####LEX. الرصيد المتوفر هو 302.420 ر.ع
+BankNizwa@@55@@تم خصم 2.750 ر.ع من حسابك رقم CAFE NOVA\\AL EXAMPLE\\OM\\ في 14-OCT , 09:12:40 الرصيد المتوفر هو 299.670 ر.ع
+BankNizwa@@60@@تم خصم 10.000 ر.ع للتحويل إلى حساب رقم 0123456780000 من حسابك رقم 005######00350 الرصيد المتوفر هو 289.670 ر.ع
+BankNizwa@@64@@تم إسترجاع 2.600 ر.ع في حساب رقم 005######00350 من EXAM####PLE. الرصيد المتوفر هو 292.270 ر.ع
+# ── foreign money and amounts under a riyal ──
+BankMuscat@@70@@Purchase of USD 9.99 at EXAMPLE GAMES.COM with card ending 1234 on 04/03/2027. Avl Bal OMR 436.906
+BankMuscat@@72@@Purchase of USD 9.99 (OMR 3.912) at EXAMPLE STREAM on 04/03/2027
+BankMuscat@@74@@Purchase of US$ 4.99 at EXAMPLE APP STORE with card ending 1234
+BankMuscat@@76@@Card of a/c 0427XXXXXXXX1234 used for OMR .543 at EXAMPLE PAY. Avl Bal OMR 432.451
+BankMuscat@@78@@Dear Customer, your Example Card XX1234 was charged OMR .500 for annual fees on 04-03-2027.
+BankMuscat@@79@@تم خصم .750 OMR من حسابك رقم 0630XXXXXXXX0001 بتاريخ 04/03/2027 20:00:00. رصيدك الحالي هو 115.850 OMR.
+# ── a payment taken back ──
+BankMuscat@@80@@Dear customer, your transaction on card for OMR 0.543 has been reversed and credited to your a/c 0427XXXXXXXX1234 on 04/03/2027 21:00:00. New Available Balance is OMR 432.994.
+# ── a wallet with its own card ──
+ThawaniPay@@90@@عزيزي المستخدم ، تم استخدام بطاقة موجب الخاصة بك رقم 1111XXXXXXXX2222 لدفع مبلغ 4.500 OMR  إلى EXAMPLE CAFE AND TRADIN بتاريخ 05/03/2027. رصيدك المتاح هو 11.255 OMR .
+ThawaniPay@@92@@تم إضافة مبلغ  5.0 OMR إلى بطاقة موجب الخاصة بك XX2222 رصيدك المتاح هو 16.255 OMR .
+ThawaniPay@@94@@Card of a/c 1111XXXXXXXX2222 used for OMR 0.100 at EXAMPLE PAY. Avl Bal OMR 16.155.
+# ── messages with an amount and no direction, and ones with nothing to record ──
+BankMuscat@@100@@A charge of OMR 4.000 on a/c 0427XXXXXXXX1234 on 05/03/2027. Ref 0000.
+BankMuscat@@101@@Your a/c 0427XXXXXXXX1234 balance is OMR 432.994 as of 05/03/2027.
+BankMuscat@@102@@Your OTP for the transaction of OMR 25.000 at EXAMPLE SHOP is 123456. Do not share it.
+BankMuscat@@103@@This is to remind you that your Debit Card for the A/C ending with 1234 is ready to collect from Example Branch.
+BankMuscat@@104@@عزيزي الزبون ، لقد قمت بتفعيل خدمات الدفع بواسطة الهاتف النقال بنجاح.
+AD-Example@@105@@Win up to OMR 1,000 with every purchase this month! Terms apply.
++96890000000@@106@@Hi, please send OMR 5.000 to my account when you can.
+# ── thousands, salary, refund, deposit ──
+NBO@@110@@Deposit of OMR 1,250.000 to your account XX5678. Avl Bal OMR 1,600.000
+NBO@@120@@Salary of OMR 950.000 credited to your account XX5678 on 25/03/2027. Avl Bal OMR 2,550.000
+NBO@@122@@Refund of OMR 15.250 from EXAMPLE STORE credited to your account XX5678. Avl Bal OMR 2,565.250
+NBO@@125@@Payment of OMR 45.000 to EXAMPLE TELECOM from your account XX5678. Avl Bal OMR 2,520.250
+NBO@@130@@Withdrawal of OMR 100.000 from your account XX5678 at EXAMPLE ATM. Avl Bal OMR 2,420.250

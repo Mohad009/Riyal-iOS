@@ -11,6 +11,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "RiyalEngine"),
-        .testTarget(name: "RiyalEngineTests", dependencies: ["RiyalEngine"]),
+        // Parity/ is the corpus Android's engine wrote (tools/parity); read from source.
+        .testTarget(name: "RiyalEngineTests", dependencies: ["RiyalEngine"], exclude: ["Parity"]),
     ]
 )
