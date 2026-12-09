@@ -173,6 +173,7 @@ private func hex(_ c: Int32) -> String { String(format: "%08X", UInt32(bitPatter
          ("background", p.onBackground, p.background), ("surface", p.onSurface, p.surface),
          ("surfaceVariant", p.onSurfaceVariant, p.surfaceVariant), ("card", p.onSurface, p.surfaceContainerHighest),
          ("inverseSurface", p.inverseOnSurface, p.inverseSurface),
+         ("error", p.onError, p.error), ("errorContainer", p.onErrorContainer, p.errorContainer),
          ("successContainer", p.onSuccessContainer, p.successContainer)]
     }
 

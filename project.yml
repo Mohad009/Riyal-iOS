@@ -34,6 +34,10 @@ targets:
         CFBundleLocalizations: [en, ar]
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
+        # Android's faces (Riyal/Resources/Fonts, SIL OFL 1.1); see RiyalFont.swift.
+        UIAppFonts:
+          - NotoSans.ttf
+          - NotoSansArabicUI.ttf
         UISupportedInterfaceOrientations~iphone:
           - UIInterfaceOrientationPortrait
         UISupportedInterfaceOrientations~ipad:

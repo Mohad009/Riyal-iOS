@@ -33,6 +33,13 @@ public struct Palette: Sendable {
     public let inverseOnSurface: Int32
     public let inversePrimary: Int32
 
+    /// Money out, and errors. Theme.kt leaves these to Material 3's defaults (1.5.0:
+    /// `ColorLightTokens`/`ColorDarkTokens`, the baseline Error tones), copied here.
+    public let error: Int32
+    public let onError: Int32
+    public let errorContainer: Int32
+    public let onErrorContainer: Int32
+
     /// Money in, and success. Shown through `Contrast.legibleOn(_, card, TEXT_CONTRAST)`.
     public let success: Int32
     public let successContainer: Int32
@@ -67,6 +74,10 @@ public struct Palette: Sendable {
         inverseSurface: Int32(bitPattern: 0xFF33_3027),
         inverseOnSurface: Int32(bitPattern: 0xFFF7_F0E2),
         inversePrimary: Int32(bitPattern: 0xFFF4_BE48),
+        error: Int32(bitPattern: 0xFFB3_261E),
+        onError: Int32(bitPattern: 0xFFFF_FFFF),
+        errorContainer: Int32(bitPattern: 0xFFF9_DEDC),
+        onErrorContainer: Int32(bitPattern: 0xFF41_0E0B),
         success: Int32(bitPattern: 0xFF2E_7D32),
         successContainer: Int32(bitPattern: 0xFFC8_E6C9),
         onSuccessContainer: Int32(bitPattern: 0xFF0B_2E13)
@@ -101,6 +112,10 @@ public struct Palette: Sendable {
         inverseSurface: Int32(bitPattern: 0xFFE9_E1D4),
         inverseOnSurface: Int32(bitPattern: 0xFF33_3027),
         inversePrimary: Int32(bitPattern: 0xFF7A_5900),
+        error: Int32(bitPattern: 0xFFF2_B8B5),
+        onError: Int32(bitPattern: 0xFF60_1410),
+        errorContainer: Int32(bitPattern: 0xFF8C_1D18),
+        onErrorContainer: Int32(bitPattern: 0xFFF9_DEDC),
         success: Int32(bitPattern: 0xFF81_C784),
         successContainer: Int32(bitPattern: 0xFF1B_4322),
         onSuccessContainer: Int32(bitPattern: 0xFFC8_E6C9)
