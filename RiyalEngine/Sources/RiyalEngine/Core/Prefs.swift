@@ -205,6 +205,14 @@ public final class Prefs: @unchecked Sendable {
         set { sp.set(newValue, forKey: "scan_fingerprint") }
     }
 
+    /// iOS only: when older messages were last put into the inbox (a backup, a paste, an
+    /// export), or 0. A scan that only reads what is new would never reach them, so the
+    /// next scan reads everything; a scan that started after this time clears it.
+    public var scanHistoryAddedAt: Int64 {
+        get { long("scan_history_added_at", 0) }
+        set { sp.set(NSNumber(value: newValue), forKey: "scan_history_added_at") }
+    }
+
     public var lastScanAt: Int64 {
         get { long("last_scan_at", 0) }
         set { sp.set(NSNumber(value: newValue), forKey: "last_scan_at") }
@@ -236,7 +244,7 @@ public final class Prefs: @unchecked Sendable {
         "accounts_confirmed", "auto_confirm_transfers", "swipe_tour_seen", "lists_tour_seen",
         "backup_include_messages", "sender_filter_enabled", "sender_allowlist", "allowlist_cleaned",
         "excluded_senders", "setup_done", "teach_right", "teach_wrong", "kw_expense", "kw_income",
-        "scan_high_water", "scan_fingerprint", "last_scan_at",
+        "scan_high_water", "scan_fingerprint", "last_scan_at", "scan_history_added_at",
     ]
 
     /// How far before the high-water mark a scan starts reading: twice the widest window

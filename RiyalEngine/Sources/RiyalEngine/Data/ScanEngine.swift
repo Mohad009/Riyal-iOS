@@ -91,7 +91,8 @@ public final class ScanEngine: @unchecked Sendable {
         let fingerprint = fingerprintOf()
         let plan = ScanWindow.plan(full: full, sinceMillis: since, highWaterMillis: prefs.scanHighWaterMillis,
                                    storedFingerprint: prefs.scanFingerprint, fingerprint: fingerprint,
-                                   overlapMillis: Prefs.SCAN_OVERLAP_MILLIS)
+                                   overlapMillis: Prefs.SCAN_OVERLAP_MILLIS,
+                                   historyAdded: prefs.scanHistoryAddedAt > 0)
         let readEverything = plan.readEverything
         let from = plan.fromMillis
 
@@ -125,6 +126,7 @@ public final class ScanEngine: @unchecked Sendable {
         case .ASKED: log.scan(key: "scanlog_reason_asked")
         case .RULES_CHANGED: log.scan(key: "scanlog_reason_rules")
         case .NOTHING_READ_YET: log.scan(key: "scanlog_reason_first")
+        case .HISTORY_ADDED: log.scan(key: "scanlog_reason_history") // iOS only: IOS.xcstrings
         case .ONLY_WHAT_IS_NEW:
             log.scan(key: "scanlog_reason_new", fmtDateTime(from),
                      log.count("count_hours", Int(Prefs.SCAN_OVERLAP_MILLIS / 3_600_000)))
@@ -576,6 +578,9 @@ public final class ScanEngine: @unchecked Sendable {
         // The high-water mark moves only after the store has taken the work.
         prefs.scanHighWaterMillis = max(prefs.scanHighWaterMillis, messages.map(\.atMillis).max() ?? 0)
         prefs.scanFingerprint = fingerprint
+        // Everything was read, so history added before this pass began is in. History added
+        // while it ran may have been missed: that keeps its mark for the next pass.
+        if prefs.scanHistoryAddedAt <= startedAt { prefs.scanHistoryAddedAt = 0 }
 
         log.scan(key: "scanlog_finished", String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), Double(took) / 1000))
         log.scan(key: "scanlog_time", queryMs, parseMs, storeMs)

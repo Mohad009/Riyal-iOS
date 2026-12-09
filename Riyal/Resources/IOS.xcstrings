@@ -291,6 +291,24 @@
           }
         }
       }
+    },
+    "scanlog_reason_history": {
+      "extractionState": "manual",
+      "comment": "Engine scan log line (ScanWindow.HISTORY_ADDED): why this scan reads every message.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reading everything: older messages were added to Riyal's inbox (a backup, a paste or an export file)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة كل شيء: أُضيفت رسائل أقدم إلى صندوق رسائل ريال (من نسخة احتياطية أو لصق أو ملف تصدير)"
+          }
+        }
+      }
     }
   }
 }

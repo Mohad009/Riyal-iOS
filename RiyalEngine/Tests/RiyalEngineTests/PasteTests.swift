@@ -66,6 +66,20 @@ import Foundation
         #expect(e == [InboxEntry(sender: "BankMuscat", body: "A message", atMillis: asked, route: .paste, capturedAtMillis: asked + 5)])
     }
 
+    @Test func messagesAlreadyInTheInboxAreNotPastedTwice() {
+        // A message with no time in it lands at the date asked, so the inbox's time window
+        // cannot tell it is a copy of one caught by the Shortcut or pasted before.
+        let caught = InboxEntry(sender: "bankmuscat", body: "OMR 5.000 paid to\nCAFE ONE", atMillis: asked - 86_400_000,
+                                route: .shortcut, capturedAtMillis: asked)
+        let other = InboxEntry(sender: "OtherBank", body: "Card fee OMR 1.000", atMillis: asked, route: .shortcut, capturedAtMillis: asked)
+        let pasted = Paste.read("OMR 5.000 paid to CAFE ONE\n\nCard fee OMR 1.000\n\nCard fee OMR 1.000", fallbackAt: asked)
+        let kept = Paste.fresh(pasted, sender: " BankMuscat", inbox: [caught, other])
+        // The same words from the same sender go (line breaks and the sender's case aside); another
+        // sender's message is not this one; copies inside one paste are the user's own.
+        #expect(kept.map(\.body) == ["Card fee OMR 1.000", "Card fee OMR 1.000"])
+        #expect(Paste.fresh(pasted, sender: "BankMuscat", inbox: []).count == 3)
+    }
+
     @Test func aPastedHistoryReadsAsTheSameRecordsInTheEngine() {
         // Pasted in the order Messages shows them: oldest first, balances following on.
         let text = """

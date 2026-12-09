@@ -133,6 +133,19 @@ Carried over from the Android repo's owner rules, translated to iOS:
   the record's id. A backup saved without message text still imports, but its records
   cannot be rebuilt and a full rescan drops them: the import screen must say so
   (`Offer.textMissing`) and ask for a backup with text.
+- **History means a full scan:** the usual scan reads only messages dated after the last
+  one's mark (less 48 h), so history put in later would never be read. Whatever adds
+  messages to the inbox other than the Shortcut (backup, paste, export, `sms.db`) calls
+  `ScanWindow.noteAdded(entries, prefs:)` after writing them; the next scan then reads
+  everything (`HISTORY_ADDED`, log key `scanlog_reason_history` in `IOS.xcstrings`). The
+  mark is a time, so history added while a scan runs waits for the next scan. Any full
+  read drops records whose message isn't in the inbox, which is one more reason a
+  backup without text needs the warning.
+- **Pastes skip what is already in:** a pasted time is often a guess, so the inbox's
+  time-window test can't spot a copy. `Paste.fresh` drops pasted messages whose sender
+  and words are already in the inbox (any route, any time); the paste screen says how
+  many were skipped. Two identical messages from one sender in separate pastes become
+  one, which is accepted (bank messages carry a balance or a time).
 - **iOS-only engine log keys** live in `IOS.xcstrings` with the rest of the iOS strings
   (`log_import_messages`); the app's `VerboseStrings` looks a key up in `Localizable`, then
   `IOS`. Regenerate `Localizable.xcstrings` with `python3 tools/strings/convert.py` whenever
@@ -164,7 +177,14 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-09:** M5: theme colours and currency sign paths in the engine (522 tests).
 - **2026-12-09:** pushed; full workflow green (run 48412906994): 522 engine tests on Linux,
   the engine and app built for iOS on the Mac runner, 6 app tests on the simulator. M3 done.
-- **Next:** review M3/M4 code (rule 6), then M5's app side (theme, `SignShape`,
+- **2026-12-09:** M3/M4 review: history put in behind the scan mark was never read (fixed:
+  `ScanWindow.noteAdded`, `HISTORY_ADDED`); pastes could make second copies (fixed:
+  `Paste.fresh`); a CSV's "Message Date" could be taken for its text (fixed). 528 tests.
+  Left open, to check with real files: an exported CSV whose days are all 12 or less is
+  read day-first (right for Oman, wrong for a US-format file); a message both caught by
+  the Shortcut and in an Android backup keeps whichever copy was written first, so the
+  backup record's edits may not attach (rare: only around the switch of phones).
+- **Next:** M5's app side (theme, `SignShape`,
   `MoneyText`, app model, tabs), with a full build after each app task.
 
 ## Milestones and tasks

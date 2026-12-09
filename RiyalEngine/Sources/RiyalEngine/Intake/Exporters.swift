@@ -116,12 +116,14 @@ public enum Exporters {
     public static func readCSV(_ text: String, zone: TimeZone = .current) throws -> [Message] {
         let rows = csvRows(text)
         guard let header = rows.first?.map({ $0.kTrim.lowercased() }) else { return [] }
-        func column(_ names: [String]) -> Int? {
-            for name in names { if let i = header.firstIndex(of: name) { return i } }
-            for name in names { if let i = header.firstIndex(where: { $0.contains(name) }) { return i } }
+        func column(_ names: [String], not taken: Int? = nil) -> Int? {
+            let free = header.indices.filter { $0 != taken }
+            for name in names { if let i = free.first(where: { header[$0] == name }) { return i } }
+            for name in names { if let i = free.first(where: { header[$0].contains(name) }) { return i } }
             return nil
         }
-        guard let textAt = column(TEXT_HEADERS), let dateAt = column(DATE_HEADERS) else { throw CSVProblem.noColumns }
+        // The date first: "Message Date" must not be taken for the message's text.
+        guard let dateAt = column(DATE_HEADERS), let textAt = column(TEXT_HEADERS, not: dateAt) else { throw CSVProblem.noColumns }
         let typeAt = column(TYPE_HEADERS)
         let body = rows.dropFirst().filter { $0.count > max(textAt, dateAt) }
 

@@ -117,6 +117,53 @@ import Foundation
         #expect(store.txns.count == 3)
     }
 
+    func entry(_ m: RawSms) -> InboxEntry {
+        InboxEntry(sender: m.sender, body: m.body, atMillis: m.atMillis, route: .paste, capturedAtMillis: base + 999 * hour)
+    }
+
+    @Test func historyPutInBehindTheMarkIsReadOnTheNextPass() {
+        // iOS only. A pasted or imported message is dated long before the mark; without the
+        // note the next pass reads only what is new and never sees it.
+        aMonth()
+        engine().run()
+        add("BankMuscat", credit("100.000", "1234", balance: "100.000"), at: -200)
+        engine().run()
+        #expect(store.txns.count == 4, "the usual window stops short of it")
+
+        ScanWindow.noteAdded([entry(inbox.last!)], prefs: prefs, now: base + 999 * hour)
+        let summary = engine().run()
+        #expect(asked.last == 0)
+        #expect(summary.scanned == 5)
+        #expect(store.txns.count == 5)
+        #expect(store.accounts.count == 1)
+        #expect(prefs.scanHistoryAddedAt == 0)
+        // And then back to reading only what is new.
+        engine().run()
+        #expect(asked.last == base + 3 * hour - Prefs.SCAN_OVERLAP_MILLIS)
+    }
+
+    @Test func historyPutInWhileAPassRunsWaitsForTheNextOne() {
+        aMonth()
+        engine().run()
+        // Noted after this pass began (its clock reads base + 1000 h): it may have been missed.
+        prefs.scanHistoryAddedAt = base + 1_001 * hour
+        engine().run()
+        #expect(prefs.scanHistoryAddedAt == base + 1_001 * hour)
+    }
+
+    @Test func onlyMessagesBehindTheWindowNeedAFullPass() {
+        // Nothing read yet: the first pass reads everything anyway.
+        ScanWindow.noteAdded([entry(RawSms(id: 0, sender: "B", body: "x", atMillis: base))], prefs: prefs, now: base)
+        #expect(prefs.scanHistoryAddedAt == 0)
+        aMonth()
+        engine().run()
+        // Inside the overlap: the usual pass reaches it.
+        ScanWindow.noteAdded([entry(RawSms(id: 0, sender: "B", body: "x", atMillis: base + 2 * hour))], prefs: prefs, now: base)
+        #expect(prefs.scanHistoryAddedAt == 0)
+        ScanWindow.noteAdded([entry(RawSms(id: 0, sender: "B", body: "x", atMillis: base - 100 * hour))], prefs: prefs, now: base)
+        #expect(prefs.scanHistoryAddedAt == base)
+    }
+
     @Test func theGatesLeaveOutPeopleAdvertsAndSendersThatAreNoBank() {
         aMonth()
         add("+96890000000", debit("1.000", "1234", balance: "549.000"), at: 4)

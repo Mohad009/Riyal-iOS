@@ -75,6 +75,15 @@ import Foundation
         #expect(us.map(\.atMillis) == [millis(2027, 3, 25, 18, 30)])
     }
 
+    @Test func theDateColumnIsNeverTakenForTheText() throws {
+        // "Message Date" holds the word "message"; the text is the other column.
+        let m = try Exporters.readCSV("Message Date,Body of SMS\n2027-03-01 08:00:00,Hello\n", zone: muscat)
+        #expect(m == [Exporters.Message(body: "Hello", atMillis: millis(2027, 3, 1, 8, 0))])
+        #expect(throws: Exporters.CSVProblem.noColumns) {
+            try Exporters.readCSV("Message Date,Sender\n2027-03-01 08:00:00,Bank\n", zone: muscat)
+        }
+    }
+
     @Test func aCSVItCannotReadSaysWhy() {
         #expect(throws: Exporters.CSVProblem.noColumns) { try Exporters.readCSV("Name,Amount\nA,1\n", zone: muscat) }
         #expect(throws: Exporters.CSVProblem.unknownDates(sample: "yesterday")) {

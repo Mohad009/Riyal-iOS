@@ -15,9 +15,21 @@ import Testing
     let fp = "v1|debited|credited"
 
     func plan(full: Bool = false, since: Int64 = 0, highWater: Int64? = nil, stored: String? = nil,
-              fingerprint: String? = nil) -> ScanWindow.Plan {
+              fingerprint: String? = nil, historyAdded: Bool = false) -> ScanWindow.Plan {
         ScanWindow.plan(full: full, sinceMillis: since, highWaterMillis: highWater ?? now, storedFingerprint: stored ?? fp,
-                        fingerprint: fingerprint ?? fp, overlapMillis: overlap)
+                        fingerprint: fingerprint ?? fp, overlapMillis: overlap, historyAdded: historyAdded)
+    }
+
+    @Test func historyAddedToTheInboxIsReadInFullFromTheUsersFloor() {
+        // iOS only: a backup, a paste or an export puts in messages dated long before the
+        // mark, which the usual window would never reach.
+        let p = plan(since: now - 90 * day, historyAdded: true)
+        #expect(p.readEverything)
+        #expect(p.fromMillis == now - 90 * day)
+        #expect(p.reason == .HISTORY_ADDED)
+        // A stronger reason is still the one logged.
+        #expect(plan(stored: "v0", historyAdded: true).reason == .RULES_CHANGED)
+        #expect(plan(highWater: 0, historyAdded: true).reason == .NOTHING_READ_YET)
     }
 
     // ── which messages to read ──

@@ -54,6 +54,19 @@ public enum Paste {
         messages.map { InboxEntry(sender: sender.kTrim, body: $0.body, atMillis: $0.atMillis, route: .paste, capturedAtMillis: capturedAt) }
     }
 
+    /// `messages` without the ones already in the inbox: the same sender and the same
+    /// words. A pasted time is often a guess (the date asked, a minute apart, or noon), so
+    /// the inbox's own time-window test would keep a second copy of a message pasted twice
+    /// or already caught by the Shortcut. Bank messages carry a balance or a quoted time, so
+    /// the same words from one sender are the same message. Copies within this one paste
+    /// are all kept: the user put them there.
+    public static func fresh(_ messages: [Message], sender: String, inbox: [InboxEntry],
+                             senderKey: SenderKey = SenderKey()) -> [Message] {
+        let who = senderKey.of(sender)
+        let have = Set(inbox.filter { senderKey.of($0.sender) == who }.map { Inbox.bodyKey($0.body) })
+        return messages.filter { !have.contains(Inbox.bodyKey($0.body)) }
+    }
+
     // ── a date the message quotes ──
 
     /// 2027/03/01 or 2027-03-01, with a time or without.
