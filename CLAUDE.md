@@ -115,9 +115,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 
 - **2026-12-09:** environment set up; spike 0 passed on the iPad (Save Bank Message runs
   from Shortcuts without opening the app; sender and time arrive correctly).
-- **2026-12-09:** M2 done (one iPad check left for the owner). M3 started: core files
-  ported, 56 engine tests.
-- **Next:** M3 — `data/Model` and `Categories`, then `Prefs`, `Store`, `SmsParser`.
+- **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
+  SmsParser and TemplateFields ported, 149 engine tests, all Android cases passing
+  unchanged on ICU.
+- **Next:** M3 — `Categorizer`, `Learning`, then `Store`.
 
 ## Milestones and tasks
 
@@ -170,14 +171,18 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       helpers — 2026-12-09, 9 tests
 - [x] `data/Model`, `Categories` (plain structs; JSON stays in Store as on Android) —
       2026-12-09, 72 tests total
-- [ ] `core/Prefs` → `Prefs` protocol + UserDefaults implementation (app side)
+- [x] `core/Prefs` → `Prefs` on a `UserDefaults` suite "riyal_prefs", Android's keys and
+      defaults (the update-check settings are Android-only) — 2026-12-09, 149 tests total
 - [ ] `data/Store` (actor, atomic writes, schema, `countedTxns`, carry-over of labels) —
       ArchivedTest, UnfiledTest (check which tests belong)
-- [ ] `data/SmsParser` — SmsParserTest, SubRiyalAmountTest, ForeignPurchaseTest,
-      BankNizwaFormatTest, ThawaniPayFormatTest, MaskedNameTest, ShopTemplateTest
+- [x] `data/SmsParser` — SmsParserTest, SubRiyalAmountTest, ForeignPurchaseTest (parser
+      half), ThawaniPayFormatTest (parser half) — 2026-12-09, 145 tests total. Still to
+      come with their parts: the Categorizer cases of SmsParserTest, `Banks` in
+      ThawaniPayFormatTest, BankNizwaFormatTest (AccountDiscovery + Skeleton),
+      ShopTemplateTest (Skeleton); MaskedNameTest and `withCurrencySigns` are UI (M5)
 - [ ] `data/Learning` (`Skeleton`, `BalanceChain`, `TemplateInference`, `Tutor`) —
       LearningTest, SimilarMessageTest
-- [ ] `data/TemplateFields` — TemplateFieldsTest
+- [x] `data/TemplateFields` — TemplateFieldsTest — 2026-12-09
 - [ ] `data/WordLearner` — WordLearnerTest
 - [ ] `data/MoneySenders` — MoneySendersTest
 - [ ] `data/SenderLists` — SenderListsTest
@@ -189,7 +194,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [ ] `data/ScanEngine` (reads the inbox instead of `SmsReader`) — IncrementalScanTest
 - [ ] `data/Stats` — StatsRangeTest, RecordSearchTest, PlacesTest
 - [ ] `data/Goals` — GoalsTest; budgets — BudgetTest
-- [ ] `data/Bin`, `ReviewReason`
+- [ ] `data/Bin` (`ReviewReason` ported with the parser)
 - [ ] `data/Backup` (same JSON as Android) — BackupTest
 - [ ] Pure UI maths into the engine: `Contrast` (ContrastTest), wheel angles
       (WheelAnglesTest), `TxnSort` (TxnSortTest), release-notes language split

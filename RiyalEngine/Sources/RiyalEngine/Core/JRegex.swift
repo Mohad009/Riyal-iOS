@@ -106,10 +106,13 @@ public struct JRegex: @unchecked Sendable {
         return out
     }
 
-    /// Kotlin `Regex.escape(literal)`.
-    public static func escape(_ literal: String) -> String {
-        NSRegularExpression.escapedPattern(for: literal)
+    /// Kotlin `Regex.escape(literal)`, which is Java's `Pattern.quote`: `\Q…\E`.
+    public static func quote(_ literal: String) -> String {
+        guard literal.contains("\\E") else { return "\\Q" + literal + "\\E" }
+        return "\\Q" + literal.replacingOccurrences(of: "\\E", with: "\\E\\\\E\\Q") + "\\E"
     }
+
+    public static func escape(_ literal: String) -> String { quote(literal) }
 }
 
 /// Kotlin's `MatchResult`, with UTF-16 offsets.
