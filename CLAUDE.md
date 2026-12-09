@@ -107,6 +107,12 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **Stable sorts:** Kotlin's sorts are stable and Swift's `sorted` is not; ports use
   `kSortedBy`/`kSortedWith`. Where Kotlin sorted a map's entries in saved order (budget
   lines), equal keys go by id.
+- **Store and JSON:** `Store` is a class behind a lock, loaded in `init`, read through
+  properties, with `onChange` after every change (Android: coroutines and flows); the app
+  model re-reads on it. JSON goes through `Core/JSON.swift`, which behaves as Android's
+  `org.json` (key order, whole numbers, `optString` of null is "null", reference
+  semantics), so Store and Backup port line for line and read Android's files. Sets and
+  maps are written sorted, for a stable file.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -125,9 +131,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   from Shortcuts without opening the app; sender and time arrive correctly).
 - **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
   SmsParser, TemplateFields, Categorizer, Learning, WordLearner, Stats, Goals,
-  MoneySenders, TransferMatcher, AccountDiscovery, SenderLists and the small data files
-  ported, 395 engine tests, all Android cases passing unchanged on ICU.
-- **Next:** M3 — `Store`, then `ScanEngine`, `Backup`, the UI maths, the parity corpus.
+  MoneySenders, TransferMatcher, AccountDiscovery, SenderLists, Store, Backup and the
+  small data files ported, 435 engine tests, all Android cases passing unchanged on ICU.
+- **Next:** M3 — `ScanEngine`, the UI maths, the parity corpus.
 
 ## Milestones and tasks
 
@@ -182,8 +188,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       2026-12-09, 72 tests total
 - [x] `core/Prefs` → `Prefs` on a `UserDefaults` suite "riyal_prefs", Android's keys and
       defaults (the update-check settings are Android-only) — 2026-12-09, 149 tests total
-- [ ] `data/Store` (actor, atomic writes, schema, `countedTxns`, carry-over of labels) —
-      ArchivedTest, UnfiledTest (check which tests belong)
+- [x] `data/Store` (a locked class with `onChange`, atomic writes, schema 2, `countedTxns`,
+      `balances`, carry-over of labels) + `Core/JSON` (org.json's behaviour) — Android has
+      no Store tests (it needs a `Context`); StoreTests and JSONTests are our own —
+      2026-12-09, 435 tests total
 - [x] `data/SmsParser` — SmsParserTest, SubRiyalAmountTest, ForeignPurchaseTest (parser
       half), ThawaniPayFormatTest — 2026-12-09, 145 tests total. The rest came with their
       parts (Categorizer, AccountDiscovery); MaskedNameTest and `withCurrencySigns` are UI (M5)
@@ -207,7 +215,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       (Stats half) — 2026-12-09, 295 tests total
 - [x] `data/Goals` — GoalsTest; budgets — BudgetTest — 2026-12-09
 - [x] `data/Bin` (`ReviewReason` ported with the parser) — 2026-12-09
-- [ ] `data/Backup` (same JSON as Android) — BackupTest
+- [x] `data/Backup` (same JSON as Android) — BackupTest — 2026-12-09
 - [ ] Pure UI maths into the engine: `Contrast` (ContrastTest), wheel angles
       (WheelAnglesTest), `TxnSort` (TxnSortTest), release-notes language split
       (ReleaseNotesLanguageTest)
