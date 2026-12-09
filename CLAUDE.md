@@ -152,6 +152,9 @@ Carried over from the Android repo's owner rules, translated to iOS:
   means after leaving it with Back. iOS has no such leaving, and the Shortcut adds
   messages while Riyal is away, so coming back from the background counts as a launch
   (`MainTabs`: `autoScanOnLaunch(fresh: true)`), quiet and incremental as on Android.
+- **No "how far back" question:** Android asks once which part of the inbox to read. On
+  iOS the history read is what the user brings in (Setup's first step), so onboarding
+  sets `ScanHistory.all` and Settings has no scan range (plan §5).
 - **Name clashes in app code:** the Objective-C runtime declares `Category`; app code
   writes `RiyalEngine.Category`. The engine (pure Swift) can keep the bare name.
 - **iOS-only engine log keys** live in `IOS.xcstrings` with the rest of the iOS strings
@@ -201,8 +204,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   to whole pixels (a blank sliver after them); all fixed. Green on run 48427822064: 554
   engine tests, 32 app tests on the simulator, `.ipa` built. About 100 Actions minutes
   for the four runs.
-- **Next:** owner's iPad check of the M5 build (tabs, splash, English/Arabic, light/dark),
-  then M6 from Onboarding.
+- **2026-12-09:** M6: Onboarding.
+- **Next:** M6's Setup (Bring your history first). Owner: iPad check of the M5 build
+  (tabs, splash, English/Arabic, light/dark).
 
 ## Milestones and tasks
 
@@ -353,7 +357,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       the five tabs, Add opening its (empty) sheet, captured messages still listed on Home
 
 ### M6 — Screens (in the order people meet them)
-- [ ] Onboarding (iOS version: privacy + how capture works)
+- [x] Onboarding (iOS version: privacy + how capture works) — `Screens/OnboardingView.swift`:
+      pitch, four promises (two reworded for iOS in `IOS.xcstrings`), Get started; no
+      permission and no "how far back" question (`finishOnboarding` reads everything);
+      shown instead of the tabs until done — 2026-12-09, AppModelTests/ShellTests for the
+      M6 build
 - [ ] Setup: Bring your history → Turn on live capture (with test message) → Reading →
       Money senders → Accounts → Questions (tutor) → Done tick
 - [ ] Live-capture guide with a short video the owner records (Shortcuts › Automation ›

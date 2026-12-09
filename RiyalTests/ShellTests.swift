@@ -12,7 +12,12 @@ import Testing
     @Test func everyTabIsNamedInBothTables() {
         #expect(MainTab.allCases.count == 5)
         for key in ["tab_home_a11y", "tab_transactions", "tab_analysis", "tab_accounts", "tab_settings",
-                    "action_add_transaction", "action_cancel", "app_name"] {
+                    "action_add_transaction", "action_cancel", "app_name",
+                    "onboarding_pitch", "onboarding_ios_hand_title", "onboarding_ios_hand_detail",
+                    "onboarding_promise_stays_title", "onboarding_ios_stays_detail",
+                    "onboarding_promise_matters_title", "onboarding_promise_matters_detail",
+                    "onboarding_promise_control_title", "onboarding_promise_control_detail",
+                    "onboarding_ios_start"] {
             #expect(AppStrings.format(key) != nil, "\(key) has no string")
         }
         #expect(AppStrings.format("no_such_key") == nil)

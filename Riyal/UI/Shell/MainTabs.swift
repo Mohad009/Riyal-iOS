@@ -31,9 +31,9 @@ enum MainTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// The app's window: the five tabs, with Add in each tab's toolbar (Android's floating
-/// toolbar and its Add button), the notices over them, and the drawn splash over all of it
-/// on a fresh start.
+/// The app's window: the welcome on a first run, then the five tabs, with Add in each
+/// tab's toolbar (Android's floating toolbar and its Add button), the notices over them,
+/// and the drawn splash over all of it on a fresh start.
 ///
 /// Each tab keeps its own navigation, and the tab view keeps every tab built once shown,
 /// as Android's fragments stay laid out.
@@ -46,43 +46,14 @@ struct MainTabs: View {
     @State private var wasAway = false
 
     var body: some View {
-        @Bindable var model = model
-        TabView(selection: $tab) {
-            ForEach(MainTab.allCases) { t in
-                NavigationStack {
-                    screen(t)
-                        .toolbar {
-                            ToolbarItem(placement: .primaryAction) {
-                                Button {
-                                    model.manualAddVisible = true
-                                } label: {
-                                    Label {
-                                        Text("action_add_transaction")
-                                    } icon: {
-                                        Image(systemName: "plus")
-                                    }
-                                }
-                            }
-                        }
-                }
-                .tabItem { Label { t.title } icon: { Image(systemName: t.symbol) } }
-                .tag(t)
+        Group {
+            if model.onboardingDone {
+                tabs
+            } else {
+                OnboardingView { model.finishOnboarding() }
             }
         }
         .notices(model.notices)
-        .sheet(isPresented: $model.manualAddVisible) {
-            // The manual entry form comes with the record sheet (M6).
-            NavigationStack {
-                Color.clear
-                    .navigationTitle(Text("action_add_transaction"))
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .cancel) { model.manualAddVisible = false } label: { Text("action_cancel") }
-                        }
-                    }
-            }
-            .presentationDetents([.medium, .large])
-        }
         .overlay {
             if splash {
                 LaunchSplash(
@@ -112,6 +83,46 @@ struct MainTabs: View {
             default:
                 break
             }
+        }
+    }
+
+    /// The five tabs, each with its own navigation and Add in its toolbar.
+    private var tabs: some View {
+        @Bindable var model = model
+        return TabView(selection: $tab) {
+            ForEach(MainTab.allCases) { t in
+                NavigationStack {
+                    screen(t)
+                        .toolbar {
+                            ToolbarItem(placement: .primaryAction) {
+                                Button {
+                                    model.manualAddVisible = true
+                                } label: {
+                                    Label {
+                                        Text("action_add_transaction")
+                                    } icon: {
+                                        Image(systemName: "plus")
+                                    }
+                                }
+                            }
+                        }
+                }
+                .tabItem { Label { t.title } icon: { Image(systemName: t.symbol) } }
+                .tag(t)
+            }
+        }
+        .sheet(isPresented: $model.manualAddVisible) {
+            // The manual entry form comes with the record sheet (M6).
+            NavigationStack {
+                Color.clear
+                    .navigationTitle(Text("action_add_transaction"))
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .cancel) { model.manualAddVisible = false } label: { Text("action_cancel") }
+                        }
+                    }
+            }
+            .presentationDetents([.medium, .large])
         }
     }
 

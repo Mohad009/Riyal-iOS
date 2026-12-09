@@ -29,6 +29,7 @@ final class AppModel {
         self.inbox = inbox
         self.storeFile = storeFile
         accountsConfirmed = prefs.accountsConfirmed
+        onboardingDone = prefs.onboardingDone
         Verbose.shared.attach(AppStrings())
     }
 
@@ -88,6 +89,17 @@ final class AppModel {
     }
 
     private var accountsConfirmed: Bool
+
+    /// The welcome has been through. Until then the window shows it instead of the tabs.
+    private(set) var onboardingDone: Bool
+
+    /// The welcome's one way on. Everything the user brings in or hands over is read
+    /// (iOS has no inbox to limit; Android's "how far back" question is not asked).
+    func finishOnboarding() {
+        prefs.applyScanHistory(.all)
+        prefs.onboardingDone = true
+        onboardingDone = true
+    }
 
     /// Accounts were proposed from messages but the user hasn't checked them yet.
     var accountsNeedConfirming: Bool { !accounts.isEmpty && !accountsConfirmed }

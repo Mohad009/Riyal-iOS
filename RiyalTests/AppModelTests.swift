@@ -90,6 +90,17 @@ import Testing
         #expect(m.scanState == .idle)
     }
 
+    @Test func theWelcomeOpensTheTabsAndReadsEverything() async {
+        let m = model(onboarded: false)
+        m.prefs.scanRangeMonths = 3
+        #expect(!m.onboardingDone)
+        m.finishOnboarding()
+        #expect(m.onboardingDone)
+        #expect(m.prefs.onboardingDone)
+        #expect(m.prefs.scanRangeMonths == 0)
+        #expect(m.prefs.scanSinceMillis == 0)
+    }
+
     @Test func noScanBeforeOnboarding() async {
         let m = model(onboarded: false)
         await m.load()

@@ -292,6 +292,74 @@
         }
       }
     },
+    "onboarding_ios_hand_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Shortcut passes bank messages to Riyal. It never sees your other messages."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمرّر الاختصار رسائل البنك إلى ريال، ولا يرى رسائلك الأخرى أبداً."
+          }
+        }
+      }
+    },
+    "onboarding_ios_hand_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads only what you hand it"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يقرأ إلا ما تعطيه إياه"
+          }
+        }
+      }
+    },
+    "onboarding_ios_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get started"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ"
+          }
+        }
+      }
+    },
+    "onboarding_ios_stays_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing about it is ever sent anywhere."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يُرسَل عنه شيء إلى أي مكان."
+          }
+        }
+      }
+    },
     "scanlog_reason_history": {
       "extractionState": "manual",
       "comment": "Engine scan log line (ScanWindow.HISTORY_ADDED): why this scan reads every message.",
