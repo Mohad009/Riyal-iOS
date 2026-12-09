@@ -174,15 +174,18 @@ enum SignArt {
         return stem
     }
 
-    /// Draws into an alpha-only bitmap (y up, as CoreGraphics draws) and measures it with
-    /// `on(x, y)`: whether that pixel is more than half covered; outside is never on.
+    /// Draws white on black into a grey bitmap (y up, as CoreGraphics draws) and measures it
+    /// with `on(x, y)`: whether that pixel is more than half covered; outside is never on.
+    /// Plain 8-bit grey is a format every CoreGraphics takes.
     private static func raster(width: Int, height: Int, draw: (CGContext) -> Void,
                                measure: (_ on: (Int, Int) -> Bool) -> CGFloat) -> CGFloat {
-        guard let cg = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
-                                 space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue),
+        guard let cg = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                 space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue),
               let data = cg.data
         else { return 0.1 }
         cg.setFillColor(gray: 0, alpha: 1)
+        cg.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        cg.setFillColor(gray: 1, alpha: 1)
         draw(cg)
         let bytes = data.bindMemory(to: UInt8.self, capacity: cg.bytesPerRow * height)
         let stride = cg.bytesPerRow

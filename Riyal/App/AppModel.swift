@@ -21,6 +21,7 @@ final class AppModel {
 
     /// Once the store has been read from disk. The launch splash stays until then.
     private(set) var storeReady = false
+    @ObservationIgnored private var loading = false
 
     init(prefs: Prefs = Prefs(), inbox: InboxStore = .shared,
          storeFile: URL = URL.applicationSupportDirectory.appending(path: "riyal_store.json")) {
@@ -33,7 +34,8 @@ final class AppModel {
 
     /// Reads the store off the main thread, then follows it. Called once, at launch.
     func load() async {
-        guard store == nil else { return }
+        guard store == nil, !loading else { return }
+        loading = true
         let file = storeFile
         let auto = prefs.autoConfirmTransfers
         let opened = await Task.detached(priority: .userInitiated) {

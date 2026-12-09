@@ -11,18 +11,21 @@ import Testing
     func inked(_ view: some View) -> (size: CGSize, ink: Int) {
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1
-        guard let image = renderer.cgImage, let data = image.dataProvider?.data,
-              let bytes = CFDataGetBytePtr(data) else { return (.zero, 0) }
-        let alpha = image.bitmapInfo.rawValue & CGBitmapInfo.alphaInfoMask.rawValue
-        let alphaFirst = alpha == CGImageAlphaInfo.premultipliedFirst.rawValue || alpha == CGImageAlphaInfo.first.rawValue
-        var ink = 0
-        for y in 0..<image.height {
-            for x in 0..<image.width {
-                let p = y * image.bytesPerRow + x * 4
-                if bytes[alphaFirst ? p : p + 3] > 127 { ink += 1 }
-            }
+        guard let image = renderer.cgImage else { return (.zero, 0) }
+        // Redrawn into a layout of our choosing (R, G, B, A bytes), whatever the
+        // renderer's own is.
+        let w = image.width, h = image.height
+        var bytes = [UInt8](repeating: 0, count: w * h * 4)
+        let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let cg = CGContext(data: buffer.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                     bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            cg.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
         }
-        return (CGSize(width: image.width, height: image.height), ink)
+        guard drawn else { return (.zero, 0) }
+        let ink = stride(from: 3, to: bytes.count, by: 4).count(where: { bytes[$0] > 127 })
+        return (CGSize(width: w, height: h), ink)
     }
 
     @Test func aBadgeIsItsCircleWithTheIconOnIt() {
