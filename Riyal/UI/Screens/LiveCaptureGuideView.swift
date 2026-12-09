@@ -8,13 +8,24 @@ import SwiftUI
 /// (and `LiveCaptureGuide-ar.mp4` for Arabic, if recorded). Until then, the written steps
 /// stand alone.
 struct LiveCaptureGuideView: View {
+    var body: some View {
+        List {
+            LiveCaptureGuideSections()
+        }
+        .navigationTitle(Text("capture_guide_title", tableName: "IOS"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The guide's sections, for a list of their own or inside the setup's step.
+struct LiveCaptureGuideSections: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.locale) private var locale
 
     private static let steps = (1...6).map { "capture_step_\($0)" }
 
     var body: some View {
-        List {
+        Group {
             Section {
                 Text("capture_guide_intro", tableName: "IOS")
             }
@@ -49,8 +60,6 @@ struct LiveCaptureGuideView: View {
                 Text("capture_guide_note", tableName: "IOS")
             }
         }
-        .navigationTitle(Text("capture_guide_title", tableName: "IOS"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// The recording in the app's language, else the English one, else none.

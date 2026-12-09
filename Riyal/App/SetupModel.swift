@@ -11,20 +11,21 @@ import RiyalEngine
 final class SetupModel {
 
     enum Step: Int, CaseIterable {
-        case history, reading, accounts, questions, done
+        case history, capture, reading, accounts, questions, done
 
-        /// "Step n of 4": reading and accounts are one, as Android counts them; bringing in
-        /// history is iOS's own step before them.
+        /// "Step n of 5": reading and accounts are one, as Android counts them; bringing in
+        /// history and turning on live capture are iOS's own steps before them.
         var number: Int {
             switch self {
             case .history: 1
-            case .reading, .accounts: 2
-            case .questions: 3
-            case .done: 4
+            case .capture: 2
+            case .reading, .accounts: 3
+            case .questions: 4
+            case .done: 5
             }
         }
 
-        static let count = 4
+        static let count = 5
     }
 
     @ObservationIgnored private unowned let app: AppModel
@@ -50,9 +51,13 @@ final class SetupModel {
         step = .history
     }
 
-    /// History is in (or there is none to bring): a full read, so the accounts and the
-    /// questions are about everything, not only what arrived since the last scan.
-    func continueFromHistory() { read() }
+    /// History is in (or there is none to bring): live capture next.
+    func continueFromHistory() { step = .capture }
+
+    /// Live capture is on (or left for later): a full read, so the accounts and the
+    /// questions are about everything, test message included, not only what arrived since
+    /// the last scan.
+    func continueFromCapture() { read() }
 
     /// The accounts step after a sender was added: read again, then back to the accounts.
     func reread() { read() }

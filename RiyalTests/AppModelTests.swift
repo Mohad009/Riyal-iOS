@@ -110,6 +110,8 @@ import Testing
         let setup = try #require(m.setup)
         #expect(setup.step == .history)
         setup.continueFromHistory()
+        #expect(setup.step == .capture)
+        setup.continueFromCapture()
         #expect(setup.step == .reading)
         for _ in 0..<200 where setup.step == .reading {
             try? await Task.sleep(for: .milliseconds(25))
@@ -165,6 +167,18 @@ import Testing
         let again = await m.paste(text, sender: "BankMuscat", date: Date())
         #expect(again == AppModel.Added(added: 0, skipped: 2))
         #expect(m.inbox.load().entries.count == 4)
+    }
+
+    @Test func liveCaptureShowsTheShortcutsNewestMessageOnly() async throws {
+        let m = model()
+        #expect(await m.lastShortcutMessage() == nil)
+        try message("OMR 1.000 is debited from your a/c 0427XXXXXXXX1234.", hoursAgo: 5)
+        try message("OMR 2.000 is debited from your a/c 0427XXXXXXXX1234.", hoursAgo: 1)
+        _ = await m.paste("OMR 3.000 is debited from your a/c 0427XXXXXXXX1234.", sender: "BankDhofar", date: Date())
+        #expect(m.inboxStamp != nil)
+        let last = try #require(await m.lastShortcutMessage())
+        #expect(last.body.contains("2.000"))
+        #expect(last.sender == "BankMuscat")
     }
 
     @Test func aSenderSetAsideTakesItsAccountsWithIt() async throws {

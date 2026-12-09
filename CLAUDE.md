@@ -205,8 +205,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   engine tests, 32 app tests on the simulator, `.ipa` built. About 100 Actions minutes
   for the four runs.
 - **2026-12-09:** M6: Onboarding; Setup's questions (engine) and its Reading, Accounts,
-  Questions and Done steps; then Bring your history (backup, export file, paste).
-- **Next:** M6's Setup: Turn on live capture. Owner: iPad check of the M5 build
+  Questions and Done steps; then Bring your history (backup, export file, paste) and
+  Turn on live capture. Setup done.
+- **Next:** M6's Live-capture guide video slot is in; the owner's recording can come any
+  time. Then Home. Owner: iPad check of the M5 build
   (tabs, splash, English/Arabic, light/dark).
 
 ## Milestones and tasks
@@ -381,7 +383,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         (backup parts sheet with the no-text warning, sender sheet, paste sheet with a live
         count), Setup is now 4 steps — 2026-12-09, 563 engine tests; AppModelTests for the
         M6 build
-  - [ ] Turn on live capture step (the guide, and a test message seen arriving)
+  - [x] Turn on live capture step (the guide, and a test message seen arriving) —
+        `Screens/Setup/CaptureStep.swift` (the guide's sections, shared with
+        `LiveCaptureGuideView`; waits for the Shortcut's next message, checking the inbox
+        file's date every 2 s while on screen; "Set up later" if none), `App/AppModel+Capture.swift`;
+        Setup is now 5 steps — 2026-12-09, AppModelTests for the M6 build
 - [ ] Live-capture guide with a short video the owner records (Shortcuts › Automation ›
       New › Message › *Message Contains* `OMR` (and `ر.ع` if needed) › Run Immediately ›
       Riyal's action with Shortcut Input's message text and sender). Surra (surrah.om)

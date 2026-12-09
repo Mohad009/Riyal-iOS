@@ -15,6 +15,7 @@ struct SetupView: View {
             Group {
                 switch setup.step {
                 case .history: SetupHistoryStep { setup.continueFromHistory() }
+                case .capture: SetupCaptureStep { setup.continueFromCapture() }
                 case .reading: SetupReadingStep()
                 case .accounts: SetupAccountsStep(setup: setup)
                 case .questions: SetupQuestionsStep(setup: setup)

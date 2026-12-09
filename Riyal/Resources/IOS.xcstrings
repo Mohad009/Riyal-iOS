@@ -718,6 +718,118 @@
         }
       }
     },
+    "setup_capture_arrived": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live capture is on: a message from %@ just arrived."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الالتقاط المباشر يعمل: وصلت للتو رسالة من %@."
+          }
+        }
+      }
+    },
+    "setup_capture_later": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up later"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإعداد لاحقًا"
+          }
+        }
+      }
+    },
+    "setup_capture_later_note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until this is set up, Riyal doesn't hear of new messages. The guide is in Settings whenever you want it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما لم تُعدّ هذا، لن تصل رسائلك الجديدة إلى ريال. ستجد الدليل في الإعدادات متى أردته."
+          }
+        }
+      }
+    },
+    "setup_capture_on": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live capture is on."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الالتقاط المباشر يعمل."
+          }
+        }
+      }
+    },
+    "setup_capture_test_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once the automation is saved, ask someone to text you “OMR test”, or wait for your bank's next message. It shows here when it reaches Riyal."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد حفظ الأتمتة، اطلب من أحدهم أن يرسل إليك «OMR test»، أو انتظر رسالة بنكك التالية. ستظهر هنا حين تصل إلى ريال."
+          }
+        }
+      }
+    },
+    "setup_capture_test_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that it works"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأكّد أنها تعمل"
+          }
+        }
+      }
+    },
+    "setup_capture_waiting": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for a message…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظار رسالة…"
+          }
+        }
+      }
+    },
     "tab_accounts": {
       "extractionState": "manual",
       "localizations": {
