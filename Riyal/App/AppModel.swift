@@ -127,8 +127,11 @@ final class AppModel {
     private(set) var scanState: ScanState = .idle
     var scanSheetVisible = false
 
-    /// The Add button floats over every tab, so its request lives here.
+    /// The Add button is on every tab, so its request lives here.
     var manualAddVisible = false
+
+    /// Notices, shown over whichever tab is open.
+    let notices = Notices()
 
     var isScanning: Bool { if case .running = scanState { true } else { false } }
 

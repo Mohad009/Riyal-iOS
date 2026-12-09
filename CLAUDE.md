@@ -148,6 +148,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
   and words are already in the inbox (any route, any time); the paste screen says how
   many were skipped. Two identical messages from one sender in separate pastes become
   one, which is accepted (bank messages carry a balance or a time).
+- **Coming back is a launch:** Android scans when the app is opened fresh, which there
+  means after leaving it with Back. iOS has no such leaving, and the Shortcut adds
+  messages while Riyal is away, so coming back from the background counts as a launch
+  (`MainTabs`: `autoScanOnLaunch(fresh: true)`), quiet and incremental as on Android.
 - **iOS-only engine log keys** live in `IOS.xcstrings` with the rest of the iOS strings
   (`log_import_messages`); the app's `VerboseStrings` looks a key up in `Localizable`, then
   `IOS`. Regenerate `Localizable.xcstrings` with `python3 tools/strings/convert.py` whenever
@@ -326,7 +330,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       the app's language); `TimeSlice` and `RecordFilter` in the engine (`UI/Periods.swift`,
       PeriodsTests) — 2026-12-09, 549 engine tests; AppModelTests for the M5 build. The
       screens' edits come with their screens (M6)
-- [ ] `TabView` with the five tabs + Add; themed toast; launch splash (traced rial sign)
+- [x] `TabView` with the five tabs + Add; themed toast; launch splash (traced rial sign) —
+      `UI/Shell/` (`MainTabs`: Add in each tab's toolbar, its form is M6; `Toast`/`Notices`;
+      `LaunchSplash` + `RialSign` on the launch screen's `SplashBackground` colour, Reduce
+      Motion only fades), ShellTests — 2026-12-09. Home shows the captured list until M6
 - [ ] Category icons: `ic_cat_*` → SVG assets or SF Symbols map
 - [ ] iPad check: English/Arabic, light/dark, RTL mirroring
 

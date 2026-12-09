@@ -6,12 +6,8 @@ struct RiyalApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CapturedListView()
+            MainTabs()
                 .environment(model)
-                .task {
-                    await model.load()
-                    model.autoScanOnLaunch(fresh: true)
-                }
                 .riyalTheme()
         }
     }

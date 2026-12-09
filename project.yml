@@ -33,7 +33,10 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, ar]
         ITSAppUsesNonExemptEncryption: false
-        UILaunchScreen: {}
+        # The system's launch screen is the drawn splash's background and nothing else,
+        # so the two read as one (LaunchSplash.swift).
+        UILaunchScreen:
+          UIColorName: SplashBackground
         # Android's faces (Riyal/Resources/Fonts, SIL OFL 1.1); see RiyalFont.swift.
         UIAppFonts:
           - NotoSans.ttf

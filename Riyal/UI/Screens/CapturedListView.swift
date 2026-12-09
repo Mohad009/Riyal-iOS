@@ -2,65 +2,64 @@ import RiyalEngine
 import SwiftUI
 
 /// Capture-only build: lists what the Shortcut has handed over, newest first, and links to
-/// the setup guide. Replaced by the real Home screen once the engine is ported.
+/// the setup guide. Home's tab until the real Home screen (M6); the tab gives it its
+/// navigation.
 struct CapturedListView: View {
     @State private var messages: [InboxEntry] = []
     @State private var lastCaptured: Date?
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    NavigationLink {
-                        LiveCaptureGuideView()
-                    } label: {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("capture_guide_title", tableName: "IOS")
-                                status.font(.footnote).foregroundStyle(.secondary)
-                            }
-                        } icon: {
-                            Image(systemName: "tray.and.arrow.down")
+        List {
+            Section {
+                NavigationLink {
+                    LiveCaptureGuideView()
+                } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("capture_guide_title", tableName: "IOS")
+                            status.font(.footnote).foregroundStyle(.secondary)
                         }
-                    }
-                }
-                Section {
-                    ForEach(messages, id: \.self) { msg in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Group {
-                                if msg.sender.isEmpty {
-                                    Text("capture_unknown_sender", tableName: "IOS")
-                                } else {
-                                    Text(verbatim: msg.sender)
-                                }
-                            }
-                            .font(.headline)
-                            Text(verbatim: msg.body)
-                            Text(Date(timeIntervalSince1970: Double(msg.atMillis) / 1000), format: .dateTime)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                    } icon: {
+                        Image(systemName: "tray.and.arrow.down")
                     }
                 }
             }
-            .overlay {
-                if messages.isEmpty {
-                    ContentUnavailableView {
-                        Label {
-                            Text("capture_empty_title", tableName: "IOS")
-                        } icon: {
-                            Image(systemName: "tray")
+            Section {
+                ForEach(messages, id: \.self) { msg in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Group {
+                            if msg.sender.isEmpty {
+                                Text("capture_unknown_sender", tableName: "IOS")
+                            } else {
+                                Text(verbatim: msg.sender)
+                            }
                         }
-                    } description: {
-                        Text("capture_empty_body", tableName: "IOS")
+                        .font(.headline)
+                        Text(verbatim: msg.body)
+                        Text(Date(timeIntervalSince1970: Double(msg.atMillis) / 1000), format: .dateTime)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    .padding(.top, 120)
                 }
             }
-            .navigationTitle(Text("app_captured_title", tableName: "IOS"))
-            .refreshable { load() }
         }
+        .overlay {
+            if messages.isEmpty {
+                ContentUnavailableView {
+                    Label {
+                        Text("capture_empty_title", tableName: "IOS")
+                    } icon: {
+                        Image(systemName: "tray")
+                    }
+                } description: {
+                    Text("capture_empty_body", tableName: "IOS")
+                }
+                .padding(.top, 120)
+            }
+        }
+        .navigationTitle(Text("app_captured_title", tableName: "IOS"))
+        .refreshable { load() }
         .onAppear(perform: load)
         .onChange(of: phase) { _, now in
             if now == .active { load() }
