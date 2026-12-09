@@ -83,9 +83,11 @@ Carried over from the Android repo's owner rules, translated to iOS:
    when there is something new to install.
 6. **Build and review at every milestone's end** (owner's rule, 2026-12-09): before starting
    the next milestone, push, run the full workflow (`gh workflow run ios.yml --ref main`),
-   and review the milestone's code; fix what either turns up first. Inside a milestone that
-   writes app code (M5, M6), also build after the first batch of new screens, so a mistake
-   isn't copied into the rest. App code is only checked by that build.
+   and review the milestone's code; fix what either turns up first. Also run the full
+   workflow after **every task that changes app code** (`Riyal/`, `RiyalTests/`,
+   `project.yml`), since only the Mac runner compiles it. Engine-only tasks need no Mac
+   build: `swift test` here, and the Linux job on push. Budget: Pro plan, 3,000 minutes a
+   month; a full build is about 33 (Mac minutes count 10×).
 7. If a task turns out wrong or too big, split or edit it here rather than working around
    the list.
 
@@ -162,8 +164,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-09:** M5: theme colours and currency sign paths in the engine (522 tests).
 - **2026-12-09:** pushed; full workflow green (run 48412906994): 522 engine tests on Linux,
   the engine and app built for iOS on the Mac runner, 6 app tests on the simulator. M3 done.
-- **Next:** M5's app side (theme, `SignShape`, `MoneyText`, app model, tabs); build after
-  the first batch (rule 6).
+- **Next:** review M3/M4 code (rule 6), then M5's app side (theme, `SignShape`,
+  `MoneyText`, app model, tabs), with a full build after each app task.
 
 ## Milestones and tasks
 
