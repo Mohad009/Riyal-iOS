@@ -81,7 +81,12 @@ Carried over from the Android repo's owner rules, translated to iOS:
    **Where we are**. Commit the code and this file together.
 5. Push when the owner asks, or when an iPad build is needed. Trigger the macOS build only
    when there is something new to install.
-6. If a task turns out wrong or too big, split or edit it here rather than working around
+6. **Build and review at every milestone's end** (owner's rule, 2026-12-09): before starting
+   the next milestone, push, run the full workflow (`gh workflow run ios.yml --ref main`),
+   and review the milestone's code; fix what either turns up first. Inside a milestone that
+   writes app code (M5, M6), also build after the first batch of new screens, so a mistake
+   isn't copied into the rest. App code is only checked by that build.
+7. If a task turns out wrong or too big, split or edit it here rather than working around
    the list.
 
 ## Decisions made while building
@@ -155,8 +160,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   tests); `sms.db` waits for an iPhone backup to test with.
 - **2026-12-09:** M5: strings converter; `Localizable.xcstrings` generated (1024 strings).
 - **2026-12-09:** M5: theme colours and currency sign paths in the engine (522 tests).
-- **Next:** M3's last box is CI green on the next push; M5's app side (theme, `SignShape`,
-  `MoneyText`, app model, tabs). App code can't be compiled here: batch it and build on CI.
+- **2026-12-09:** pushed; full workflow green (run 48412906994): 522 engine tests on Linux,
+  the engine and app built for iOS on the Mac runner, 6 app tests on the simulator. M3 done.
+- **Next:** M5's app side (theme, `SignShape`, `MoneyText`, app model, tabs); build after
+  the first batch (rule 6).
 
 ## Milestones and tasks
 
@@ -246,7 +253,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       `wheelAngles` (WheelAnglesTest; from `Indicators.kt`), `TxnSort` (TxnSortTest; the
       chip is the app's), `ReleaseNotes.notesIn` (ReleaseNotesLanguageTest; from
       `Updates.kt`, whose network half iOS has no use for) — 2026-12-09, 485 tests total
-- [ ] All translated tests pass on Linux and CI; parity corpus matches
+- [x] All translated tests pass on Linux and CI; parity corpus matches — 2026-12-09, 522
+      tests on Linux CI; the engine also builds for iOS on the Mac runner (run 48412906994)
 
 ### M4 — Intake (history)
 - [x] Import an Android Riyal backup (records, accounts, labels, rules, categories, budgets,
