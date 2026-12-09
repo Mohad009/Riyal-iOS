@@ -66,7 +66,7 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **Port traps** (plan §4): positions are UTF-16 offsets (`JRegex`, `String.k(_:_:)`,
   `kIndexOf`…); regex patterns are copied **verbatim** into `JRegex` (Android phones run
   ICU regex, as iOS does); text rules via `KotlinText`/`kTrim`/`kIsBlank`; money maths
-  via `JavaDecimal`; `swift-crypto` for hashing.
+  via `JavaDecimal`; message ids through `Core/SHA256.swift` (no package dependencies).
 - Edit regex source with the Edit/Write tools, never inline `sed`/heredocs (backslashes).
 
 ## How to work through the task list
@@ -131,9 +131,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   from Shortcuts without opening the app; sender and time arrive correctly).
 - **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
   SmsParser, TemplateFields, Categorizer, Learning, WordLearner, Stats, Goals,
-  MoneySenders, TransferMatcher, AccountDiscovery, SenderLists, Store, Backup and the
-  small data files ported, 435 engine tests, all Android cases passing unchanged on ICU.
-- **Next:** M3 — `ScanEngine`, the UI maths, the parity corpus.
+  MoneySenders, TransferMatcher, AccountDiscovery, SenderLists, Store, Backup, ScanEngine
+  and the small data files ported, 464 engine tests, all Android cases passing unchanged
+  on ICU.
+- **Next:** M3 — the UI maths, the parity corpus.
 
 ## Milestones and tasks
 
@@ -209,7 +210,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] `data/Categorizer` — CategorizerBuiltinTest, CategorizerRuleTest, SmsParserTest's
       categorizer cases — 2026-12-09, 164 tests total (CategoryRankTest is `Stats`)
 - [x] `data/ScanMerge`, `ScanWindow` — 2026-12-09, rule tests of our own
-- [ ] `data/ScanEngine` (reads the inbox instead of `SmsReader`) — IncrementalScanTest
+- [x] `data/ScanEngine` (reads the inbox instead of `SmsReader`) — IncrementalScanTest,
+      ScanEngineTests and SHA256Tests of our own — 2026-12-09, 464 tests total
 - [x] `data/Stats` (+ `LocalDate`/`YearMonth` for `java.time`) — StatsRangeTest,
       RecordSearchTest, PlacesTest, BudgetTest, UnfiledTest, CategoryRankTest, ArchivedTest
       (Stats half) — 2026-12-09, 295 tests total
