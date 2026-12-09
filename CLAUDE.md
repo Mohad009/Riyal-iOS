@@ -83,11 +83,13 @@ Carried over from the Android repo's owner rules, translated to iOS:
    when there is something new to install.
 6. **Build and review at every milestone's end** (owner's rule, 2026-12-09): before starting
    the next milestone, push, run the full workflow (`gh workflow run ios.yml --ref main`),
-   and review the milestone's code; fix what either turns up first. Also run the full
-   workflow after **every task that changes app code** (`Riyal/`, `RiyalTests/`,
-   `project.yml`), since only the Mac runner compiles it. Engine-only tasks need no Mac
-   build: `swift test` here, and the Linux job on push. Budget: Pro plan, 3,000 minutes a
-   month; a full build is about 33 (Mac minutes count 10×).
+   and review the milestone's code; fix what either turns up first. **Only at a
+   milestone's end** (owner, 2026-12-09: no build per task; the minutes are shared with
+   other projects). Inside a milestone, commit locally and run `swift test` here; push
+   only at the milestone's end too, since every push runs the Linux job. Budget: Pro
+   plan, 3,000 minutes a month shared across projects; a full build is about 33 (Mac
+   minutes count 10×). If a milestone-end build fails, fix and rebuild once per fix
+   batch, not per error.
 7. If a task turns out wrong or too big, split or edit it here rather than working around
    the list.
 
