@@ -362,8 +362,17 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       permission and no "how far back" question (`finishOnboarding` reads everything);
       shown instead of the tabs until done — 2026-12-09, AppModelTests/ShellTests for the
       M6 build
-- [ ] Setup: Bring your history → Turn on live capture (with test message) → Reading →
-      Money senders → Accounts → Questions (tutor) → Done tick
+- Setup: Bring your history → Turn on live capture (with test message) → Reading →
+  Money senders → Accounts → Questions (tutor) → Done tick. Split:
+  - [x] The questions' state in the engine: `UI/SetupFlow.swift` (Android's setup half of
+        `MainViewModel`: candidates, step back and replay, what an answer files),
+        SetupFlowTests — 2026-12-09, 563 engine tests
+  - [ ] App model's setup (start = full scan, steps, answers applied to the store, include
+        or exclude a sender, finish = full scan if anything was taught) and the Reading,
+        Accounts (with money senders), Questions and Done screens
+  - [ ] Bring your history step (backup, export file, paste; `ScanWindow.noteAdded`,
+        `Paste.fresh` with the skipped count)
+  - [ ] Turn on live capture step (the guide, and a test message seen arriving)
 - [ ] Live-capture guide with a short video the owner records (Shortcuts › Automation ›
       New › Message › *Message Contains* `OMR` (and `ر.ع` if needed) › Run Immediately ›
       Riyal's action with Shortcut Input's message text and sender). Surra (surrah.om)
