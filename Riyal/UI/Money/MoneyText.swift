@@ -1,0 +1,152 @@
+import Observation
+import RiyalEngine
+import SwiftUI
+import UIKit
+
+/// An amount as people expect to see money written: the figure with the currency's own
+/// sign (the rial sign for rials) rather than its code. Android's `MoneyText`; the layout
+/// rules are the engine's `MoneyWriting`.
+///
+/// `roll`: digits roll to a new value, up when it grows and down when it shrinks, rather
+/// than being swapped. For the few headline figures that change in front of the user, as
+/// a period is picked or a scan lands; a list row keeps still. iOS rolls them with its own
+/// numeric-text transition, at Android's timing; when one rolls in from zero follows
+/// Android (`Rolls`).
+struct MoneyText: View {
+    let minor: Int64
+    let currency: String
+    var sign: MoneySign = .NEGATIVE
+    var style: UIFont.TextStyle = .body
+    var weight: Int = 400
+    var roll = false
+    /// Too wide for its room: drawn smaller, down to half (Android's `autoSize`).
+    var shrink = false
+
+    @Environment(\.dynamicTypeSize) private var dynamicType
+    @Environment(\.legibilityWeight) private var legibility
+    @Environment(\.displayScale) private var scale
+    @State private var shown: Int64?
+    @State private var rolls = Rolls.shared
+
+    var body: some View {
+        let font = RiyalFont.uiFont(style, weight: weight, dynamicType: dynamicType, boldText: legibility == .bold)
+        let value = roll ? (shown ?? minor) : minor
+        MoneyLine.text(MoneyWriting.amount(value, currency, sign: sign), font: font, scale: scale)
+            .font(Font(font as CTFont))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(shrink ? 0.5 : 1)
+            .contentTransition(.numericText(value: Double(value)))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: MoneyWriting.spoken(minor, currency, sign: sign)))
+            .onAppear {
+                guard roll else { return }
+                if Rolls.shared.armed() { rollIn() } else { shown = minor }
+            }
+            .onChange(of: minor) { _, now in
+                guard roll else { return }
+                withAnimation(Rolls.spin) { shown = now }
+            }
+            .onChange(of: rolls.generation) { _, _ in
+                if roll { rollIn() }
+            }
+    }
+
+    /// From zero to the figure, as when the app starts or a scan lands.
+    private func rollIn() {
+        shown = 0
+        DispatchQueue.main.async {
+            withAnimation(Rolls.spin) { shown = minor }
+        }
+    }
+}
+
+/// When figures roll in from zero: for a moment after the app starts, and after each scan
+/// or refresh lands, when `replay()` also rolls every rolling figure on screen in again. A
+/// figure that appears outside those moments shows its value at once.
+@Observable
+final class Rolls {
+    static let shared = Rolls()
+
+    /// NumberFlow's timing, as Android has it: 900 ms, easing out hard so a spin settles
+    /// rather than stops.
+    static let spin = Animation.timingCurve(0.25, 1, 0.5, 1, duration: 0.9)
+
+    /// How long after a start or a refresh a figure that appears still rolls in.
+    private static let window: TimeInterval = 1.5
+
+    private(set) var generation = 0
+    @ObservationIgnored private var armedUntil = ProcessInfo.processInfo.systemUptime + Rolls.window
+
+    func armed() -> Bool {
+        ProcessInfo.processInfo.systemUptime < armedUntil
+    }
+
+    func replay() {
+        armedUntil = ProcessInfo.processInfo.systemUptime + Rolls.window
+        generation += 1
+    }
+}
+
+/// A sentence that has amounts in it ("Over by OMR 4.500") with each one written the way
+/// `MoneyText` writes it. For text built from strings around `Money.format`, so no
+/// sentence has to be taken apart by hand to put a sign in it. Android's `MoneyAwareText`.
+struct MoneyAwareText: View {
+    let text: String
+    var style: UIFont.TextStyle = .body
+    var weight: Int = 400
+
+    @Environment(\.dynamicTypeSize) private var dynamicType
+    @Environment(\.legibilityWeight) private var legibility
+    @Environment(\.displayScale) private var scale
+
+    var body: some View {
+        let font = RiyalFont.uiFont(style, weight: weight, dynamicType: dynamicType, boldText: legibility == .bold)
+        MoneyLine.text(MoneyWriting.sentence(text), font: font, scale: scale)
+            .font(Font(font as CTFont))
+            .accessibilityLabel(Text(verbatim: text))
+    }
+}
+
+/// A currency's sign on its own, for a field's suffix or a picker row: the drawn sign where
+/// there is one, the written symbol where not. Android's `CurrencySign`.
+struct CurrencySign: View {
+    let code: String
+    var style: UIFont.TextStyle = .body
+    var weight: Int = 400
+
+    @Environment(\.dynamicTypeSize) private var dynamicType
+    @Environment(\.legibilityWeight) private var legibility
+    @Environment(\.displayScale) private var scale
+
+    var body: some View {
+        let font = RiyalFont.uiFont(style, weight: weight, dynamicType: dynamicType, boldText: legibility == .bold)
+        MoneyLine.text([Currencies.of(code)?.symbol != nil ? .sign(code) : .text(Currencies.of(code)?.glyph ?? code)],
+                       font: font, scale: scale)
+            .font(Font(font as CTFont))
+            .accessibilityLabel(Text(verbatim: code))
+    }
+}
+
+/// `MoneyWriting`'s pieces as one `Text`: words as they are, each sign drawn to the font's
+/// weight, `SIGN_EM` of its size tall, its middle on the middle of the text.
+enum MoneyLine {
+    static func text(_ pieces: [MoneyWriting.Piece], font: UIFont, scale: CGFloat) -> Text {
+        let height = font.pointSize * MoneyWriting.SIGN_EM
+        var out = Text(verbatim: "")
+        for piece in pieces {
+            switch piece {
+            case .text(let words):
+                out = out + Text(verbatim: words)
+            case .sign(let code):
+                if let image = SignArt.image(code: code, height: height, font: font, scale: scale) {
+                    out = out + Text(Image(uiImage: image).renderingMode(.template))
+                        .baselineOffset(SignArt.baselineOffset(height: height, font: font))
+                } else {
+                    out = out + Text(verbatim: Currencies.of(code)?.glyph ?? code)
+                }
+            }
+        }
+        return out
+    }
+}

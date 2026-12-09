@@ -54,8 +54,13 @@ enum RiyalFont {
         return UIFontMetrics(forTextStyle: style).scaledValue(for: base, compatibleWith: reader)
     }
 
+    /// The font a view at `style` and `weight` is set in, for drawing to match it.
+    static func uiFont(_ style: UIFont.TextStyle, weight: Int, dynamicType: DynamicTypeSize, boldText: Bool) -> UIFont {
+        uiFont(size: size(style, dynamicType), weight: weight + (boldText ? 200 : 0))
+    }
+
     static func font(_ style: UIFont.TextStyle, weight: Int, dynamicType: DynamicTypeSize, boldText: Bool) -> Font {
-        Font(uiFont(size: size(style, dynamicType), weight: weight + (boldText ? 200 : 0)) as CTFont)
+        Font(uiFont(style, weight: weight, dynamicType: dynamicType, boldText: boldText) as CTFont)
     }
 
     private static func category(_ size: DynamicTypeSize) -> UIContentSizeCategory {
