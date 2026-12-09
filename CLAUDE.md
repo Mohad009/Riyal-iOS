@@ -149,8 +149,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   MoneySenders, TransferMatcher, AccountDiscovery, SenderLists, Store, Backup, ScanEngine
   the UI maths and the small data files ported, 490 engine tests, all Android cases
   passing unchanged on ICU, and the parity corpus matching Android field for field.
-- **2026-12-09:** M4: Android backup import and paste in the engine (506 tests).
-- **Next:** M3's last box is CI green on the next push; M4 — exporter files.
+- **2026-12-09:** M4: Android backup import, paste and exporter files in the engine (512
+  tests); `sms.db` waits for an iPhone backup to test with.
+- **Next:** M3's last box is CI green on the next push; then M5 — the UI shell, starting
+  with the `strings.xml` → `Localizable.xcstrings` converter.
 
 ## Milestones and tasks
 
@@ -254,7 +256,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       each message placed by the date it quotes (day-first or the bank's year-first stamp,
       Arabic digits too), else at the date asked a minute apart in pasted order — PasteTests,
       2026-12-09, 506 tests total. The paste screen is M6
-- [ ] Exporter CSV/TXT (iMazing, `imessage-exporter`)
+- [x] Exporter CSV/TXT (iMazing, `imessage-exporter`) — `Intake/Exporters.swift`,
+      ExportersTests — 2026-12-09, 512 tests total. TXT follows imessage-exporter's own
+      templates (read from its source). iMazing's CSV columns are **not documented
+      anywhere reachable**: the CSV reader finds columns by header name and takes the date
+      format that reads every row. Owner, once there is an iPhone: export one bank chat
+      from iMazing (Windows) and check it reads — never commit the file
 - [ ] `sms.db` import with `attributedBody` decoder (may slip past 1.0)
 
 ### M5 — UI shell
