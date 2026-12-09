@@ -1,18 +1,197 @@
-# Riyal-iOS
+# Riyal-iOS — start here
 
-Swift port of the Android app Riyal (`../Riyal`). Plan: `docs/ios-port-plan.md`.
+Riyal for iPhone: a Swift port of the Android app **Riyal** (`../Riyal`, GitHub
+`Alyaqdhans/Riyal`, Kotlin + Compose, v1.8.6). Riyal is an expense tracker for **Oman** that
+builds its records from bank SMS: no bank login, no typing, nothing uploaded. English and
+Arabic (RTL), light and dark.
+
+This repo: `github.com/Mohad009/Riyal-iOS` (private), branch `main`.
+
+| Read | For |
+| --- | --- |
+| this file | rules, environment, where the work stands, the task list |
+| [`docs/features.md`](docs/features.md) | what the app does, screen by screen, and how a message is read — the spec |
+| [`docs/ios-port-plan.md`](docs/ios-port-plan.md) | why it is built this way: message capture, toolchain, port traps, design mapping, risks |
+| `../Riyal/CLAUDE.md` | the Android code map and its rules; the source of truth for behaviour |
+
+## How iPhone gets the messages
+
+iOS gives apps no access to SMS. So:
+- **Live:** the user makes a Shortcuts automation (Message › *Message Contains* `OMR` ›
+  Run Immediately) that runs Riyal's **Save Bank Message** App Intent. The intent appends
+  the message to Riyal's own inbox, `Inbox.jsonl`, without opening the app.
+- **History:** imported once (Android Riyal backup, paste; `sms.db` later).
+- The user never describes message formats: the engine **learns** each bank's kinds of
+  message from balances and a few yes/no answers, exactly as on Android
+  (`docs/features.md` §1). The engine reads `Inbox.jsonl` where Android read the SMS inbox.
+
+## Owner and environment
+
+- The owner has **no Mac and no iPhone**: an **Ubuntu server** (where code is written and
+  the engine tested), a **Windows 10 PC** (Sideloadly), an **iPad 9th gen on iPadOS 26.5**
+  (the test device). Real SMS capture needs an iPhone (a friend's, or one bought later).
+- **Engine:** `cd RiyalEngine && swift test` (Swift 6.4.3 via swiftly; in a non-login shell
+  run `. ~/.local/share/swiftly/env.sh` first). Count the tests in the output
+  (`Test run with N tests … passed`); don't trust the exit code alone.
+- **App:** never built locally. GitHub Actions (`.github/workflows/ios.yml`): engine tests
+  on Linux on every push; the app on `macos-26` (Xcode 26.6, XcodeGen from `project.yml`)
+  **only on manual "Run workflow" or a `v*` tag** — private repo, macOS minutes are scarce
+  (~200/month). Output: unsigned `Riyal.ipa` artifact.
+- **Install:** owner downloads the artifact on Windows → Sideloadly (free Apple ID, 7-day
+  signature) → iPad. Developer Mode is on. Give the owner click-by-click steps with where
+  each button is, and what to do if it isn't there.
+- Bundle id `com.mohad009.riyal`, iOS 17+, universal (iPhone + iPad).
 
 ## Ground rules
-- **No real messages anywhere in the repo.** Fixtures are made up in the same shape. Never
-  commit `sms.db`, backups, exports or inbox files.
-- **No Mac, no local Xcode.** The owner works on an Ubuntu server, Windows and an iPad.
-  - Engine: `cd RiyalEngine && swift test` (Swift via swiftly; run
-    `. ~/.local/share/swiftly/env.sh` in a fresh non-login shell). Count the tests in the
-    output ("Test run with N tests"), don't trust the exit code alone.
-  - App: built only by GitHub Actions (`.github/workflows/ios.yml`, macOS runner, XcodeGen).
-    The `.xcodeproj` is generated from `project.yml`; never commit it.
-- **Private repo:** macOS CI minutes are scarce. The app job runs only on manual dispatch or
-  `v*` tags; keep it that way.
-- `RiyalEngine` stays pure Swift (no UIKit/SwiftUI/AppIntents), one Swift file per Kotlin
-  file with the same name, tests translated in the same step.
-- Port traps (UTF-16 indexing, ICU regex classes, hashing): see plan §4.
+
+Carried over from the Android repo's owner rules, translated to iOS:
+
+- **No real data anywhere** — commits, code, tests, docs, changelogs. No message text,
+  names, amounts, balances, account digits, references or shop names from real messages.
+  Use made-up data in the same shape ("OMR 10.000", "a/c ####1234", "at Example Cafe").
+  Never commit `sms.db`, backups, exports, inbox files or screenshots of real data.
+- **Commits:** subject `area: a plain-English sentence`, body explains *why*. No
+  attribution trailers (no `Co-Authored-By`).
+- **Every string in English and Arabic** (`Localizable.xcstrings`), Arabic plurals in all
+  six forms. No hard-coded user-visible text.
+- **Money shows signs, not codes** (the Omani rial sign drawn from its path data).
+- **Native components only** (SwiftUI `List`, `TabView`, `.sheet`, `.swipeActions`,
+  `.searchable`, Swift Charts, SF Symbols). No hand-drawn widgets.
+- **No decorative motion**, with the Android owner's exceptions (`docs/features.md` §3).
+- **`RiyalEngine` stays pure Swift**: no UIKit, SwiftUI or AppIntents; must build and test on
+  Linux. One Swift file per Kotlin file, same name; its Kotlin tests translated in the same
+  step, with the same made-up messages.
+- **Keep Android's ids and formats:** `Txn.id` hash bytes, JSON keys and optional fields,
+  `SmsParser.VERSION`, `Skeleton.VERSION`, `SCHEMA_VERSION` — so an Android backup imports.
+- **Port traps** (plan §4): parse on UTF-16 offsets; Java regex `\d \w \s \b` are ASCII but
+  ICU's are Unicode — write explicit ASCII classes; `swift-crypto` for hashing.
+- Edit regex source with the Edit/Write tools, never inline `sed`/heredocs (backslashes).
+
+## How to work through the task list
+
+1. Read **Where we are**, then take the first unticked task in the current milestone
+   (unless the owner asks for something else).
+2. For engine tasks: open the Kotlin file and its tests in `../Riyal`, port both, run
+   `swift test`, and note the test count.
+3. A task is **done** when: the code is in, its tests pass (count noted), CI is green if it
+   was pushed, and anything the owner must check on the iPad is listed.
+4. Tick it: `- [x] … — 2026-12-09, 41 tests` (date, and test count or "on iPad ✓"). Update
+   **Where we are**. Commit the code and this file together.
+5. Push when the owner asks, or when an iPad build is needed. Trigger the macOS build only
+   when there is something new to install.
+6. If a task turns out wrong or too big, split or edit it here rather than working around
+   the list.
+
+## Where we are
+
+- **2026-12-09:** environment set up; spike 0 passed on the iPad (Save Bank Message runs
+  from Shortcuts without opening the app; sender and time arrive correctly).
+- **Next:** Milestone 2 — make the capture path solid (inbox logic into the engine,
+  duplicates, sender normalisation), then the engine port (Milestone 3).
+
+## Milestones and tasks
+
+### M0 — Spikes
+- [x] CI → unsigned `.ipa` → Sideloadly → iPad pipeline — 2026-12-09, on iPad ✓
+- [x] App Intent run by hand from Shortcuts with the app closed — 2026-12-09, on iPad ✓
+- [ ] **iPhone:** Message automation with *Message Contains* + *Run Immediately* fires for
+      a bank sender ID, including with the phone locked
+- [ ] **iPhone:** record what the Shortcut hands over for Sender (bank name? ID?) and
+      whether a date is available
+- [ ] `sms.db` `attributedBody` decoding (deferred, see M4)
+
+### M1 — Repo and pipeline
+- [x] Repo, `.gitignore`, plan — 2026-12-09
+- [x] `RiyalEngine` package with `RawSms` — 2026-12-09, 2 tests
+- [x] `project.yml` (XcodeGen), CI: Linux engine tests + manual macOS build — 2026-12-09
+- [x] Sideloaded hello-world / capture spike on the iPad — 2026-12-09, on iPad ✓
+- [x] CLAUDE.md, `docs/features.md` — 2026-12-09
+
+### M2 — Capture-only build (so real messages start collecting early)
+- [ ] Move inbox line encoding/decoding into the engine (`InboxLine`), tested on Linux
+- [ ] Duplicate rule: same normalised sender + whitespace-normalised body within ±10 min,
+      only across *different* routes; two identical messages via one route both kept (tests)
+- [ ] Sender normalisation (trim, case-fold, alias table) (tests)
+- [ ] `Inbox` file store in the app: append with file coordination; protection class
+      `completeUntilFirstUserAuthentication`; included in backup
+- [ ] Intent: record its route (`shortcut`) and keep its launch path light
+- [ ] Safety copy: read `riyal-inbox.txt` from a user-picked iCloud folder (security-scoped
+      bookmark), merge through the duplicate rule, empty it
+- [ ] Minimal "Live capture" guide screen with the automation steps
+- [ ] CI: simulator unit tests for the app target (inbox append, duplicates)
+- [ ] iPad check: build, install, run the action several times, reopen — all listed once
+
+### M3 — Engine port (bottom-up; each task = Kotlin file(s) + their tests)
+- [ ] Parity corpus: Kotlin JVM test in `../Riyal` writes made-up messages + engine output
+      to JSON; Swift test loads and compares (extend as each part lands)
+- [ ] `core/Money`, `Numerals`, `Dates`, `Language` — MoneyFormatTest, NumeralsTest
+- [ ] `core/Currencies` — CurrenciesTest
+- [ ] `core/Verbose` — VerboseBufferTest
+- [ ] `data/Model` (Codable, same keys, optional fields), `Categories`
+- [ ] `core/Prefs` → `Prefs` protocol + UserDefaults implementation (app side)
+- [ ] `data/Store` (actor, atomic writes, schema, `countedTxns`, carry-over of labels) —
+      ArchivedTest, UnfiledTest (check which tests belong)
+- [ ] `data/SmsParser` — SmsParserTest, SubRiyalAmountTest, ForeignPurchaseTest,
+      BankNizwaFormatTest, ThawaniPayFormatTest, MaskedNameTest, ShopTemplateTest
+- [ ] `data/Learning` (`Skeleton`, `BalanceChain`, `TemplateInference`, `Tutor`) —
+      LearningTest, SimilarMessageTest
+- [ ] `data/TemplateFields` — TemplateFieldsTest
+- [ ] `data/WordLearner` — WordLearnerTest
+- [ ] `data/MoneySenders` — MoneySendersTest
+- [ ] `data/SenderLists` — SenderListsTest
+- [ ] `data/AccountDiscovery` — AccountDiscoveryTest
+- [ ] `data/TransferMatcher` — TransferMatcherTest
+- [ ] `data/Reversals` — ReversalsTest
+- [ ] `data/Categorizer` — CategorizerBuiltinTest, CategorizerRuleTest, CategoryRankTest
+- [ ] `data/ScanMerge`, `ScanWindow`
+- [ ] `data/ScanEngine` (reads the inbox instead of `SmsReader`) — IncrementalScanTest
+- [ ] `data/Stats` — StatsRangeTest, RecordSearchTest, PlacesTest
+- [ ] `data/Goals` — GoalsTest; budgets — BudgetTest
+- [ ] `data/Bin`, `ReviewReason`
+- [ ] `data/Backup` (same JSON as Android) — BackupTest
+- [ ] Pure UI maths into the engine: `Contrast` (ContrastTest), wheel angles
+      (WheelAnglesTest), `TxnSort` (TxnSortTest), release-notes language split
+      (ReleaseNotesLanguageTest)
+- [ ] All translated tests pass on Linux and CI; parity corpus matches
+
+### M4 — Intake (history)
+- [ ] Import an Android Riyal backup (records, accounts, labels, rules, categories, budgets,
+      goals; messages into the inbox) — tested with a made-up backup
+- [ ] Paste messages (blank-line blocks; sender and date asked once)
+- [ ] Exporter CSV/TXT (iMazing, `imessage-exporter`)
+- [ ] `sms.db` import with `attributedBody` decoder (may slip past 1.0)
+
+### M5 — UI shell
+- [ ] `tools/`: `strings.xml` (+ `values-ar`) → `Localizable.xcstrings` converter
+      (placeholders `%1$s`→`%1$@`, six Arabic plural forms)
+- [ ] Theme: colours (light/dark) from `colors.xml`, contrast helper, Noto fonts bundled
+- [ ] Currency signs as SwiftUI `Shape`s; `MoneyText` with numeric roll rules
+- [ ] App model (`@Observable`, the `MainViewModel` equivalent): store load, scan on open,
+      filter, period
+- [ ] `TabView` with the five tabs + Add; themed toast; launch splash (traced rial sign)
+- [ ] Category icons: `ic_cat_*` → SVG assets or SF Symbols map
+- [ ] iPad check: English/Arabic, light/dark, RTL mirroring
+
+### M6 — Screens (in the order people meet them)
+- [ ] Onboarding (iOS version: privacy + how capture works)
+- [ ] Setup: Bring your history → Turn on live capture (with test message) → Reading →
+      Money senders → Accounts → Questions (tutor) → Done tick
+- [ ] Home: period, net/in/out, needs-your-attention (+ Shortcut health check), accounts,
+      top spending, recent
+- [ ] Transactions: records/archived, search, filter, sort, swipe actions + tip
+- [ ] Record sheet (edit, Read wrong?, remove) and manual add
+- [ ] Needs review (teach, read it differently, dismiss/mute, transfers to confirm)
+- [ ] Needs a category
+- [ ] Analysis overview (wheel, comparison, trends, cash flow) and category detail
+- [ ] Places (search, merge, place records)
+- [ ] Accounts (balances, add/edit/merge/archive)
+- [ ] Settings (scanning, live capture, import, money, data, about)
+- [ ] Lists (keywords / senders / ignored), Categories editor, Deleted (bin)
+- [ ] Budgets and Goals (cards + editors)
+- [ ] Backup / restore / CSV export; activity log; changelog; privacy page
+
+### M7 — Distribution
+- [ ] SideStore (on-device re-signing) instead of weekly Sideloadly
+- [ ] iPhone test: automation on a real phone with a bank SIM (friend or own)
+- [ ] Apple Developer Program → TestFlight from CI (App Store Connect API key)
+- [ ] App Store submission (review notes: no network collection; Shortcut is user-made)

@@ -283,7 +283,10 @@ Different on iPhone:
 
 ## 6. Milestones
 
-0. **Spikes.**
+The task-by-task list, with what is done, lives in [`CLAUDE.md`](../CLAUDE.md). This
+section is the outline.
+
+0. **Spikes.** iPad part passed on 2026-12-09.
    - On the iPad (now):
      - A one-intent test app through the CI → Sideloadly pipeline.
      - The intent run by hand from Shortcuts, with the app closed and the iPad locked.
