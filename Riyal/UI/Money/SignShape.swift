@@ -75,7 +75,11 @@ enum SignArt {
         let key = "\(code)|\(height)|\(fontKey(font))|\(scale)" as NSString
         if let image = images.object(forKey: key) { return image }
 
-        let size = CGSize(width: height * CGFloat(info.symbolAspect), height: height)
+        // Whole pixels: the renderer rounds a size up, which would leave a sliver of blank
+        // after the sign.
+        let k = max(scale, 1)
+        let px = { (v: CGFloat) in max(1, (v * k).rounded()) / k }
+        let size = CGSize(width: px(height * CGFloat(info.symbolAspect)), height: px(height))
         let s = SignShape.scale(vector, in: size)
         let signStroke = signStem(name, vector) * vector.viewportHeight * s
         let fontStroke = fontStem(font) * font.pointSize

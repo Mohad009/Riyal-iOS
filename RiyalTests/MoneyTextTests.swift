@@ -27,8 +27,10 @@ import UIKit
     @Test func theRialSignFillsItsBoxAtItsAspect() throws {
         let font = RiyalFont.uiFont(size: 17, weight: 400)
         let image = try #require(SignArt.image(code: "OMR", height: 14, font: font, scale: 2))
-        #expect(abs(image.size.width - 14 * 1.7862) < 0.01)
+        // Its aspect, to the nearest whole pixel at 2x.
+        #expect(image.size.width == (14 * 1.7862 * 2).rounded() / 2)
         #expect(image.size.height == 14)
+        #expect(image.size.width * 2 == (image.size.width * 2).rounded())
         #expect(image.renderingMode == .alwaysTemplate, "so it takes the text's colour")
         #expect(ink(image) > 0.1)
     }

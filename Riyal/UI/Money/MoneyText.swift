@@ -141,7 +141,7 @@ enum MoneyLine {
             case .sign(let code):
                 if let image = SignArt.image(code: code, height: height, font: font, scale: scale) {
                     out = out + Text(Image(uiImage: image).renderingMode(.template))
-                        .baselineOffset(SignArt.baselineOffset(height: height, font: font))
+                        .baselineOffset(SignArt.baselineOffset(height: image.size.height, font: font))
                 } else {
                     out = out + Text(verbatim: Currencies.of(code)?.glyph ?? code)
                 }
