@@ -205,8 +205,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   engine tests, 32 app tests on the simulator, `.ipa` built. About 100 Actions minutes
   for the four runs.
 - **2026-12-09:** M6: Onboarding; Setup's questions (engine) and its Reading, Accounts,
-  Questions and Done steps.
-- **Next:** M6's Setup: Bring your history, then Turn on live capture. Owner: iPad check of the M5 build
+  Questions and Done steps; then Bring your history (backup, export file, paste).
+- **Next:** M6's Setup: Turn on live capture. Owner: iPad check of the M5 build
   (tabs, splash, English/Arabic, light/dark).
 
 ## Milestones and tasks
@@ -375,8 +375,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         the window shows it after onboarding until Done has been seen — 2026-12-09,
         AppModelTests for the M6 build. Tapping an account to edit it comes with the
         Accounts screen's editor
-  - [ ] Bring your history step (backup, export file, paste; `ScanWindow.noteAdded`,
-        `Paste.fresh` with the skipped count)
+  - [x] Bring your history step (backup, export file, paste; `ScanWindow.noteAdded`,
+        `Paste.fresh` with the skipped count) — `App/AppModel+Intake.swift` (off the main
+        thread; one coordinated write per import), `Screens/Setup/HistoryStep.swift`
+        (backup parts sheet with the no-text warning, sender sheet, paste sheet with a live
+        count), Setup is now 4 steps — 2026-12-09, 563 engine tests; AppModelTests for the
+        M6 build
   - [ ] Turn on live capture step (the guide, and a test message seen arriving)
 - [ ] Live-capture guide with a short video the owner records (Shortcuts › Automation ›
       New › Message › *Message Contains* `OMR` (and `ر.ع` if needed) › Run Immediately ›

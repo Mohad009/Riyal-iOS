@@ -274,6 +274,346 @@
         }
       }
     },
+    "history_add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة"
+          }
+        }
+      }
+    },
+    "history_added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ added to Riyal's inbox"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُضيف إلى صندوق رسائل ريال: %@"
+          }
+        }
+      }
+    },
+    "history_backup_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A backup from Riyal on your Android phone, saved with its messages"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخة احتياطية من ريال على هاتف أندرويد، محفوظة مع رسائلها"
+          }
+        }
+      }
+    },
+    "history_backup_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android Riyal backup"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخة احتياطية من ريال على أندرويد"
+          }
+        }
+      }
+    },
+    "history_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal reads only the messages it is given. Bring in the bank messages you already have, or carry on and start from what arrives next."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يقرأ ريال إلا الرسائل التي تُعطى له. أحضِر رسائل البنك التي لديك، أو تابع وابدأ مما يصل لاحقاً."
+          }
+        }
+      }
+    },
+    "history_csv_columns": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That file has no column with the message text and its date."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحوي هذا الملف عموداً لنص الرسالة وتاريخها."
+          }
+        }
+      }
+    },
+    "history_csv_dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The dates in that file are in a format Riyal doesn't know yet (“%@”)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التواريخ في هذا الملف بصيغة لا يعرفها ريال بعد (“%@”)."
+          }
+        }
+      }
+    },
+    "history_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date for messages that quote none"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاريخ للرسائل التي لا تذكر تاريخاً"
+          }
+        }
+      }
+    },
+    "history_export_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CSV or TXT file of one bank's chat, from iMazing or imessage-exporter"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف CSV أو TXT لمحادثة بنك واحد، من iMazing أو imessage-exporter"
+          }
+        }
+      }
+    },
+    "history_export_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages export"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف تصدير الرسائل"
+          }
+        }
+      }
+    },
+    "history_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That file couldn't be read."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة هذا الملف."
+          }
+        }
+      }
+    },
+    "history_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ found"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عُثر على %@"
+          }
+        }
+      }
+    },
+    "history_paste_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy bank messages from Messages and paste them here"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسخ رسائل البنك من تطبيق الرسائل والصقها هنا"
+          }
+        }
+      }
+    },
+    "history_paste_here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the messages here, a blank line between each"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق الرسائل هنا، مع سطر فارغ بين كل رسالة وأخرى"
+          }
+        }
+      }
+    },
+    "history_paste_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste messages"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لصق الرسائل"
+          }
+        }
+      }
+    },
+    "history_sender": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sender"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المرسل"
+          }
+        }
+      }
+    },
+    "history_sender_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank's name as Messages shows it"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم البنك كما يظهر في الرسائل"
+          }
+        }
+      }
+    },
+    "history_skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ were already in"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ موجودة من قبل"
+          }
+        }
+      }
+    },
+    "history_text_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup was saved without message text. Its records come in, but a full rescan would drop them. On Android, turn on Settings › Backup › Include the message text, and save it again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُفظت هذه النسخة دون نص الرسائل. ستُضاف سجلاتها، لكن إعادة القراءة الكاملة ستحذفها. على أندرويد، فعّل الإعدادات › النسخ الاحتياطي › تضمين نص الرسائل، ثم احفظها من جديد."
+          }
+        }
+      }
+    },
+    "history_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring your history"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحضِر سجلّك السابق"
+          }
+        }
+      }
+    },
     "log_import_messages": {
       "extractionState": "manual",
       "comment": "Engine log line (BackupImport): %1$@ is a count of messages, e.g. \"12 messages\".",

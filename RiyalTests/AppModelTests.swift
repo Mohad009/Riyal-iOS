@@ -108,6 +108,8 @@ import Testing
         #expect(!m.setupDone)
         m.startSetup()
         let setup = try #require(m.setup)
+        #expect(setup.step == .history)
+        setup.continueFromHistory()
         #expect(setup.step == .reading)
         for _ in 0..<200 where setup.step == .reading {
             try? await Task.sleep(for: .milliseconds(25))
@@ -137,6 +139,32 @@ import Testing
             await settle(m)
             #expect(m.labels.count >= 1)
         }
+    }
+
+    @Test func aPasteAddsWhatIsNewAndTheNextScanReadsEverything() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        #expect(m.prefs.scanHighWaterMillis > 0)
+        #expect(m.prefs.scanHistoryAddedAt == 0)
+
+        // One message already in (the Shortcut caught it), one from last year.
+        let text = """
+            OMR 7.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 16:05:11. New Available Balance is OMR 580.000.
+
+            OMR 3.000 is debited from your a/c 0427XXXXXXXX1234 on 02/01/2025 10:00:00. New Available Balance is OMR 90.000.
+            """
+        let added = await m.paste(text, sender: "BankMuscat", date: Date())
+        #expect(added == AppModel.Added(added: 1, skipped: 1))
+        #expect(m.inbox.load().entries.count == 4)
+        // Behind the scan's mark, so the next scan reads from the start.
+        #expect(m.prefs.scanHistoryAddedAt > 0)
+
+        let again = await m.paste(text, sender: "BankMuscat", date: Date())
+        #expect(again == AppModel.Added(added: 0, skipped: 2))
+        #expect(m.inbox.load().entries.count == 4)
     }
 
     @Test func aSenderSetAsideTakesItsAccountsWithIt() async throws {

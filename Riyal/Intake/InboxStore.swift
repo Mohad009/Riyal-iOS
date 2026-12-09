@@ -19,7 +19,15 @@ struct InboxStore: Sendable {
     /// Adds one line. Never reads or rewrites the rest of the file, so it stays light
     /// enough for the intent's background launch.
     func append(_ entry: InboxEntry) throws {
-        let line = try Inbox.line(entry)
+        try append(contentsOf: [entry])
+    }
+
+    /// Adds `entries` in one write: an import of thousands is one coordinated append, not
+    /// thousands.
+    func append(contentsOf entries: [InboxEntry]) throws {
+        guard !entries.isEmpty else { return }
+        var line = Data()
+        for entry in entries { line.append(try Inbox.line(entry)) }
         try coordinated(writing: true) { url in
             let fm = FileManager.default
             if !fm.fileExists(atPath: url.path) {

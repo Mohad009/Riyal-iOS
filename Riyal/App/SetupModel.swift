@@ -11,24 +11,26 @@ import RiyalEngine
 final class SetupModel {
 
     enum Step: Int, CaseIterable {
-        case reading, accounts, questions, done
+        case history, reading, accounts, questions, done
 
-        /// "Step n of 3", as Android counts them: reading and accounts are one.
+        /// "Step n of 4": reading and accounts are one, as Android counts them; bringing in
+        /// history is iOS's own step before them.
         var number: Int {
             switch self {
-            case .reading, .accounts: 1
-            case .questions: 2
-            case .done: 3
+            case .history: 1
+            case .reading, .accounts: 2
+            case .questions: 3
+            case .done: 4
             }
         }
 
-        static let count = 3
+        static let count = 4
     }
 
     @ObservationIgnored private unowned let app: AppModel
     @ObservationIgnored private var job: Task<Void, Never>?
 
-    private(set) var step: Step = .reading
+    private(set) var step: Step = .history
     /// The questions, once the accounts are confirmed.
     private(set) var flow: SetupFlow?
     /// Bumped whenever `flow` changes, since the flow itself is not observed.
@@ -40,13 +42,17 @@ final class SetupModel {
         self.app = app
     }
 
-    /// From the top: a full read, so the accounts and the questions are about everything,
-    /// not only what arrived since the last scan.
+    /// From the top: the history is brought in first, since iPhone has no inbox to read.
     func start() {
+        job?.cancel()
         flow = nil
         taught = 0
-        read()
+        step = .history
     }
+
+    /// History is in (or there is none to bring): a full read, so the accounts and the
+    /// questions are about everything, not only what arrived since the last scan.
+    func continueFromHistory() { read() }
 
     /// The accounts step after a sender was added: read again, then back to the accounts.
     func reread() { read() }
