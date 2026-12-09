@@ -208,11 +208,12 @@ Not ported: `SmsReader`, `Updates`, `ApkInstaller`. The Android-only imports are
 - **Regex.** Use `NSRegularExpression` with the same patterns, since its ICU syntax is
   closest to Java's. Port the regexes with an editor or a script (CLAUDE.md's backslash
   warning).
-- **Regex character classes.** Java's `\d`, `\w`, `\s` and `\b` are ASCII-only by
-  default; ICU's are Unicode. Copied unchanged, `\d` starts matching Arabic-Indic digits
-  (٠١٢) and `\s` matches no-break spaces, which silently changes the parser. Replace
-  them with explicit ASCII classes (`[0-9]`, `[ \t\n\x0B\f\r]`, …) wherever the Kotlin
-  code relies on the ASCII meaning.
+- **Regex character classes.** *(Corrected while porting.)* Android runs
+  `java.util.regex` on ICU on the phone, which is the engine `NSRegularExpression` uses, so
+  `\d`, `\s`, `\w` behave the same on both phones and patterns are copied verbatim. Only
+  Android's JVM unit tests use Java's ASCII meanings; a translated test that fails for
+  that reason marks a difference between Android's tests and Android phones, and is
+  recorded in CLAUDE.md rather than "fixed" in the pattern.
 - **Hashing.** `swift-crypto` everywhere (`import Crypto`); on Apple platforms it hands
   off to CryptoKit, so there is one code path. Same bytes as `hashOf`, so ids match
   Android's.

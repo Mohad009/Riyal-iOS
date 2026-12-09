@@ -63,8 +63,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
   step, with the same made-up messages.
 - **Keep Android's ids and formats:** `Txn.id` hash bytes, JSON keys and optional fields,
   `SmsParser.VERSION`, `Skeleton.VERSION`, `SCHEMA_VERSION` — so an Android backup imports.
-- **Port traps** (plan §4): parse on UTF-16 offsets; Java regex `\d \w \s \b` are ASCII but
-  ICU's are Unicode — write explicit ASCII classes; `swift-crypto` for hashing.
+- **Port traps** (plan §4): positions are UTF-16 offsets (`JRegex`, `String.k(_:_:)`,
+  `kIndexOf`…); regex patterns are copied **verbatim** into `JRegex` (Android phones run
+  ICU regex, as iOS does); text rules via `KotlinText`/`kTrim`/`kIsBlank`; money maths
+  via `JavaDecimal`; `swift-crypto` for hashing.
 - Edit regex source with the Edit/Write tools, never inline `sed`/heredocs (backslashes).
 
 ## How to work through the task list
@@ -93,6 +95,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **Shared state:** `Verbose.shared` and `Currencies` overrides are process-wide, as on
   Android. Tests that change them are `.serialized` and reset them; prefer passing a
   `VerboseLog` in where a test needs to read the log.
+- **Regex engine:** Android's `java.util.regex` runs on ICU on the phone, the same engine as
+  `NSRegularExpression`, so patterns are copied unchanged. Android's unit tests run on the
+  JVM's own engine (ASCII `\d \s \w`); a ported test that fails only because of that is
+  listed under Android quirks, with what the phone actually does.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -160,7 +166,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       UI plumbing; its iOS equivalent (in-app language, Latin digits) is in M5.
 - [x] `core/Currencies` — CurrenciesTest — 2026-12-09, 49 tests total
 - [x] `core/Verbose` — VerboseBufferTest — 2026-12-09, 56 tests total
-- [ ] `data/Model` (Codable, same keys, optional fields), `Categories`
+- [x] `JRegex` (Kotlin `Regex` on `NSRegularExpression`, UTF-16 offsets) and Kotlin string
+      helpers — 2026-12-09, 9 tests
+- [x] `data/Model`, `Categories` (plain structs; JSON stays in Store as on Android) —
+      2026-12-09, 72 tests total
 - [ ] `core/Prefs` → `Prefs` protocol + UserDefaults implementation (app side)
 - [ ] `data/Store` (actor, atomic writes, schema, `countedTxns`, carry-over of labels) —
       ArchivedTest, UnfiledTest (check which tests belong)
