@@ -168,6 +168,13 @@ extension String {
 }
 
 extension Sequence {
+    /// Kotlin `sortedWith`: stable, so equal elements keep their order.
+    func kSortedWith(_ less: (Element, Element) -> Bool) -> [Element] {
+        enumerated()
+            .sorted { a, b in less(a.element, b.element) || (!less(b.element, a.element) && a.offset < b.offset) }
+            .map(\.element)
+    }
+
     /// Kotlin `sortedBy { }`: stable.
     func kSortedBy<K: Comparable>(_ key: (Element) -> K) -> [Element] {
         enumerated()

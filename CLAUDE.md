@@ -104,6 +104,9 @@ Carried over from the Android repo's owner rules, translated to iOS:
   is kept explicitly (`groupBy` helper, ordered lists); where Kotlin used hash order (e.g.
   `WordLearner`'s words) Swift uses a fixed order, which can only change which of two
   equal words is named, never a decision.
+- **Stable sorts:** Kotlin's sorts are stable and Swift's `sorted` is not; ports use
+  `kSortedBy`/`kSortedWith`. Where Kotlin sorted a map's entries in saved order (budget
+  lines), equal keys go by id.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -121,9 +124,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-09:** environment set up; spike 0 passed on the iPad (Save Bank Message runs
   from Shortcuts without opening the app; sender and time arrive correctly).
 - **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
-  SmsParser, TemplateFields, Categorizer, Learning and WordLearner ported, 210 engine tests, all Android cases passing
+  SmsParser, TemplateFields, Categorizer, Learning, WordLearner, Stats, Goals and the small data files ported, 295
+  engine tests, all Android cases passing
   unchanged on ICU.
-- **Next:** M3 — `Store`, then the smaller data files, `AccountDiscovery`, `ScanEngine`.
+- **Next:** M3 — `MoneySenders`, `TransferMatcher`, `SenderLists`, `AccountDiscovery`, then
+  `Store` and `ScanEngine`.
 
 ## Milestones and tasks
 
@@ -192,14 +197,16 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [ ] `data/SenderLists` — SenderListsTest
 - [ ] `data/AccountDiscovery` — AccountDiscoveryTest
 - [ ] `data/TransferMatcher` — TransferMatcherTest
-- [ ] `data/Reversals` — ReversalsTest
+- [x] `data/Reversals` — ReversalsTest — 2026-12-09
 - [x] `data/Categorizer` — CategorizerBuiltinTest, CategorizerRuleTest, SmsParserTest's
       categorizer cases — 2026-12-09, 164 tests total (CategoryRankTest is `Stats`)
-- [ ] `data/ScanMerge`, `ScanWindow`
+- [x] `data/ScanMerge`, `ScanWindow` — 2026-12-09, rule tests of our own
 - [ ] `data/ScanEngine` (reads the inbox instead of `SmsReader`) — IncrementalScanTest
-- [ ] `data/Stats` — StatsRangeTest, RecordSearchTest, PlacesTest
-- [ ] `data/Goals` — GoalsTest; budgets — BudgetTest
-- [ ] `data/Bin` (`ReviewReason` ported with the parser)
+- [x] `data/Stats` (+ `LocalDate`/`YearMonth` for `java.time`) — StatsRangeTest,
+      RecordSearchTest, PlacesTest, BudgetTest, UnfiledTest, CategoryRankTest, ArchivedTest
+      (Stats half) — 2026-12-09, 295 tests total
+- [x] `data/Goals` — GoalsTest; budgets — BudgetTest — 2026-12-09
+- [x] `data/Bin` (`ReviewReason` ported with the parser) — 2026-12-09
 - [ ] `data/Backup` (same JSON as Android) — BackupTest
 - [ ] Pure UI maths into the engine: `Contrast` (ContrastTest), wheel angles
       (WheelAnglesTest), `TxnSort` (TxnSortTest), release-notes language split

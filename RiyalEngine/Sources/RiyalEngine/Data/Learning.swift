@@ -216,7 +216,7 @@ public enum BalanceChain {
 
         struct Group: Hashable { let sender: String; let currency: String }
         for (_, list) in groupBy(points, { Group(sender: $0.sender.kTrim.lowercased(), currency: $0.balanceCurrency) }) {
-            let ordered = list.sorted { a, b in
+            let ordered = list.kSortedWith { a, b in
                 a.atMillis != b.atMillis ? a.atMillis < b.atMillis : a.id.kCompare(b.id) < 0
             }
             // A balance is continued once: two messages cannot both be the next one.

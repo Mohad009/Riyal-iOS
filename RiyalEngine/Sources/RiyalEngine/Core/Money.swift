@@ -31,6 +31,18 @@ public enum Money {
         )
     }
 
+    /// `toMajor(...).toPlainString()` as Java writes it, scale kept: "12.500", "0.005".
+    /// Swift's `Decimal` forgets trailing zeros, so the text is built from the digits.
+    public static func toMajorPlain(_ minor: Int64, _ currency: String) -> String {
+        let decimals = decimalsFor(currency)
+        var digits = String(minor.magnitude)
+        if decimals > 0 {
+            if digits.count <= decimals { digits = String(repeating: "0", count: decimals - digits.count + 1) + digits }
+            digits.insert(".", at: digits.index(digits.endIndex, offsetBy: -decimals))
+        }
+        return (minor < 0 ? "-" : "") + digits
+    }
+
     /// "OMR 12.500".
     public static func format(_ minor: Int64, _ currency: String) -> String {
         "\(currency) \(formatAmount(minor, currency))"
