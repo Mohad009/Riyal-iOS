@@ -152,6 +152,8 @@ Carried over from the Android repo's owner rules, translated to iOS:
   means after leaving it with Back. iOS has no such leaving, and the Shortcut adds
   messages while Riyal is away, so coming back from the background counts as a launch
   (`MainTabs`: `autoScanOnLaunch(fresh: true)`), quiet and incremental as on Android.
+- **Name clashes in app code:** the Objective-C runtime declares `Category`; app code
+  writes `RiyalEngine.Category`. The engine (pure Swift) can keep the bare name.
 - **iOS-only engine log keys** live in `IOS.xcstrings` with the rest of the iOS strings
   (`log_import_messages`); the app's `VerboseStrings` looks a key up in `Localizable`, then
   `IOS`. Regenerate `Localizable.xcstrings` with `python3 tools/strings/convert.py` whenever
@@ -192,7 +194,15 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   backup record's edits may not attach (rare: only around the switch of phones).
 - **2026-12-09:** M5: theme in the app (green on CI), money text written (538 engine tests;
   app part waits for the M5 build). Builds are now only at a milestone's end (rule 6).
-- **Next:** M5's app model, tabs, category icons; then the M5 build and review (rule 6).
+- **2026-12-09:** M5: app model, tabs + notices + splash, category icons (554 engine tests).
+  M5 build and review: read over first (a sign-weight bitmap CoreGraphics may refuse, a
+  double load), then the build found a bare `Category` clashing with the Objective-C
+  runtime's, XcodeGen asking the new asset catalog for an `AppIcon`, and signs rounded up
+  to whole pixels (a blank sliver after them); all fixed. Green on run 48427822064: 554
+  engine tests, 32 app tests on the simulator, `.ipa` built. About 100 Actions minutes
+  for the four runs.
+- **Next:** owner's iPad check of the M5 build (tabs, splash, English/Arabic, light/dark),
+  then M6 from Onboarding.
 
 ## Milestones and tasks
 
@@ -339,7 +349,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       (keys, aliases, custom icons; CategoryIconsTests); app `UI/Category/CategoryVisuals.swift`
       (`CategoryGlyph`, `CategoryBadge`, `CategoryIcon`, mirrored in Arabic where Android
       mirrors), CategoryVisualsTests — 2026-12-09, 554 engine tests
-- [ ] iPad check: English/Arabic, light/dark, RTL mirroring
+- [ ] iPad check (owner): English/Arabic, light/dark, RTL mirroring; the splash on opening,
+      the five tabs, Add opening its (empty) sheet, captured messages still listed on Home
 
 ### M6 — Screens (in the order people meet them)
 - [ ] Onboarding (iOS version: privacy + how capture works)
