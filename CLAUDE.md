@@ -334,7 +334,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       `UI/Shell/` (`MainTabs`: Add in each tab's toolbar, its form is M6; `Toast`/`Notices`;
       `LaunchSplash` + `RialSign` on the launch screen's `SplashBackground` colour, Reduce
       Motion only fades), ShellTests — 2026-12-09. Home shows the captured list until M6
-- [ ] Category icons: `ic_cat_*` → SVG assets or SF Symbols map
+- [x] Category icons: `ic_cat_*` → Android's own art through `VectorPath` (all are
+      M/L/Q/Z) — `tools/icons/extract.py` → `UI/CategoryPaths.swift`, `UI/CategoryIcons.swift`
+      (keys, aliases, custom icons; CategoryIconsTests); app `UI/Category/CategoryVisuals.swift`
+      (`CategoryGlyph`, `CategoryBadge`, `CategoryIcon`, mirrored in Arabic where Android
+      mirrors), CategoryVisualsTests — 2026-12-09, 554 engine tests
 - [ ] iPad check: English/Arabic, light/dark, RTL mirroring
 
 ### M6 — Screens (in the order people meet them)
