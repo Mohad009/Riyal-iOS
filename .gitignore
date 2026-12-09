@@ -10,7 +10,6 @@ build/
 # Swift Package Manager
 .build/
 .swiftpm/
-Package.resolved
 
 # OS / editors
 .DS_Store
