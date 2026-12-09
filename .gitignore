@@ -1,0 +1,25 @@
+# Xcode / XcodeGen output
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Never commit real messages or backups (fixtures must be made up)
+sms.db
+*.sqlite
+riyal-backup*.json
+riyal-inbox.txt
