@@ -52,6 +52,11 @@ extension KotlinText {
         }
     }
 
+    /// Kotlin `Char.isUpperCase()`: Java's Lu or Other_Uppercase, the Unicode Uppercase property.
+    static func isUpperCase(_ unit: UInt16) -> Bool {
+        scalar(unit)?.properties.isUppercase ?? false
+    }
+
     /// Kotlin `Char.isLetterOrDigit()`.
     static func isLetterOrDigit(_ unit: UInt16) -> Bool { isLetter(unit) || isDigit(unit) }
 
@@ -137,6 +142,28 @@ extension String {
     /// Kotlin `replace(oldChar, newChar)` on one code unit each.
     func kReplace(_ old: UInt16, _ new: UInt16) -> String {
         String.ofUnits(units.map { $0 == old ? new : $0 })
+    }
+}
+
+extension String {
+    /// Kotlin `String.compareTo`: lexicographic by UTF-16 unit.
+    func kCompare(_ other: String) -> Int {
+        var a = utf16.makeIterator(), b = other.utf16.makeIterator()
+        while true {
+            switch (a.next(), b.next()) {
+            case (nil, nil): return 0
+            case (nil, _): return -1
+            case (_, nil): return 1
+            case let (x?, y?): if x != y { return Int(x) - Int(y) }
+            }
+        }
+    }
+
+    /// Java `String.hashCode()`: s[0]*31^(n-1) + … + s[n-1], wrapping in 32 bits.
+    var kHashCode: Int32 {
+        var h: Int32 = 0
+        for u in utf16 { h = h &* 31 &+ Int32(u) }
+        return h
     }
 }
 

@@ -99,6 +99,11 @@ Carried over from the Android repo's owner rules, translated to iOS:
   `NSRegularExpression`, so patterns are copied unchanged. Android's unit tests run on the
   JVM's own engine (ASCII `\d \s \w`); a ported test that fails only because of that is
   listed under Android quirks, with what the phone actually does.
+- **Map order:** Kotlin's `mapOf`/`groupBy` keep insertion order and `HashMap`/`HashSet`
+  iterate in hash order; Swift dictionaries do neither. Where order decides a result it
+  is kept explicitly (`groupBy` helper, ordered lists); where Kotlin used hash order (e.g.
+  `WordLearner`'s words) Swift uses a fixed order, which can only change which of two
+  equal words is named, never a decision.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -116,9 +121,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-09:** environment set up; spike 0 passed on the iPad (Save Bank Message runs
   from Shortcuts without opening the app; sender and time arrive correctly).
 - **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
-  SmsParser, TemplateFields and Categorizer ported, 164 engine tests, all Android cases passing
+  SmsParser, TemplateFields, Categorizer, Learning and WordLearner ported, 210 engine tests, all Android cases passing
   unchanged on ICU.
-- **Next:** M3 — `Learning`, then `Store`.
+- **Next:** M3 — `Store`, then the smaller data files, `AccountDiscovery`, `ScanEngine`.
 
 ## Milestones and tasks
 
@@ -178,12 +183,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] `data/SmsParser` — SmsParserTest, SubRiyalAmountTest, ForeignPurchaseTest (parser
       half), ThawaniPayFormatTest (parser half) — 2026-12-09, 145 tests total. Still to
       come with their parts: the Categorizer cases of SmsParserTest, `Banks` in
-      ThawaniPayFormatTest, BankNizwaFormatTest (AccountDiscovery + Skeleton),
-      ShopTemplateTest (Skeleton); MaskedNameTest and `withCurrencySigns` are UI (M5)
-- [ ] `data/Learning` (`Skeleton`, `BalanceChain`, `TemplateInference`, `Tutor`) —
-      LearningTest, SimilarMessageTest
+      ThawaniPayFormatTest, BankNizwaFormatTest (AccountDiscovery); MaskedNameTest and `withCurrencySigns` are UI (M5)
+- [x] `data/Learning` (`Skeleton`, `BalanceChain`, `TemplateInference`, `Tutor`) —
+      LearningTest, SimilarMessageTest, ShopTemplateTest — 2026-12-09, 210 tests total
 - [x] `data/TemplateFields` — TemplateFieldsTest — 2026-12-09
-- [ ] `data/WordLearner` — WordLearnerTest
+- [x] `data/WordLearner` — WordLearnerTest — 2026-12-09
 - [ ] `data/MoneySenders` — MoneySendersTest
 - [ ] `data/SenderLists` — SenderListsTest
 - [ ] `data/AccountDiscovery` — AccountDiscoveryTest
