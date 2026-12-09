@@ -1,0 +1,35 @@
+# XcodeGen spec. CI runs `xcodegen generate` to make Riyal.xcodeproj; never hand-edit
+# (or commit) the .xcodeproj.
+name: Riyal
+options:
+  bundleIdPrefix: com.mohad009
+  deploymentTarget:
+    iOS: "17.0"
+
+packages:
+  RiyalEngine:
+    path: RiyalEngine
+
+targets:
+  Riyal:
+    type: application
+    platform: iOS
+    sources:
+      - Riyal
+    dependencies:
+      - package: RiyalEngine
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mohad009.riyal
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Riyal
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: >-
+          UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown
+          UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight

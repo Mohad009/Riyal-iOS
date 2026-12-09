@@ -1,0 +1,61 @@
+name: iOS
+
+# Private repo: macOS minutes count 10x. Engine tests (Linux, cheap) run on every push;
+# the iPad build (macOS) runs only when started by hand or on a v* tag.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Engine tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.4.3-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift test
+        working-directory: RiyalEngine
+        shell: bash # -eo pipefail, so a failing test isn't hidden by tee
+        run: swift test 2>&1 | tee test.log
+      - name: Count tests
+        working-directory: RiyalEngine
+        run: grep -E "Test run with [0-9]+ tests" test.log
+
+  app:
+    name: iPad/iPhone build (unsigned .ipa)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: engine
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Riyal.xcodeproj -scheme Riyal \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 200
+      - name: Package .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Riyal.app Payload/
+          zip -qry Riyal.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Riyal-ipa
+          path: Riyal.ipa
+          retention-days: 14
