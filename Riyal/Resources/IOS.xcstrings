@@ -1,0 +1,278 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "app_captured_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captured"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرسائل الملتقطة"
+          }
+        }
+      }
+    },
+    "capture_empty_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on live capture, and your bank messages appear here."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّل الالتقاط المباشر، وستظهر رسائل بنكك هنا."
+          }
+        }
+      }
+    },
+    "capture_empty_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No messages yet"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد رسائل بعد"
+          }
+        }
+      }
+    },
+    "capture_guide_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone doesn't let apps read your messages, so a Shortcuts automation hands each bank message to Riyal. You set it up once, and it runs by itself from then on."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يسمح iPhone للتطبيقات بقراءة رسائلك، لذلك تمرّر أتمتة في تطبيق الاختصارات كل رسالة بنكية إلى ريال. تُعدّها مرة واحدة، وتعمل بعدها من تلقاء نفسها."
+          }
+        }
+      }
+    },
+    "capture_guide_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages stay on this phone. Riyal only gets the messages that contain the word you chose."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى الرسائل على هذا الهاتف، ولا يصل إلى ريال إلا ما يحتوي على الكلمة التي اخترتها."
+          }
+        }
+      }
+    },
+    "capture_guide_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on live capture"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفعيل الالتقاط المباشر"
+          }
+        }
+      }
+    },
+    "capture_last_at": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last message arrived %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصلت آخر رسالة %@"
+          }
+        }
+      }
+    },
+    "capture_never": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No message has arrived yet"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تصل أي رسالة بعد"
+          }
+        }
+      }
+    },
+    "capture_open_shortcuts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Shortcuts"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح الاختصارات"
+          }
+        }
+      }
+    },
+    "capture_step_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the Shortcuts app and tap Automation at the bottom."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح تطبيق الاختصارات واضغط «التحكم التلقائي» في الأسفل."
+          }
+        }
+      }
+    },
+    "capture_step_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap + at the top, then choose Message."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط + في الأعلى، ثم اختر «رسالة»."
+          }
+        }
+      }
+    },
+    "capture_step_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Message Contains and type OMR. If your bank writes ر.ع instead, make a second automation for it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط «الرسالة تحتوي على» واكتب OMR. إذا كان بنكك يكتب ر.ع، فأنشئ أتمتة ثانية لها."
+          }
+        }
+      }
+    },
+    "capture_step_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Run Immediately, then tap Next."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر «التشغيل فورًا»، ثم اضغط «التالي»."
+          }
+        }
+      }
+    },
+    "capture_step_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for Riyal and tap Save Bank Message."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن «ريال» واضغط «Save Bank Message»."
+          }
+        }
+      }
+    },
+    "capture_step_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Text to the message's Content and Sender to its Sender, then tap Done."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اجعل «Text» محتوى الرسالة، و«Sender» مرسلها، ثم اضغط «تم»."
+          }
+        }
+      }
+    },
+    "capture_unknown_sender": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown sender"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرسل غير معروف"
+          }
+        }
+      }
+    }
+  }
+}

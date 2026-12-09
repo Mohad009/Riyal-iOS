@@ -1,0 +1,64 @@
+import AVKit
+import SwiftUI
+
+/// How to make the Shortcuts automation that hands bank messages to Riyal. An app cannot
+/// make the automation itself, so this guide is part of setup.
+///
+/// The owner's screen recording goes in `Riyal/Resources/Guide/LiveCaptureGuide.mp4`
+/// (and `LiveCaptureGuide-ar.mp4` for Arabic, if recorded). Until then, the written steps
+/// stand alone.
+struct LiveCaptureGuideView: View {
+    @Environment(\.openURL) private var openURL
+    @Environment(\.locale) private var locale
+
+    private static let steps = (1...6).map { "capture_step_\($0)" }
+
+    var body: some View {
+        List {
+            Section {
+                Text("capture_guide_intro", tableName: "IOS")
+            }
+            if let video = guideVideo {
+                Section {
+                    VideoPlayer(player: AVPlayer(url: video))
+                        .frame(height: 460)
+                        .listRowInsets(EdgeInsets())
+                }
+            }
+            Section {
+                ForEach(Array(Self.steps.enumerated()), id: \.offset) { i, key in
+                    Label {
+                        Text(LocalizedStringKey(key), tableName: "IOS")
+                    } icon: {
+                        Image(systemName: "\(i + 1).circle.fill")
+                            .foregroundStyle(.tint)
+                    }
+                }
+            }
+            Section {
+                Button {
+                    if let url = URL(string: "shortcuts://") { openURL(url) }
+                } label: {
+                    Label {
+                        Text("capture_open_shortcuts", tableName: "IOS")
+                    } icon: {
+                        Image(systemName: "square.on.square")
+                    }
+                }
+            } footer: {
+                Text("capture_guide_note", tableName: "IOS")
+            }
+        }
+        .navigationTitle(Text("capture_guide_title", tableName: "IOS"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The recording in the app's language, else the English one, else none.
+    private var guideVideo: URL? {
+        let arabic = locale.language.languageCode?.identifier == "ar"
+        if arabic, let url = Bundle.main.url(forResource: "LiveCaptureGuide-ar", withExtension: "mp4") {
+            return url
+        }
+        return Bundle.main.url(forResource: "LiveCaptureGuide", withExtension: "mp4")
+    }
+}

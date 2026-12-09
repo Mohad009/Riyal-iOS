@@ -22,3 +22,6 @@ sms.db
 *.sqlite
 riyal-backup*.json
 riyal-inbox.txt
+
+# XcodeGen writes this from project.yml
+Riyal/Info.plist

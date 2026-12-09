@@ -3,9 +3,10 @@ import Foundation
 import RiyalEngine
 
 /// The action the user's Shortcuts automation runs for each bank message. It only appends
-/// the message to the inbox; scanning happens when the app opens. Keep this path light:
+/// the message to the inbox; reading it happens when the app opens. Keep this path light:
 /// iOS may launch the app in the background, phone locked, just to run it.
 struct SaveBankMessageIntent: AppIntent {
+    // TODO(M5): localise the title, description, parameters and phrase (AppShortcuts.xcstrings).
     static let title: LocalizedStringResource = "Save Bank Message"
     static let description = IntentDescription(
         "Saves a bank message to Riyal. Riyal reads it the next time it opens."
@@ -22,9 +23,21 @@ struct SaveBankMessageIntent: AppIntent {
     var receivedAt: Date?
 
     func perform() async throws -> some IntentResult {
-        let millis = Int64(((receivedAt ?? Date()).timeIntervalSince1970 * 1000).rounded())
-        try Inbox.append(RawSms(id: millis, sender: sender ?? "", body: text, atMillis: millis))
+        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty else { return .result() }
+        let now = Date()
+        try InboxStore.shared.append(InboxEntry(
+            sender: sender ?? "",
+            body: text,
+            atMillis: Self.millis(receivedAt ?? now),
+            route: .shortcut,
+            capturedAtMillis: Self.millis(now)
+        ))
         return .result()
+    }
+
+    static func millis(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 }
 

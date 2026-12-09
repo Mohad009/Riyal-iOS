@@ -41,6 +41,23 @@ jobs:
         run: brew install xcodegen
       - name: Generate project
         run: xcodegen generate
+      - name: Test on the simulator
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if ".iOS-" in runtime:
+                  for d in devices[runtime]:
+                      if d["name"].startswith("iPhone"):
+                          print(d["udid"]); sys.exit()
+          ')
+          echo "Simulator: $UDID"
+          xcodebuild -project Riyal.xcodeproj -scheme Riyal \
+            -destination "id=$UDID" -derivedDataPath build-tests \
+            test 2>&1 | tee test.log | tail -n 120
+          grep -E "Test run with [0-9]+ tests" test.log
       - name: Build
         run: |
           set -o pipefail
