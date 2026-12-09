@@ -52,6 +52,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mohad009.riyal
         TARGETED_DEVICE_FAMILY: "1,2"
+        # No app icon yet (M7); XcodeGen otherwise asks the asset catalog for "AppIcon".
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
     scheme:
       testTargets:
         - RiyalTests
