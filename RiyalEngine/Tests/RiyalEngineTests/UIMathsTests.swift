@@ -162,3 +162,38 @@ private func hex(_ c: Int32) -> String { String(format: "%08X", UInt32(bitPatter
         #expect(ReleaseNotes.notesIn(three, "fr") == "Français")
     }
 }
+
+/// The colour schemes copied from Android's Theme.kt: what is drawn on a colour reads on it.
+@Suite struct PaletteTests {
+
+    func pairs(_ p: Palette) -> [(String, Int32, Int32)] {
+        [("primary", p.onPrimary, p.primary), ("primaryContainer", p.onPrimaryContainer, p.primaryContainer),
+         ("secondary", p.onSecondary, p.secondary), ("secondaryContainer", p.onSecondaryContainer, p.secondaryContainer),
+         ("tertiary", p.onTertiary, p.tertiary), ("tertiaryContainer", p.onTertiaryContainer, p.tertiaryContainer),
+         ("background", p.onBackground, p.background), ("surface", p.onSurface, p.surface),
+         ("surfaceVariant", p.onSurfaceVariant, p.surfaceVariant), ("card", p.onSurface, p.surfaceContainerHighest),
+         ("inverseSurface", p.inverseOnSurface, p.inverseSurface),
+         ("successContainer", p.onSuccessContainer, p.successContainer)]
+    }
+
+    @Test func everyOnColourIsTextLegibleOnItsColourInBothThemes() {
+        for (name, palette) in [("light", Palette.light), ("dark", Palette.dark)] {
+            for (role, ink, fill) in pairs(palette) {
+                let ratio = Contrast.contrast(ink, fill)
+                #expect(ratio >= Contrast.TEXT_CONTRAST, "\(name) \(role): \(ratio)")
+            }
+        }
+    }
+
+    @Test func theCardsAreTheOnesContrastWasTunedOn() {
+        #expect(Palette.light.surfaceContainerHighest == Int32(bitPattern: 0xFFE9_E1D4))
+        #expect(Palette.dark.surfaceContainerHighest == Int32(bitPattern: 0xFF38_342B))
+    }
+
+    @Test func moneyGreenIsMadeLegibleOnTheCardsOfItsOwnTheme() {
+        for p in [Palette.light, Palette.dark] {
+            let shown = Contrast.legibleOn(p.success, p.surfaceContainerHighest, Contrast.TEXT_CONTRAST)
+            #expect(Contrast.contrast(shown, p.surfaceContainerHighest) >= Contrast.TEXT_CONTRAST)
+        }
+    }
+}
