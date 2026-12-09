@@ -320,8 +320,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       `UI/Money/` (`SignShape`, `SignArt` weight-matched sign images, `MoneyText`,
       `MoneyAwareText`, `CurrencySign`, `Rolls`; iOS's numeric-text roll at Android's
       timing), MoneyTextTests — 2026-12-09. **Not compiled yet**: checked by the M5 build
-- [ ] App model (`@Observable`, the `MainViewModel` equivalent): store load, scan on open,
-      filter, period
+- [x] App model (`@Observable`, the `MainViewModel` equivalent): store load, scan on open,
+      filter, period — `App/AppModel.swift` (store off the main thread, re-read on
+      `onChange`; scans read `Inbox.jsonl`), `App/AppStrings.swift` (the engine's log in
+      the app's language); `TimeSlice` and `RecordFilter` in the engine (`UI/Periods.swift`,
+      PeriodsTests) — 2026-12-09, 549 engine tests; AppModelTests for the M5 build. The
+      screens' edits come with their screens (M6)
 - [ ] `TabView` with the five tabs + Add; themed toast; launch splash (traced rial sign)
 - [ ] Category icons: `ic_cat_*` → SVG assets or SF Symbols map
 - [ ] iPad check: English/Arabic, light/dark, RTL mirroring

@@ -1,0 +1,137 @@
+import Foundation
+import RiyalEngine
+import Testing
+@testable import Riyal
+
+// Made-up messages only.
+
+/// The app model over a made-up inbox and an empty store: it loads, scans what the
+/// Shortcut handed over, and the screens' figures follow the store.
+@MainActor
+@Suite(.serialized) final class AppModelTests {
+
+    let dir = FileManager.default.temporaryDirectory.appending(path: "riyal-model-\(UUID().uuidString)")
+    let suite = "riyal-model-\(UUID().uuidString)"
+    let hour: Int64 = 3_600_000
+
+    deinit {
+        try? FileManager.default.removeItem(at: dir)
+        UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
+        Categories.setCustom([])
+    }
+
+    func model(onboarded: Bool = true) -> AppModel {
+        let prefs = Prefs(UserDefaults(suiteName: suite)!)
+        prefs.onboardingDone = onboarded
+        return AppModel(prefs: prefs, inbox: InboxStore(url: dir.appending(path: "Inbox.jsonl")),
+                        storeFile: dir.appending(path: "riyal_store.json"))
+    }
+
+    func message(_ body: String, hoursAgo: Int64) throws {
+        let at = Prefs.nowMillis() - hoursAgo * hour
+        try InboxStore(url: dir.appending(path: "Inbox.jsonl")).append(
+            InboxEntry(sender: "BankMuscat", body: body, atMillis: at, route: .shortcut, capturedAtMillis: at))
+    }
+
+    func aMonth() throws {
+        try message("OMR 500.000 is credited to your a/c 0427XXXXXXXX1234 on 28/08/2026 14:05:11. New Available Balance is OMR 600.000.", hoursAgo: 4)
+        try message("OMR 12.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 15:05:11. New Available Balance is OMR 587.500.", hoursAgo: 3)
+        try message("OMR 7.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 16:05:11. New Available Balance is OMR 580.000.", hoursAgo: 2)
+    }
+
+    func settle(_ m: AppModel) async {
+        for _ in 0..<200 {
+            if case .done = m.scanState { break }
+            if case .failed = m.scanState { break }
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        // Let the store's change notice land too.
+        try? await Task.sleep(for: .milliseconds(50))
+    }
+
+    @Test func anEmptyStoreLoadsReady() async {
+        let m = model()
+        #expect(!m.storeReady)
+        await m.load()
+        #expect(m.storeReady)
+        #expect(m.txns.isEmpty)
+        #expect(m.pendingReviewCount == 0)
+        #expect(!m.accountsNeedConfirming)
+    }
+
+    @Test func openingScansWhatTheShortcutHandedOver() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.autoScanOnLaunch(fresh: true)
+        #expect(m.isScanning)
+        #expect(!m.scanSheetVisible)
+        await settle(m)
+        guard case .done(let summary) = m.scanState else {
+            Issue.record("the scan did not finish: \(m.scanState)")
+            return
+        }
+        #expect(summary.parsed == 3)
+        #expect(m.txns.count == 3)
+        #expect(m.countedTxns.count == 3)
+        #expect(m.accounts.count == 1)
+        #expect(m.accountsNeedConfirming)
+        #expect(m.prefs.lastScanAt == summary.at)
+    }
+
+    @Test func aRelaunchDoesNotScanTwiceUnlessItIsFresh() async throws {
+        let m = model()
+        await m.load()
+        m.autoScanOnLaunch(fresh: true)
+        await settle(m)
+        m.closeScanSheet()
+        m.autoScanOnLaunch(fresh: false)
+        #expect(!m.isScanning)
+        #expect(m.scanState == .idle)
+    }
+
+    @Test func noScanBeforeOnboarding() async {
+        let m = model(onboarded: false)
+        await m.load()
+        m.autoScanOnLaunch(fresh: true)
+        #expect(!m.isScanning)
+    }
+
+    @Test func aScanAskedForShowsItsSheet() async {
+        let m = model()
+        await m.load()
+        m.startScan()
+        #expect(m.scanSheetVisible)
+        await settle(m)
+        m.closeScanSheet()
+        #expect(!m.scanSheetVisible)
+        #expect(m.scanState == .idle)
+    }
+
+    @Test func theFilterAndPeriodsHoldAcrossScreens() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let account = try #require(m.accounts.first)
+        m.toggleFilterAccount(account.id)
+        m.toggleFilterAccount("acc_gone")
+        #expect(m.filter.count == 2)
+        // A change to the store drops accounts that are no more.
+        m.startScan(showSheet: false, full: true)
+        await settle(m)
+        #expect(m.filter.accounts == [account.id])
+        #expect(m.filter.oneAccount == account.id)
+        m.clearFilter()
+        #expect(m.filter.count == 0)
+
+        m.homeSlice = m.homeSlice.shifted(back: true)
+        #expect(m.analysisSlice == TimeSlice.thisMonth())
+        m.showHomeSpendingInAnalysis()
+        #expect(m.analysisSlice == m.homeSlice)
+        #expect(m.analysisFromHome)
+        m.analysisFromHomeShown()
+        #expect(!m.analysisFromHome)
+    }
+}
