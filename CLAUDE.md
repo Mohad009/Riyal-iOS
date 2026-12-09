@@ -188,8 +188,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   backup record's edits may not attach (rare: only around the switch of phones).
 - **2026-12-09:** M5: theme in the app (green on CI), money text written (538 engine tests;
   app part waits for the M5 build). Builds are now only at a milestone's end (rule 6).
-- **Next:** M5's app model and tabs, then the M5 build and review. Was: M5's app side (theme, `SignShape`,
-  `MoneyText`, app model, tabs), with a full build after each app task.
+- **Next:** M5's app model, tabs, category icons; then the M5 build and review (rule 6).
 
 ## Milestones and tasks
 
