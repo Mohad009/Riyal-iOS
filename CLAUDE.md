@@ -132,9 +132,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
   SmsParser, TemplateFields, Categorizer, Learning, WordLearner, Stats, Goals,
   MoneySenders, TransferMatcher, AccountDiscovery, SenderLists, Store, Backup, ScanEngine
-  and the small data files ported, 464 engine tests, all Android cases passing unchanged
-  on ICU.
-- **Next:** M3 — the UI maths, the parity corpus.
+  the UI maths and the small data files ported, 485 engine tests, all Android cases
+  passing unchanged on ICU.
+- **Next:** M3 — the parity corpus, then CI green.
 
 ## Milestones and tasks
 
@@ -218,9 +218,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] `data/Goals` — GoalsTest; budgets — BudgetTest — 2026-12-09
 - [x] `data/Bin` (`ReviewReason` ported with the parser) — 2026-12-09
 - [x] `data/Backup` (same JSON as Android) — BackupTest — 2026-12-09
-- [ ] Pure UI maths into the engine: `Contrast` (ContrastTest), wheel angles
-      (WheelAnglesTest), `TxnSort` (TxnSortTest), release-notes language split
-      (ReleaseNotesLanguageTest)
+- [x] Pure UI maths into the engine (`Sources/RiyalEngine/UI/`): `Contrast` (ContrastTest),
+      `wheelAngles` (WheelAnglesTest; from `Indicators.kt`), `TxnSort` (TxnSortTest; the
+      chip is the app's), `ReleaseNotes.notesIn` (ReleaseNotesLanguageTest; from
+      `Updates.kt`, whose network half iOS has no use for) — 2026-12-09, 485 tests total
 - [ ] All translated tests pass on Linux and CI; parity corpus matches
 
 ### M4 — Intake (history)
