@@ -176,6 +176,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - [ ] Onboarding (iOS version: privacy + how capture works)
 - [ ] Setup: Bring your history → Turn on live capture (with test message) → Reading →
       Money senders → Accounts → Questions (tutor) → Done tick
+- [ ] Live-capture guide with a short video the owner records (Shortcuts › Automation ›
+      New › Message › *Message Contains* `OMR` (and `ر.ع` if needed) › Run Immediately ›
+      Riyal's action with Shortcut Input's message text and sender). Surra (surrah.om)
+      does the same; its help page is the reference for the flow
 - [ ] Home: period, net/in/out, needs-your-attention (+ Shortcut health check), accounts,
       top spending, recent
 - [ ] Transactions: records/archived, search, filter, sort, swipe actions + tip
