@@ -120,6 +120,14 @@ Carried over from the Android repo's owner rules, translated to iOS:
   regenerate after `SmsParser.VERSION` or `Skeleton.VERSION` changes (a test says so). It
   runs on the JVM's regex engine, not the phone's ICU: keep its messages to plain spaces
   and digits, which both read alike.
+- **Backups bring their messages:** iPhone has no inbox to re-read, and a full rescan keeps
+  only records whose message is in Riyal's inbox. So importing records also adds each
+  record's message to `Inbox.jsonl` (route `androidBackup`), only where the text hashes to
+  the record's id. A backup saved without message text still imports, but its records
+  cannot be rebuilt and a full rescan drops them: the import screen must say so
+  (`Offer.textMissing`) and ask for a backup with text.
+- **iOS-only engine log keys** (need English and Arabic in `IOS.xcstrings`, M5):
+  `log_import_messages`.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -141,8 +149,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   MoneySenders, TransferMatcher, AccountDiscovery, SenderLists, Store, Backup, ScanEngine
   the UI maths and the small data files ported, 490 engine tests, all Android cases
   passing unchanged on ICU, and the parity corpus matching Android field for field.
-- **Next:** M3's last box is CI green on the next push; then M4 — the Android backup
-  importer (tested with a made-up backup), paste, exporter files.
+- **2026-12-09:** M4: Android backup import in the engine (497 tests).
+- **Next:** M3's last box is CI green on the next push; M4 — paste, exporter files.
 
 ## Milestones and tasks
 
@@ -235,8 +243,13 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [ ] All translated tests pass on Linux and CI; parity corpus matches
 
 ### M4 — Intake (history)
-- [ ] Import an Android Riyal backup (records, accounts, labels, rules, categories, budgets,
-      goals; messages into the inbox) — tested with a made-up backup
+- [x] Import an Android Riyal backup (records, accounts, labels, rules, categories, budgets,
+      goals; messages into the inbox) — `Intake/BackupImport.swift`, BackupImportTests with
+      a backup the engine makes from a made-up inbox — 2026-12-09, 497 tests total. The
+      Settings screen and file picker are M6
+- [ ] Owner: an Android backup **with message text** (Android Riyal › Settings › Backup,
+      "include messages" on) to try the importer on the iPad once the screen exists. Never
+      committed
 - [ ] Paste messages (blank-line blocks; sender and date asked once)
 - [ ] Exporter CSV/TXT (iMazing, `imessage-exporter`)
 - [ ] `sms.db` import with `attributedBody` decoder (may slip past 1.0)
