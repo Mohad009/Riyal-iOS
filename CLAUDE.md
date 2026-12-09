@@ -208,8 +208,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   Questions and Done steps; then Bring your history (backup, export file, paste) and
   Turn on live capture. Setup done. Home, with the period bar, filter and record row
   the other tabs share, and the Shortcut health check (572 engine tests).
-- **Next:** M6's Transactions (the live-capture video waits on the owner's recording). Owner: iPad check of the M5 build
-  (tabs, splash, English/Arabic, light/dark).
+- **Next:** M6's Transactions. The live-capture video waits until the owner says to start
+  it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
+  fold it into the M6 build's check.
 
 ## Milestones and tasks
 
