@@ -40,7 +40,11 @@ iOS gives apps no access to SMS. So:
 - **Install:** owner downloads the artifact on Windows → Sideloadly (free Apple ID, 7-day
   signature) → iPad. Developer Mode is on. Give the owner click-by-click steps with where
   each button is, and what to do if it isn't there.
-- Bundle id `com.mohad009.riyal`, iOS 17+, universal (iPhone + iPad).
+- Bundle id `com.mohad009.riyal`, iOS 17+, **iPhone only** (owner, 2026-12-10): the iPad runs
+  it in an iPhone-sized window, so tests there show the iPhone layout.
+- The owner's real Android backup (with message text) was checked here on 2026-12-10, counts
+  only, and never copied: every record has its text; it imports, and a full rescan keeps
+  every record, category and amount. Their real files stay outside the repo.
 
 ## Ground rules
 
@@ -308,9 +312,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       goals; messages into the inbox) — `Intake/BackupImport.swift`, BackupImportTests with
       a backup the engine makes from a made-up inbox — 2026-12-09, 497 tests total. The
       Settings screen and file picker are M6
-- [ ] Owner: an Android backup **with message text** (Android Riyal › Settings › Backup,
-      "include messages" on) to try the importer on the iPad once the screen exists. Never
-      committed
+- [x] Owner: an Android backup **with message text** — 2026-12-10: given; the engine imports
+      it and a full rescan keeps every record (checked on the server, counts only, never
+      committed). Owner tries the import screen on the iPad with the M6 build
 - [x] Paste messages (blank-line blocks; sender and date asked once) — `Intake/Paste.swift`:
       each message placed by the date it quotes (day-first or the bank's year-first stamp,
       Arabic digits too), else at the date asked a minute apart in pasted order — PasteTests,
