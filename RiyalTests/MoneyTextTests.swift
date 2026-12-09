@@ -13,11 +13,15 @@ import UIKit
     func ink(_ image: UIImage) -> Double {
         let cg = image.cgImage!
         let w = cg.width, h = cg.height
-        var bytes = [UInt8](repeating: 0, count: w * h)
-        let ctx = CGContext(data: &bytes, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
-                            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue)!
-        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
-        return Double(bytes.filter { $0 > 127 }.count) / Double(w * h)
+        // R, G, B, A bytes, a layout every CoreGraphics takes; ink is the alpha.
+        var bytes = [UInt8](repeating: 0, count: w * h * 4)
+        bytes.withUnsafeMutableBytes { buffer in
+            let ctx = CGContext(data: buffer.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        }
+        let inked = stride(from: 3, to: bytes.count, by: 4).count(where: { bytes[$0] > 127 })
+        return Double(inked) / Double(w * h)
     }
 
     @Test func theRialSignFillsItsBoxAtItsAspect() throws {

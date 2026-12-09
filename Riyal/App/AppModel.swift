@@ -63,7 +63,8 @@ final class AppModel {
     private(set) var transfers: [TransferProposal] = []
     private(set) var accounts: [Account] = []
     private(set) var balances: [String: Int64] = [:]
-    private(set) var categories: [Category] = []
+    // Qualified: the Objective-C runtime has a `Category` too.
+    private(set) var categories: [RiyalEngine.Category] = []
     private(set) var budgets: [BudgetPlan] = []
     private(set) var goals: [Goal] = []
     private(set) var archivedIds: Set<String> = []
