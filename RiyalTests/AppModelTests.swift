@@ -101,6 +101,60 @@ import Testing
         #expect(m.prefs.scanSinceMillis == 0)
     }
 
+    @Test func theSetupReadsChecksAsksAndOpensTheTabs() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        #expect(!m.setupDone)
+        m.startSetup()
+        let setup = try #require(m.setup)
+        #expect(setup.step == .reading)
+        for _ in 0..<200 where setup.step == .reading {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        #expect(setup.step == .accounts)
+        #expect(m.accounts.count == 1)
+
+        setup.confirmAccounts()
+        #expect(m.prefs.accountsConfirmed)
+        #expect(!m.accountsNeedConfirming)
+        #expect(setup.step == .questions || setup.step == .done)
+        var answered = 0
+        while setup.step == .questions, setup.flow?.question != nil, answered < 40 {
+            setup.answer(right: true)
+            answered += 1
+        }
+        if setup.step == .questions { setup.finish() }
+        #expect(setup.step == .done)
+        #expect(setup.taught == answered)
+        #expect(m.prefs.setupDone)
+        // The tabs open only once Done has been seen.
+        #expect(!m.setupDone)
+        m.closeSetup()
+        #expect(m.setupDone)
+        #expect(m.setup == nil)
+        if answered > 0 {
+            await settle(m)
+            #expect(m.labels.count >= 1)
+        }
+    }
+
+    @Test func aSenderSetAsideTakesItsAccountsWithIt() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        #expect(m.accounts.count == 1)
+        m.excludeSender("BankMuscat")
+        #expect(m.ignoredSenders.contains("BankMuscat"))
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.accounts.isEmpty)
+        m.includeSender("BankMuscat")
+        #expect(!m.ignoredSenders.contains("BankMuscat"))
+        #expect(m.addedSenders.contains("BankMuscat"))
+    }
+
     @Test func noScanBeforeOnboarding() async {
         let m = model(onboarded: false)
         await m.load()

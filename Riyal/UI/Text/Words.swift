@@ -1,0 +1,58 @@
+import Foundation
+import RiyalEngine
+
+/// Android's `stringResource(id, args…)` and `counted(plurals, n)`: a string from the app's
+/// tables (`Localizable`, then `IOS`), formatted with Latin digits. For text built from
+/// parts; a plain key is simply `Text("key")`.
+enum Words {
+    static func string(_ key: String, _ args: CVarArg...) -> String {
+        AppStrings().string(key, args)
+    }
+
+    /// A count of things in the plural form its number takes, the number in it.
+    static func counted(_ key: String, _ n: Int) -> String {
+        AppStrings().plural(key, n)
+    }
+}
+
+/// How each kind of message and account is named and drawn where the user is asked about
+/// one: Android's `KindVisuals.kt`, with SF Symbols for its Material ones.
+extension MessageKind {
+    var labelKey: String {
+        switch self {
+        case .OUT: "label_expense"
+        case .IN: "label_income"
+        case .TRANSFER: "setup_kind_transfer"
+        case .NONE: "setup_kind_none"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .OUT: "arrow.up"
+        case .IN: "arrow.down"
+        case .TRANSFER: "arrow.left.arrow.right"
+        case .NONE: "nosign"
+        }
+    }
+}
+
+extension AccountKind {
+    var labelKey: String {
+        switch self {
+        case .CURRENT: "acct_kind_current"
+        case .SAVINGS: "acct_kind_savings"
+        case .CARD: "acct_kind_card"
+        case .WALLET: "acct_kind_wallet"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .CURRENT: "building.columns"
+        case .SAVINGS: "banknote"
+        case .CARD: "creditcard"
+        case .WALLET: "wallet.pass"
+        }
+    }
+}

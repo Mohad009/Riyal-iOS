@@ -204,8 +204,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   to whole pixels (a blank sliver after them); all fixed. Green on run 48427822064: 554
   engine tests, 32 app tests on the simulator, `.ipa` built. About 100 Actions minutes
   for the four runs.
-- **2026-12-09:** M6: Onboarding.
-- **Next:** M6's Setup (Bring your history first). Owner: iPad check of the M5 build
+- **2026-12-09:** M6: Onboarding; Setup's questions (engine) and its Reading, Accounts,
+  Questions and Done steps.
+- **Next:** M6's Setup: Bring your history, then Turn on live capture. Owner: iPad check of the M5 build
   (tabs, splash, English/Arabic, light/dark).
 
 ## Milestones and tasks
@@ -367,9 +368,13 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   - [x] The questions' state in the engine: `UI/SetupFlow.swift` (Android's setup half of
         `MainViewModel`: candidates, step back and replay, what an answer files),
         SetupFlowTests — 2026-12-09, 563 engine tests
-  - [ ] App model's setup (start = full scan, steps, answers applied to the store, include
+  - [x] App model's setup (start = full scan, steps, answers applied to the store, include
         or exclude a sender, finish = full scan if anything was taught) and the Reading,
-        Accounts (with money senders), Questions and Done screens
+        Accounts (with money senders), Questions and Done screens — `App/SetupModel.swift`,
+        `Screens/Setup/SetupView.swift` (+ `Chip`, `CategoryChips`), `Text/Words.swift`;
+        the window shows it after onboarding until Done has been seen — 2026-12-09,
+        AppModelTests for the M6 build. Tapping an account to edit it comes with the
+        Accounts screen's editor
   - [ ] Bring your history step (backup, export file, paste; `ScanWindow.noteAdded`,
         `Paste.fresh` with the skipped count)
   - [ ] Turn on live capture step (the guide, and a test message seen arriving)

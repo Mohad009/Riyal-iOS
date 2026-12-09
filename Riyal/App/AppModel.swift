@@ -30,6 +30,7 @@ final class AppModel {
         self.storeFile = storeFile
         accountsConfirmed = prefs.accountsConfirmed
         onboardingDone = prefs.onboardingDone
+        setupDone = prefs.setupDone
         Verbose.shared.attach(AppStrings())
     }
 
@@ -72,6 +73,14 @@ final class AppModel {
     /// Records left under Other for now. They come back on the next scan.
     private(set) var deferredIds: Set<String> = []
     private(set) var lastSummary: ScanSummary?
+    /// Everyone who sent a message the scan saw, read or not.
+    private(set) var senders: Set<String> = []
+    private(set) var senderEvidence: [SenderEvidence] = []
+    private(set) var templates: [TemplateStat] = []
+    private(set) var labels: [String: TemplateLabel] = [:]
+    /// Senders the user ignored, and those they asked to be read (Settings › Lists).
+    private(set) var ignoredSenders: Set<String> = []
+    private(set) var addedSenders: Set<String> = []
 
     /// How often the user has filed into each category, for the pickers' order.
     private(set) var categoryUse: [String: Int] = [:]
@@ -106,6 +115,137 @@ final class AppModel {
 
     func balanceOf(_ account: Account) -> Int64 { AccountDiscovery.balanceOf(account, countedTxns) }
 
+    /// Senders the gate leaves out whose messages look like a bank's or a wallet's, the
+    /// strongest evidence first: Home, the setup and Lists ask about them. Gone once the
+    /// user has read, ignored or added the sender.
+    var moneySenders: [SenderEvidence] {
+        senderEvidence
+            .filter {
+                $0.looksLikeMoney
+                    && SenderLists.statusOf($0.sender, accounts, ignoredSenders, addedSenders) == .LEFT_OUT
+            }
+            .enumerated()
+            // Stable, as Kotlin's sort: equal evidence keeps the store's order.
+            .sorted { a, b in
+                (b.element.proofs, b.element.withBalance, a.offset) < (a.element.proofs, a.element.withBalance, b.offset)
+            }
+            .map(\.element)
+    }
+
+    private func refreshSenderLists() {
+        ignoredSenders = prefs.excludedSenders
+        addedSenders = prefs.senderAllowlist
+    }
+
+    /// Runs a change to the store off the main thread; `onChange` brings the result back.
+    private func write(_ body: @escaping @Sendable (Store) -> Void) {
+        guard let store else { return }
+        Task.detached(priority: .userInitiated) {
+            body(store)
+            Verbose.shared.flush()
+        }
+    }
+
+    // MARK: - Edits the setup makes
+
+    /// The user vouched for the accounts found: the "we never saw a balance for this one"
+    /// flag has served its purpose and comes off.
+    func confirmAccounts() {
+        prefs.accountsConfirmed = true
+        accountsConfirmed = true
+        let count = accounts.count
+        write { store in
+            for a in store.accounts where a.needsBalance {
+                var a = a
+                a.needsBalance = false
+                store.updateAccount(a)
+            }
+            Verbose.shared.ok(key: "log_accounts_confirmed", AppStrings().plural("count_accounts", count))
+        }
+    }
+
+    /// The user says a sender is not their bank: it is never read again, and the accounts
+    /// made from its messages go with it.
+    func excludeSender(_ sender: String) {
+        let key = sender.kTrim.lowercased()
+        prefs.excludedSenders = prefs.excludedSenders.union([sender.kTrim])
+        prefs.senderAllowlist = prefs.senderAllowlist.filter { $0.kTrim.lowercased() != key }
+        refreshSenderLists()
+        write { store in
+            for a in store.accounts where a.senderIds.contains(where: { $0.kTrim.lowercased() == key }) {
+                store.deleteAccount(a.id)
+            }
+            Verbose.shared.info(key: "log_sender_excluded", sender)
+        }
+    }
+
+    /// A bank the first read missed: its messages are read from now on.
+    func includeSender(_ sender: String) {
+        let key = sender.kTrim.lowercased()
+        prefs.excludedSenders = prefs.excludedSenders.filter { $0.kTrim.lowercased() != key }
+        prefs.senderAllowlist = prefs.senderAllowlist.union([sender.kTrim])
+        refreshSenderLists()
+        Verbose.shared.info(key: "log_sender_included", sender)
+        Verbose.shared.flush()
+    }
+
+    /// Every message of kind `key` is read as `kind` from now on, and, when the answer
+    /// settled a category, the record is filed and the shop remembered.
+    func apply(_ effect: SetupFlow.Effect) {
+        let rule = prefs.smartRules ? effect.merchant : nil
+        let word = AppStrings().string(Self.wordKey(effect.kind), [])
+        write { store in
+            store.setLabel(effect.key, effect.kind)
+            Verbose.shared.ok(key: "log_taught", effect.sender, word, effect.similar)
+            if let txn = effect.fileTxn, let category = effect.fileCategory {
+                AppModel.file(store, txn, category, rule: rule)
+            }
+        }
+    }
+
+    private static func wordKey(_ kind: MessageKind) -> String {
+        switch kind {
+        case .OUT: "log_word_out"
+        case .IN: "log_word_in"
+        case .TRANSFER: "label_transfer"
+        case .NONE: "kind_none"
+        }
+    }
+
+    /// Files `txn` under `categoryId`, and with `rule` remembers it for that shop: Android's
+    /// `setCategory`.
+    nonisolated static func file(_ store: Store, _ txn: Txn, _ categoryId: String, rule: String?) {
+        store.setCategory(txn.id, categoryId)
+        let name = Categories.byId(categoryId).name
+        Verbose.shared.ok(key: "log_category_set", txn.merchant ?? txn.sender, name)
+        if let rule, !rule.kIsBlank {
+            let pattern = rule.kTrim.lowercased()
+            let changed = store.addRule(UserRule(pattern: pattern, categoryId: categoryId))
+            Verbose.shared.ok(key: "log_rule_saved_recat", pattern, name,
+                              AppStrings().plural("count_past_transactions", changed))
+        }
+    }
+
+    // MARK: - Setup
+
+    /// The setup has been through once. Until then the window shows it instead of the tabs.
+    private(set) var setupDone: Bool
+
+    /// The setup's state, while one runs.
+    private(set) var setup: SetupModel?
+
+    func startSetup() {
+        let s = SetupModel(app: self)
+        setup = s
+        s.start()
+    }
+
+    /// The setup's Done step has been seen: the tabs open.
+    func closeSetup() {
+        setupDone = true
+        setup = nil
+    }
+
     private func reread() {
         guard let store else { return }
         txns = store.txns
@@ -120,6 +260,11 @@ final class AppModel {
         archivedIds = store.archivedIds
         deferredIds = store.deferredIds
         lastSummary = store.lastSummary
+        senders = store.senders
+        senderEvidence = store.senderEvidence
+        templates = store.templates
+        labels = store.labels
+        refreshSenderLists()
         categoryUse = Stats.categoryUse(txns)
         needsCategoryCount = Stats.unfiled(txns, archived: archivedIds, deferred: deferredIds).count
         // An account deleted while it was chosen would leave every screen empty, with
@@ -151,6 +296,14 @@ final class AppModel {
     var isScanning: Bool { if case .running = scanState { true } else { false } }
 
     @ObservationIgnored private var launchScanDone = false
+    @ObservationIgnored private var scanTask: Task<Void, Never>?
+
+    /// Returns once no scan is running.
+    func scanFinished() async {
+        while let task = scanTask, isScanning {
+            await task.value
+        }
+    }
 
     /// Scans when the app opens (Settings toggle, on by default). Quiet: no sheet.
     ///
@@ -179,7 +332,7 @@ final class AppModel {
         scanSheetVisible = showSheet
         let prefs = self.prefs
         let inbox = self.inbox
-        Task.detached(priority: .userInitiated) {
+        scanTask = Task.detached(priority: .userInitiated) {
             // The engine asks for what came in at or after a moment, newest first.
             let engine = ScanEngine(prefs: prefs, store: store) { since in
                 Array(Inbox.messages(inbox.entries()).filter { $0.atMillis >= since }.reversed())

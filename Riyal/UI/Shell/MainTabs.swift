@@ -31,7 +31,7 @@ enum MainTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// The app's window: the welcome on a first run, then the five tabs, with Add in each
+/// The app's window: the welcome and the setup on a first run, then the five tabs, with Add in each
 /// tab's toolbar (Android's floating toolbar and its Add button), the notices over them,
 /// and the drawn splash over all of it on a fresh start.
 ///
@@ -47,10 +47,17 @@ struct MainTabs: View {
 
     var body: some View {
         Group {
-            if model.onboardingDone {
-                tabs
-            } else {
+            if !model.onboardingDone {
                 OnboardingView { model.finishOnboarding() }
+            } else if !model.setupDone {
+                // Nothing true to show before the user's banks are taught.
+                if let setup = model.setup {
+                    SetupView(setup: setup)
+                } else {
+                    Color.clear.onAppear { model.startSetup() }
+                }
+            } else {
+                tabs
             }
         }
         .notices(model.notices)
