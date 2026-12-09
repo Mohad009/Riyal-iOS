@@ -149,8 +149,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   MoneySenders, TransferMatcher, AccountDiscovery, SenderLists, Store, Backup, ScanEngine
   the UI maths and the small data files ported, 490 engine tests, all Android cases
   passing unchanged on ICU, and the parity corpus matching Android field for field.
-- **2026-12-09:** M4: Android backup import in the engine (497 tests).
-- **Next:** M3's last box is CI green on the next push; M4 — paste, exporter files.
+- **2026-12-09:** M4: Android backup import and paste in the engine (506 tests).
+- **Next:** M3's last box is CI green on the next push; M4 — exporter files.
 
 ## Milestones and tasks
 
@@ -250,7 +250,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [ ] Owner: an Android backup **with message text** (Android Riyal › Settings › Backup,
       "include messages" on) to try the importer on the iPad once the screen exists. Never
       committed
-- [ ] Paste messages (blank-line blocks; sender and date asked once)
+- [x] Paste messages (blank-line blocks; sender and date asked once) — `Intake/Paste.swift`:
+      each message placed by the date it quotes (day-first or the bank's year-first stamp,
+      Arabic digits too), else at the date asked a minute apart in pasted order — PasteTests,
+      2026-12-09, 506 tests total. The paste screen is M6
 - [ ] Exporter CSV/TXT (iMazing, `imessage-exporter`)
 - [ ] `sms.db` import with `attributedBody` decoder (may slip past 1.0)
 
