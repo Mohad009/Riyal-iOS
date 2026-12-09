@@ -82,12 +82,36 @@ Carried over from the Android repo's owner rules, translated to iOS:
 6. If a task turns out wrong or too big, split or edit it here rather than working around
    the list.
 
+## Decisions made while building
+
+- **Strings:** `Riyal/Resources/IOS.xcstrings` holds iOS-only strings, written by hand
+  (`Text("key", tableName: "IOS")`). `Localizable.xcstrings` will be generated from
+  Android's `strings.xml` (M5) and never hand-edited. Keys are Android-style names.
+- **Engine strings:** the engine has none. `VerboseLog.attach(VerboseStrings)` gives it the
+  app's; Android string ids become their resource names (`R.string.scanlog_x` →
+  `"scanlog_x"`). Unattached (tests), keyed lines are empty, as on Android.
+- **Shared state:** `Verbose.shared` and `Currencies` overrides are process-wide, as on
+  Android. Tests that change them are `.serialized` and reset them; prefer passing a
+  `VerboseLog` in where a test needs to read the log.
+- **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
+  as Kotlin used them) so figures match Android to the baisa.
+
+## Android quirks found while porting
+
+Ported as they are (parity first); worth fixing in **both** apps together, then bumping
+`SmsParser.VERSION` if parsing output changes.
+
+- `Numerals.latin` lists the plain space three times where special spaces (probably
+  U+00A0, U+202F, U+2009) were meant, so a no-break space inside an amount is not
+  normalised.
+
 ## Where we are
 
 - **2026-12-09:** environment set up; spike 0 passed on the iPad (Save Bank Message runs
   from Shortcuts without opening the app; sender and time arrive correctly).
-- **Next:** Milestone 2 — make the capture path solid (inbox logic into the engine,
-  duplicates, sender normalisation), then the engine port (Milestone 3).
+- **2026-12-09:** M2 done (one iPad check left for the owner). M3 started: core files
+  ported, 56 engine tests.
+- **Next:** M3 — `data/Model` and `Categories`, then `Prefs`, `Store`, `SmsParser`.
 
 ## Milestones and tasks
 
@@ -108,25 +132,34 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - [x] CLAUDE.md, `docs/features.md` — 2026-12-09
 
 ### M2 — Capture-only build (so real messages start collecting early)
-- [ ] Move inbox line encoding/decoding into the engine (`InboxLine`), tested on Linux
-- [ ] Duplicate rule: same normalised sender + whitespace-normalised body within ±10 min,
-      only across *different* routes; two identical messages via one route both kept (tests)
-- [ ] Sender normalisation (trim, case-fold, alias table) (tests)
-- [ ] `Inbox` file store in the app: append with file coordination; protection class
-      `completeUntilFirstUserAuthentication`; included in backup
-- [ ] Intent: record its route (`shortcut`) and keep its launch path light
-- [ ] Safety copy: read `riyal-inbox.txt` from a user-picked iCloud folder (security-scoped
-      bookmark), merge through the duplicate rule, empty it
-- [ ] Minimal "Live capture" guide screen with the automation steps
-- [ ] CI: simulator unit tests for the app target (inbox append, duplicates)
-- [ ] iPad check: build, install, run the action several times, reopen — all listed once
+- [x] Inbox lines and duplicates in the engine (`Intake/Inbox.swift`, `InboxEntry`) —
+      2026-12-09, 20 tests
+- [x] Duplicate rule: same sender + whitespace-normalised body; another route within
+      ±10 min, or the same route within 5 s (two automations matching one message); two
+      identical purchases through one route are both kept — 2026-12-09
+- [x] Sender key (Android's trim + lowercase, plus an alias table, empty until the iPhone
+      spike shows what the Shortcut gives) — 2026-12-09
+- [x] `InboxStore` in the app: coordinated appends, survives a cut-short line, readable
+      after first unlock, kept in backups; duplicates settled on read + `compact()` —
+      2026-12-09, 6 simulator tests
+- [x] Intent records route `shortcut` and only appends — 2026-12-09
+- [x] Live-capture guide screen with the steps, Open Shortcuts, and the video slot
+      (`Riyal/Resources/Guide/LiveCaptureGuide.mp4`, `-ar.mp4`) — 2026-12-09
+- [x] CI: app tests on the iPhone simulator in the manual build — 2026-12-09
+- [ ] iPad check (owner): install, run the action a few times, reopen — each listed once;
+      guide screen in English and Arabic
+- Safety copy (shortcut also appends to an iCloud text file) — **moved to M7, optional**:
+  it adds steps to the user's setup, which the owner wants minimal, and only guards
+  against sideload expiry, which TestFlight removes.
 
 ### M3 — Engine port (bottom-up; each task = Kotlin file(s) + their tests)
 - [ ] Parity corpus: Kotlin JVM test in `../Riyal` writes made-up messages + engine output
       to JSON; Swift test loads and compares (extend as each part lands)
-- [ ] `core/Money`, `Numerals`, `Dates`, `Language` — MoneyFormatTest, NumeralsTest
-- [ ] `core/Currencies` — CurrenciesTest
-- [ ] `core/Verbose` — VerboseBufferTest
+- [x] `core/Money`, `Numerals`, `Dates` (+ `KotlinText`, `JavaDecimal` helpers) —
+      MoneyFormatTest, NumeralsTest — 2026-12-09, 38 tests total. `Language` is Android
+      UI plumbing; its iOS equivalent (in-app language, Latin digits) is in M5.
+- [x] `core/Currencies` — CurrenciesTest — 2026-12-09, 49 tests total
+- [x] `core/Verbose` — VerboseBufferTest — 2026-12-09, 56 tests total
 - [ ] `data/Model` (Codable, same keys, optional fields), `Categories`
 - [ ] `core/Prefs` → `Prefs` protocol + UserDefaults implementation (app side)
 - [ ] `data/Store` (actor, atomic writes, schema, `countedTxns`, carry-over of labels) —
