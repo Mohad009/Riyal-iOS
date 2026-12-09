@@ -116,9 +116,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-09:** environment set up; spike 0 passed on the iPad (Save Bank Message runs
   from Shortcuts without opening the app; sender and time arrive correctly).
 - **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
-  SmsParser and TemplateFields ported, 149 engine tests, all Android cases passing
+  SmsParser, TemplateFields and Categorizer ported, 164 engine tests, all Android cases passing
   unchanged on ICU.
-- **Next:** M3 — `Categorizer`, `Learning`, then `Store`.
+- **Next:** M3 — `Learning`, then `Store`.
 
 ## Milestones and tasks
 
@@ -189,7 +189,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [ ] `data/AccountDiscovery` — AccountDiscoveryTest
 - [ ] `data/TransferMatcher` — TransferMatcherTest
 - [ ] `data/Reversals` — ReversalsTest
-- [ ] `data/Categorizer` — CategorizerBuiltinTest, CategorizerRuleTest, CategoryRankTest
+- [x] `data/Categorizer` — CategorizerBuiltinTest, CategorizerRuleTest, SmsParserTest's
+      categorizer cases — 2026-12-09, 164 tests total (CategoryRankTest is `Stats`)
 - [ ] `data/ScanMerge`, `ScanWindow`
 - [ ] `data/ScanEngine` (reads the inbox instead of `SmsReader`) — IncrementalScanTest
 - [ ] `data/Stats` — StatsRangeTest, RecordSearchTest, PlacesTest
