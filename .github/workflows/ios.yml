@@ -28,6 +28,10 @@ jobs:
       - name: Count tests
         working-directory: RiyalEngine
         run: grep -E "Test run with [0-9]+ tests" test.log
+      - name: Strings converter tests
+        run: |
+          apt-get update -qq && apt-get install -y -qq python3 > /dev/null
+          python3 -m unittest discover -s tools/strings -v
 
   app:
     name: iPad/iPhone build (unsigned .ipa)

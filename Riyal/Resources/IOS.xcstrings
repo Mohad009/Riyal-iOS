@@ -273,6 +273,24 @@
           }
         }
       }
+    },
+    "log_import_messages": {
+      "extractionState": "manual",
+      "comment": "Engine log line (BackupImport): %1$@ is a count of messages, e.g. \"12 messages\".",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "put %1$@ from the backup into Riyal's inbox, so a rescan can make the same records again"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُضيفت %1$@ من النسخة الاحتياطية إلى صندوق رسائل ريال، ليُعيد الفحص بناء السجلات نفسها"
+          }
+        }
+      }
     }
   }
 }

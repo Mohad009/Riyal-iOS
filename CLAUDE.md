@@ -126,8 +126,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
   the record's id. A backup saved without message text still imports, but its records
   cannot be rebuilt and a full rescan drops them: the import screen must say so
   (`Offer.textMissing`) and ask for a backup with text.
-- **iOS-only engine log keys** (need English and Arabic in `IOS.xcstrings`, M5):
-  `log_import_messages`.
+- **iOS-only engine log keys** live in `IOS.xcstrings` with the rest of the iOS strings
+  (`log_import_messages`); the app's `VerboseStrings` looks a key up in `Localizable`, then
+  `IOS`. Regenerate `Localizable.xcstrings` with `python3 tools/strings/convert.py` whenever
+  Android's strings change.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -151,8 +153,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   passing unchanged on ICU, and the parity corpus matching Android field for field.
 - **2026-12-09:** M4: Android backup import, paste and exporter files in the engine (512
   tests); `sms.db` waits for an iPhone backup to test with.
-- **Next:** M3's last box is CI green on the next push; then M5 — the UI shell, starting
-  with the `strings.xml` → `Localizable.xcstrings` converter.
+- **2026-12-09:** M5: strings converter; `Localizable.xcstrings` generated (1024 strings).
+- **Next:** M3's last box is CI green on the next push; M5 — theme colours, currency signs,
+  the app model. App code can't be compiled here: batch it and build on CI once.
 
 ## Milestones and tasks
 
@@ -265,8 +268,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [ ] `sms.db` import with `attributedBody` decoder (may slip past 1.0)
 
 ### M5 — UI shell
-- [ ] `tools/`: `strings.xml` (+ `values-ar`) → `Localizable.xcstrings` converter
-      (placeholders `%1$s`→`%1$@`, six Arabic plural forms)
+- [x] `tools/strings/convert.py`: `strings.xml` (+ `values-ar`) → `Localizable.xcstrings`
+      (aapt's escapes and whitespace, `%1$s`→`%1$@`, `%d`→`%lld`, six Arabic plural forms;
+      stops on a name, placeholder or plural form missing in one language, or a key also in
+      `IOS.xcstrings`) — 2026-12-09, 9 Python tests (in CI's Linux job), 1024 strings
 - [ ] Theme: colours (light/dark) from `colors.xml`, contrast helper, Noto fonts bundled
 - [ ] Currency signs as SwiftUI `Shape`s; `MoneyText` with numeric roll rules
 - [ ] App model (`@Observable`, the `MainViewModel` equivalent): store load, scan on open,
