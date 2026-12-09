@@ -167,6 +167,14 @@ extension String {
     }
 }
 
+extension Sequence where Element: Hashable {
+    /// Kotlin `distinct()`: the first of each, in order.
+    func kDistinct() -> [Element] {
+        var seen = Set<Element>()
+        return filter { seen.insert($0).inserted }
+    }
+}
+
 extension Sequence {
     /// Kotlin `sortedWith`: stable, so equal elements keep their order.
     func kSortedWith(_ less: (Element, Element) -> Bool) -> [Element] {
@@ -199,6 +207,18 @@ extension Sequence {
             if best == nil || k < best!.1 { best = (e, k) }
         }
         return best?.0
+    }
+
+    /// Kotlin `groupingBy { }.eachCount()`: counts in the order their keys first appear.
+    func kEachCount<K: Hashable>(_ key: (Element) -> K) -> [(K, Int)] {
+        var order: [K] = []
+        var counts: [K: Int] = [:]
+        for e in self {
+            let k = key(e)
+            if counts[k] == nil { order.append(k) }
+            counts[k, default: 0] += 1
+        }
+        return order.map { ($0, counts[$0]!) }
     }
 
     /// Kotlin `maxByOrNull { }`: the first of the largest.

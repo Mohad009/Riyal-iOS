@@ -425,11 +425,15 @@ import Foundation
 }
 
 /// ThawaniPayFormatTest.kt: a wallet's card alerts, made-up shops, figures and digits.
-/// The `Banks` case moves with AccountDiscovery.
 @Suite struct ThawaniPayFormatTests {
 
     let parser = SmsParser(expenseKeywords: Prefs.DEFAULT_EXPENSE_KEYWORDS,
                            incomeKeywords: Prefs.DEFAULT_INCOME_KEYWORDS, defaultCurrency: "OMR")
+
+    @Test func theSenderIsReadAsABank() {
+        #expect(Banks.looksLikeBank("Thawani Pay"))
+        #expect(Banks.displayName("Thawani Pay") == "Thawani Pay")
+    }
 
     func parsed(_ body: String) throws -> SmsParser.Parsed {
         try #require(parser.parse(body).parsed, "expected Parsed, got \(parser.parse(body))")

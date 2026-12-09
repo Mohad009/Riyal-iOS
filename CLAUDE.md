@@ -124,11 +124,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-09:** environment set up; spike 0 passed on the iPad (Save Bank Message runs
   from Shortcuts without opening the app; sender and time arrive correctly).
 - **2026-12-09:** M2 done (one iPad check left for the owner). M3: core, model, Prefs,
-  SmsParser, TemplateFields, Categorizer, Learning, WordLearner, Stats, Goals and the small data files ported, 295
-  engine tests, all Android cases passing
-  unchanged on ICU.
-- **Next:** M3 — `MoneySenders`, `TransferMatcher`, `SenderLists`, `AccountDiscovery`, then
-  `Store` and `ScanEngine`.
+  SmsParser, TemplateFields, Categorizer, Learning, WordLearner, Stats, Goals,
+  MoneySenders, TransferMatcher, AccountDiscovery, SenderLists and the small data files
+  ported, 395 engine tests, all Android cases passing unchanged on ICU.
+- **Next:** M3 — `Store`, then `ScanEngine`, `Backup`, the UI maths, the parity corpus.
 
 ## Milestones and tasks
 
@@ -186,17 +185,18 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [ ] `data/Store` (actor, atomic writes, schema, `countedTxns`, carry-over of labels) —
       ArchivedTest, UnfiledTest (check which tests belong)
 - [x] `data/SmsParser` — SmsParserTest, SubRiyalAmountTest, ForeignPurchaseTest (parser
-      half), ThawaniPayFormatTest (parser half) — 2026-12-09, 145 tests total. Still to
-      come with their parts: the Categorizer cases of SmsParserTest, `Banks` in
-      ThawaniPayFormatTest, BankNizwaFormatTest (AccountDiscovery); MaskedNameTest and `withCurrencySigns` are UI (M5)
+      half), ThawaniPayFormatTest — 2026-12-09, 145 tests total. The rest came with their
+      parts (Categorizer, AccountDiscovery); MaskedNameTest and `withCurrencySigns` are UI (M5)
 - [x] `data/Learning` (`Skeleton`, `BalanceChain`, `TemplateInference`, `Tutor`) —
       LearningTest, SimilarMessageTest, ShopTemplateTest — 2026-12-09, 210 tests total
 - [x] `data/TemplateFields` — TemplateFieldsTest — 2026-12-09
 - [x] `data/WordLearner` — WordLearnerTest — 2026-12-09
-- [ ] `data/MoneySenders` — MoneySendersTest
-- [ ] `data/SenderLists` — SenderListsTest
-- [ ] `data/AccountDiscovery` — AccountDiscoveryTest
-- [ ] `data/TransferMatcher` — TransferMatcherTest
+- [x] `data/MoneySenders` — MoneySendersTest — 2026-12-09, 317 tests total (with TransferMatcher)
+- [x] `data/SenderLists` — SenderListsTest — 2026-12-09, 395 tests total
+- [x] `data/AccountDiscovery` (+ `Banks`) — AccountDiscoveryTest, BankNizwaFormatTest, the
+      `Banks` case of ThawaniPayFormatTest, ArchivedTest's balance cases — 2026-12-09,
+      389 tests total. Account ids hash as Android's (`acc_` + Java `hashCode` in hex)
+- [x] `data/TransferMatcher` — TransferMatcherTest — 2026-12-09
 - [x] `data/Reversals` — ReversalsTest — 2026-12-09
 - [x] `data/Categorizer` — CategorizerBuiltinTest, CategorizerRuleTest, SmsParserTest's
       categorizer cases — 2026-12-09, 164 tests total (CategoryRankTest is `Stats`)

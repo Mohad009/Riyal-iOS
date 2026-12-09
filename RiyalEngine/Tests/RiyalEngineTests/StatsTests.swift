@@ -578,14 +578,14 @@ import Testing
     }
 }
 
-/// ArchivedTest.kt, the Stats half (the balance case comes with AccountDiscovery).
+/// ArchivedTest.kt, translated.
 @Suite struct ArchivedTests {
 
     let base: Int64 = 1_800_000_000_000
     let hour: Int64 = 3_600_000
 
-    func txn(_ id: String, _ amount: Int64, type: TxnType = .EXPENSE) -> Txn {
-        Txn(id: id, atMillis: base + hour, amountMinor: amount, currency: "OMR", type: type,
+    func txn(_ id: String, _ amount: Int64, type: TxnType = .EXPENSE, at: Int64? = nil) -> Txn {
+        Txn(id: id, atMillis: at ?? base + hour, amountMinor: amount, currency: "OMR", type: type,
             fromAccountId: type == .INCOME ? nil : "acc_a", toAccountId: type == .INCOME ? "acc_a" : nil,
             merchant: "Example Cafe", sender: "Bank", body: "b \(id)", categoryId: "food", categorySource: "user", confidence: 90)
     }
@@ -609,5 +609,21 @@ import Testing
     @Test func anArchivedRecordIsInNoBreakdown() {
         let slices = Stats.breakdownIn(Stats.counted([txn("spent", 10_000), txn("gone", 4_000)], ["gone"]), base, base + 2 * hour, "OMR")
         #expect(slices.count == 1 && slices[0].amountMinor == 10_000)
+    }
+
+    var account: Account {
+        Account(id: "acc_a", name: "Main", bankName: "Example Bank", last4: "1234", currency: "OMR",
+                openingBalanceMinor: 100_000, openingAtMillis: base)
+    }
+
+    @Test func anArchivedRecordStopsMovingTheBalance() {
+        let records = [txn("spent", 10_000), txn("gone", 4_000)]
+        #expect(AccountDiscovery.balanceOf(account, records) == 86_000)
+        #expect(AccountDiscovery.balanceOf(account, Stats.counted(records, ["gone"])) == 90_000)
+    }
+
+    @Test func theBanksOwnOpeningFigureIsNotRecountedForARecordBeforeIt() {
+        let older = txn("older", 4_000, at: base - hour)
+        #expect(AccountDiscovery.balanceOf(account, Stats.counted([older], ["older"])) == 100_000)
     }
 }
