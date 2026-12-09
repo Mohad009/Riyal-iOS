@@ -189,6 +189,26 @@ final class AppModel {
         Verbose.shared.flush()
     }
 
+    /// Home's (and later Lists') "Read it": the sender is read from now on, and its
+    /// messages are, a moment later.
+    func readSender(_ sender: String) {
+        includeSender(sender)
+        readAgainSoon()
+    }
+
+    @ObservationIgnored private var readAgain: Task<Void, Never>?
+
+    /// A scan shortly, once any running one is done: several changes in a row make one.
+    func readAgainSoon() {
+        readAgain?.cancel()
+        readAgain = Task {
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !Task.isCancelled else { return }
+            await scanFinished()
+            startScan(showSheet: false)
+        }
+    }
+
     /// Every message of kind `key` is read as `kind` from now on, and, when the answer
     /// settled a category, the record is filed and the shop remembered.
     func apply(_ effect: SetupFlow.Effect) {
@@ -271,6 +291,7 @@ final class AppModel {
         // nothing to say why.
         let kept = filter.keepingAccounts(Set(accounts.map(\.id)))
         if kept != filter { filter = kept }
+        Task { await refreshCaptureHealth() }
     }
 
     // MARK: - Scanning
@@ -379,6 +400,14 @@ final class AppModel {
     }
 
     // MARK: - What the screens show
+
+    /// The tab on screen, here so a screen can send the user to another (Home's See all).
+    var tab: MainTab = .home
+
+    /// Whether the Shortcut still hands messages over, for Home (iOS only).
+    var captureHealth: CaptureHealth = .fine
+    @ObservationIgnored var captureStamp: Date?
+    @ObservationIgnored var captureTimes: [Int64] = []
 
     /// Which accounts and categories Home, Transactions and Analysis show. Empty is all.
     var filter = RecordFilter()

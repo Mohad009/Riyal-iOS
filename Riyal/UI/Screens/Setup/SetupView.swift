@@ -160,7 +160,7 @@ private struct SetupAccountsStep: View {
                             Image(systemName: "wallet.pass").foregroundStyle(colors.onSurfaceVariant)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: Banks.displayName(e.sender)).riyalFont(.body)
-                                Text(verbatim: moneyEvidence(e))
+                                Text(verbatim: Words.moneyEvidence(e))
                                     .riyalFont(.footnote)
                                     .foregroundStyle(colors.onSurfaceVariant)
                             }
@@ -267,11 +267,6 @@ private struct SetupAccountsStep: View {
         .textCase(nil)
     }
 
-    private func moneyEvidence(_ e: SenderEvidence) -> String {
-        e.proofs >= MoneySenders.PROOFS
-            ? Words.string("money_evidence_moves", Words.counted("count_messages", e.messages))
-            : Words.string("money_evidence_quotes", Words.counted("count_messages", e.withBalance))
-    }
 }
 
 /// Every sender that could be a bank the first read missed, searchable, one tap to read it.

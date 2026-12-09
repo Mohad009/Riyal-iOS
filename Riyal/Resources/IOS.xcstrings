@@ -614,6 +614,86 @@
         }
       }
     },
+    "home_ios_capture_never_detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up the Shortcut so new bank messages reach Riyal"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعدّ الاختصار لتصل رسائل بنكك الجديدة إلى ريال"
+          }
+        }
+      }
+    },
+    "home_ios_capture_never_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live capture isn't on"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الالتقاط المباشر غير مفعّل"
+          }
+        }
+      }
+    },
+    "home_ios_capture_quiet_detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No bank message for %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تصل أي رسالة بنكية منذ %@"
+          }
+        }
+      }
+    },
+    "home_ios_capture_quiet_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is the Shortcut still on?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل ما زال الاختصار يعمل؟"
+          }
+        }
+      }
+    },
+    "home_ios_empty_detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring in your history from Settings › Import, or wait for the Shortcut to hand over your next bank message."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحضر سجلّك من الإعدادات › الاستيراد، أو انتظر حتى يمرّر الاختصار رسالة بنكك التالية."
+          }
+        }
+      }
+    },
     "log_import_messages": {
       "extractionState": "manual",
       "comment": "Engine log line (BackupImport): %1$@ is a count of messages, e.g. \"12 messages\".",
@@ -696,6 +776,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا يُرسَل عنه شيء إلى أي مكان."
+          }
+        }
+      }
+    },
+    "period_first_day": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First day"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم الأول"
+          }
+        }
+      }
+    },
+    "period_last_day": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last day"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم الأخير"
           }
         }
       }
@@ -826,6 +938,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "بانتظار رسالة…"
+          }
+        }
+      }
+    },
+    "sheet_done": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم"
           }
         }
       }

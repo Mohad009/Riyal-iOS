@@ -1,0 +1,106 @@
+import RiyalEngine
+import SwiftUI
+
+enum Days {
+    /// A list's day header: Today, Yesterday, else "Monday, 05 Oct 2026".
+    static func label(_ date: LocalDate) -> String {
+        let today = LocalDate.now()
+        if date == today { return Words.string("day_today") }
+        if date == today.plusDays(-1) { return Words.string("day_yesterday") }
+        return Dates.pattern("EEEE, dd MMM yyyy").string(from: date.date())
+    }
+
+    /// Records grouped by their day, newest day first, in the order given within a day.
+    static func grouped(_ txns: [Txn]) -> [(day: LocalDate, txns: [Txn])] {
+        var order: [LocalDate] = []
+        var byDay: [LocalDate: [Txn]] = [:]
+        for t in txns {
+            let d = LocalDate.of(t.atMillis)
+            if byDay[d] == nil { order.append(d) }
+            byDay[d, default: []].append(t)
+        }
+        return order.map { ($0, byDay[$0]!) }
+    }
+}
+
+/// One record (Android's `TxnRow`): its category's badge, the shop (or the category when
+/// there is none), the category, account and time, and the amount. A transfer is drawn
+/// apart: no red, no green, no sign, both ends named, since it made the user neither
+/// poorer nor richer.
+struct TxnRow: View {
+    let txn: Txn
+    var accounts: [Account] = []
+    /// False where a day header above the row already gives the date.
+    var showDate = true
+    /// False where the list is narrowed to one account already.
+    var showAccount = true
+    /// The bank took this payment back: it counts towards nothing.
+    var reversed = false
+
+    @Environment(\.riyal) private var colors
+
+    var body: some View {
+        let category = Categories.byId(txn.categoryId)
+        let transfer = txn.type == .TRANSFER
+        HStack(spacing: 14) {
+            CategoryBadge(categoryId: category.id, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: transfer ? Words.string("label_transfer") : txn.merchant.map(Bits.unmasked) ?? category.name)
+                    .riyalFont(.body)
+                    .lineLimit(1)
+                Text(verbatim: detail(category, transfer: transfer))
+                    .riyalFont(.footnote)
+                    .foregroundStyle(colors.onSurfaceVariant)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 2) {
+                MoneyText(minor: txn.amountMinor, currency: txn.currency,
+                          sign: transfer ? .NONE : txn.type == .EXPENSE ? .OUT : .IN,
+                          style: .subheadline, weight: 500)
+                    .foregroundStyle(transfer || reversed ? colors.onSurfaceVariant
+                                     : txn.type == .EXPENSE ? colors.error : colors.success)
+                // Bought abroad: what the shop charged, under what it counts as.
+                if txn.isConverted, let amount = txn.originalAmountMinor, let currency = txn.originalCurrency {
+                    MoneyText(minor: amount, currency: currency, sign: .NONE, style: .caption1)
+                        .foregroundStyle(colors.onSurfaceVariant)
+                }
+                // Why a transfer's amount is neither red nor green.
+                if transfer || reversed {
+                    Text(reversed ? "row_reversed" : "row_not_counted")
+                        .riyalFont(.caption1)
+                        .foregroundStyle(colors.onSurfaceVariant)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func detail(_ category: RiyalEngine.Category, transfer: Bool) -> String {
+        let time = Dates.pattern(showDate ? "dd MMM · h:mm a" : "h:mm a")
+            .string(from: Date(timeIntervalSince1970: Double(txn.atMillis) / 1000))
+        if transfer {
+            let unassigned = Words.string("row_unassigned")
+            return Words.string("row_transfer_route",
+                                accountName(txn.fromAccountId) ?? unassigned,
+                                accountName(txn.toAccountId) ?? unassigned,
+                                time)
+        }
+        // The category is said in words only when the headline is a shop: without one the
+        // headline already is the category.
+        return [
+            txn.merchant != nil ? category.name : nil,
+            showAccount ? (accountName(txn.accountId) ?? txn.sender) : nil,
+            time,
+        ].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// A bank name on every row of a one-bank inbox says nothing, so it goes, as the date
+    /// does under a day header.
+    private func accountName(_ id: String?) -> String? {
+        guard let id, let account = accounts.first(where: { $0.id == id }) else { return nil }
+        let banks = Set(accounts.map { $0.bankName.kTrim }.filter { !$0.isEmpty })
+        return banks.count <= 1 ? account.shortName : account.displayName
+    }
+}

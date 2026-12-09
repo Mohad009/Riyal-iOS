@@ -18,6 +18,21 @@ extension AppModel {
         }.value
     }
 
+    /// Home's "Is the Shortcut still on?". The inbox is read again only when its file
+    /// changed; the answer is worked out every time, since quiet grows with the clock.
+    func refreshCaptureHealth(now: Int64 = Prefs.nowMillis()) async {
+        let stamp = inboxStamp
+        if stamp != captureStamp {
+            captureStamp = stamp
+            let inbox = self.inbox
+            captureTimes = await Task.detached(priority: .utility) {
+                inbox.load().entries.filter { $0.route == .shortcut }.map(\.capturedAtMillis)
+            }.value
+        }
+        let health = CaptureHealth.of(captureTimes, now: now)
+        if health != captureHealth { captureHealth = health }
+    }
+
     nonisolated static func newestFromShortcut(_ entries: [InboxEntry]) -> InboxEntry? {
         entries.filter { $0.route == .shortcut }.max { $0.capturedAtMillis < $1.capturedAtMillis }
     }

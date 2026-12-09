@@ -206,9 +206,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   for the four runs.
 - **2026-12-09:** M6: Onboarding; Setup's questions (engine) and its Reading, Accounts,
   Questions and Done steps; then Bring your history (backup, export file, paste) and
-  Turn on live capture. Setup done.
-- **Next:** M6's Live-capture guide video slot is in; the owner's recording can come any
-  time. Then Home. Owner: iPad check of the M5 build
+  Turn on live capture. Setup done. Home, with the period bar, filter and record row
+  the other tabs share, and the Shortcut health check (572 engine tests).
+- **Next:** M6's Transactions (the live-capture video waits on the owner's recording). Owner: iPad check of the M5 build
   (tabs, splash, English/Arabic, light/dark).
 
 ## Milestones and tasks
@@ -392,8 +392,25 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       New › Message › *Message Contains* `OMR` (and `ر.ع` if needed) › Run Immediately ›
       Riyal's action with Shortcut Input's message text and sender). Surra (surrah.om)
       does the same; its help page is the reference for the flow
-- [ ] Home: period, net/in/out, needs-your-attention (+ Shortcut health check), accounts,
-      top spending, recent
+- Home: period, net/in/out, needs-your-attention (+ Shortcut health check), accounts,
+  top spending, recent. Split:
+  - [x] Shared pieces Transactions and Analysis use too: the period bar with its date
+        tiles and a custom range, the filter button, sheet and chips, the record row and
+        day labels; pages pushed from a tab (`Page`) — `UI/Pieces/` (`PeriodBar` +
+        `PresetGrid`/`PresetSheet`, `FilterSheet` + `FilterButton` + `ActiveFilters`,
+        `TxnRow` + `Days`), `UI/Shell/Pages.swift`; `Bits.unmasked` in the engine with
+        MaskedNameTest (made-up names) — 2026-12-09
+  - [x] Shortcut health in the engine (nothing ever arrived, or quiet for unusually long)
+        — `Intake/CaptureHealth.swift`: quiet past four times the usual gap between
+        messages (gaps under an hour are one sitting), never under 3 days, a week until
+        five gaps are known; CaptureHealthTests — 2026-12-09, 572 engine tests
+  - [x] Home itself: summary (net, out and in), needs your attention (money senders asked
+        about there), top spending, recent by day, empty states. Its budget and goals
+        cards come with Budgets and Goals; a record opens once the record sheet exists —
+        `Screens/HomeView.swift` (pull to scan; See all switches tab through `model.tab`;
+        `readSender` reads again 1.5 s later as Android), AppModelTests for the M6 build.
+        The M2 captured list (`CapturedListView`) is off Home; Settings' Live capture
+        shows it
 - [ ] Transactions: records/archived, search, filter, sort, swipe actions + tip
 - [ ] Record sheet (edit, Read wrong?, remove) and manual add
 - [ ] Needs review (teach, read it differently, dismiss/mute, transfers to confirm)

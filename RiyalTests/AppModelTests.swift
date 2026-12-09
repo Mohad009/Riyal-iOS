@@ -181,6 +181,34 @@ import Testing
         #expect(last.sender == "BankMuscat")
     }
 
+    @Test func homeAsksWhenTheShortcutHasGoneQuiet() async throws {
+        let m = model()
+        await m.refreshCaptureHealth()
+        #expect(m.captureHealth == .never)
+        try aMonth()
+        await m.refreshCaptureHealth()
+        #expect(m.captureHealth == .fine)
+        // A few messages say nothing yet about what is usual: a week's quiet is asked about.
+        let later = Prefs.nowMillis() + 8 * 24 * hour
+        await m.refreshCaptureHealth(now: later)
+        #expect(m.captureHealth == .quiet(days: 8))
+    }
+
+    @Test func recordsGroupByDayNewestFirst() {
+        let day: Int64 = 24 * hour
+        let now = LocalDate.now().atStartOfDay() + 12 * hour
+        func txn(_ id: String, _ at: Int64) -> Txn {
+            Txn(id: id, atMillis: at, amountMinor: 1000, currency: "OMR", type: .EXPENSE,
+                merchant: "Example Cafe", sender: "BankMuscat", body: "", categoryId: "food",
+                categorySource: "auto", confidence: 100)
+        }
+        let groups = Days.grouped([txn("a", now), txn("b", now - hour), txn("c", now - day)])
+        #expect(groups.map(\.txns.count) == [2, 1])
+        #expect(groups.first?.day == LocalDate.now())
+        #expect(Days.label(LocalDate.now()) == Words.string("day_today"))
+        #expect(Days.label(LocalDate.now().plusDays(-1)) == Words.string("day_yesterday"))
+    }
+
     @Test func aSenderSetAsideTakesItsAccountsWithIt() async throws {
         try aMonth()
         let m = model()

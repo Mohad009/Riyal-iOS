@@ -40,7 +40,6 @@ enum MainTab: String, CaseIterable, Identifiable {
 struct MainTabs: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var phase
-    @State private var tab: MainTab = .home
     @State private var splash = true
     /// Whether the app has been in the background since it was last on screen.
     @State private var wasAway = false
@@ -96,10 +95,11 @@ struct MainTabs: View {
     /// The five tabs, each with its own navigation and Add in its toolbar.
     private var tabs: some View {
         @Bindable var model = model
-        return TabView(selection: $tab) {
+        return TabView(selection: $model.tab) {
             ForEach(MainTab.allCases) { t in
                 NavigationStack {
                     screen(t)
+                        .pages()
                         .toolbar {
                             ToolbarItem(placement: .primaryAction) {
                                 Button {
@@ -133,13 +133,12 @@ struct MainTabs: View {
         }
     }
 
-    /// Each tab's screen. Home shows what the Shortcut has handed over until the real Home
-    /// (M6); the others are their titles until their screens come.
+    /// Each tab's screen; the others are their titles until their screens come (M6).
     @ViewBuilder
     private func screen(_ t: MainTab) -> some View {
         switch t {
         case .home:
-            CapturedListView()
+            HomeView()
         default:
             Color.clear.navigationTitle(t.title)
         }

@@ -13,6 +13,14 @@ enum Words {
     static func counted(_ key: String, _ n: Int) -> String {
         AppStrings().plural(key, n)
     }
+
+    /// Why a sender left out looks like money, in a line: its balance moving with what it
+    /// sends, or else how many of its messages quote a balance.
+    static func moneyEvidence(_ e: SenderEvidence) -> String {
+        e.proofs >= MoneySenders.PROOFS
+            ? string("money_evidence_moves", counted("count_messages", e.messages))
+            : string("money_evidence_quotes", counted("count_messages", e.withBalance))
+    }
 }
 
 /// How each kind of message and account is named and drawn where the user is asked about
