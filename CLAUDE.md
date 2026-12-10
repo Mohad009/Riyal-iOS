@@ -249,6 +249,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   (suites sharing the rates now sit in one serialized parent, `SharedState`). Green on run
   48485207001: 591 engine tests, 59 app tests on the simulator, `Riyal.ipa` built, no
   compiler warnings. About 110 Actions minutes for the runs (Mac jobs fail in a minute).
+- **2026-12-10:** iPad check, first finding: picking a backup did nothing. SwiftUI clears
+  `fileImporter`'s `isPresented` before calling its completion, and the completion read
+  that flag to know what the file was for (fixed: `HistoryImporter.pickedFor`). Picked
+  files are now read through `NSFileCoordinator` (iCloud files not yet downloaded).
+  Green on run 48499252104: 591 engine tests, 60 app tests, `.ipa` built.
 - **Next:** the owner's iPad check of the M6 build (steps given in chat, 2026-12-10), which
   also covers the M5 and M2 checks; then M7, or fixes from the check first. The
   live-capture video waits until the owner says to start it.
