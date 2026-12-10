@@ -2,6 +2,7 @@ import Testing
 import Foundation
 @testable import RiyalEngine
 
+extension SharedState {
 /// Android has no ScanEngine tests (it needs a phone's inbox); these are our own, a whole
 /// pass over a made-up inbox: the gates, accounts found from balances, records routed to
 /// them, an incremental pass that neither loses nor doubles, and the user's answers.
@@ -234,4 +235,5 @@ import Foundation
         #expect(phases == ["scan_phase_reading", "scan_phase_accounts", "scan_phase_building",
                            "scan_phase_transfers", "scan_phase_saving"])
     }
+}
 }

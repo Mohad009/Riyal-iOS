@@ -2,6 +2,7 @@ import Testing
 import Foundation
 @testable import RiyalEngine
 
+extension SharedState {
 /// An Android backup brought into a new iPhone: its records, the user's edits and lists,
 /// and - what only iPhone needs - its messages in Riyal's inbox, so a rescan makes the
 /// same records again. The backup is made by the engine itself from a made-up inbox, as
@@ -155,4 +156,5 @@ import Foundation
         #expect(BackupImport.open("not json", store: iphone.store, log: VerboseLog()) == nil)
         #expect(BackupImport.open("{\"v\":2,\"parts\":[]}", store: iphone.store, log: VerboseLog()) == nil)
     }
+}
 }

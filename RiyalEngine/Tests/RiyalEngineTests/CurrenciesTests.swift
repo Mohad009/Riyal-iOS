@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RiyalEngine
 
+extension SharedState {
 /// Port of CurrenciesTest.kt. Serialized: the overrides are shared state.
 @Suite(.serialized) struct CurrenciesTests {
     init() { Currencies.setOverrides([:]) }
@@ -106,4 +107,5 @@ import Testing
         #expect(Currencies.of("SAR")!.omrPerUnit == Decimal(string: "0.1025333333333333"))
         #expect(Currencies.of("EUR")!.flag == "🇪🇺")
     }
+}
 }
