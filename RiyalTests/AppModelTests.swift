@@ -724,6 +724,28 @@ import Testing
         #expect(!m.prefs.backupIncludeMessages)
     }
 
+    @Test func aPickedFileIsStillKnownForWhatItIsAfterThePickerCloses() async throws {
+        let importer = HistoryImporter()
+        importer.picking = .export
+        importer.picking = nil
+        #expect(importer.pickedFor == .export)
+        importer.picking = .backup
+        importer.picking = nil          // as SwiftUI does before handing the file over
+        #expect(importer.pickedFor == .backup)
+
+        // And the backup file itself reads, through the coordinated read.
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let json = try #require(await m.backupJson(Set(Backup.Part.allCases), withMessages: true))
+        let file = dir.appending(path: "riyal-backup-test.json")
+        try json.write(to: file, atomically: true, encoding: .utf8)
+        let offer = try #require(await m.openBackup(file))
+        #expect(offer.records == m.txns.count)
+    }
+
     @Test func clearingTheLogLeavesOneLineSayingSo() {
         let m = model()
         Verbose.shared.info("something happened")

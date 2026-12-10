@@ -20,10 +20,18 @@ extension AppModel {
     }
 
     /// A file the user picked, read as text (security-scoped, as the file picker hands it).
+    /// The read is coordinated, so a file in iCloud Drive not yet on the device is
+    /// downloaded first rather than read as nothing.
     nonisolated static func text(of url: URL) throws -> String {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let data = try Data(contentsOf: url)
+        var read: Result<Data, Error> = .failure(IntakeProblem.unreadable)
+        var coordination: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordination) { at in
+            read = Result { try Data(contentsOf: at) }
+        }
+        if let coordination { throw coordination }
+        let data = try read.get()
         guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16) else {
             throw IntakeProblem.unreadable
         }

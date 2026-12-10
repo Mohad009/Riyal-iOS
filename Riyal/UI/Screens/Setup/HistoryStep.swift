@@ -65,7 +65,13 @@ struct SetupHistoryStep: View {
 @Observable
 final class HistoryImporter {
     enum Picking { case backup, export }
-    var picking: Picking?
+    /// The file picker is open for this. The picker clears it as it closes, which is
+    /// before it hands over the file, so what the file is for is kept in `pickedFor`.
+    var picking: Picking? {
+        didSet { if let picking { pickedFor = picking } }
+    }
+    /// What the last file picked is for; outlives the picker closing.
+    private(set) var pickedFor: Picking = .backup
     var offer: BackupImport.Offer?
     var exportFile: URL?
     var pasting = false
@@ -126,12 +132,12 @@ private struct HistoryImport: ViewModifier {
         content
             .fileImporter(
                 isPresented: Binding(get: { importer.picking != nil }, set: { if !$0 { importer.picking = nil } }),
-                allowedContentTypes: importer.picking == .backup ? [.json, .data] : [.commaSeparatedText, .plainText, .text]
+                allowedContentTypes: importer.pickedFor == .backup ? [.json, .data] : [.commaSeparatedText, .plainText, .text]
             ) { result in
-                let mode = importer.picking
+                // `picking` is already nil here: SwiftUI closes the picker first.
                 importer.picking = nil
                 guard case .success(let url) = result else { return }
-                switch mode {
+                switch importer.pickedFor {
                 case .backup:
                     Task {
                         if let opened = await model.openBackup(url) {
@@ -142,8 +148,6 @@ private struct HistoryImport: ViewModifier {
                     }
                 case .export:
                     importer.exportFile = url
-                case nil:
-                    break
                 }
             }
             .sheet(item: Binding(get: { importer.offer.map(OfferBox.init) }, set: { importer.offer = $0?.offer })) { box in
