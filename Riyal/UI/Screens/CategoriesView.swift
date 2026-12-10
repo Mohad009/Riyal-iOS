@@ -14,12 +14,13 @@ struct CategoriesView: View {
     var body: some View {
         let txns = model.countedTxns
         // Read so a new, renamed or deleted category rebuilds the list from the registry.
-        _ = model.categories
+        let _ = model.categories
         let currency = Stats.primaryCurrency(txns, model.defaultCurrency)
         let expenses = Stats.breakdownIn(txns, slice.start, slice.endExclusive, currency, type: .EXPENSE)
         let incomes = Stats.breakdownIn(txns, slice.start, slice.endExclusive, currency, type: .INCOME)
-        var counts: [String: Int] = [:]
-        for t in txns where slice.contains(t.atMillis) { counts[t.categoryId, default: 0] += 1 }
+        // An expression, not a loop: `body` is a view builder, which takes no statements.
+        let counts = Dictionary(txns.lazy.filter { slice.contains($0.atMillis) }.map { ($0.categoryId, 1) },
+                                uniquingKeysWith: +)
         let all = Categories.forType(.EXPENSE) + Categories.forType(.INCOME)
         let empty = all.filter { (counts[$0.id] ?? 0) == 0 }
         let moved = Stats.transferTotalIn(txns, slice.start, slice.endExclusive, currency)

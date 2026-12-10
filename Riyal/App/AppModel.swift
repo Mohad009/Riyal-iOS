@@ -284,7 +284,7 @@ final class AppModel {
     func readSender(_ sender: String) {
         let key = sender.kTrim.lowercased()
         prefs.excludedSenders = prefs.excludedSenders.filter { $0.kTrim.lowercased() != key }
-        if !AccountDiscovery.looksLikeBank(sender) && !AccountDiscovery.isKnownSender(accounts, sender) {
+        if !Banks.looksLikeBank(sender) && !AccountDiscovery.isKnownSender(accounts, sender) {
             prefs.senderAllowlist = prefs.senderAllowlist.union([sender.kTrim])
         }
         refreshSenderLists()

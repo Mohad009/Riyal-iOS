@@ -50,7 +50,7 @@ struct ChangelogView: View {
             Text(verbatim: Words.string("upd_app_version", release.tag))
             if release.tag == AppModel.version {
                 Text("upd_installed_badge")
-                    .riyalFont(.caption, weight: 500)
+                    .riyalFont(.caption1, weight: 500)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
                     .background(colors.secondaryContainer, in: .capsule)
