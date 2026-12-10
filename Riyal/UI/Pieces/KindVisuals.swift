@@ -1,0 +1,45 @@
+import RiyalEngine
+import SwiftUI
+
+/// How each kind of record is named, marked and coloured, as Home's totals are (Android's
+/// `typeLabel`, `typeIcon` and `typeTone` in `Sheets.kt`).
+extension TxnType {
+    var labelKey: LocalizedStringKey {
+        switch self {
+        case .EXPENSE: "label_expense"
+        case .INCOME: "label_income"
+        case .TRANSFER: "label_transfer"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .EXPENSE: "arrow.up"
+        case .INCOME: "arrow.down"
+        case .TRANSFER: "arrow.left.arrow.right"
+        }
+    }
+}
+
+extension RiyalColors {
+    /// Spending red, income green, a transfer neither: a fill and the ink on it.
+    func tone(_ type: TxnType) -> (fill: Color, ink: Color) {
+        switch type {
+        case .EXPENSE: (self.errorContainer, self.onErrorContainer)
+        case .INCOME: (self.successContainer, self.onSuccessContainer)
+        case .TRANSFER: (self.secondaryContainer, self.onSecondaryContainer)
+        }
+    }
+}
+
+extension TxnSort {
+    /// SF Symbols for Android's `ic_sym_*` beside each order.
+    var symbol: String {
+        switch self {
+        case .NEWEST: "calendar"
+        case .OLDEST: "clock.arrow.circlepath"
+        case .BIGGEST_OUT: "arrow.up"
+        case .BIGGEST_IN: "arrow.down"
+        }
+    }
+}

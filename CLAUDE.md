@@ -176,6 +176,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - `Numerals.latin` lists the plain space three times where special spaces (probably
   U+00A0, U+202F, U+2009) were meant, so a no-break space inside an amount is not
   normalised.
+- Transactions' Oldest order groups the records by day in the order they come, which is
+  newest first, so Oldest shows the same as Newest. iOS sorts first (a UI fix, no parsing
+  change).
 
 ## Where we are
 
@@ -212,7 +215,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   Questions and Done steps; then Bring your history (backup, export file, paste) and
   Turn on live capture. Setup done. Home, with the period bar, filter and record row
   the other tabs share, and the Shortcut health check (572 engine tests).
-- **Next:** M6's Transactions. The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Transactions (572 engine tests; app tests wait for the M6 build).
+- **Next:** M6's record sheet and manual add. The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -416,7 +420,14 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         `readSender` reads again 1.5 s later as Android), AppModelTests for the M6 build.
         The M2 captured list (`CapturedListView`) is off Home; Settings' Live capture
         shows it
-- [ ] Transactions: records/archived, search, filter, sort, swipe actions + tip
+- [x] Transactions: records/archived, search, filter, sort, swipe actions + tip —
+      `Screens/TransactionsView.swift` (Records/Archived as a segmented control, kind
+      chips, filter and sort in the bar, `.searchable` on `Stats.RecordIndex` built once per
+      change, day headers with the day's spending; swipe right archives with Undo, left
+      removes, screen directions in Arabic too as on Android; a TipKit tip stands in for
+      Android's swipe tour, since iOS can't open a row's swipe from code),
+      `App/AppModel+Records.swift`, `Pieces/KindVisuals.swift` — 2026-12-10, AppModelTests
+      for the M6 build. A record opens once the record sheet exists
 - [ ] Record sheet (edit, Read wrong?, remove) and manual add
 - [ ] Needs review (teach, read it differently, dismiss/mute, transfers to confirm)
 - [ ] Needs a category

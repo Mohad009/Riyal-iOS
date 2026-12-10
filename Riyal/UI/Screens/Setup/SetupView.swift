@@ -564,6 +564,9 @@ private struct Correction: View {
 /// A choice chip: Material's filter chip as a capsule button, filled when chosen.
 struct Chip<Content: View>: View {
     let selected: Bool
+    /// The chosen chip's fill and ink, where its colour says something (a kind of record).
+    var fill: Color? = nil
+    var ink: Color? = nil
     let action: () -> Void
     @ViewBuilder let label: () -> Content
 
@@ -577,8 +580,8 @@ struct Chip<Content: View>: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(selected ? colors.onSecondaryContainer : colors.onSurfaceVariant)
-                .background(selected ? colors.secondaryContainer : Color.clear, in: .capsule)
+                .foregroundStyle(selected ? ink ?? colors.onSecondaryContainer : colors.onSurfaceVariant)
+                .background(selected ? fill ?? colors.secondaryContainer : Color.clear, in: .capsule)
                 .overlay(Capsule().strokeBorder(selected ? Color.clear : colors.outlineVariant))
         }
         .buttonStyle(.plain)

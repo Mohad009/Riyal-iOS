@@ -70,6 +70,12 @@ final class AppModel {
     private(set) var budgets: [BudgetPlan] = []
     private(set) var goals: [Goal] = []
     private(set) var archivedIds: Set<String> = []
+    /// Payment id to the reversal that took it back: Transactions marks these Reversed.
+    private(set) var reversed: [String: Reversal] = [:]
+    /// Branches of one chain the user merged into one place; search finds a record by it.
+    private(set) var placeGroups: [PlaceGroup] = []
+    /// What each record can be searched by, worked out once per change, not at every letter.
+    private(set) var recordIndex = Stats.RecordIndex([])
     /// Records left under Other for now. They come back on the next scan.
     private(set) var deferredIds: Set<String> = []
     private(set) var lastSummary: ScanSummary?
@@ -138,7 +144,7 @@ final class AppModel {
     }
 
     /// Runs a change to the store off the main thread; `onChange` brings the result back.
-    private func write(_ body: @escaping @Sendable (Store) -> Void) {
+    func write(_ body: @escaping @Sendable (Store) -> Void) {
         guard let store else { return }
         Task.detached(priority: .userInitiated) {
             body(store)
@@ -278,6 +284,9 @@ final class AppModel {
         budgets = store.budgets
         goals = store.goals
         archivedIds = store.archivedIds
+        reversed = store.reversed
+        placeGroups = store.placeGroups
+        recordIndex = Stats.RecordIndex(txns, accounts: accounts, groups: placeGroups)
         deferredIds = store.deferredIds
         lastSummary = store.lastSummary
         senders = store.senders

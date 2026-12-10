@@ -269,4 +269,51 @@ import Testing
         m.analysisFromHomeShown()
         #expect(!m.analysisFromHome)
     }
+
+    @Test func aSwipeArchivesWithUndoAndRemovesForGood() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let txn = try #require(m.txns.first { $0.amountMinor == 12_500 })
+        #expect(AppModel.removeLabel(txn) == "row_remove")
+        // Search finds a record by what it says or by its amount.
+        #expect(m.recordIndex.find("12.5").map(\.id) == [txn.id])
+        #expect(m.recordIndex.find("").count == 3)
+
+        m.archive(txn, true)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.archivedIds.contains(txn.id))
+        #expect(m.countedTxns.count == 2)
+        #expect(m.txns.count == 3)
+        #expect(m.notices.current?.action == Words.string("action_undo"))
+        m.notices.current?.perform?()
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(!m.archivedIds.contains(txn.id))
+        #expect(m.countedTxns.count == 3)
+
+        m.remove(txn)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.txns.count == 2)
+        #expect(m.notices.current?.text == Words.string("row_removed"))
+        #expect(m.notices.current?.action == nil)
+        // Its message stays out of every later scan.
+        m.startScan(showSheet: false, full: true)
+        await settle(m)
+        #expect(!m.txns.contains { $0.id == txn.id })
+    }
+
+    @Test func oldestFirstListsTheOldestDayFirst() {
+        let day: Int64 = 24 * hour
+        let now = LocalDate.now().atStartOfDay() + 12 * hour
+        func txn(_ id: String, _ at: Int64) -> Txn {
+            Txn(id: id, atMillis: at, amountMinor: 1000, currency: "OMR", type: .EXPENSE,
+                merchant: "Example Cafe", sender: "BankMuscat", body: "", categoryId: "food",
+                categorySource: "auto", confidence: 100)
+        }
+        let records = [txn("a", now), txn("b", now - day), txn("c", now - 2 * day)]
+        #expect(Days.grouped(TxnSort.OLDEST.applyTo(records)).map(\.txns.first!.id) == ["c", "b", "a"])
+        #expect(Days.grouped(TxnSort.NEWEST.applyTo(records.reversed())).map(\.txns.first!.id) == ["a", "b", "c"])
+    }
 }
