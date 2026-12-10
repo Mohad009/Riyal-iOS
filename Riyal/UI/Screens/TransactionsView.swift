@@ -19,6 +19,7 @@ struct TransactionsView: View {
     @State private var kind: TxnType?
     @State private var sort = TxnSort.NEWEST
     @State private var query = ""
+    @State private var opened: Txn?
 
     private let swipeTip = SwipeTip()
 
@@ -57,6 +58,7 @@ struct TransactionsView: View {
             // Sort and Filters live in the bar, not the chip row, so all three kinds fit.
             ToolbarItem(placement: .topBarTrailing) { sortMenu }
         }
+        .recordSheet($opened)
         .refreshable {
             await model.scanFinished()
             model.startScan(showSheet: false)
@@ -160,29 +162,32 @@ struct TransactionsView: View {
     /// until that is tapped.
     private func row(_ txn: Txn, archived: Bool, showDate: Bool, showAccount: Bool) -> some View {
         let rtl = direction == .rightToLeft
-        return TxnRow(txn: txn, accounts: model.accounts, showDate: showDate, showAccount: showAccount,
-                      reversed: model.reversed[txn.id] != nil)
-            .swipeActions(edge: rtl ? .trailing : .leading, allowsFullSwipe: false) {
-                Button {
-                    swipeTip.invalidate(reason: .actionPerformed)
-                    model.archive(txn, !archived)
-                } label: {
-                    Label {
-                        Text(archived ? "row_unarchive" : "row_archive")
-                    } icon: {
-                        Image(systemName: archived ? "tray.and.arrow.up" : "archivebox")
-                    }
-                }
-                .tint(colors.primary)
-            }
-            .swipeActions(edge: rtl ? .leading : .trailing, allowsFullSwipe: false) {
-                Button(role: .destructive) {
-                    swipeTip.invalidate(reason: .actionPerformed)
-                    model.remove(txn)
-                } label: {
-                    Label { Text(LocalizedStringKey(AppModel.removeLabel(txn))) } icon: { Image(systemName: "trash") }
+        return Button { opened = txn } label: {
+            TxnRow(txn: txn, accounts: model.accounts, showDate: showDate, showAccount: showAccount,
+                   reversed: model.reversed[txn.id] != nil)
+        }
+        .foregroundStyle(colors.onSurface)
+        .swipeActions(edge: rtl ? .trailing : .leading, allowsFullSwipe: false) {
+            Button {
+                swipeTip.invalidate(reason: .actionPerformed)
+                model.archive(txn, !archived)
+            } label: {
+                Label {
+                    Text(archived ? "row_unarchive" : "row_archive")
+                } icon: {
+                    Image(systemName: archived ? "tray.and.arrow.up" : "archivebox")
                 }
             }
+            .tint(colors.primary)
+        }
+        .swipeActions(edge: rtl ? .leading : .trailing, allowsFullSwipe: false) {
+            Button(role: .destructive) {
+                swipeTip.invalidate(reason: .actionPerformed)
+                model.remove(txn)
+            } label: {
+                Label { Text(LocalizedStringKey(AppModel.removeLabel(txn))) } icon: { Image(systemName: "trash") }
+            }
+        }
     }
 
     /// A day's name, and what went out that day in each currency it was spent in.

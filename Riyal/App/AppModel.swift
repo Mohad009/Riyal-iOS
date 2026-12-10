@@ -74,6 +74,8 @@ final class AppModel {
     private(set) var reversed: [String: Reversal] = [:]
     /// Branches of one chain the user merged into one place; search finds a record by it.
     private(set) var placeGroups: [PlaceGroup] = []
+    /// Shops and people the user wants asked about every time: no rule is saved for them.
+    private(set) var askEachTime: Set<String> = []
     /// What each record can be searched by, worked out once per change, not at every letter.
     private(set) var recordIndex = Stats.RecordIndex([])
     /// Records left under Other for now. They come back on the next scan.
@@ -286,6 +288,7 @@ final class AppModel {
         archivedIds = store.archivedIds
         reversed = store.reversed
         placeGroups = store.placeGroups
+        askEachTime = store.askEachTime
         recordIndex = Stats.RecordIndex(txns, accounts: accounts, groups: placeGroups)
         deferredIds = store.deferredIds
         lastSummary = store.lastSummary

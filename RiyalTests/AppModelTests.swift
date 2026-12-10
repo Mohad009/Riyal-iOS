@@ -316,4 +316,46 @@ import Testing
         #expect(Days.grouped(TxnSort.OLDEST.applyTo(records)).map(\.txns.first!.id) == ["c", "b", "a"])
         #expect(Days.grouped(TxnSort.NEWEST.applyTo(records.reversed())).map(\.txns.first!.id) == ["a", "b", "c"])
     }
+
+    @Test func theRecordSheetFilesMarksAndSplits() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let txn = try #require(m.txns.first { $0.amountMinor == 12_500 })
+
+        m.setCategory(txn, "transport", rule: nil)
+        try? await Task.sleep(for: .milliseconds(200))
+        let filed = try #require(m.txns.first { $0.id == txn.id })
+        #expect(filed.categoryId == "transport")
+        #expect(filed.categorySource == "user")
+
+        m.markAsTransfer(filed, from: filed.accountId, to: nil)
+        try? await Task.sleep(for: .milliseconds(200))
+        let moved = try #require(m.txns.first { $0.type == .TRANSFER })
+        #expect(m.txns.count == 3)
+        m.splitTransfer(moved)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(!m.txns.contains { $0.type == .TRANSFER })
+        #expect(m.txns.first { $0.id == txn.id }?.type == .EXPENSE)
+
+        m.setAskEachTime("Example Cafe", true)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.askEachTime.contains("example cafe"))
+        m.setAskEachTime("Example Cafe", false)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.askEachTime.isEmpty)
+    }
+
+    @Test func timesAgoReadAsAndroidsDo() {
+        let now: Int64 = 1_800_000_000_000
+        let minute: Int64 = 60_000
+        #expect(Words.relativeTime(now - 10_000, now: now) == Words.string("set_just_now"))
+        #expect(Words.relativeTime(now - 5 * minute, now: now)
+            == Words.string("set_ago", Words.counted("count_minutes", 5)))
+        #expect(Words.relativeTime(now - 3 * hour, now: now)
+            == Words.string("set_ago", Words.counted("count_hours", 3)))
+        #expect(Words.relativeTime(now - 30 * 24 * hour, now: now).hasPrefix(Words.string("set_on_date", "").kTrim))
+    }
 }

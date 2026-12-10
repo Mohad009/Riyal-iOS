@@ -40,4 +40,54 @@ extension AppModel {
     static func removeLabel(_ txn: Txn) -> String {
         txn.manual ? "action_delete" : txn.type == .TRANSFER ? "row_remove_both" : "row_remove"
     }
+
+    // MARK: - The record sheet's edits (Android's `setCategory`, `setTxnAccount`, …)
+
+    /// Files a record, and with `rule` every other record of its shop, now and later.
+    func setCategory(_ txn: Txn, _ categoryId: String, rule: String?) {
+        write { store in AppModel.file(store, txn, categoryId, rule: rule) }
+    }
+
+    /// Marks a shop or person as one to ask about every time, or lets it be remembered
+    /// again. Marking is also an undo: a rule already saved for the name goes, with what
+    /// it filed.
+    func setAskEachTime(_ merchant: String, _ on: Bool) {
+        let pattern = UserRule.patternOf(merchant)
+        guard !pattern.kIsBlank else { return }
+        write { store in
+            let undone = store.setAskEachTime(pattern, on)
+            let v = Verbose.shared
+            if on {
+                v.info(v.str("log_ask_each_on", pattern)
+                    + (undone > 0 ? v.str("log_ask_each_undone", AppStrings().plural("count_records", undone)) : ""))
+            } else {
+                v.info(key: "log_ask_each_off", pattern)
+            }
+        }
+    }
+
+    /// Puts a record in another account, or in one at all when the bank didn't say.
+    func setTxnAccount(_ txn: Txn, _ accountId: String) {
+        let name = accounts.first { $0.id == accountId }?.displayName ?? accountId
+        write { store in
+            store.setTxnAccount(txn.id, accountId)
+            Verbose.shared.ok(key: "log_account_set", Money.format(txn.amountMinor, txn.currency), name)
+        }
+    }
+
+    /// The money only moved between the user's own accounts: it counts as neither side.
+    func markAsTransfer(_ txn: Txn, from: String?, to: String?) {
+        write { store in
+            store.markAsTransfer(txn, from: from, to: to)
+            Verbose.shared.ok(key: "log_marked_transfer", Money.format(txn.amountMinor, txn.currency))
+        }
+    }
+
+    /// It wasn't a transfer: both sides count again.
+    func splitTransfer(_ txn: Txn) {
+        write { store in
+            store.splitTransfer(txn)
+            Verbose.shared.info(key: "log_transfer_split")
+        }
+    }
 }

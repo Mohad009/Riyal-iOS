@@ -9,6 +9,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
     @State private var askingAbout: SenderEvidence?
+    @State private var opened: Txn?
 
     /// How many senders that look like money Home asks about at once; the rest wait in Lists.
     private static let MONEY_SENDERS_SHOWN = 3
@@ -80,7 +81,11 @@ struct HomeView: View {
                 ForEach(Array(recent.enumerated()), id: \.element.day) { i, group in
                     Section {
                         ForEach(group.txns, id: \.id) { txn in
-                            TxnRow(txn: txn, accounts: model.accounts, showDate: false)
+                            Button { opened = txn } label: {
+                                TxnRow(txn: txn, accounts: model.accounts, showDate: false,
+                                       reversed: model.reversed[txn.id] != nil)
+                            }
+                            .foregroundStyle(colors.onSurface)
                         }
                     } header: {
                         VStack(alignment: .leading, spacing: 8) {
@@ -100,6 +105,7 @@ struct HomeView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
         }
+        .recordSheet($opened)
         .refreshable {
             await model.scanFinished()
             model.startScan(showSheet: false)

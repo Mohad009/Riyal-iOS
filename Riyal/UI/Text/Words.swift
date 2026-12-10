@@ -14,6 +14,21 @@ enum Words {
         AppStrings().plural(key, n)
     }
 
+    /// How long ago `millis` was, in words: just now, minutes, hours or days ago, else the
+    /// date (Android's `relativeTime`).
+    static func relativeTime(_ millis: Int64, now: Int64 = Prefs.nowMillis()) -> String {
+        let minutes = Int((now - millis) / 60_000)
+        switch minutes {
+        case ..<1: return string("set_just_now")
+        case ..<60: return string("set_ago", counted("count_minutes", minutes))
+        case ..<(60 * 24): return string("set_ago", counted("count_hours", minutes / 60))
+        case ..<(60 * 24 * 7): return string("set_ago", counted("count_days", minutes / (60 * 24)))
+        default:
+            let date = Dates.pattern("d MMM yyyy").string(from: Date(timeIntervalSince1970: Double(millis) / 1000))
+            return string("set_on_date", date)
+        }
+    }
+
     /// Why a sender left out looks like money, in a line: its balance moving with what it
     /// sends, or else how many of its messages quote a balance.
     static func moneyEvidence(_ e: SenderEvidence) -> String {

@@ -216,7 +216,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   Turn on live capture. Setup done. Home, with the period bar, filter and record row
   the other tabs share, and the Shortcut health check (572 engine tests).
 - **2026-12-10:** M6: Transactions (572 engine tests; app tests wait for the M6 build).
-- **Next:** M6's record sheet and manual add. The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: the record sheet (Read wrong? and manual add are their own tasks now).
+- **Next:** M6's "Read wrong?", then manual add. The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -428,7 +429,17 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       Android's swipe tour, since iOS can't open a row's swipe from code),
       `App/AppModel+Records.swift`, `Pieces/KindVisuals.swift` — 2026-12-10, AppModelTests
       for the M6 build. A record opens once the record sheet exists
-- [ ] Record sheet (edit, Read wrong?, remove) and manual add
+- Record sheet and manual add. Split:
+  - [x] The record sheet as Android's `TxnEditSheet` (category chips and what happens to
+        the shop's other records, account, "this was a transfer", split it back; converted
+        and reversed notes) — `Pieces/RecordSheet.swift` (`.recordSheet($txn)`, opened from
+        Home's and Transactions' rows), the edits in `App/AppModel+Records.swift`,
+        `Words.relativeTime` — 2026-12-10, AppModelTests for the M6 build. Removing stays
+        on the swipe, as on Android, whose sheet has no Remove
+  - [ ] "Read wrong? Show Riyal" (`ReadingChoices`, the reading dialog, `teachReading`
+        then a full scan); Review uses it too
+  - [ ] Manual add (kind, amount, currency picker, accounts, shop, category; converted
+        into the account's currency as Android's `countedIn`)
 - [ ] Needs review (teach, read it differently, dismiss/mute, transfers to confirm)
 - [ ] Needs a category
 - [ ] Analysis overview (wheel, comparison, trends, cash flow) and category detail
