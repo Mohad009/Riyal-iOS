@@ -382,4 +382,32 @@ import Testing
         #expect(kept.taught)
         #expect(m.prefs.lastScanAt != before)
     }
+
+    @Test func aRecordAddedByHandCountsInItsAccountsCurrency() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let account = try #require(m.accounts.first)
+        m.addManual(amountMinor: 1_000, currency: "USD", type: .EXPENSE, merchant: "Example Cafe",
+                    categoryId: "food", from: account.id, to: nil)
+        try? await Task.sleep(for: .milliseconds(200))
+        let added = try #require(m.txns.first { $0.manual })
+        #expect(added.id.hasPrefix("man-"))
+        #expect(added.currency == account.currency)
+        #expect(added.originalCurrency == "USD")
+        #expect(added.originalAmountMinor == 1_000)
+        #expect(added.amountMinor == Currencies.convert(1_000, from: "USD", to: account.currency))
+        #expect(added.categorySource == "user")
+        #expect(AppModel.removeLabel(added) == "action_delete")
+
+        // In the app's own currency, with no account, nothing is converted.
+        m.addManual(amountMinor: 2_500, currency: m.prefs.defaultCurrency, type: .INCOME, merchant: nil,
+                    categoryId: Categories.defaultFor(.INCOME), from: nil, to: nil)
+        try? await Task.sleep(for: .milliseconds(200))
+        let plain = try #require(m.txns.first { $0.manual && $0.type == .INCOME })
+        #expect(plain.amountMinor == 2_500)
+        #expect(plain.originalCurrency == nil)
+    }
 }

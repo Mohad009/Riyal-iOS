@@ -218,7 +218,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Transactions (572 engine tests; app tests wait for the M6 build).
 - **2026-12-10:** M6: the record sheet (Read wrong? and manual add are their own tasks now).
 - **2026-12-10:** M6: Read wrong? (578 engine tests).
-- **Next:** M6's manual add. The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: manual add; the record sheet task is done.
+- **Next:** M6's Needs review. The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -442,8 +443,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         Android has none), app `Pieces/ReadingSheet.swift` (`ReadingSheet`, and
         `ReadingPicker` for Review), `teachReading` (fields stored, then a full scan once any
         running scan ends) — 2026-12-10, 578 engine tests
-  - [ ] Manual add (kind, amount, currency picker, accounts, shop, category; converted
-        into the account's currency as Android's `countedIn`)
+  - [x] Manual add (kind, amount, currency picker, accounts, shop, category; converted
+        into the account's currency as Android's `countedIn`) — `Screens/ManualAddView.swift`
+        (a form sheet from Add), `Pieces/CurrencyPicker.swift` (`CurrencyPickerSheet`,
+        `CurrencyField`; Settings' money section will use them), `addManual` —
+        2026-12-10, AppModelTests for the M6 build
 - [ ] Needs review (teach, read it differently, dismiss/mute, transfers to confirm)
 - [ ] Needs a category
 - [ ] Analysis overview (wheel, comparison, trends, cash flow) and category detail

@@ -110,4 +110,37 @@ extension AppModel {
             startScan(showSheet: false, full: true)
         }
     }
+
+    // MARK: - Manual add
+
+    /// A record typed in by hand (Android's `addManual`): converted exactly as a scanned one
+    /// is, into the currency of the account it touches, or the app's own when it touches none.
+    func addManual(amountMinor: Int64, currency: String, type: TxnType, merchant: String?, categoryId: String,
+                   from: String?, to: String?, atMillis: Int64 = Prefs.nowMillis()) {
+        let accountId = type == .INCOME ? to : from
+        let home = accounts.first { $0.id == accountId }?.currency ?? prefs.defaultCurrency
+        let converted = currency == home ? nil : Currencies.convert(amountMinor, from: currency, to: home)
+        let txn = Txn(
+            id: "man-" + String(UUID().uuidString.lowercased().prefix(8)),
+            atMillis: atMillis,
+            amountMinor: converted ?? amountMinor,
+            currency: converted == nil ? currency : home,
+            type: type,
+            fromAccountId: from,
+            toAccountId: to,
+            merchant: merchant,
+            sender: Words.string("manual_entry_sender"),
+            body: Words.string("manual_entry_body"),
+            categoryId: categoryId,
+            categorySource: "user",
+            confidence: 100,
+            manual: true,
+            originalAmountMinor: converted == nil ? nil : amountMinor,
+            originalCurrency: converted == nil ? nil : currency
+        )
+        write { store in
+            store.addManual(txn)
+            Verbose.shared.ok(key: "log_manual_added", Money.format(amountMinor, currency), Categories.byId(categoryId).name)
+        }
+    }
 }

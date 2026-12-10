@@ -118,19 +118,7 @@ struct MainTabs: View {
                 .tag(t)
             }
         }
-        .sheet(isPresented: $model.manualAddVisible) {
-            // The manual entry form comes with the record sheet (M6).
-            NavigationStack {
-                Color.clear
-                    .navigationTitle(Text("action_add_transaction"))
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .cancel) { model.manualAddVisible = false } label: { Text("action_cancel") }
-                        }
-                    }
-            }
-            .presentationDetents([.medium, .large])
-        }
+        .sheet(isPresented: $model.manualAddVisible) { ManualAddView() }
     }
 
     /// Each tab's screen; the others are their titles until their screens come (M6).
