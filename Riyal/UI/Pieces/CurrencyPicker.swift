@@ -177,7 +177,8 @@ struct ExchangeRatesSheet: View {
 }
 
 extension CurrencyInfo: @retroactive Identifiable {
-    var id: String { code }
+    // Public: the type is the engine's, so the conformance's witness must be as visible.
+    public var id: String { code }
 }
 
 /// One floating rate, typed in the default currency (Android's `RateDialog`), or put back
