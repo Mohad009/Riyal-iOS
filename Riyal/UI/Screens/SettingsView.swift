@@ -35,6 +35,9 @@ struct SettingsView: View {
     @State private var wiping = false
     @State private var exporting = false
     @State private var saving: Saving?
+    /// The backup chosen in its sheet, made once the sheet has gone: the save sheet can't
+    /// open while another is still closing.
+    @State private var backupChosen: (parts: Set<Backup.Part>, withMessages: Bool)?
     @State private var lastCapture: Int64?
 
     var body: some View {
@@ -153,7 +156,7 @@ struct SettingsView: View {
                 model.startScan()
             }
         }
-        .sheet(item: $sheet) { which in
+        .sheet(item: $sheet, onDismiss: makeChosenBackup) { which in
             switch which {
             case .currency:
                 CurrencyPickerSheet(selected: model.defaultCurrency) { model.setDefaultCurrency($0) }
@@ -161,12 +164,8 @@ struct SettingsView: View {
                 ExchangeRatesSheet()
             case .backup:
                 BackupSheet(parts: model.lastBackupParts, withMessages: model.backupIncludeMessages) { parts, withMessages in
+                    backupChosen = (parts, withMessages)
                     sheet = nil
-                    Task {
-                        guard let json = await model.backupJson(parts, withMessages: withMessages) else { return }
-                        saving = Saving(file: TextFile(json), name: "riyal-backup-" + Self.today() + ".json",
-                                        type: .json, kind: .backup(parts, withMessages: withMessages))
-                    }
                 }
             }
         }
@@ -217,6 +216,16 @@ struct SettingsView: View {
                     model.closeSetup()
                 }
             }
+        }
+    }
+
+    private func makeChosenBackup() {
+        guard let chosen = backupChosen else { return }
+        backupChosen = nil
+        Task {
+            guard let json = await model.backupJson(chosen.parts, withMessages: chosen.withMessages) else { return }
+            saving = Saving(file: TextFile(json), name: "riyal-backup-" + Self.today() + ".json",
+                            type: .json, kind: .backup(chosen.parts, withMessages: chosen.withMessages))
         }
     }
 
