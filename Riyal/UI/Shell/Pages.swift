@@ -17,7 +17,7 @@ extension View {
             case .liveCapture:
                 LiveCaptureGuideView()
             case .review:
-                Color.clear.navigationTitle(Text("review_title"))
+                ReviewView()
             case .needsCategory:
                 Color.clear.navigationTitle(Text("needs_title"))
             }

@@ -43,3 +43,15 @@ extension TxnSort {
         }
     }
 }
+
+extension RiyalColors {
+    /// Home's colours for money out and in; "not a transaction" in the neutral one.
+    func tone(_ kind: MessageKind) -> (fill: Color, ink: Color) {
+        switch kind {
+        case .OUT: tone(TxnType.EXPENSE)
+        case .IN: tone(TxnType.INCOME)
+        case .TRANSFER: tone(TxnType.TRANSFER)
+        case .NONE: (self.secondaryContainer, self.onSecondaryContainer)
+        }
+    }
+}

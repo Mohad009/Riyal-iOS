@@ -1,10 +1,33 @@
 import RiyalEngine
 import SwiftUI
 
+/// What the manual form ends with.
+struct ManualEntry {
+    let amountMinor: Int64
+    let currency: String
+    let type: TxnType
+    let merchant: String?
+    let categoryId: String
+    let from: String?
+    let to: String?
+}
+
 /// Full-control manual entry (Android's `ManualTxnDialog`): the kind, the amount and its
 /// currency, the account or accounts it touched, who it was with, and its category. Android
-/// shows a dialog over the tabs; iOS opens a form sheet from Add.
+/// shows a dialog over the tabs; iOS opens a form sheet, from Add or from Review.
 struct ManualAddView: View {
+    var title: LocalizedStringKey = "action_add_transaction"
+    /// When it happened: now from Add, the message's time from Review.
+    var atMillis: Int64?
+    /// What the message already said, when this form is finishing a decision rather than
+    /// starting one. Retyping a figure printed in the message is the work the app exists
+    /// to avoid.
+    var initialAmountMinor: Int64?
+    var initialCurrency: String?
+    var initialType: TxnType?
+    /// Where the entry goes; nil adds it as a record of its own.
+    var onSave: ((ManualEntry) -> Void)?
+
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
     @Environment(\.dismiss) private var dismiss
@@ -18,7 +41,7 @@ struct ManualAddView: View {
     @State private var to: String?
     /// Frozen for this sheet, so the chips don't move between two taps.
     @State private var use: [String: Int]?
-    @State private var atMillis = Prefs.nowMillis()
+    @State private var when = Prefs.nowMillis()
     @FocusState private var amountFocused: Bool
 
     var body: some View {
@@ -99,12 +122,12 @@ struct ManualAddView: View {
 
                 Section {
                     Text(verbatim: Words.string("sheet_date", Dates.pattern("dd MMM yyyy, h:mm a")
-                        .string(from: Date(timeIntervalSince1970: Double(atMillis) / 1000))))
+                        .string(from: Date(timeIntervalSince1970: Double(when) / 1000))))
                         .riyalFont(.footnote)
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
             }
-            .navigationTitle(Text("action_add_transaction"))
+            .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -114,13 +137,20 @@ struct ManualAddView: View {
                     Button {
                         guard let parsed, valid else { return }
                         let name = merchant.kTrim
-                        model.addManual(amountMinor: Money.toMinor(parsed, code), currency: code, type: type,
-                                        merchant: name.isEmpty || type == .TRANSFER ? nil : name,
-                                        categoryId: type == .TRANSFER ? Categories.defaultFor(.TRANSFER) : categoryId,
-                                        from: type == .INCOME ? nil : from,
-                                        to: type == .EXPENSE ? nil : to,
-                                        atMillis: atMillis)
+                        let entry = ManualEntry(
+                            amountMinor: Money.toMinor(parsed, code), currency: code, type: type,
+                            merchant: name.isEmpty || type == .TRANSFER ? nil : name,
+                            categoryId: type == .TRANSFER ? Categories.defaultFor(.TRANSFER) : categoryId,
+                            from: type == .INCOME ? nil : from,
+                            to: type == .EXPENSE ? nil : to)
                         dismiss()
+                        if let onSave {
+                            onSave(entry)
+                        } else {
+                            model.addManual(amountMinor: entry.amountMinor, currency: entry.currency, type: entry.type,
+                                            merchant: entry.merchant, categoryId: entry.categoryId,
+                                            from: entry.from, to: entry.to, atMillis: when)
+                        }
                     } label: {
                         Text("action_save")
                     }
@@ -131,7 +161,16 @@ struct ManualAddView: View {
             .onAppear {
                 guard use == nil else { return }
                 use = model.categoryUse
-                atMillis = Prefs.nowMillis()
+                when = atMillis ?? Prefs.nowMillis()
+                if let initialType {
+                    type = initialType
+                    categoryId = Categories.defaultFor(initialType)
+                }
+                currency = initialCurrency
+                if let initialAmountMinor {
+                    amount = Money.formatAmount(initialAmountMinor, initialCurrency ?? model.prefs.defaultCurrency)
+                        .replacingOccurrences(of: ",", with: "")
+                }
                 from = live.first?.id
                 to = (live.count > 1 ? live[1] : live.first)?.id
                 amountFocused = true

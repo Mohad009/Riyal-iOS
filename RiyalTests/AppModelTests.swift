@@ -410,4 +410,33 @@ import Testing
         #expect(plain.amountMinor == 2_500)
         #expect(plain.originalCurrency == nil)
     }
+
+    @Test func reviewDismissesWithUndoAndAnAnswerReadsTheKindAgain() async throws {
+        try aMonth()
+        try message("A charge of OMR 4.000 on a/c 0427XXXXXXXX1234 on 28/08/2026. Ref 0000.", hoursAgo: 1)
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let item = try #require(m.reviews.first { $0.state == ReviewItem.STATE_PENDING })
+        #expect(m.pendingReviewCount == 1)
+
+        m.dismissReview(item, alsoSimilar: false)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.pendingReviewCount == 0)
+        #expect(m.notices.current?.text == Words.string("review_dismissed_one"))
+        m.notices.current?.perform?()
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.pendingReviewCount == 1)
+
+        let before = m.txns.count
+        m.teach(item, .OUT, accountId: nil, fields: nil)
+        for _ in 0..<200 where m.txns.count == before {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        await settle(m)
+        #expect(m.txns.contains { $0.amountMinor == 4_000 && $0.type == .EXPENSE })
+        #expect(m.pendingReviewCount == 0)
+        #expect(m.labels[Skeleton.of(item.sender, item.body)]?.kind == .OUT)
+    }
 }

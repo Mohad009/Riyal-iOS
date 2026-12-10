@@ -231,7 +231,7 @@ final class AppModel {
         }
     }
 
-    private static func wordKey(_ kind: MessageKind) -> String {
+    static func wordKey(_ kind: MessageKind) -> String {
         switch kind {
         case .OUT: "log_word_out"
         case .IN: "log_word_in"

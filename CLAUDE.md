@@ -219,7 +219,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: the record sheet (Read wrong? and manual add are their own tasks now).
 - **2026-12-10:** M6: Read wrong? (578 engine tests).
 - **2026-12-10:** M6: manual add; the record sheet task is done.
-- **Next:** M6's Needs review. The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Needs review.
+- **Next:** M6's Needs a category. The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -448,7 +449,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         (a form sheet from Add), `Pieces/CurrencyPicker.swift` (`CurrencyPickerSheet`,
         `CurrencyField`; Settings' money section will use them), `addManual` —
         2026-12-10, AppModelTests for the M6 build
-- [ ] Needs review (teach, read it differently, dismiss/mute, transfers to confirm)
+- [x] Needs review (teach, read it differently, dismiss/mute, transfers to confirm) —
+      `Screens/ReviewView.swift` (transfer cards, message cards with the reading chips and
+      kind chips, an account asked of a sender holding none, Add manually through the
+      manual form pre-filled, dismissed ones in a `DisclosureGroup`), `App/AppModel+Review.swift`
+      (answers with Undo, `countedIn` shared with manual add), `Pieces/HelpButton.swift`
+      (`HelpButton`, `SiftBar`) — 2026-12-10, AppModelTests for the M6 build
 - [ ] Needs a category
 - [ ] Analysis overview (wheel, comparison, trends, cash flow) and category detail
 - [ ] Places (search, merge, place records)
