@@ -69,6 +69,14 @@ struct AnalysisView: View {
                             .foregroundStyle(colors.onSurfaceVariant)
                     }
                 }
+
+                // Cash flow and the running total, two views of the same period.
+                Section {
+                    AnalysisCharts(
+                        flow: Stats.cashflow(txns, slice.start, slice.endExclusive, currency, accountId: accountId),
+                        trend: Stats.cumulativeTrend(txns, slice.start, slice.endExclusive, currency, accountId: accountId),
+                        currency: currency)
+                }
             }
         }
         .navigationTitle(Text("an_title"))

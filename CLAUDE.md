@@ -222,7 +222,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Needs review.
 - **2026-12-10:** M6: Needs a category.
 - **2026-12-10:** M6: Analysis's figures, wheel and the category page.
-- **Next:** M6's Analysis charts (cash flow, running total). The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Analysis's charts.
+- **Next:** M6's Analysis insights (budget pacing, movers, recurring, the numbers behind
+  the total). The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -470,7 +472,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         after slice at `Rolls.spin`), `Pieces/Deltas.swift`, `Screens/CategoryDetailView.swift`
         (`Page.category`, `SortMenu`), `Pieces/SwipeableTxnRow.swift` (Transactions' row,
         shared) — 2026-12-10, AppModelTests for the M6 build
-  - [ ] Cash flow and running-total charts (Swift Charts, no animation)
+  - [x] Cash flow and running-total charts (Swift Charts, no animation) —
+        `Pieces/AnalysisCharts.swift` (one at a time behind a segmented switch; axis
+        amounts in whole units) — 2026-12-10, checked by the M6 build
   - [ ] Budget pacing, biggest movers, what happens again (recurring), the numbers behind
         the total
 - [ ] Places (search, merge, place records)
