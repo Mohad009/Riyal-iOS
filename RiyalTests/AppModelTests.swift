@@ -667,4 +667,32 @@ import Testing
         #expect(m.txns.contains { $0.id == txn.id })
         #expect(m.bin.isEmpty)
     }
+
+    @Test func aBudgetAndAGoalAreSavedChangedAndDeleted() async throws {
+        let m = model()
+        await m.load()
+        let slice = TimeSlice.thisMonth()
+
+        m.saveBudget(BudgetPlan(id: "", label: "This month", startMillis: slice.start,
+                                endExclusiveMillis: slice.endExclusive, lines: ["food": 50_000]))
+        try? await Task.sleep(for: .milliseconds(200))
+        var plan = try #require(m.budgets.first)
+        #expect(plan.id.hasPrefix(BudgetPlan.ID_PREFIX))
+        plan.lines = ["food": 40_000, "transport": 20_000]
+        m.saveBudget(plan)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.budgets.count == 1)
+        #expect(m.budgets.first?.totalMinor == 60_000)
+        m.deleteBudget(plan.id)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.budgets.isEmpty)
+
+        m.saveGoal(Goal(id: "", name: "Example trip", targetMinor: 300_000, currency: "OMR"))
+        try? await Task.sleep(for: .milliseconds(200))
+        let goal = try #require(m.goals.first)
+        #expect(goal.id.hasPrefix(Goal.ID_PREFIX))
+        m.deleteGoal(goal.id)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.goals.isEmpty)
+    }
 }

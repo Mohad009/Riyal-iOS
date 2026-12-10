@@ -230,7 +230,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Lists.
 - **2026-12-10:** M6: the Categories editor.
 - **2026-12-10:** M6: Deleted; Lists, Categories and Deleted are done.
-- **Next:** M6's Budgets and Goals (Home's cards and their editors). The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Budgets and Goals.
+- **Next:** M6's last task: backup, restore and CSV export; the activity log; the changelog;
+  the privacy page. Then the M6 build and review. The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -529,7 +531,15 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         accounts, removed records and ignored senders, each with Restore; an account deleted
         with an ignored sender brings the sender back), `restoreRecord`/`restoreAccount` in
         `App/AppModel+Lists.swift` — 2026-12-10, AppModelTests for the M6 build
-- [ ] Budgets and Goals (cards + editors)
+- [x] Budgets and Goals (cards + editors) — `Pieces/PlanCards.swift` (`BudgetSection` on
+      Home under the net while budgets are on: the plan for Home's period, else one that
+      overlaps it; none yet offers last period's caps or a fresh start; left to spend
+      rolling, the pace bar with today's mark, the three lines nearest their caps and the
+      rest in a `DisclosureGroup`; `BudgetEditor` as a form sheet, chips choosing what is
+      capped, last period's spending under each cap. `GoalsSection` under it while goals
+      are on: each goal's bar and when the rest will be, the pace it goes by;
+      `GoalEditor`, where a changed "saved so far" starts the count from now),
+      `App/AppModel+Plans.swift` — 2026-12-10, AppModelTests for the M6 build
 - [ ] Backup / restore / CSV export; activity log; changelog; privacy page
 
 ### M7 — Distribution

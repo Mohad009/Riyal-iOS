@@ -43,6 +43,14 @@ struct HomeView: View {
 
             Section { summary(totals, currency) }
 
+            // Plans for all of the money: the filter does not narrow them.
+            if model.budgetsOn {
+                BudgetSection(slice: slice, currency: currency)
+            }
+            if model.goalsOn {
+                GoalsSection(currency: currency)
+            }
+
             attention
 
             if !top.isEmpty {

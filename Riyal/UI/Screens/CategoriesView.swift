@@ -259,7 +259,7 @@ struct CategoryEditor: View {
                     }
                 }
             }
-            .navigationTitle(Text(isNew ? "cats_new_title" : "cats_edit_title"))
+            .navigationTitle(Text(LocalizedStringKey(isNew ? "cats_new_title" : "cats_edit_title")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
