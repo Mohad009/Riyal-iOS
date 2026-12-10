@@ -461,7 +461,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       answer, each with its message a tap away; "ask each time" switch; Leave the rest under
       Other with its warning), `fileMerchant` (a rule only for a whole name) and `deferAll`
       in `App/AppModel+Records.swift` — 2026-12-10, AppModelTests for the M6 build
-- [ ] Analysis overview (wheel, comparison, trends, cash flow) and category detail
+- Analysis overview (wheel, comparison, trends, cash flow) and category detail. Split:
+  - [ ] The tab (Overview/Places), period bar, the headline figures against the period
+        before, the category wheel and its legend, and the category detail page
+  - [ ] Cash flow and running-total charts (Swift Charts, no animation)
+  - [ ] Budget pacing, biggest movers, what happens again (recurring), the numbers behind
+        the total
 - [ ] Places (search, merge, place records)
 - [ ] Accounts (balances, add/edit/merge/archive)
 - [ ] Settings (scanning, live capture, import, money, data, about)
