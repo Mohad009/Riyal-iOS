@@ -220,7 +220,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Read wrong? (578 engine tests).
 - **2026-12-10:** M6: manual add; the record sheet task is done.
 - **2026-12-10:** M6: Needs review.
-- **Next:** M6's Needs a category. The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Needs a category.
+- **Next:** M6's Analysis overview and category detail. The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -455,7 +456,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       manual form pre-filled, dismissed ones in a `DisclosureGroup`), `App/AppModel+Review.swift`
       (answers with Undo, `countedIn` shared with manual add), `Pieces/HelpButton.swift`
       (`HelpButton`, `SiftBar`) — 2026-12-10, AppModelTests for the M6 build
-- [ ] Needs a category
+- [x] Needs a category — `Screens/NeedsCategoryView.swift` (one card per name, biggest
+      first, one open at a time; categories picked then saved; records ticked out of the
+      answer, each with its message a tap away; "ask each time" switch; Leave the rest under
+      Other with its warning), `fileMerchant` (a rule only for a whole name) and `deferAll`
+      in `App/AppModel+Records.swift` — 2026-12-10, AppModelTests for the M6 build
 - [ ] Analysis overview (wheel, comparison, trends, cash flow) and category detail
 - [ ] Places (search, merge, place records)
 - [ ] Accounts (balances, add/edit/merge/archive)

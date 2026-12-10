@@ -141,4 +141,40 @@ extension AppModel {
             Verbose.shared.ok(key: "log_manual_added", Money.format(amountMinor, currency), Categories.byId(categoryId).name)
         }
     }
+
+    // MARK: - Needs a category
+
+    /// Files `txnIds` of one name, and remembers the answer as a rule when it was about the
+    /// whole name. Picking four of a name's six records means the other two are something
+    /// else: a rule there would file them wrong, and every future message besides. A name
+    /// marked "ask each time" is filed just the same and remembered not at all.
+    func fileMerchant(_ group: Stats.MerchantGroup, _ categoryId: String, _ txnIds: Set<String>) {
+        guard !txnIds.isEmpty else { return }
+        let pattern = UserRule.patternOf(group.merchant)
+        let wholeName = txnIds.isSuperset(of: group.txnIds)
+        let name = Categories.byId(categoryId).name
+        write { store in
+            let strings = AppStrings()
+            let filed = store.setCategories(txnIds, categoryId)
+            let v = Verbose.shared
+            v.ok(key: "log_filed", strings.plural("count_records", txnIds.count), group.merchant, name)
+            if !wholeName {
+                v.info(key: "log_no_rule_partial", pattern, txnIds.count, strings.plural("count_records", group.count))
+            } else if store.askEachTime.contains(pattern) {
+                v.info(key: "log_no_rule_ask", pattern)
+            } else {
+                let byRule = store.addRule(UserRule(pattern: pattern, categoryId: categoryId))
+                v.ok(key: "log_rule_saved_filed", pattern, name, strings.plural("count_records", filed), byRule)
+            }
+        }
+    }
+
+    /// Clears the backlog without answering it: the records keep the category they fell
+    /// back to, no rule is saved, and the next scan asks again.
+    func deferAll(_ txnIds: [String]) {
+        write { store in
+            let set = store.deferCategory(txnIds)
+            Verbose.shared.info(key: "log_left_under_other", AppStrings().plural("count_records", set))
+        }
+    }
 }

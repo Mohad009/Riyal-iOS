@@ -439,4 +439,30 @@ import Testing
         #expect(m.pendingReviewCount == 0)
         #expect(m.labels[Skeleton.of(item.sender, item.body)]?.kind == .OUT)
     }
+
+    @Test func aNameFiledWholeIsRememberedAndTheRestCanWait() async throws {
+        try message("Purchase of OMR 5.000 at ALPHA BETA LLC. Available limit OMR 95.000", hoursAgo: 4)
+        try message("Purchase of OMR 3.000 at ALPHA BETA LLC. Available limit OMR 92.000", hoursAgo: 3)
+        try message("Purchase of OMR 2.000 at GAMMA DELTA LLC. Available limit OMR 90.000", hoursAgo: 2)
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let currency = Stats.primaryCurrency(m.txns, m.prefs.defaultCurrency)
+        let groups = Stats.unfiledByMerchant(m.txns, currency, archived: m.archivedIds, deferred: m.deferredIds)
+        let alpha = try #require(groups.first { $0.merchant.lowercased() == "alpha beta llc" })
+        #expect(alpha.count == 2)
+
+        m.fileMerchant(alpha, "food", Set(alpha.txnIds))
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.txns.filter { alpha.txnIds.contains($0.id) }.allSatisfy { $0.categoryId == "food" })
+        #expect(m.store?.rules.contains { $0.pattern == "alpha beta llc" && $0.categoryId == "food" } == true)
+
+        let left = Stats.unfiled(m.txns, archived: m.archivedIds, deferred: m.deferredIds)
+        #expect(!left.isEmpty)
+        m.deferAll(left.map(\.id))
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.needsCategoryCount == 0)
+        #expect(m.deferredIds.isSuperset(of: left.map(\.id)))
+    }
 }

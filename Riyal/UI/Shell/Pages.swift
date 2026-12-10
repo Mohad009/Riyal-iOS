@@ -19,7 +19,7 @@ extension View {
             case .review:
                 ReviewView()
             case .needsCategory:
-                Color.clear.navigationTitle(Text("needs_title"))
+                NeedsCategoryView()
             }
         }
     }
