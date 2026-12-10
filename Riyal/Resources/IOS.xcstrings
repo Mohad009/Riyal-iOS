@@ -19,6 +19,23 @@
         }
       }
     },
+    "backup_no_text_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without the message text, these records can't be read again on iPhone, and a full rescan drops them. Keep it on for a backup you'll bring back."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دون نص الرسائل لا يمكن قراءة هذه السجلات مجددًا على آيفون، وتسقطها إعادة القراءة الكاملة. أبقِه مفعّلًا في نسخة ستعيدها لاحقًا."
+          }
+        }
+      }
+    },
     "capture_empty_body": {
       "extractionState": "manual",
       "localizations": {
@@ -694,6 +711,23 @@
         }
       }
     },
+    "log_copied_notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log copied"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نُسخ السجل"
+          }
+        }
+      }
+    },
     "log_import_messages": {
       "extractionState": "manual",
       "comment": "Engine log line (BackupImport): %1$@ is a count of messages, e.g. \"12 messages\".",
@@ -812,6 +846,176 @@
         }
       }
     },
+    "privacy_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Riyal sees, and where it keeps it"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يراه ريال، وأين يحفظه"
+          }
+        }
+      }
+    },
+    "privacy_keeps_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this iPhone, in Riyal's own files. They go into your iPhone's backup as any app's do, and nowhere else."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على هذا الآيفون، في ملفات ريال الخاصة. تدخل في النسخة الاحتياطية لآيفونك كما تدخل ملفات أي تطبيق، ولا تذهب إلى أي مكان آخر."
+          }
+        }
+      }
+    },
+    "privacy_keeps_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where it is kept"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أين يُحفظ"
+          }
+        }
+      }
+    },
+    "privacy_leaves_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only a file you save yourself, where you choose: a backup, a CSV export, or the activity log you copy."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف تحفظه بنفسك فقط، في المكان الذي تختاره: نسخة احتياطية، أو تصدير CSV، أو سجل النشاط الذي تنسخه."
+          }
+        }
+      }
+    },
+    "privacy_leaves_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What leaves the phone"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يخرج من الهاتف"
+          }
+        }
+      }
+    },
+    "privacy_online_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing. Riyal has no account, no ads and no analytics, and never connects to the internet. Even its changelog ships inside the app."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء. ليس لريال حساب ولا إعلانات ولا تحليلات، ولا يتصل بالإنترنت أبدًا. حتى سجل التغييرات يأتي داخل التطبيق."
+          }
+        }
+      }
+    },
+    "privacy_online_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What goes online"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يتصل بالإنترنت"
+          }
+        }
+      }
+    },
+    "privacy_sees_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the messages your Shortcut hands it, and the history you bring in yourself. iPhone gives apps no way into your messages, so Riyal can't read anything else."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرسائل التي يمررها له اختصارك فقط، والسجل الذي تحضره بنفسك. لا يتيح آيفون للتطبيقات الوصول إلى رسائلك، فلا يستطيع ريال قراءة أي شيء آخر."
+          }
+        }
+      }
+    },
+    "privacy_sees_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Riyal sees"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يراه ريال"
+          }
+        }
+      }
+    },
+    "privacy_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخصوصية"
+          }
+        }
+      }
+    },
     "scanlog_reason_history": {
       "extractionState": "manual",
       "comment": "Engine scan log line (ScanWindow.HISTORY_ADDED): why this scan reads every message.",
@@ -860,6 +1064,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "السجلات والقواعد والإعدادات، ثم البدء من جديد. وتبقى الرسائل التي احتفظ بها ريال."
+          }
+        }
+      }
+    },
+    "set_data_footer_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal's inbox is the only copy of the messages your Shortcut handed over. Save a backup with the message text now and then, somewhere off this iPhone."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صندوق ريال هو النسخة الوحيدة من الرسائل التي مرّرها اختصارك. احفظ نسخة احتياطية بنص الرسائل بين حين وآخر، في مكان خارج هذا الآيفون."
           }
         }
       }

@@ -51,6 +51,9 @@ extension AppModel {
                 ScanWindow.noteAdded(entries, prefs: prefs)
             }
         }.value
+        // A backup's lists and plans carry settings (ignored and added senders, budgets
+        // and goals on), which the screens follow through the model's copies.
+        if done { readSettings() }
         return done
     }
 

@@ -136,7 +136,8 @@ importers) instead of the SMS inbox. Nothing else changes.
 - **Data:** backup (by parts, message text optional), restore, export CSV, deleted records
   (bin, `DeletedScreen`), activity log, delete all data.
 - **About:** version, changelog (from GitHub releases, in the app's language), privacy.
-  **iOS:** no updater (no APK); changelog only.
+  **iOS:** no updater (no APK); changelog only, shipped inside the app
+  (`Riyal/Resources/Changelog.md`), as the repo is private; a privacy page.
 
 ### Budgets & goals (`BudgetSection`, `GoalsSection`, `Goals`)
 - Budget plans: a period and per-category limits; Home shows what is left.

@@ -1,6 +1,7 @@
 import RiyalEngine
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Settings as the phone's own settings app lays them out (Android's `SettingsScreen`): a
 /// short status at the top, then groups of rows, each an icon, a name and what it is set
@@ -15,13 +16,25 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
 
     private enum Sheet: String, Identifiable {
-        case currency, rates
+        case currency, rates, backup
         var id: String { rawValue }
+    }
+
+    /// A file made and waiting for the save sheet: an export or a backup, and what to say
+    /// in the log once it is written.
+    private struct Saving {
+        enum Kind { case csv(count: Int), backup(Set<Backup.Part>, withMessages: Bool) }
+        let file: TextFile
+        let name: String
+        let type: UTType
+        let kind: Kind
     }
 
     @State private var sheet: Sheet?
     @State private var importer = HistoryImporter()
     @State private var wiping = false
+    @State private var exporting = false
+    @State private var saving: Saving?
     @State private var lastCapture: Int64?
 
     var body: some View {
@@ -59,6 +72,19 @@ struct SettingsView: View {
             money
 
             Section {
+                Button { exporting = true } label: {
+                    row("square.and.arrow.up", "set_export_txns", chevron: false) { Text("set_export_detail") }
+                }
+                Button { sheet = .backup } label: {
+                    row("externaldrive", "set_backup", chevron: false) { Text("set_backup_detail") }
+                }
+                // Nothing changes on picking a file: what is in it is offered first.
+                Button { importer.picking = .backup } label: {
+                    row("arrow.counterclockwise", "set_restore", chevron: false) { Text("set_restore_detail") }
+                }
+                NavigationLink(value: Page.log) {
+                    row("text.alignleft", "set_verbose_log", chevron: false) { Text("set_log_detail") }
+                }
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("set_where_it_lives").riyalFont(.body)
@@ -69,6 +95,9 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("set_card_data")
+            } footer: {
+                // The plan's backup reminder: there is no phone inbox to read again.
+                Text("set_data_footer_ios", tableName: "IOS")
             }
 
             Section {
@@ -76,6 +105,14 @@ struct SettingsView: View {
                     Text(verbatim: Words.string("upd_app_version", AppModel.version)).riyalFont(.body)
                 } icon: {
                     Image(systemName: "info.circle")
+                }
+                NavigationLink(value: Page.changelog) {
+                    row("doc.text.magnifyingglass", "upd_changelog", chevron: false) { Text("upd_changelog_detail") }
+                }
+                NavigationLink(value: Page.privacy) {
+                    row("hand.raised", "privacy_title", table: "IOS", chevron: false) {
+                        Text("privacy_detail", tableName: "IOS")
+                    }
                 }
             } header: {
                 Text("set_card_about")
@@ -122,7 +159,47 @@ struct SettingsView: View {
                 CurrencyPickerSheet(selected: model.defaultCurrency) { model.setDefaultCurrency($0) }
             case .rates:
                 ExchangeRatesSheet()
+            case .backup:
+                BackupSheet(parts: model.lastBackupParts, withMessages: model.backupIncludeMessages) { parts, withMessages in
+                    sheet = nil
+                    Task {
+                        guard let json = await model.backupJson(parts, withMessages: withMessages) else { return }
+                        saving = Saving(file: TextFile(json), name: "riyal-backup-" + Self.today() + ".json",
+                                        type: .json, kind: .backup(parts, withMessages: withMessages))
+                    }
+                }
             }
+        }
+        .alert(Text(verbatim: Words.string("set_export_title", Words.counted("count_records", model.txns.count))),
+               isPresented: $exporting) {
+            if !model.txns.isEmpty {
+                Button {
+                    Task {
+                        let count = model.txns.count
+                        let csv = await model.exportCsv()
+                        saving = Saving(file: TextFile(csv), name: "riyal-transactions.csv",
+                                        type: .commaSeparatedText, kind: .csv(count: count))
+                    }
+                } label: { Text("action_export") }
+            }
+            Button(role: .cancel) {} label: { Text("action_cancel") }
+        } message: {
+            Text(LocalizedStringKey(model.txns.isEmpty ? "set_export_empty" : "set_export_body"))
+        }
+        // Only the completion and the cancellation clear `saving`: the sheet may close
+        // before either is called, and they need to know what was being saved.
+        .fileExporter(isPresented: Binding(get: { saving != nil }, set: { _ in }),
+                      document: saving?.file, contentType: saving?.type ?? .json,
+                      defaultFilename: saving?.name) { result in
+            guard let done = saving else { return }
+            saving = nil
+            switch done.kind {
+            case .csv(let count): model.noteExported(result, count: count)
+            case .backup(let parts, let withMessages): model.noteBackup(result, parts: parts, withMessages: withMessages)
+            }
+        } onCancellation: {
+            if case .backup = saving?.kind { model.noteBackupCancelled() }
+            saving = nil
         }
         .alert(Text("set_wipe_title"), isPresented: $wiping) {
             Button(role: .destructive) {
@@ -141,6 +218,12 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    /// The day in a backup's name, as Android's `LocalDate.now()` writes it.
+    private static func today() -> String {
+        let d = LocalDate.now()
+        return String(format: "%04d-%02d-%02d", d.year, d.month, d.day)
     }
 
     // MARK: - General

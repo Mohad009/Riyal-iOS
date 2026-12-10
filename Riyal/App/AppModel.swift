@@ -23,6 +23,9 @@ final class AppModel {
     private(set) var storeReady = false
     @ObservationIgnored private var loading = false
 
+    /// What Settings' backup saved last, chosen again next time (Android's `backupParts`).
+    @ObservationIgnored var lastBackupParts: Set<Backup.Part> = Set(Backup.Part.allCases)
+
     init(prefs: Prefs = Prefs(), inbox: InboxStore = .shared,
          storeFile: URL = URL.applicationSupportDirectory.appending(path: "riyal_store.json")) {
         self.prefs = prefs

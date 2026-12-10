@@ -165,6 +165,12 @@ Carried over from the Android repo's owner rules, translated to iOS:
   (`log_import_messages`); the app's `VerboseStrings` looks a key up in `Localizable`, then
   `IOS`. Regenerate `Localizable.xcstrings` with `python3 tools/strings/convert.py` whenever
   Android's strings change.
+- **Changelog in the app:** Android reads its releases from GitHub; this repo is private,
+  so there is no public list. The notes ship as `Riyal/Resources/Changelog.md` (a
+  `<!-- release: X.Y.Z date -->` line per release, newest first, Android's notes shape,
+  Arabic after `<!-- lang:ar -->`), named in `project.yml` so XcodeGen copies it. Add a
+  release's notes there with each version; a test checks every release has both
+  languages. Riyal then never goes online.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -231,8 +237,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: the Categories editor.
 - **2026-12-10:** M6: Deleted; Lists, Categories and Deleted are done.
 - **2026-12-10:** M6: Budgets and Goals.
-- **Next:** M6's last task: backup, restore and CSV export; the activity log; the changelog;
-  the privacy page. Then the M6 build and review. The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: backup, restore and CSV export, the activity log, the changelog and
+  the privacy page (591 engine tests). Every M6 task is in but the live-capture video.
+- **Next:** the M6 build and review: push, `gh workflow run ios.yml --ref main`, read M6's
+  code over, fix what the build finds in batches. The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -540,7 +548,17 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       are on: each goal's bar and when the rest will be, the pace it goes by;
       `GoalEditor`, where a changed "saved so far" starts the count from now),
       `App/AppModel+Plans.swift` — 2026-12-10, AppModelTests for the M6 build
-- [ ] Backup / restore / CSV export; activity log; changelog; privacy page
+- [x] Backup / restore / CSV export; activity log; changelog; privacy page — Settings' Data
+      rows: Export (`RecordsCsv` in the engine, Android's columns and quoting; the
+      system's save sheet through `fileExporter` and `TextFile`), Backup (`BackupSheet`:
+      parts, message text, a warning when records go without it), Import from a backup
+      (Setup's backup import), Verbose log as a page (`LogView`: the lines, Copy, Clear),
+      and a footer reminding to back up; About: Changelog (`ChangelogView`, read from
+      `Riyal/Resources/Changelog.md` by the engine's `Changelog`) and Privacy
+      (`PrivacyView`), `App/AppModel+Data.swift`. A backup's import now re-reads the
+      settings it brings (budgets and goals on, ignored and added senders), which the
+      screens kept showing from before — 2026-12-10, 591 engine tests; AppModelTests for
+      the M6 build
 
 ### M7 — Distribution
 - [ ] SideStore (on-device re-signing) instead of weekly Sideloadly

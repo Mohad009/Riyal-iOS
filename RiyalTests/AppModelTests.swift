@@ -695,4 +695,41 @@ import Testing
         try? await Task.sleep(for: .milliseconds(200))
         #expect(m.goals.isEmpty)
     }
+
+    @Test func theExportAndABackupHoldEveryRecordAndTheBackupComesBack() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let count = m.txns.count
+        #expect(count > 0)
+
+        let csv = await m.exportCsv()
+        let lines = csv.split(separator: "\n")
+        #expect(lines.first.map(String.init) == RecordsCsv.HEADER)
+        #expect(lines.count == count + 1)
+
+        let json = try #require(await m.backupJson(Set(Backup.Part.allCases), withMessages: true))
+        #expect(m.prefs.backupIncludeMessages)
+        #expect(m.lastBackupParts == Set(Backup.Part.allCases))
+        let store = try #require(m.store)
+        let offer = try #require(BackupImport.open(json, store: store))
+        #expect(offer.records == count)
+        #expect(!offer.textMissing)
+
+        // Without the text the records still go, and the import screen will say so.
+        let bare = try #require(await m.backupJson([.RECORDS], withMessages: false))
+        #expect(try #require(BackupImport.open(bare, store: store)).textMissing)
+        #expect(!m.prefs.backupIncludeMessages)
+    }
+
+    @Test func clearingTheLogLeavesOneLineSayingSo() {
+        let m = model()
+        Verbose.shared.info("something happened")
+        Verbose.shared.flush()
+        m.clearLog()
+        #expect(Verbose.shared.lines.count == 1)
+        #expect(!m.logText().contains("something happened"))
+    }
 }

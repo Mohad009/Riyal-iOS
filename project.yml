@@ -22,7 +22,13 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Riyal
+      - path: Riyal
+        excludes:
+          - Resources/Changelog.md
+      # Settings › Changelog reads it (ChangelogView.swift); named here so XcodeGen copies
+      # a Markdown file as a resource rather than leaving it out of the app.
+      - path: Riyal/Resources/Changelog.md
+        buildPhase: resources
     dependencies:
       - package: RiyalEngine
     info:
