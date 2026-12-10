@@ -226,7 +226,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Analysis's insights; the Analysis overview is done.
 - **2026-12-10:** M6: Places.
 - **2026-12-10:** M6: Accounts.
-- **Next:** M6's Settings (scanning, live capture, import, money, data, about). The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Settings, with the scan sheet and exchange rates (583 engine tests).
+- **Next:** M6's Lists (keywords / senders / ignored), Categories editor, Deleted (bin). The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -479,8 +480,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   - [x] Budget pacing, biggest movers, what happens again (recurring), the numbers behind
         the total — sections under the charts in `Screens/AnalysisView.swift` (movers open
         their category), `Pieces/BudgetLineRow.swift` (Budgets will reuse it),
-        `Words.cadence` — 2026-12-10, AppModelTests for the M6 build. Pacing reads
-        `prefs.budgetsEnabled` directly; the Budgets task makes the switch observed
+        `Words.cadence` — 2026-12-10, AppModelTests for the M6 build. Pacing follows
+        `model.budgetsOn` (Settings' switch)
 - [x] Places (search, merge, place records) — `Screens/PlacesView.swift` (`PlacesList` behind
       Analysis's Overview/Places segmented control, with its own `.searchable`; Select in
       the bar or a row's long press starts choosing, Merge names the chosen rows through
@@ -492,7 +493,20 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       sheet: nickname, bank typed or picked, kind, balance and currency, digits, Same
       account as…, senders, closed, Delete), `App/AppModel+Accounts.swift`; Setup's
       account rows open the same editor — 2026-12-10, AppModelTests for the M6 build
-- [ ] Settings (scanning, live capture, import, money, data, about)
+- [x] Settings (scanning, live capture, import, money, data, about) —
+      `Screens/SettingsView.swift` (status card; General: language opens the iPhone's
+      Settings, default currency, exchange rates; Scanning: Live capture → `Page.captured`,
+      Teach Riyal as a full-screen setup with Close, scan on open, Scan now, Rescan
+      everything; Bring your history through Setup's rows, now shared as
+      `HistoryOptionRows` + `.historyImport`, then a scan; Your money: Accounts tab and the
+      four switches; where it lives; version; Delete everything), `App/AppModel+Settings.swift`
+      (settings mirrored on the model so screens follow them: default currency, rates,
+      budgets, goals, auto-confirm, smart rules, scan on open; saved rates now load at
+      launch, which they never did), `wipeAll` (the inbox stays: it is iOS's SMS inbox),
+      the scan sheet (`Pieces/ScanSheet.swift`, `Pieces/LogLines.swift` with `LogFeed`),
+      `ExchangeRatesSheet`; engine `UI/ExchangeRates.swift` — 2026-12-10, 583 engine
+      tests; AppModelTests for the M6 build. Categories, Lists and Deleted rows come with
+      their task; export, backup, restore and the log with theirs
 - [ ] Lists (keywords / senders / ignored), Categories editor, Deleted (bin)
 - [ ] Budgets and Goals (cards + editors)
 - [ ] Backup / restore / CSV export; activity log; changelog; privacy page

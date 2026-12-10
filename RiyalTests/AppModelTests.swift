@@ -554,4 +554,51 @@ import Testing
         try? await Task.sleep(for: .milliseconds(200))
         #expect(m.placeGroups.isEmpty)
     }
+
+    @Test func aSettingIsSavedFollowedAndLogged() async {
+        let m = model()
+        await m.load()
+        defer { Currencies.setOverrides([:]) }
+
+        m.setBudgetsOn(true)
+        #expect(m.budgetsOn && m.prefs.budgetsEnabled)
+        m.setSmartRules(false)
+        #expect(!m.smartRules && !m.prefs.smartRules)
+        m.setDefaultCurrency("USD")
+        #expect(m.defaultCurrency == "USD" && m.prefs.defaultCurrency == "USD")
+
+        // A euro typed as 1.2 dollars is kept in rials, and read back by a model started later.
+        m.setRate("EUR", omrPerUnit: ExchangeRates.omrPerUnit(perBase: Decimal(string: "1.2")!, base: "USD"))
+        #expect(Currencies.isOverridden("EUR"))
+        #expect(ExchangeRates.text(of: "EUR", in: "USD") == "1.2")
+        Currencies.setOverrides([:])
+        let again = model()
+        #expect(again.fxOverrides["EUR"] != nil)
+        #expect(Currencies.isOverridden("EUR"))
+
+        m.setRate("EUR", omrPerUnit: nil)
+        #expect(!Currencies.isOverridden("EUR"))
+        #expect(m.prefs.fxRates.isEmpty)
+    }
+
+    @Test func deletingEverythingStartsOverButKeepsTheMessages() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        #expect(!m.txns.isEmpty)
+        m.setGoalsOn(true)
+
+        await m.wipeAll()
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(m.txns.isEmpty)
+        #expect(m.accounts.isEmpty)
+        #expect(!m.onboardingDone)
+        #expect(!m.setupDone)
+        #expect(m.goalsOn == m.prefs.goalsEnabled)
+        #expect(m.scanState == .idle)
+        // Riyal's inbox is the only copy of what the Shortcut handed over.
+        #expect(m.inbox.entries().count == 3)
+    }
 }

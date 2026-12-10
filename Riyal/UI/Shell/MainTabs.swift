@@ -119,9 +119,10 @@ struct MainTabs: View {
             }
         }
         .sheet(isPresented: $model.manualAddVisible) { ManualAddView() }
+        .scanSheet(model)
     }
 
-    /// Each tab's screen; the others are their titles until their screens come (M6).
+    /// Each tab's screen.
     @ViewBuilder
     private func screen(_ t: MainTab) -> some View {
         switch t {
@@ -133,8 +134,8 @@ struct MainTabs: View {
             AnalysisView()
         case .accounts:
             AccountsView()
-        default:
-            Color.clear.navigationTitle(t.title)
+        case .settings:
+            SettingsView()
         }
     }
 }

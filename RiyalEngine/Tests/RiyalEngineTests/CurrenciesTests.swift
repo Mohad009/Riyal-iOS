@@ -63,6 +63,44 @@ import Testing
         #expect(omr.symbolAfter)
     }
 
+    // ExchangeRates (Settings' rates sheet; Android has no tests for it).
+
+    @Test func aRateIsWrittenToFourFiguresRoundedHalfUpWithoutTrailingZeros() {
+        #expect(ExchangeRates.text(Decimal(string: "0.1025333333333333")!) == "0.1025")
+        #expect(ExchangeRates.text(Decimal(string: "0.00012345")!) == "0.0001235")
+        #expect(ExchangeRates.text(Decimal(string: "1.50")!) == "1.5")
+        #expect(ExchangeRates.text(1000) == "1000")
+    }
+
+    @Test func eachCurrencyIsWrittenInTheDefaultOne() {
+        #expect(ExchangeRates.text(of: "USD", in: "OMR") == "0.3845")
+        // 1 / 0.3845 = 2.60078...
+        #expect(ExchangeRates.text(of: "OMR", in: "USD") == "2.601")
+        #expect(ExchangeRates.text(of: "XXX", in: "OMR") == nil)
+    }
+
+    @Test func aRateTypedInTheDefaultCurrencyIsStoredInRials() {
+        #expect(ExchangeRates.omrPerUnit(perBase: Decimal(string: "0.45")!, base: "OMR") == Decimal(string: "0.45"))
+        // A euro at 1.16 dollars is 1.16 x 0.3845 rials.
+        #expect(ExchangeRates.omrPerUnit(perBase: Decimal(string: "1.16")!, base: "USD") == Decimal(string: "0.44602"))
+        #expect(ExchangeRates.omrPerUnit(perBase: 1, base: "XXX") == nil)
+    }
+
+    @Test func onlyARateAboveZeroIsTaken() {
+        #expect(ExchangeRates.typed("1,234.5") == Decimal(string: "1234.5"))
+        #expect(ExchangeRates.typed("١٢") == 12)
+        #expect(ExchangeRates.typed("0") == nil)
+        #expect(ExchangeRates.typed("-2") == nil)
+        #expect(ExchangeRates.typed("abc") == nil)
+    }
+
+    @Test func aSavedRateIsWhatTheSheetThenShows() {
+        Currencies.setOverrides(["EUR": ExchangeRates.omrPerUnit(perBase: Decimal(string: "1.2")!, base: "USD")!])
+        defer { Currencies.setOverrides([:]) }
+        #expect(Currencies.isOverridden("EUR"))
+        #expect(ExchangeRates.text(of: "EUR", in: "USD") == "1.2")
+    }
+
     @Test func derivedRatesKeepJavasSixteenDigits() {
         // 0.3845 / 3.75 in DECIMAL64.
         #expect(Currencies.of("SAR")!.omrPerUnit == Decimal(string: "0.1025333333333333"))

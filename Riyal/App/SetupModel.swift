@@ -51,6 +51,12 @@ final class SetupModel {
         step = .history
     }
 
+    /// Stops a read in progress, for a setup being thrown away (Delete everything).
+    func cancel() {
+        job?.cancel()
+        job = nil
+    }
+
     /// History is in (or there is none to bring): live capture next.
     func continueFromHistory() { step = .capture }
 

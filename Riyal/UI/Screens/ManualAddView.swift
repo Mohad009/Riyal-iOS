@@ -46,7 +46,7 @@ struct ManualAddView: View {
 
     var body: some View {
         let live = model.accounts.filter { !$0.archived }
-        let code = currency ?? model.prefs.defaultCurrency
+        let code = currency ?? model.defaultCurrency
         let parsed = Numerals.decimal(amount)
         // A transfer needs two different ends, otherwise it isn't a movement at all.
         let transferValid = type != .TRANSFER || (from != nil && to != nil && from != to)
@@ -168,7 +168,7 @@ struct ManualAddView: View {
                 }
                 currency = initialCurrency
                 if let initialAmountMinor {
-                    amount = Money.formatAmount(initialAmountMinor, initialCurrency ?? model.prefs.defaultCurrency)
+                    amount = Money.formatAmount(initialAmountMinor, initialCurrency ?? model.defaultCurrency)
                         .replacingOccurrences(of: ",", with: "")
                 }
                 from = live.first?.id

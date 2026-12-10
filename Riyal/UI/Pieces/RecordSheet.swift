@@ -66,7 +66,7 @@ struct RecordSheet: View {
             model.teachReading(sender: txn.sender, body: txn.body, fields: fields)
             dismiss()
         }) {
-            let choices = ReadingChoices(txn.body, defaultCurrency: model.prefs.defaultCurrency)
+            let choices = ReadingChoices(txn.body, defaultCurrency: model.defaultCurrency)
             ReadingSheet(choices: choices,
                          start: choices.start(txn.originalAmountMinor ?? txn.amountMinor,
                                               txn.originalCurrency ?? txn.currency, txn.merchant)) { shown = $0 }
@@ -74,7 +74,7 @@ struct RecordSheet: View {
         .onAppear {
             if use == nil {
                 use = model.categoryUse
-                makeRule = model.prefs.smartRules && pattern != nil && !marked
+                makeRule = model.smartRules && pattern != nil && !marked
             }
         }
     }
@@ -112,7 +112,7 @@ struct RecordSheet: View {
                 // limit for the balance): put right here, it is put right for every message
                 // written like it.
                 if !txn.manual && txn.legIds.isEmpty
-                    && !ReadingChoices(txn.body, defaultCurrency: model.prefs.defaultCurrency).amounts.isEmpty {
+                    && !ReadingChoices(txn.body, defaultCurrency: model.defaultCurrency).amounts.isEmpty {
                     Button { reading = true } label: { Text("reading_wrong").riyalFont(.footnote, weight: 500) }
                         .buttonStyle(.borderless)
                         .padding(.top, 4)

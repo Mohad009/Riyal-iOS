@@ -16,7 +16,7 @@ struct AnalysisView: View {
 
     var body: some View {
         let counted = model.countedTxns
-        let currency = Stats.primaryCurrency(counted, model.prefs.defaultCurrency)
+        let currency = Stats.primaryCurrency(counted, model.defaultCurrency)
         // One account chosen narrows every figure to it, its transfers included; several,
         // or categories, are the records the figures are made of.
         let txns = model.filter.apply(counted)
@@ -199,7 +199,7 @@ struct AnalysisView: View {
     @ViewBuilder
     private func insights(_ txns: [Txn], slice: TimeSlice, accountId: String?, totals: Stats.MonthTotals,
                           _ currency: String) -> some View {
-        let plan = model.prefs.budgetsEnabled
+        let plan = model.budgetsOn
             ? model.budgets.first { $0.overlaps(slice.start, slice.endExclusive) && !$0.lines.isEmpty }
             : nil
         if let plan {

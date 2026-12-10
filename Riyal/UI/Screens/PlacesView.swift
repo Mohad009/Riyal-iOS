@@ -323,7 +323,7 @@ struct PlaceDetailView: View {
         let txns = model.countedTxns
         let groups = model.placeGroups
         let group = groups.first { $0.id == placeKey }
-        let currency = Stats.primaryCurrency(txns, model.prefs.defaultCurrency)
+        let currency = Stats.primaryCurrency(txns, model.defaultCurrency)
         let records = sort.applyTo(Stats.recordsAt(txns, placeKey, slice.start, slice.endExclusive, currency,
                                                    accountId: accountId, groups: groups))
         let total = records.reduce(Int64(0)) { $0 + $1.amountMinor }

@@ -1,3 +1,4 @@
+import Observation
 import RiyalEngine
 import SwiftUI
 import UniformTypeIdentifiers
@@ -9,17 +10,10 @@ import UniformTypeIdentifiers
 struct SetupHistoryStep: View {
     let onContinue: () -> Void
 
-    @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
-
-    private enum Picking { case backup, export }
-    @State private var picking: Picking?
-    @State private var offer: BackupImport.Offer?
-    @State private var exportFile: URL?
-    @State private var pasting = false
+    @State private var importer = HistoryImporter()
     /// What was brought in so far, one line each.
     @State private var results: [String] = []
-    @State private var problem: String?
 
     var body: some View {
         List {
@@ -34,9 +28,7 @@ struct SetupHistoryStep: View {
                 .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
             }
             Section {
-                option("arrow.down.doc", "history_backup_title", "history_backup_detail") { picking = .backup }
-                option("doc.text", "history_export_title", "history_export_detail") { picking = .export }
-                option("doc.on.clipboard", "history_paste_title", "history_paste_detail") { pasting = true }
+                HistoryOptionRows(importer: importer)
             }
             if !results.isEmpty {
                 Section {
@@ -63,66 +55,34 @@ struct SetupHistoryStep: View {
             .padding(.vertical, 12)
             .background(.bar)
         }
-        .fileImporter(
-            isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
-            allowedContentTypes: picking == .backup ? [.json, .data] : [.commaSeparatedText, .plainText, .text]
-        ) { result in
-            let mode = picking
-            picking = nil
-            guard case .success(let url) = result else { return }
-            switch mode {
-            case .backup:
-                Task {
-                    if let opened = await model.openBackup(url) { offer = opened } else { problem = Words.string("history_failed") }
-                }
-            case .export:
-                exportFile = url
-            case nil:
-                break
-            }
-        }
-        .sheet(item: Binding(get: { offer.map(OfferBox.init) }, set: { offer = $0?.offer })) { box in
-            BackupOfferSheet(offer: box.offer) { parts in
-                offer = nil
-                Task {
-                    if await model.importBackup(box.offer, parts: parts) {
-                        results.append(Words.string("history_added", Words.counted("count_messages", box.offer.messages.count)))
-                    } else {
-                        problem = Words.string("history_failed")
-                    }
-                }
-            }
-        }
-        .sheet(item: Binding(get: { exportFile.map(FileBox.init) }, set: { exportFile = $0?.url })) { box in
-            SenderSheet { sender in
-                exportFile = nil
-                Task {
-                    switch await model.importExport(box.url, sender: sender) {
-                    case .success(let added):
-                        results.append(Words.string("history_added", Words.counted("count_messages", added.added)))
-                    case .failure(.csv(.noColumns)):
-                        problem = Words.string("history_csv_columns")
-                    case .failure(.csv(.unknownDates(let sample))):
-                        problem = Words.string("history_csv_dates", sample)
-                    case .failure:
-                        problem = Words.string("history_failed")
-                    }
-                }
-            }
-        }
-        .sheet(isPresented: $pasting) {
-            PasteSheet { added in
-                pasting = false
-                var line = Words.string("history_added", Words.counted("count_messages", added.added))
-                if added.skipped > 0 {
-                    line += " · " + Words.string("history_skipped", Words.counted("count_messages", added.skipped))
-                }
-                results.append(line)
-            }
-        }
-        .alert(Text(verbatim: problem ?? ""), isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
-            Button(role: .cancel) { problem = nil } label: { Text("action_got_it") }
-        }
+        .historyImport(importer) { results.append($0) }
+    }
+}
+
+/// Which of the ways in is open: a file being picked, a backup's parts, an export's
+/// sender, the paste sheet, or what went wrong. Shared by Setup's first step and Settings.
+@MainActor
+@Observable
+final class HistoryImporter {
+    enum Picking { case backup, export }
+    var picking: Picking?
+    var offer: BackupImport.Offer?
+    var exportFile: URL?
+    var pasting = false
+    var problem: String?
+}
+
+/// The three ways in, as list rows: an Android backup, an export file, messages pasted.
+/// What they open comes from `historyImport(_:onAdded:)` on the list.
+struct HistoryOptionRows: View {
+    let importer: HistoryImporter
+
+    @Environment(\.riyal) private var colors
+
+    var body: some View {
+        option("arrow.down.doc", "history_backup_title", "history_backup_detail") { importer.picking = .backup }
+        option("doc.text", "history_export_title", "history_export_detail") { importer.picking = .export }
+        option("doc.on.clipboard", "history_paste_title", "history_paste_detail") { importer.pasting = true }
     }
 
     private func option(_ symbol: String, _ title: String, _ detail: String, action: @escaping () -> Void) -> some View {
@@ -145,6 +105,90 @@ struct SetupHistoryStep: View {
             }
             .foregroundStyle(colors.onSurface)
         }
+    }
+}
+
+extension View {
+    /// The file picker, sheets and alert behind `HistoryOptionRows`. `onAdded` gets one
+    /// line saying what came in, each time something does.
+    func historyImport(_ importer: HistoryImporter, onAdded: @escaping (String) -> Void) -> some View {
+        modifier(HistoryImport(importer: importer, onAdded: onAdded))
+    }
+}
+
+private struct HistoryImport: ViewModifier {
+    @Bindable var importer: HistoryImporter
+    let onAdded: (String) -> Void
+
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content
+            .fileImporter(
+                isPresented: Binding(get: { importer.picking != nil }, set: { if !$0 { importer.picking = nil } }),
+                allowedContentTypes: importer.picking == .backup ? [.json, .data] : [.commaSeparatedText, .plainText, .text]
+            ) { result in
+                let mode = importer.picking
+                importer.picking = nil
+                guard case .success(let url) = result else { return }
+                switch mode {
+                case .backup:
+                    Task {
+                        if let opened = await model.openBackup(url) {
+                            importer.offer = opened
+                        } else {
+                            importer.problem = Words.string("history_failed")
+                        }
+                    }
+                case .export:
+                    importer.exportFile = url
+                case nil:
+                    break
+                }
+            }
+            .sheet(item: Binding(get: { importer.offer.map(OfferBox.init) }, set: { importer.offer = $0?.offer })) { box in
+                BackupOfferSheet(offer: box.offer) { parts in
+                    importer.offer = nil
+                    Task {
+                        if await model.importBackup(box.offer, parts: parts) {
+                            onAdded(Words.string("history_added", Words.counted("count_messages", box.offer.messages.count)))
+                        } else {
+                            importer.problem = Words.string("history_failed")
+                        }
+                    }
+                }
+            }
+            .sheet(item: Binding(get: { importer.exportFile.map(FileBox.init) }, set: { importer.exportFile = $0?.url })) { box in
+                SenderSheet { sender in
+                    importer.exportFile = nil
+                    Task {
+                        switch await model.importExport(box.url, sender: sender) {
+                        case .success(let added):
+                            onAdded(Words.string("history_added", Words.counted("count_messages", added.added)))
+                        case .failure(.csv(.noColumns)):
+                            importer.problem = Words.string("history_csv_columns")
+                        case .failure(.csv(.unknownDates(let sample))):
+                            importer.problem = Words.string("history_csv_dates", sample)
+                        case .failure:
+                            importer.problem = Words.string("history_failed")
+                        }
+                    }
+                }
+            }
+            .sheet(isPresented: $importer.pasting) {
+                PasteSheet { added in
+                    importer.pasting = false
+                    var line = Words.string("history_added", Words.counted("count_messages", added.added))
+                    if added.skipped > 0 {
+                        line += " · " + Words.string("history_skipped", Words.counted("count_messages", added.skipped))
+                    }
+                    onAdded(line)
+                }
+            }
+            .alert(Text(verbatim: importer.problem ?? ""),
+                   isPresented: Binding(get: { importer.problem != nil }, set: { if !$0 { importer.problem = nil } })) {
+                Button(role: .cancel) { importer.problem = nil } label: { Text("action_got_it") }
+            }
     }
 }
 

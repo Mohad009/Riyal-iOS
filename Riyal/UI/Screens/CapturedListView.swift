@@ -1,9 +1,8 @@
 import RiyalEngine
 import SwiftUI
 
-/// Capture-only build: lists what the Shortcut has handed over, newest first, and links to
-/// the setup guide. Home's tab until the real Home screen (M6); the tab gives it its
-/// navigation.
+/// What the Shortcut has handed over, newest first, with the setup guide a tap away:
+/// Settings' Live capture (`Page.captured`). It began as the capture-only build's Home.
 struct CapturedListView: View {
     @State private var messages: [InboxEntry] = []
     @State private var lastCaptured: Date?

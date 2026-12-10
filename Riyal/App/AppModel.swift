@@ -31,6 +31,15 @@ final class AppModel {
         accountsConfirmed = prefs.accountsConfirmed
         onboardingDone = prefs.onboardingDone
         setupDone = prefs.setupDone
+        defaultCurrency = prefs.defaultCurrency
+        // The rates the user corrected apply from launch, as Android's `RiyalApp` sets them.
+        fxOverrides = Currencies.decode(prefs.fxRates)
+        Currencies.setOverrides(fxOverrides)
+        budgetsOn = prefs.budgetsEnabled
+        goalsOn = prefs.goalsEnabled
+        autoConfirmOn = prefs.autoConfirmTransfers
+        smartRules = prefs.smartRules
+        scanOnLaunch = prefs.scanOnLaunch
         Verbose.shared.attach(AppStrings())
     }
 
@@ -106,6 +115,68 @@ final class AppModel {
     }
 
     private var accountsConfirmed: Bool
+
+    // MARK: - Settings the screens follow
+
+    // Prefs are not observed, so the settings a screen shows are kept here too, read from
+    // Prefs at start and after a wipe. Change them only through `AppModel+Settings`.
+
+    /// The currency new accounts and manual records start in, and figures fall back to.
+    var defaultCurrency: String
+    /// The user's own rates for floating currencies, rials per unit.
+    var fxOverrides: [String: Decimal]
+    var budgetsOn: Bool
+    var goalsOn: Bool
+    var autoConfirmOn: Bool
+    /// Remember a shop's category when the user changes it.
+    var smartRules: Bool
+    var scanOnLaunch: Bool
+
+    /// Everything kept from the settings, read again (after a wipe, from the defaults).
+    func readSettings() {
+        accountsConfirmed = prefs.accountsConfirmed
+        onboardingDone = prefs.onboardingDone
+        setupDone = prefs.setupDone
+        defaultCurrency = prefs.defaultCurrency
+        fxOverrides = Currencies.decode(prefs.fxRates)
+        Currencies.setOverrides(fxOverrides)
+        budgetsOn = prefs.budgetsEnabled
+        goalsOn = prefs.goalsEnabled
+        autoConfirmOn = prefs.autoConfirmTransfers
+        smartRules = prefs.smartRules
+        scanOnLaunch = prefs.scanOnLaunch
+        refreshSenderLists()
+    }
+
+    /// Settings' Delete everything (Android's `wipeAll`): the records, what was learned and
+    /// the settings, down to having been welcomed, so the window goes back to the welcome.
+    ///
+    /// The messages in Riyal's inbox stay, as Android leaves the phone's SMS inbox alone:
+    /// they are the only copy of what the Shortcut handed over, and the setup reads them
+    /// again.
+    func wipeAll() async {
+        readAgain?.cancel()
+        setup?.cancel()
+        setup = nil
+        await scanFinished()
+        guard let store else { return }
+        let prefs = self.prefs
+        await Task.detached(priority: .userInitiated) {
+            store.wipe()
+            prefs.wipe()
+            store.setAutoConfirmTransfers(prefs.autoConfirmTransfers)
+        }.value
+        readSettings()
+        filter = RecordFilter()
+        homeSlice = .thisMonth()
+        analysisSlice = .thisMonth()
+        tab = .home
+        newMessages = 0
+        captureStamp = nil
+        scanState = .idle
+        Verbose.shared.info(key: "log_wiped")
+        Verbose.shared.flush()
+    }
 
     /// The welcome has been through. Until then the window shows it instead of the tabs.
     private(set) var onboardingDone: Bool
@@ -220,7 +291,7 @@ final class AppModel {
     /// Every message of kind `key` is read as `kind` from now on, and, when the answer
     /// settled a category, the record is filed and the shop remembered.
     func apply(_ effect: SetupFlow.Effect) {
-        let rule = prefs.smartRules ? effect.merchant : nil
+        let rule = smartRules ? effect.merchant : nil
         let word = AppStrings().string(Self.wordKey(effect.kind), [])
         write { store in
             store.setLabel(effect.key, effect.kind)
@@ -345,7 +416,7 @@ final class AppModel {
         if launchScanDone && !fresh { return }
         launchScanDone = true
         countNewMessages()
-        guard prefs.onboardingDone, prefs.scanOnLaunch else { return }
+        guard onboardingDone, scanOnLaunch else { return }
         Verbose.shared.info(key: "log_scan_on_launch")
         Verbose.shared.flush()
         startScan(showSheet: false)

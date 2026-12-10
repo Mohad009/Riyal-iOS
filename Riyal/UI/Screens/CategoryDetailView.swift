@@ -26,7 +26,7 @@ struct CategoryDetailView: View {
 
     var body: some View {
         let txns = model.countedTxns
-        let currency = Stats.primaryCurrency(txns, model.prefs.defaultCurrency)
+        let currency = Stats.primaryCurrency(txns, model.defaultCurrency)
         let category = Categories.byId(categoryId)
         let inCategory = sort.applyTo(txns.filter {
             $0.categoryId == categoryId && slice.contains($0.atMillis) && (accountId.map($0.touches) ?? true)

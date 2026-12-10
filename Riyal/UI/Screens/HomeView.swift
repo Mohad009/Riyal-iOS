@@ -20,7 +20,7 @@ struct HomeView: View {
         let filter = model.filter
         let shown = filter.apply(txns)
         let slice = model.homeSlice
-        let currency = Stats.primaryCurrency(txns, model.prefs.defaultCurrency)
+        let currency = Stats.primaryCurrency(txns, model.defaultCurrency)
         let totals = Stats.totalsIn(shown, slice.start, slice.endExclusive, currency, accountId: filter.oneAccount)
         let top = Array(Stats.breakdownIn(shown, slice.start, slice.endExclusive, currency,
                                           accountId: filter.oneAccount).prefix(4))

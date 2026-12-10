@@ -94,3 +94,147 @@ struct CurrencyField: View {
         .sheet(isPresented: $open) { CurrencyPickerSheet(selected: code, onPick: onPick) }
     }
 }
+
+/// What each currency is worth in the default one, which is how purchases abroad are
+/// counted (Android's `ExchangeRatesSheet`). The pegged ones are fixed and say so; the rest
+/// can be corrected one at a time.
+struct ExchangeRatesSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.riyal) private var colors
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var editing: CurrencyInfo?
+
+    var body: some View {
+        let base = model.defaultCurrency
+        // Read so a saved rate shows at once.
+        let overrides = model.fxOverrides
+        let rows = Currencies.all.filter { $0.code != base && matches($0) }
+        NavigationStack {
+            List {
+                Section {
+                    Text("cur_rates_intro")
+                        .riyalFont(.footnote)
+                        .foregroundStyle(colors.onSurfaceVariant)
+                }
+                Section {
+                    ForEach(rows, id: \.code) { info in
+                        row(info, base: base, custom: overrides[info.code] != nil)
+                    }
+                }
+            }
+            .overlay {
+                if rows.isEmpty {
+                    ContentUnavailableView { Label { Text("cur_none_match") } icon: { Image(systemName: "magnifyingglass") } }
+                }
+            }
+            .searchable(text: $query, prompt: Text("cur_search"))
+            .navigationTitle(Text("cur_rates_title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button { dismiss() } label: { Text("action_close") }
+                }
+            }
+            .sheet(item: $editing) { info in
+                RateEditor(info: info, base: base)
+            }
+        }
+    }
+
+    private func row(_ info: CurrencyInfo, base: String, custom: Bool) -> some View {
+        HStack(spacing: 14) {
+            Text(verbatim: info.flag).font(.system(size: 26))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(LocalizedStringKey(info.nameKey)).riyalFont(.body)
+                let line = Words.string("cur_rate_line", info.code,
+                                        base + " " + (ExchangeRates.text(of: info.code, in: base) ?? "?"))
+                MoneyAwareText(text: line + (custom ? " · " + Words.string("cur_rate_custom") : ""),
+                               style: .footnote)
+                    .foregroundStyle(colors.onSurfaceVariant)
+            }
+            Spacer(minLength: 8)
+            if info.pegged {
+                Text("cur_fixed_peg")
+                    .riyalFont(.caption1, weight: 500)
+                    .foregroundStyle(colors.onSurfaceVariant)
+            } else {
+                Button { editing = info } label: {
+                    Label { Text(verbatim: Words.string("cur_rate_edit_title", info.code)) } icon: {
+                        Image(systemName: "pencil")
+                    }
+                    .labelStyle(.iconOnly)
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+    }
+
+    private func matches(_ info: CurrencyInfo) -> Bool {
+        let q = Stats.searchKey(query)
+        return q.isEmpty || Stats.searchKey(info.code).contains(q) || Stats.searchKey(Words.string(info.nameKey)).contains(q)
+    }
+}
+
+extension CurrencyInfo: @retroactive Identifiable {
+    var id: String { code }
+}
+
+/// One floating rate, typed in the default currency (Android's `RateDialog`), or put back
+/// to the built-in one.
+private struct RateEditor: View {
+    let info: CurrencyInfo
+    let base: String
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var text: String
+
+    init(info: CurrencyInfo, base: String) {
+        self.info = info
+        self.base = base
+        _text = State(initialValue: ExchangeRates.text(of: info.code, in: base) ?? "")
+    }
+
+    var body: some View {
+        let value = ExchangeRates.typed(text)
+        NavigationStack {
+            Form {
+                Section {
+                    HStack {
+                        TextField(text: $text) { Text(verbatim: Words.string("cur_rate_edit_label", info.code)) }
+                            .keyboardType(.decimalPad)
+                        CurrencySign(code: base, style: .body)
+                    }
+                } header: {
+                    Text(verbatim: Words.string("cur_rate_edit_label", info.code))
+                }
+                if Currencies.isOverridden(info.code) {
+                    Section {
+                        Button {
+                            model.setRate(info.code, omrPerUnit: nil)
+                            dismiss()
+                        } label: { Text("cur_rate_reset") }
+                    }
+                }
+            }
+            .navigationTitle(Text(verbatim: Words.string("cur_rate_edit_title", Words.string(info.nameKey))))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .cancel) { dismiss() } label: { Text("action_cancel") }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        if let value {
+                            model.setRate(info.code, omrPerUnit: ExchangeRates.omrPerUnit(perBase: value, base: base))
+                        }
+                        dismiss()
+                    } label: { Text("action_save") }
+                        .disabled(value == nil)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+}

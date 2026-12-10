@@ -34,7 +34,7 @@ extension AppModel {
     /// A new account to fill in: no balance known yet, a colour of its own.
     func blankAccount() -> Account {
         Account(id: Account.ID_PREFIX + String(UUID().uuidString.lowercased().prefix(8)), name: "", bankName: "",
-                last4: nil, currency: prefs.defaultCurrency, openingBalanceMinor: 0,
+                last4: nil, currency: defaultCurrency, openingBalanceMinor: 0,
                 openingAtMillis: Prefs.nowMillis(), color: Categories.PALETTE.randomElement() ?? 0,
                 needsBalance: true)
     }

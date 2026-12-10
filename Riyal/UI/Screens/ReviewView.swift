@@ -30,7 +30,7 @@ struct ReviewView: View {
         // Confirmed pairs never reach this page, so it says so rather than looking as if
         // the app found nothing.
         let autoConfirmed = model.autoConfirmedCount
-        let autoNote = model.prefs.autoConfirmTransfers && autoConfirmed > 0
+        let autoNote = model.autoConfirmOn && autoConfirmed > 0
             ? Words.string("review_auto_note", Words.counted("count_matching_pairs", autoConfirmed)) : nil
 
         List {
@@ -213,13 +213,13 @@ private struct ReviewCard: View {
     private static let KINDS: [MessageKind] = [.OUT, .IN, .NONE]
 
     var body: some View {
-        let choices = ReadingChoices(item.body, defaultCurrency: model.prefs.defaultCurrency)
+        let choices = ReadingChoices(item.body, defaultCurrency: model.defaultCurrency)
         // A message the reader settled no amount in (every figure looked like a balance)
         // is still answered here when it quotes any: the user picks which moved.
         let answerable = item.directionOnly || !choices.amounts.isEmpty
         let start = choices.start(item.amountMinor, item.currency, nil)
         let current = pick ?? start
-        let remember = rememberChoice ?? model.prefs.smartRules
+        let remember = rememberChoice ?? model.smartRules
         let live = model.accounts.filter { !$0.archived }
         // Where the money moved, asked only of a sender that holds none of the user's
         // accounts: left to the scan, it would become a bank of its own.

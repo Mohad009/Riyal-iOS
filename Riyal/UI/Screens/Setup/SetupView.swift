@@ -7,6 +7,8 @@ import SwiftUI
 /// stop as soon as the answers say the reading can be trusted.
 struct SetupView: View {
     let setup: SetupModel
+    /// Set when the setup was opened again from Settings, where it can be left.
+    var onClose: (() -> Void)? = nil
 
     @Environment(\.riyal) private var colors
 
@@ -39,6 +41,11 @@ struct SetupView: View {
                 if setup.step == .questions {
                     ToolbarItem(placement: .primaryAction) {
                         Button { setup.finish() } label: { Text("setup_skip") }
+                    }
+                }
+                if let onClose, setup.step != .done {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(action: onClose) { Text("action_close") }
                     }
                 }
             }

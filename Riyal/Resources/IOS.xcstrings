@@ -830,6 +830,91 @@
         }
       }
     },
+    "set_capture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live capture"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الالتقاط المباشر"
+          }
+        }
+      }
+    },
+    "set_danger_body_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records, rules and settings, then start over. The messages Riyal kept stay."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السجلات والقواعد والإعدادات، ثم البدء من جديد. وتبقى الرسائل التي احتفظ بها ريال."
+          }
+        }
+      }
+    },
+    "set_history_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you bring in is read straight away, with what Riyal already has."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُقرأ ما تحضره فوراً مع ما لدى ريال من قبل."
+          }
+        }
+      }
+    },
+    "set_language_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal follows the language chosen for it in the iPhone's Settings"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتبع ريال اللغة المختارة له في إعدادات الآيفون"
+          }
+        }
+      }
+    },
+    "set_wipe_body_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All recorded transactions, rules, review items and settings will be erased, and Riyal starts over from the welcome, as on the day you installed it. The bank messages Riyal has kept stay, so the setup can read them again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستُمحى كل المعاملات المسجَّلة والقواعد وعناصر المراجعة والإعدادات، ويبدأ ريال من جديد من شاشة الترحيب كما في يوم تثبيته. أما رسائل البنك التي احتفظ بها ريال فتبقى، ليقرأها الإعداد من جديد."
+          }
+        }
+      }
+    },
     "setup_capture_arrived": {
       "localizations": {
         "en": {
@@ -975,23 +1060,6 @@
         }
       }
     },
-    "tour_ios_swipe_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Swipe a record"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اسحب السجل"
-          }
-        }
-      }
-    },
     "tour_ios_swipe_text": {
       "extractionState": "manual",
       "localizations": {
@@ -1005,6 +1073,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "اسحب السجل يميناً واضغط «أرشفة» ليختفي من قائمتك، ولن يُحتسب بعدها في مجاميعك ولا أرصدتك. واسحبه يساراً لإزالته. لا يحدث شيء حتى تضغط الزر."
+          }
+        }
+      }
+    },
+    "tour_ios_swipe_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe a record"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب السجل"
           }
         }
       }

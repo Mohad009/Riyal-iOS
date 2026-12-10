@@ -23,7 +23,7 @@ struct NeedsCategoryView: View {
 
     var body: some View {
         let txns = model.txns
-        let currency = Stats.primaryCurrency(txns, model.prefs.defaultCurrency)
+        let currency = Stats.primaryCurrency(txns, model.defaultCurrency)
         let groups = Stats.unfiledByMerchant(txns, currency, archived: model.archivedIds, deferred: model.deferredIds)
         // Records that name nobody can't be batched: there is nothing to key a rule on.
         let unnamed = Stats.unfiled(txns, archived: model.archivedIds, deferred: model.deferredIds)

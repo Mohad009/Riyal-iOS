@@ -1,0 +1,373 @@
+import RiyalEngine
+import SwiftUI
+import UIKit
+
+/// Settings as the phone's own settings app lays them out (Android's `SettingsScreen`): a
+/// short status at the top, then groups of rows, each an icon, a name and what it is set
+/// to, with a switch where it holds a value.
+///
+/// iOS differs where the phone does: the language is set in the iPhone's Settings, the
+/// scanning rows are about Riyal's own inbox (live capture and history brought in, no SMS
+/// permission and no "how far back"), and there are no in-app updates.
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.riyal) private var colors
+    @Environment(\.openURL) private var openURL
+
+    private enum Sheet: String, Identifiable {
+        case currency, rates
+        var id: String { rawValue }
+    }
+
+    @State private var sheet: Sheet?
+    @State private var importer = HistoryImporter()
+    @State private var wiping = false
+    @State private var lastCapture: Int64?
+
+    var body: some View {
+        List {
+            Section { SettingsStatus() }
+
+            Section {
+                languageRow
+                Button { sheet = .currency } label: {
+                    row("dollarsign.circle", "set_default_currency") {
+                        HStack(spacing: 6) {
+                            CurrencySign(code: model.defaultCurrency, style: .footnote)
+                            Text(verbatim: Currencies.of(model.defaultCurrency).map { Words.string($0.nameKey) }
+                                 ?? model.defaultCurrency)
+                        }
+                    }
+                }
+                Button { sheet = .rates } label: {
+                    row("arrow.left.arrow.right.circle", "cur_rates_title") { Text("cur_rates_short") }
+                }
+            } header: {
+                Text("set_section_general")
+            }
+
+            scanning
+
+            Section {
+                HistoryOptionRows(importer: importer)
+            } header: {
+                Text("history_title", tableName: "IOS")
+            } footer: {
+                Text("set_history_footer", tableName: "IOS")
+            }
+
+            money
+
+            Section {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("set_where_it_lives").riyalFont(.body)
+                        Text("set_this_phone_only").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
+                    }
+                } icon: {
+                    Image(systemName: "iphone")
+                }
+            } header: {
+                Text("set_card_data")
+            }
+
+            Section {
+                Label {
+                    Text(verbatim: Words.string("upd_app_version", AppModel.version)).riyalFont(.body)
+                } icon: {
+                    Image(systemName: "info.circle")
+                }
+            } header: {
+                Text("set_card_about")
+            }
+
+            // Kept away from everything else: the one control here that cannot be undone.
+            Section {
+                Button(role: .destructive) { wiping = true } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("set_wipe_title").riyalFont(.body)
+                            Text("set_danger_body_ios", tableName: "IOS")
+                                .riyalFont(.footnote)
+                                .foregroundStyle(colors.onSurfaceVariant)
+                        }
+                    } icon: {
+                        Image(systemName: "trash")
+                    }
+                }
+                .foregroundStyle(colors.error)
+            } header: {
+                Text("set_danger_title")
+            }
+        }
+        .navigationTitle(Text("tab_settings"))
+        .refreshable {
+            await model.scanFinished()
+            model.startScan(showSheet: false)
+            await model.scanFinished()
+        }
+        .task { await readLastCapture() }
+        .historyImport(importer) { line in
+            model.notices.show(line)
+            // Read straight away: history added behind the scan's mark makes the next scan
+            // read everything (`ScanWindow.noteAdded`).
+            Task {
+                await model.scanFinished()
+                model.startScan()
+            }
+        }
+        .sheet(item: $sheet) { which in
+            switch which {
+            case .currency:
+                CurrencyPickerSheet(selected: model.defaultCurrency) { model.setDefaultCurrency($0) }
+            case .rates:
+                ExchangeRatesSheet()
+            }
+        }
+        .alert(Text("set_wipe_title"), isPresented: $wiping) {
+            Button(role: .destructive) {
+                Task { await model.wipeAll() }
+            } label: { Text("action_delete") }
+            Button(role: .cancel) {} label: { Text("action_cancel") }
+        } message: {
+            Text("set_wipe_body_ios", tableName: "IOS")
+        }
+        .fullScreenCover(isPresented: Binding(get: { model.setupDone && model.setup != nil },
+                                              set: { if !$0 { model.closeSetup() } })) {
+            if let setup = model.setup {
+                SetupView(setup: setup) {
+                    setup.cancel()
+                    model.closeSetup()
+                }
+            }
+        }
+    }
+
+    // MARK: - General
+
+    /// iOS keeps an app's language in the phone's Settings, under the app: this opens it.
+    private var languageRow: some View {
+        Button {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        } label: {
+            row("globe", "settings_language", chevron: false, external: true) {
+                Text(LocalizedStringKey(Bundle.main.preferredLocalizations.first == "ar"
+                                        ? "settings_language_arabic" : "settings_language_english"))
+            }
+        }
+        .accessibilityHint(Text("set_language_ios", tableName: "IOS"))
+    }
+
+    // MARK: - Scanning
+
+    @ViewBuilder
+    private var scanning: some View {
+        let scan = model.scanState
+        Section {
+            NavigationLink(value: Page.captured) {
+                row("bolt.horizontal.circle", "set_capture", table: "IOS", chevron: false,
+                    warning: model.captureHealth != .fine) {
+                    if let lastCapture {
+                        Text(verbatim: Words.string("capture_last_at", Words.relativeTime(lastCapture)))
+                    } else {
+                        Text("capture_never", tableName: "IOS")
+                    }
+                }
+            }
+            Button { model.startSetup() } label: {
+                row("graduationcap", "set_teach") { Text("set_teach_short") }
+            }
+            .disabled(model.isScanning)
+            Toggle(isOn: Binding(get: { model.scanOnLaunch }, set: { model.setScanOnLaunch($0) })) {
+                switchLabel("arrow.triangle.2.circlepath", "set_scan_on_open", "set_scan_on_open_detail")
+            }
+            Button { model.startScan() } label: {
+                row("envelope.open", "set_scan_now", chevron: false) {
+                    if case .running(let processed, let total, _, _) = scan {
+                        Text(verbatim: total > 0 ? Words.string("set_scan_progress", processed, total)
+                             : Words.string("set_scan_starting"))
+                    } else {
+                        Text("set_scan_now_detail")
+                    }
+                }
+            }
+            .disabled(model.isScanning)
+            Button { model.startScan(full: true) } label: {
+                row("clock.arrow.circlepath", "set_rescan_all", chevron: false) { Text("set_rescan_detail") }
+            }
+            .disabled(model.isScanning)
+        } header: {
+            Text("set_card_scanning")
+        }
+    }
+
+    // MARK: - Money
+
+    private var money: some View {
+        Section {
+            Button { model.tab = .accounts } label: {
+                row("building.columns", "acct_title") {
+                    Text(verbatim: model.accounts.isEmpty ? Words.string("an_none_yet")
+                         : Words.counted("count_accounts", model.accounts.count))
+                }
+            }
+            Toggle(isOn: Binding(get: { model.budgetsOn }, set: { model.setBudgetsOn($0) })) {
+                switchLabel("chart.bar.doc.horizontal", "budget_title",
+                            model.budgetsOn && !model.budgets.isEmpty
+                                ? Words.counted("count_plans", model.budgets.count) : Words.string("set_budget_detail"))
+            }
+            Toggle(isOn: Binding(get: { model.goalsOn }, set: { model.setGoalsOn($0) })) {
+                switchLabel("flag", "goals_title",
+                            model.goalsOn && !model.goals.isEmpty
+                                ? Words.counted("count_goals", model.goals.count) : Words.string("set_goals_detail"))
+            }
+            Toggle(isOn: Binding(get: { model.autoConfirmOn }, set: { model.setAutoConfirm($0) })) {
+                switchLabel("arrow.left.arrow.right", "set_confirm_transfers", "set_confirm_transfers_detail")
+            }
+            Toggle(isOn: Binding(get: { model.smartRules }, set: { model.setSmartRules($0) })) {
+                switchLabel("sparkles", "set_learn_corrections", "set_learn_detail")
+            }
+        } header: {
+            Text("set_card_money")
+        }
+    }
+
+    // MARK: - Rows
+
+    /// A row that opens something or does something once: an icon, the name, and under it
+    /// what it is set to (Android's `NavRow`).
+    private func row<Value: View>(_ symbol: String, _ title: String, table: String? = nil, chevron: Bool = true,
+                                  external: Bool = false, warning: Bool = false,
+                                  @ViewBuilder value: () -> Value) -> some View {
+        HStack {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(LocalizedStringKey(title), tableName: table).riyalFont(.body)
+                    value()
+                        .riyalFont(.footnote)
+                        .foregroundStyle(warning ? colors.error : colors.onSurfaceVariant)
+                }
+            } icon: {
+                Image(systemName: symbol).foregroundStyle(colors.primary)
+            }
+            Spacer(minLength: 8)
+            if chevron || external {
+                Image(systemName: external ? "arrow.up.forward" : "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .foregroundStyle(colors.onSurface)
+        .contentShape(.rect)
+    }
+
+    /// A switch's label: its name and what it does (Android's `SwitchRow`).
+    private func switchLabel(_ symbol: String, _ title: String, _ detail: String) -> some View {
+        switchLabel(symbol, title, detail: Words.string(detail))
+    }
+
+    private func switchLabel(_ symbol: String, _ title: String, detail: String) -> some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(LocalizedStringKey(title)).riyalFont(.body)
+                Text(verbatim: detail).riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
+            }
+        } icon: {
+            Image(systemName: symbol).foregroundStyle(colors.primary)
+        }
+    }
+
+    private func readLastCapture() async {
+        lastCapture = await model.lastShortcutMessage()?.capturedAtMillis
+        await model.refreshCaptureHealth()
+    }
+}
+
+/// What the app has actually done, before anything it can be told to do: Settings is where
+/// people go to find out whether the thing is working (Android's `StatusCard`).
+private struct SettingsStatus: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.riyal) private var colors
+
+    var body: some View {
+        let scan = model.scanState
+        let running: (processed: Int, total: Int)? = {
+            if case .running(let p, let t, _, _) = scan { return (p, t) }
+            return nil
+        }()
+        let failed: Bool = { if case .failed = scan { return true } else { return false } }()
+        let lastScanAt = model.prefs.lastScanAt
+        let never = lastScanAt <= 0
+        let behind = !never && model.newMessages > 0
+        // One state, said once: the icon, the headline and the colour they share. Working
+        // is the quiet case; only trouble takes a colour of its own.
+        let symbol = running != nil ? "arrow.triangle.2.circlepath"
+            : failed ? "exclamationmark.circle"
+            : never ? "info.circle"
+            : behind ? "envelope.badge"
+            : "checkmark.circle"
+        let (tone, onTone): (Color, Color) = failed ? (colors.errorContainer, colors.onErrorContainer)
+            : (never || behind) && running == nil ? (colors.tertiaryContainer, colors.onTertiaryContainer)
+            : (colors.primaryContainer, colors.onPrimaryContainer)
+
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                Image(systemName: symbol)
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(onTone)
+                    .frame(width: 48, height: 48)
+                    .background(tone, in: .circle)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: running != nil ? Words.string("set_status_scanning")
+                         : failed ? Words.string("set_status_failed")
+                         : never ? Words.string("set_no_scan_yet")
+                         : behind ? Words.counted("set_status_new_messages", model.newMessages)
+                         : Words.string("set_status_up_to_date"))
+                        .riyalFont(.headline, weight: 500)
+                    Text(verbatim: running.map { $0.total > 0 ? Words.string("set_scan_progress", $0.processed, $0.total)
+                                                 : Words.string("set_scan_starting") }
+                         ?? (never ? Words.string("set_status_never_body")
+                             : Words.string("set_last_scan", Words.relativeTime(lastScanAt))))
+                        .riyalFont(.subheadline)
+                        .foregroundStyle(colors.onSurfaceVariant)
+                }
+            }
+            if let running, running.total > 0 {
+                ProgressView(value: Double(running.processed), total: Double(running.total))
+            }
+            if !never {
+                // Side by side in equal shares, so the counts are one line in any language.
+                HStack(spacing: 8) {
+                    tile("creditcard", model.countedTxns.count, "set_stat_records")
+                    tile("building.columns", model.accounts.count, "set_stat_accounts")
+                    if let read = model.lastSummary?.scanned {
+                        tile("envelope.open", read, "set_stat_messages_read")
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// One count under the status: the figure with its icon, and what it counts under it.
+    private func tile(_ symbol: String, _ count: Int, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.footnote)
+                    .foregroundStyle(colors.onSurfaceVariant)
+                Text(verbatim: "\(count)").riyalFont(.headline, weight: 500).lineLimit(1)
+            }
+            Text(LocalizedStringKey(label))
+                .riyalFont(.caption1)
+                .foregroundStyle(colors.onSurfaceVariant)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(colors.surfaceContainerHighest, in: .rect(cornerRadius: 12))
+    }
+}

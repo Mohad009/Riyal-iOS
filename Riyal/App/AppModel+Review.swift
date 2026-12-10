@@ -144,7 +144,7 @@ extension AppModel {
     /// (Android's `countedIn`).
     func countedIn(_ amountMinor: Int64, _ currency: String, _ accountId: String?)
         -> (amountMinor: Int64, currency: String, originalAmountMinor: Int64?, originalCurrency: String?) {
-        let home = accounts.first { $0.id == accountId }?.currency ?? prefs.defaultCurrency
+        let home = accounts.first { $0.id == accountId }?.currency ?? defaultCurrency
         guard currency != home, let converted = Currencies.convert(amountMinor, from: currency, to: home) else {
             return (amountMinor, currency, nil, nil)
         }
