@@ -34,7 +34,10 @@ struct SettingsView: View {
     @State private var importer = HistoryImporter()
     @State private var wiping = false
     @State private var exporting = false
+    /// The last file made for saving; kept after the save sheet closes, so its completion,
+    /// which may come after, still knows what was saved.
     @State private var saving: Saving?
+    @State private var savingShown = false
     /// The backup chosen in its sheet, made once the sheet has gone: the save sheet can't
     /// open while another is still closing.
     @State private var backupChosen: (parts: Set<Backup.Part>, withMessages: Bool)?
@@ -178,6 +181,7 @@ struct SettingsView: View {
                         let csv = await model.exportCsv()
                         saving = Saving(file: TextFile(csv), name: "riyal-transactions.csv",
                                         type: .commaSeparatedText, kind: .csv(count: count))
+                        savingShown = true
                     }
                 } label: { Text("action_export") }
             }
@@ -185,20 +189,15 @@ struct SettingsView: View {
         } message: {
             Text(LocalizedStringKey(model.txns.isEmpty ? "set_export_empty" : "set_export_body"))
         }
-        // Only the completion and the cancellation clear `saving`: the sheet may close
-        // before either is called, and they need to know what was being saved.
-        .fileExporter(isPresented: Binding(get: { saving != nil }, set: { _ in }),
-                      document: saving?.file, contentType: saving?.type ?? .json,
-                      defaultFilename: saving?.name) { result in
+        // A cancelled save calls nothing (the cancellation callback is not offered for a
+        // document), so Android's "backup cancelled" line has no iOS twin.
+        .fileExporter(isPresented: $savingShown, document: saving?.file,
+                      contentType: saving?.type ?? .json, defaultFilename: saving?.name) { result in
             guard let done = saving else { return }
-            saving = nil
             switch done.kind {
             case .csv(let count): model.noteExported(result, count: count)
             case .backup(let parts, let withMessages): model.noteBackup(result, parts: parts, withMessages: withMessages)
             }
-        } onCancellation: {
-            if case .backup = saving?.kind { model.noteBackupCancelled() }
-            saving = nil
         }
         .alert(Text("set_wipe_title"), isPresented: $wiping) {
             Button(role: .destructive) {
@@ -226,6 +225,7 @@ struct SettingsView: View {
             guard let json = await model.backupJson(chosen.parts, withMessages: chosen.withMessages) else { return }
             saving = Saving(file: TextFile(json), name: "riyal-backup-" + Self.today() + ".json",
                             type: .json, kind: .backup(chosen.parts, withMessages: chosen.withMessages))
+            savingShown = true
         }
     }
 

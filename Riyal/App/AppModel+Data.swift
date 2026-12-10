@@ -59,11 +59,6 @@ extension AppModel {
         Verbose.shared.flush()
     }
 
-    func noteBackupCancelled() {
-        Verbose.shared.info(key: "log_backup_cancelled")
-        Verbose.shared.flush()
-    }
-
     /// The whole log as text, for the clipboard.
     func logText() -> String { Verbose.shared.dump() }
 
