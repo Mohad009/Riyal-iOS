@@ -601,4 +601,32 @@ import Testing
         // Riyal's inbox is the only copy of what the Shortcut handed over.
         #expect(m.inbox.entries().count == 3)
     }
+
+    @Test func aKeywordAndASenderCanEachBeTakenBack() async throws {
+        try message("Purchase of OMR 5.000 at EXAMPLE CAFE. Available limit OMR 95.000", hoursAgo: 3)
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+
+        m.addRule("Example Cafe", "food")
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.rules.map(\.pattern) == ["example cafe"])
+        #expect(m.txns.first?.categoryId == "food")
+        m.removeRule("example cafe")
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.rules.isEmpty)
+
+        // A sender the gate leaves out is added to be read; a bank is read by its name.
+        m.readSender("ExampleWallet")
+        #expect(m.addedSenders.contains("ExampleWallet"))
+        m.readSender("Example Bank")
+        #expect(!m.addedSenders.contains("Example Bank"))
+        m.leaveOutSender("ExampleWallet")
+        #expect(!m.addedSenders.contains("ExampleWallet"))
+        m.ignoreSender("ExampleWallet")
+        #expect(m.ignoredSenders.contains("ExampleWallet"))
+        m.restoreSender("ExampleWallet")
+        #expect(m.ignoredSenders.isEmpty)
+    }
 }

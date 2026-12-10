@@ -227,7 +227,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Places.
 - **2026-12-10:** M6: Accounts.
 - **2026-12-10:** M6: Settings, with the scan sheet and exchange rates (583 engine tests).
-- **Next:** M6's Lists (keywords / senders / ignored), Categories editor, Deleted (bin). The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Lists.
+- **Next:** M6's Categories editor, then Deleted (bin). The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -507,7 +508,17 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       `ExchangeRatesSheet`; engine `UI/ExchangeRates.swift` — 2026-12-10, 583 engine
       tests; AppModelTests for the M6 build. Categories, Lists and Deleted rows come with
       their task; export, backup, restore and the log with theirs
-- [ ] Lists (keywords / senders / ignored), Categories editor, Deleted (bin)
+- Lists (keywords / senders / ignored), Categories editor, Deleted (bin). Split:
+  - [x] Lists — `Screens/ListsView.swift` (`Page.lists` from Settings; Keywords, Senders and
+        Ignored behind a segmented control, each with its own search; Forget/Restore behind
+        a swipe to the screen's left in both languages, with a TipKit tip for Android's
+        tour; a sender's choices in a menu, ignoring one that holds accounts asks first;
+        `KeywordRuleSheet` for Add a keyword), `App/AppModel+Lists.swift`; `readSender` now
+        adds only a sender the gate would not read anyway, as on Android (it added every
+        one) — 2026-12-10, AppModelTests for the M6 build
+  - [ ] Categories editor (the page from Settings: spending and income per category over a
+        period, empty ones folded, add/edit/delete a custom category with its icon and colour)
+  - [ ] Deleted (the bin: removed records and accounts, restore or delete for good)
 - [ ] Budgets and Goals (cards + editors)
 - [ ] Backup / restore / CSV export; activity log; changelog; privacy page
 

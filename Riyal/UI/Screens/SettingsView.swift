@@ -211,6 +211,9 @@ struct SettingsView: View {
                          : Words.counted("count_accounts", model.accounts.count))
                 }
             }
+            NavigationLink(value: Page.lists) {
+                row("line.3.horizontal.decrease.circle", "set_lists", chevron: false) { Text("set_lists_detail") }
+            }
             Toggle(isOn: Binding(get: { model.budgetsOn }, set: { model.setBudgetsOn($0) })) {
                 switchLabel("chart.bar.doc.horizontal", "budget_title",
                             model.budgetsOn && !model.budgets.isEmpty

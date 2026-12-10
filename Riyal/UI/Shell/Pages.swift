@@ -9,6 +9,8 @@ enum Page: Hashable {
     case liveCapture
     /// What the Shortcut has handed over (Settings' Live capture).
     case captured
+    /// Settings › Lists.
+    case lists
     /// A category's records over a period, for one account or all (nil).
     case category(String, TimeSlice, String?)
     /// A place's records over a period: its key, name and category, then as `category`.
@@ -24,6 +26,8 @@ extension View {
                 LiveCaptureGuideView()
             case .captured:
                 CapturedListView()
+            case .lists:
+                ListsView()
             case .category(let id, let slice, let accountId):
                 CategoryDetailView(categoryId: id, slice: slice, accountId: accountId)
             case .place(let key, let name, let categoryId, let slice, let accountId):

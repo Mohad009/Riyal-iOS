@@ -94,6 +94,10 @@ final class AppModel {
     private(set) var senders: Set<String> = []
     private(set) var senderEvidence: [SenderEvidence] = []
     private(set) var templates: [TemplateStat] = []
+    /// Names filed under a category without asking (Lists' keywords).
+    private(set) var rules: [UserRule] = []
+    /// Kinds of message dismissed for good (Lists' ignored).
+    private(set) var muted: [MutedTemplate] = []
     private(set) var labels: [String: TemplateLabel] = [:]
     /// Senders the user ignored, and those they asked to be read (Settings › Lists).
     private(set) var ignoredSenders: Set<String> = []
@@ -211,7 +215,7 @@ final class AppModel {
             .map(\.element)
     }
 
-    private func refreshSenderLists() {
+    func refreshSenderLists() {
         ignoredSenders = prefs.excludedSenders
         addedSenders = prefs.senderAllowlist
     }
@@ -268,10 +272,18 @@ final class AppModel {
         Verbose.shared.flush()
     }
 
-    /// Home's (and later Lists') "Read it": the sender is read from now on, and its
-    /// messages are, a moment later.
+    /// Home's and Lists' "Read it": the sender is read from now on, and its messages are, a
+    /// moment later. Only a sender the gate would not read anyway goes on the list of added
+    /// ones, as on Android: a bank is read by its name or its accounts.
     func readSender(_ sender: String) {
-        includeSender(sender)
+        let key = sender.kTrim.lowercased()
+        prefs.excludedSenders = prefs.excludedSenders.filter { $0.kTrim.lowercased() != key }
+        if !AccountDiscovery.looksLikeBank(sender) && !AccountDiscovery.isKnownSender(accounts, sender) {
+            prefs.senderAllowlist = prefs.senderAllowlist.union([sender.kTrim])
+        }
+        refreshSenderLists()
+        Verbose.shared.info(key: "log_sender_included", sender)
+        Verbose.shared.flush()
         readAgainSoon()
     }
 
@@ -366,6 +378,8 @@ final class AppModel {
         senders = store.senders
         senderEvidence = store.senderEvidence
         templates = store.templates
+        rules = store.rules
+        muted = store.muted
         labels = store.labels
         refreshSenderLists()
         categoryUse = Stats.categoryUse(txns)
