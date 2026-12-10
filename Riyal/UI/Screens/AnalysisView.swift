@@ -77,6 +77,8 @@ struct AnalysisView: View {
                         trend: Stats.cumulativeTrend(txns, slice.start, slice.endExclusive, currency, accountId: accountId),
                         currency: currency)
                 }
+
+                insights(txns, slice: slice, accountId: accountId, totals: totals, currency)
             }
         }
         .navigationTitle(Text("an_title"))
@@ -156,6 +158,167 @@ struct AnalysisView: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Insights
+
+    /// What the figures above don't say on their own, each only when it has something to
+    /// say: the budget's pace, what changed most since the period before, what will land
+    /// again, and the numbers behind the total.
+    @ViewBuilder
+    private func insights(_ txns: [Txn], slice: TimeSlice, accountId: String?, totals: Stats.MonthTotals,
+                          _ currency: String) -> some View {
+        let plan = model.prefs.budgetsEnabled
+            ? model.budgets.first { $0.overlaps(slice.start, slice.endExclusive) && !$0.lines.isEmpty }
+            : nil
+        if let plan {
+            pacing(Stats.budgetProgress(plan, txns, currency, accountId: accountId), currency)
+        }
+        let movers = Stats.biggestMovers(txns, slice.start, slice.endExclusive, currency, accountId: accountId)
+        if !movers.isEmpty {
+            moversSection(movers, slice: slice, accountId: accountId, currency)
+        }
+        let recurring = Stats.recurring(txns, currency, accountId: accountId)
+        if !recurring.isEmpty {
+            recurringSection(recurring, currency)
+        }
+        statistics(txns, slice: slice, accountId: accountId, totals: totals, currency)
+    }
+
+    private func pacing(_ progress: Stats.BudgetProgress, _ currency: String) -> some View {
+        let state = progress.over ? "an_pacing_over" : progress.aheadOfPace ? "an_pacing_ahead" : "an_pacing_on_track"
+        return Section {
+            Text(verbatim: Words.string("an_pacing_line",
+                                        Int((progress.elapsedFraction * 100).rounded()),
+                                        progress.plan.label,
+                                        Int((progress.fraction * 100).rounded()))
+                 + Words.string(state))
+                .riyalFont(.footnote)
+                .foregroundStyle(progress.over ? colors.error
+                                 : progress.aheadOfPace ? colors.tertiary : colors.onSurfaceVariant)
+            ForEach(progress.lines, id: \.categoryId) { line in
+                BudgetLineRow(line: line, currency: currency)
+            }
+        } header: {
+            Text("an_pacing")
+        }
+    }
+
+    private func moversSection(_ movers: [Stats.Mover], slice: TimeSlice, accountId: String?,
+                               _ currency: String) -> some View {
+        Section {
+            ForEach(movers, id: \.categoryId) { mover in
+                let up = mover.deltaMinor > 0
+                NavigationLink(value: Page.category(mover.categoryId, slice, accountId)) {
+                    HStack(spacing: 10) {
+                        Circle().fill(colors.category(mover.categoryId)).frame(width: 10, height: 10)
+                        Text(verbatim: Categories.byId(mover.categoryId).name).riyalFont(.subheadline)
+                        Spacer(minLength: 8)
+                        MoneyAwareText(text: Words.string(up ? "an_up_amount" : "an_down_amount",
+                                                          Money.format(abs(mover.deltaMinor), currency)),
+                                       style: .subheadline)
+                            .foregroundStyle(up ? colors.error : colors.success)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        } header: {
+            Text("an_movers")
+        } footer: {
+            Text(verbatim: Words.string("an_movers_against", Words.counted("count_days", Int(slice.lengthDays))))
+        }
+    }
+
+    private func recurringSection(_ recurring: [Stats.Recurring], _ currency: String) -> some View {
+        Section {
+            ForEach(recurring, id: \.self) { r in
+                HStack(spacing: 10) {
+                    CategoryIcon(categoryId: r.categoryId, size: 18)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: r.merchant).riyalFont(.subheadline)
+                        Text(verbatim: Words.string("an_recurring_line", Words.cadence(r.intervalDays),
+                                                    r.occurrences, Self.day(r.nextAtMillis)))
+                            .riyalFont(.caption2)
+                            .foregroundStyle(colors.onSurfaceVariant)
+                    }
+                    Spacer(minLength: 8)
+                    MoneyText(minor: r.typicalMinor, currency: currency, sign: .NONE, style: .subheadline)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        } header: {
+            Text("an_recurring")
+        } footer: {
+            Text("an_recurring_note")
+        }
+    }
+
+    private func statistics(_ txns: [Txn], slice: TimeSlice, accountId: String?, totals: Stats.MonthTotals,
+                            _ currency: String) -> some View {
+        let spread = Stats.spread(txns, slice.start, slice.endExclusive, currency, accountId: accountId)
+        let biggest = Stats.biggestExpenseIn(txns, slice.start, slice.endExclusive, currency, accountId: accountId)
+        let none = Words.string("an_none_yet")
+        let saved = spread.savedFraction(totals.received, totals.spent)
+        return Section {
+            insightRow("bolt.fill", "an_biggest_expense", biggest.map {
+                Words.string("an_named_amount", $0.merchant ?? Categories.byId($0.categoryId).name,
+                             Money.format($0.amountMinor, $0.currency))
+            } ?? none)
+            insightRow("calendar", "an_heaviest_day", spread.busiestDayMillis.map {
+                Words.string("an_named_amount", Self.day($0), Money.format(spread.busiestDayMinor, currency))
+            } ?? none)
+            insightRow("storefront", "an_normal_payment", spread.payments == 0 ? none
+                       : Words.string("an_median_average", Money.format(spread.medianMinor, currency),
+                                      Money.format(spread.averageMinor, currency)))
+            // The rest as plain figures: they are read, not compared.
+            statLine("an_payments", Words.string("an_payments_value", spread.payments, spread.deposits))
+            statLine("an_days_with_spending", Words.string("an_days_value", spread.activeDays, spread.periodDays))
+            statLine("an_average_per_day",
+                     Money.format(Stats.avgSpentPerDayIn(totals.spent, slice.start, slice.endExclusive), currency))
+            // Said in whichever direction is true: "kept −92%" is a riddle.
+            if let saved {
+                statLine(saved >= 0 ? "an_kept" : "an_overspent",
+                         Words.string("an_percent", Int((abs(saved) * 100).rounded())),
+                         ink: saved >= 0 ? colors.success : colors.error)
+            }
+        } header: {
+            Text("an_stats")
+        } footer: {
+            if totals.otherCurrencyCount > 0 {
+                Text(verbatim: Words.string("an_other_currencies", currency,
+                                            Words.counted("count_transactions", totals.otherCurrencyCount)))
+            }
+        }
+    }
+
+    private func insightRow(_ symbol: String, _ label: LocalizedStringKey, _ value: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(colors.onTertiaryContainer)
+                .frame(width: 38, height: 38)
+                .background(colors.tertiaryContainer, in: .circle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label).riyalFont(.caption1, weight: 500).foregroundStyle(colors.onSurfaceVariant)
+                MoneyAwareText(text: value, style: .subheadline)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func statLine(_ label: LocalizedStringKey, _ value: String, ink: Color? = nil) -> some View {
+        HStack {
+            Text(label).riyalFont(.subheadline).foregroundStyle(colors.onSurfaceVariant)
+            Spacer(minLength: 8)
+            MoneyAwareText(text: value, style: .subheadline)
+                .foregroundStyle(ink ?? colors.onSurface)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// A day as Android's insights write it, "3 Sep".
+    private static func day(_ millis: Int64) -> String {
+        Dates.pattern("d MMM").string(from: Date(timeIntervalSince1970: Double(millis) / 1000))
     }
 
     // MARK: - The wheel

@@ -359,6 +359,15 @@ import Testing
         #expect(Words.relativeTime(now - 30 * 24 * hour, now: now).hasPrefix(Words.string("set_on_date", "").kTrim))
     }
 
+    @Test func aRhythmNearAWeekOrMonthIsNamedElseCountedInDays() {
+        #expect(Words.cadence(7) == Words.string("cadence_week"))
+        #expect(Words.cadence(14) == Words.string("cadence_fortnight"))
+        #expect(Words.cadence(30) == Words.string("cadence_month"))
+        #expect(Words.cadence(91) == Words.string("cadence_quarter"))
+        #expect(Words.cadence(365) == Words.string("cadence_year"))
+        #expect(Words.cadence(10) == Words.counted("count_days", 10))
+    }
+
     @Test func aReadingShownIsKeptForTheKindAndEverythingIsReadAgain() async throws {
         try message("Purchase of OMR 5.000 at EXAMPLE CAFE. Available limit OMR 95.000", hoursAgo: 2)
         let m = model()

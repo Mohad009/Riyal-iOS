@@ -223,8 +223,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Needs a category.
 - **2026-12-10:** M6: Analysis's figures, wheel and the category page.
 - **2026-12-10:** M6: Analysis's charts.
-- **Next:** M6's Analysis insights (budget pacing, movers, recurring, the numbers behind
-  the total). The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Analysis's insights; the Analysis overview is done.
+- **Next:** M6's Places (Analysis's Overview/Places switch, search, merge, a place's
+  records). The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -464,7 +465,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       answer, each with its message a tap away; "ask each time" switch; Leave the rest under
       Other with its warning), `fileMerchant` (a rule only for a whole name) and `deferAll`
       in `App/AppModel+Records.swift` — 2026-12-10, AppModelTests for the M6 build
-- Analysis overview (wheel, comparison, trends, cash flow) and category detail. Split:
+- [x] Analysis overview (wheel, comparison, trends, cash flow) and category detail. Split:
   - [x] The tab, period bar, the headline figures against the period before, the
         category wheel and its legend, and the category detail page —
         `Screens/AnalysisView.swift` (the Overview/Places switch comes with Places),
@@ -475,8 +476,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   - [x] Cash flow and running-total charts (Swift Charts, no animation) —
         `Pieces/AnalysisCharts.swift` (one at a time behind a segmented switch; axis
         amounts in whole units) — 2026-12-10, checked by the M6 build
-  - [ ] Budget pacing, biggest movers, what happens again (recurring), the numbers behind
-        the total
+  - [x] Budget pacing, biggest movers, what happens again (recurring), the numbers behind
+        the total — sections under the charts in `Screens/AnalysisView.swift` (movers open
+        their category), `Pieces/BudgetLineRow.swift` (Budgets will reuse it),
+        `Words.cadence` — 2026-12-10, AppModelTests for the M6 build. Pacing reads
+        `prefs.budgetsEnabled` directly; the Budgets task makes the switch observed
 - [ ] Places (search, merge, place records)
 - [ ] Accounts (balances, add/edit/merge/archive)
 - [ ] Settings (scanning, live capture, import, money, data, about)

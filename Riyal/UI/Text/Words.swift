@@ -29,6 +29,19 @@ enum Words {
         }
     }
 
+    /// A payment's rhythm in words: a week, two weeks, a month, three months or a year
+    /// when the gap is near one, else the days (Android's `cadenceLabel`).
+    static func cadence(_ days: Int) -> String {
+        switch days {
+        case 6...8: string("cadence_week")
+        case 13...16: string("cadence_fortnight")
+        case 26...35: string("cadence_month")
+        case 85...95: string("cadence_quarter")
+        case 355...375: string("cadence_year")
+        default: counted("count_days", days)
+        }
+    }
+
     /// Why a sender left out looks like money, in a line: its balance moving with what it
     /// sends, or else how many of its messages quote a balance.
     static func moneyEvidence(_ e: SenderEvidence) -> String {
