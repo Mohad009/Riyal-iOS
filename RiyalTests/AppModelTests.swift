@@ -486,6 +486,43 @@ import Testing
         #expect(Delta.of(100, 100, upIsGood: true).text == Words.string("an_level"))
     }
 
+    @Test func anAccountIsAddedEditedMergedAndDeleted() async throws {
+        let m = model()
+        await m.load()
+        var first = m.blankAccount()
+        first.bankName = "Example Bank"
+        first.last4 = "1234"
+        first.senderIds = ["ExampleBank"]
+        first.needsBalance = false
+        m.saveAccount(first)
+        var second = m.blankAccount()
+        second.bankName = "Example Bank"
+        second.last4 = "5678"
+        second.needsBalance = false
+        m.saveAccount(second)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.accounts.count == 2)
+
+        // The same bank makes each a candidate for the other.
+        #expect(AppModel.mergeTargets(for: first, in: m.accounts).map(\.id) == [second.id])
+
+        first.name = "Salary"
+        first.openingBalanceMinor = 10_000
+        m.saveAccount(first)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.accounts.count == 2)
+        #expect(m.accounts.first { $0.id == first.id }?.displayName == "Salary")
+
+        m.mergeAccount(second, into: first)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.accounts.map(\.id) == [first.id])
+        #expect(m.accounts.first?.aliases.contains("5678") == true)
+
+        m.deleteAccount(first.id)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.accounts.isEmpty)
+    }
+
     @Test func branchesMergeIntoOnePlaceThatCanBeRenamedAndTakenApart() async throws {
         try message("Purchase of OMR 5.000 at ALPHA MART NORTH. Available limit OMR 95.000", hoursAgo: 4)
         try message("Purchase of OMR 3.000 at ALPHA MART SOUTH. Available limit OMR 92.000", hoursAgo: 3)

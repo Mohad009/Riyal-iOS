@@ -225,7 +225,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Analysis's charts.
 - **2026-12-10:** M6: Analysis's insights; the Analysis overview is done.
 - **2026-12-10:** M6: Places.
-- **Next:** M6's Accounts (balances, add/edit/merge/archive). The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Accounts.
+- **Next:** M6's Settings (scanning, live capture, import, money, data, about). The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -393,8 +394,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         Accounts (with money senders), Questions and Done screens — `App/SetupModel.swift`,
         `Screens/Setup/SetupView.swift` (+ `Chip`, `CategoryChips`), `Text/Words.swift`;
         the window shows it after onboarding until Done has been seen — 2026-12-09,
-        AppModelTests for the M6 build. Tapping an account to edit it comes with the
-        Accounts screen's editor
+        AppModelTests for the M6 build. Tapping an account opens the Accounts editor
   - [x] Bring your history step (backup, export file, paste; `ScanWindow.noteAdded`,
         `Paste.fresh` with the skipped count) — `App/AppModel+Intake.swift` (off the main
         thread; one coordinated write per import), `Screens/Setup/HistoryStep.swift`
@@ -487,7 +487,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       `PlaceNameSheet`; `PlaceDetailView` as `Page.place`, with rename and Separate under a
       `DisclosureGroup`), `App/AppModel+Places.swift`, `AccountChips` shared with the
       category page — 2026-12-10, AppModelTests for the M6 build
-- [ ] Accounts (balances, add/edit/merge/archive)
+- [x] Accounts (balances, add/edit/merge/archive) — `Screens/AccountsView.swift` (the
+      confirm banner, totals per currency, one row per account; `AccountEditor` as a form
+      sheet: nickname, bank typed or picked, kind, balance and currency, digits, Same
+      account as…, senders, closed, Delete), `App/AppModel+Accounts.swift`; Setup's
+      account rows open the same editor — 2026-12-10, AppModelTests for the M6 build
 - [ ] Settings (scanning, live capture, import, money, data, about)
 - [ ] Lists (keywords / senders / ignored), Categories editor, Deleted (bin)
 - [ ] Budgets and Goals (cards + editors)

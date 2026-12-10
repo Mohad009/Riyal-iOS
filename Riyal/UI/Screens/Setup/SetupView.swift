@@ -93,6 +93,7 @@ private struct SetupAccountsStep: View {
     @Environment(\.riyal) private var colors
     @State private var dropping: String?
     @State private var addingSender = false
+    @State private var editing: Account?
 
     private var live: [Account] { model.accounts.filter { !$0.archived } }
 
@@ -146,7 +147,8 @@ private struct SetupAccountsStep: View {
             ForEach(groups, id: \.sender) { group in
                 Section {
                     ForEach(group.accounts, id: \.id) { account in
-                        accountRow(account)
+                        Button { editing = account } label: { accountRow(account) }
+                            .foregroundStyle(colors.onSurface)
                     }
                 } header: {
                     bankHeader(group.sender, bankName: group.accounts.first?.bankName ?? "")
@@ -200,6 +202,10 @@ private struct SetupAccountsStep: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .background(.bar)
+        }
+        // A figure the bank never quoted, or a name, is fixed right here.
+        .sheet(item: $editing) { account in
+            AccountEditor(account: account, isNew: false)
         }
         .sheet(isPresented: $addingSender) {
             SenderPicker(senders: missing) { sender in
