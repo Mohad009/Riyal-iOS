@@ -211,6 +211,12 @@ struct SettingsView: View {
                          : Words.counted("count_accounts", model.accounts.count))
                 }
             }
+            NavigationLink(value: Page.categories) {
+                row("square.grid.2x2", "cats_title", chevron: false) {
+                    Text(verbatim: model.rules.isEmpty ? Words.string("set_categories_detail")
+                         : Words.counted("count_learned", model.rules.count))
+                }
+            }
             NavigationLink(value: Page.lists) {
                 row("line.3.horizontal.decrease.circle", "set_lists", chevron: false) { Text("set_lists_detail") }
             }

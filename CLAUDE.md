@@ -228,7 +228,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Accounts.
 - **2026-12-10:** M6: Settings, with the scan sheet and exchange rates (583 engine tests).
 - **2026-12-10:** M6: Lists.
-- **Next:** M6's Categories editor, then Deleted (bin). The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: the Categories editor.
+- **Next:** M6's Deleted (bin). The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -516,8 +517,13 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         `KeywordRuleSheet` for Add a keyword), `App/AppModel+Lists.swift`; `readSender` now
         adds only a sender the gate would not read anyway, as on Android (it added every
         one) — 2026-12-10, AppModelTests for the M6 build
-  - [ ] Categories editor (the page from Settings: spending and income per category over a
-        period, empty ones folded, add/edit/delete a custom category with its icon and colour)
+  - [x] Categories editor — `Screens/CategoriesView.swift` (`Page.categories` from Settings:
+        the period bar, spending and income per category with its share and bar, each
+        opening the category page; empty ones in a `DisclosureGroup`; a custom one's Edit
+        on a swipe or a long press; `CategoryEditor` as a form sheet with the badge as it
+        will look, the side when new, three sideways rows of icons, the palette, Delete
+        with its warning), `App/AppModel+Categories.swift` — 2026-12-10, AppModelTests for
+        the M6 build
   - [ ] Deleted (the bin: removed records and accounts, restore or delete for good)
 - [ ] Budgets and Goals (cards + editors)
 - [ ] Backup / restore / CSV export; activity log; changelog; privacy page

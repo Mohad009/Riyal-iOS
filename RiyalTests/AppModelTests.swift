@@ -629,4 +629,23 @@ import Testing
         m.restoreSender("ExampleWallet")
         #expect(m.ignoredSenders.isEmpty)
     }
+
+    @Test func aCategoryOfOnesOwnIsMadeChangedAndDeleted() async throws {
+        let m = model()
+        await m.load()
+        m.addCategory("  Example Club ", income: false, color: Categories.PALETTE[2], icon: CategoryIcons.KEYS[1])
+        try? await Task.sleep(for: .milliseconds(200))
+        let made = try #require(m.categories.first { $0.custom })
+        #expect(made.name == "Example Club")
+        #expect(!made.income)
+        #expect(Categories.forType(.EXPENSE).contains { $0.id == made.id })
+
+        m.updateCategory(made.id, name: "Example Gym", color: made.color, icon: made.icon)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.categories.first { $0.id == made.id }?.name == "Example Gym")
+
+        m.deleteCategory(made.id)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(!m.categories.contains { $0.id == made.id })
+    }
 }
