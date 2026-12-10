@@ -465,4 +465,15 @@ import Testing
         #expect(m.needsCategoryCount == 0)
         #expect(m.deferredIds.isSuperset(of: left.map(\.id)))
     }
+
+    @Test func aChangeIsJudgedByWhichWayIsWelcome() {
+        #expect(Delta.of(120, 100, upIsGood: false).good == false)
+        #expect(Delta.of(120, 100, upIsGood: true).good == true)
+        #expect(Delta.of(120, 100, upIsGood: true).text == Words.string("an_delta_up", 20))
+        #expect(Delta.of(80, 100, upIsGood: false).text == Words.string("an_delta_down", 20))
+        // A change from nothing is not a fact.
+        #expect(Delta.of(50, 0, upIsGood: true).good == nil)
+        #expect(Delta.of(50, 0, upIsGood: true).text == Words.string("an_no_baseline"))
+        #expect(Delta.of(100, 100, upIsGood: true).text == Words.string("an_level"))
+    }
 }

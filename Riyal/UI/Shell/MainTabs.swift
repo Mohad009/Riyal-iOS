@@ -129,6 +129,8 @@ struct MainTabs: View {
             HomeView()
         case .transactions:
             TransactionsView()
+        case .analysis:
+            AnalysisView()
         default:
             Color.clear.navigationTitle(t.title)
         }

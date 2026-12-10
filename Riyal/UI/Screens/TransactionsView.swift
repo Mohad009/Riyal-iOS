@@ -14,7 +14,6 @@ enum TxnPage: Hashable {
 struct TransactionsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
-    @Environment(\.layoutDirection) private var direction
     @State private var page = TxnPage.records
     @State private var kind: TxnType?
     @State private var sort = TxnSort.NEWEST
@@ -56,7 +55,7 @@ struct TransactionsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
             // Sort and Filters live in the bar, not the chip row, so all three kinds fit.
-            ToolbarItem(placement: .topBarTrailing) { sortMenu }
+            ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }
         }
         .recordSheet($opened)
         .refreshable {
@@ -111,26 +110,6 @@ struct TransactionsView: View {
         .background(.bar)
     }
 
-    private var sortMenu: some View {
-        Menu {
-            Picker(selection: $sort) {
-                ForEach(TxnSort.allCases, id: \.self) { order in
-                    Label { Text(LocalizedStringKey(order.label)) } icon: { Image(systemName: order.symbol) }
-                        .tag(order)
-                }
-            } label: {
-                EmptyView()
-            }
-        } label: {
-            // Filled while the order is not the usual one, as the filter's button is.
-            Label {
-                Text(LocalizedStringKey(sort.label))
-            } icon: {
-                Image(systemName: sort == .NEWEST ? "arrow.up.arrow.down.circle" : "arrow.up.arrow.down.circle.fill")
-            }
-        }
-    }
-
     // MARK: - The records
 
     @ViewBuilder
@@ -156,38 +135,8 @@ struct TransactionsView: View {
         }
     }
 
-    /// A record and its swipes: dragged right it archives (or brings back from the archive),
-    /// dragged left it is removed. Screen directions in both languages, as on Android, so the
-    /// tip's words hold in Arabic too. A swipe only uncovers its button; nothing happens
-    /// until that is tapped.
     private func row(_ txn: Txn, archived: Bool, showDate: Bool, showAccount: Bool) -> some View {
-        let rtl = direction == .rightToLeft
-        return Button { opened = txn } label: {
-            TxnRow(txn: txn, accounts: model.accounts, showDate: showDate, showAccount: showAccount,
-                   reversed: model.reversed[txn.id] != nil)
-        }
-        .foregroundStyle(colors.onSurface)
-        .swipeActions(edge: rtl ? .trailing : .leading, allowsFullSwipe: false) {
-            Button {
-                swipeTip.invalidate(reason: .actionPerformed)
-                model.archive(txn, !archived)
-            } label: {
-                Label {
-                    Text(archived ? "row_unarchive" : "row_archive")
-                } icon: {
-                    Image(systemName: archived ? "tray.and.arrow.up" : "archivebox")
-                }
-            }
-            .tint(colors.primary)
-        }
-        .swipeActions(edge: rtl ? .leading : .trailing, allowsFullSwipe: false) {
-            Button(role: .destructive) {
-                swipeTip.invalidate(reason: .actionPerformed)
-                model.remove(txn)
-            } label: {
-                Label { Text(LocalizedStringKey(AppModel.removeLabel(txn))) } icon: { Image(systemName: "trash") }
-            }
-        }
+        SwipeableTxnRow(txn: txn, archived: archived, showDate: showDate, showAccount: showAccount) { opened = txn }
     }
 
     /// A day's name, and what went out that day in each currency it was spent in.

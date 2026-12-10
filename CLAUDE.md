@@ -221,7 +221,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: manual add; the record sheet task is done.
 - **2026-12-10:** M6: Needs review.
 - **2026-12-10:** M6: Needs a category.
-- **Next:** M6's Analysis overview and category detail. The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Analysis's figures, wheel and the category page.
+- **Next:** M6's Analysis charts (cash flow, running total). The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -462,8 +463,13 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       Other with its warning), `fileMerchant` (a rule only for a whole name) and `deferAll`
       in `App/AppModel+Records.swift` — 2026-12-10, AppModelTests for the M6 build
 - Analysis overview (wheel, comparison, trends, cash flow) and category detail. Split:
-  - [ ] The tab (Overview/Places), period bar, the headline figures against the period
-        before, the category wheel and its legend, and the category detail page
+  - [x] The tab, period bar, the headline figures against the period before, the
+        category wheel and its legend, and the category detail page —
+        `Screens/AnalysisView.swift` (the Overview/Places switch comes with Places),
+        `Pieces/CategoryWheel.swift` (arcs as an animatable `Shape`, filling clockwise slice
+        after slice at `Rolls.spin`), `Pieces/Deltas.swift`, `Screens/CategoryDetailView.swift`
+        (`Page.category`, `SortMenu`), `Pieces/SwipeableTxnRow.swift` (Transactions' row,
+        shared) — 2026-12-10, AppModelTests for the M6 build
   - [ ] Cash flow and running-total charts (Swift Charts, no animation)
   - [ ] Budget pacing, biggest movers, what happens again (recurring), the numbers behind
         the total

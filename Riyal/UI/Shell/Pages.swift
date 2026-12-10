@@ -7,6 +7,8 @@ enum Page: Hashable {
     case review
     case needsCategory
     case liveCapture
+    /// A category's records over a period, for one account or all (nil).
+    case category(String, TimeSlice, String?)
 }
 
 extension View {
@@ -16,6 +18,8 @@ extension View {
             switch page {
             case .liveCapture:
                 LiveCaptureGuideView()
+            case .category(let id, let slice, let accountId):
+                CategoryDetailView(categoryId: id, slice: slice, accountId: accountId)
             case .review:
                 ReviewView()
             case .needsCategory:
