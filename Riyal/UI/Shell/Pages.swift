@@ -13,6 +13,8 @@ enum Page: Hashable {
     case lists
     /// Settings › Categories.
     case categories
+    /// Settings › Deleted.
+    case deleted
     /// A category's records over a period, for one account or all (nil).
     case category(String, TimeSlice, String?)
     /// A place's records over a period: its key, name and category, then as `category`.
@@ -32,6 +34,8 @@ extension View {
                 ListsView()
             case .categories:
                 CategoriesView()
+            case .deleted:
+                DeletedView()
             case .category(let id, let slice, let accountId):
                 CategoryDetailView(categoryId: id, slice: slice, accountId: accountId)
             case .place(let key, let name, let categoryId, let slice, let accountId):

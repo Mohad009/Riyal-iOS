@@ -98,6 +98,9 @@ final class AppModel {
     private(set) var rules: [UserRule] = []
     /// Kinds of message dismissed for good (Lists' ignored).
     private(set) var muted: [MutedTemplate] = []
+    /// Records and accounts removed, a tap from coming back (Settings › Deleted).
+    private(set) var bin: [BinRecord] = []
+    private(set) var binAccounts: [BinAccount] = []
     private(set) var labels: [String: TemplateLabel] = [:]
     /// Senders the user ignored, and those they asked to be read (Settings › Lists).
     private(set) var ignoredSenders: Set<String> = []
@@ -380,6 +383,8 @@ final class AppModel {
         templates = store.templates
         rules = store.rules
         muted = store.muted
+        bin = store.bin
+        binAccounts = store.binAccounts
         labels = store.labels
         refreshSenderLists()
         categoryUse = Stats.categoryUse(txns)

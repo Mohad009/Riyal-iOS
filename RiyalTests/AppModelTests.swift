@@ -648,4 +648,23 @@ import Testing
         try? await Task.sleep(for: .milliseconds(200))
         #expect(!m.categories.contains { $0.id == made.id })
     }
+
+    @Test func aRemovedRecordWaitsInTheBinAndComesBack() async throws {
+        try aMonth()
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let txn = try #require(m.txns.first)
+
+        m.remove(txn)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(!m.txns.contains { $0.id == txn.id })
+        let entry = try #require(m.bin.first { $0.shown.id == txn.id })
+
+        m.restoreRecord(entry)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.txns.contains { $0.id == txn.id })
+        #expect(m.bin.isEmpty)
+    }
 }

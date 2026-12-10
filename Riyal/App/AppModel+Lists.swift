@@ -82,3 +82,33 @@ extension AppModel {
         }
     }
 }
+
+/// Settings › Deleted: what was removed, brought back.
+extension AppModel {
+
+    func restoreRecord(_ entry: BinRecord) {
+        let amount = Money.format(entry.shown.amountMinor, entry.shown.currency)
+        let sender = entry.shown.sender
+        write { store in
+            store.restoreRecord(entry)
+            Verbose.shared.info(key: "log_record_restored", amount, sender)
+        }
+    }
+
+    /// A deleted account back. Deleted with a sender said not to be a bank, the sender is
+    /// read again too, or the account would never hear from it.
+    func restoreAccount(_ entry: BinAccount) {
+        let senders = Set(entry.account.senderIds.map { $0.kTrim.lowercased() })
+        let wasIgnored = prefs.excludedSenders.contains { senders.contains($0.kTrim.lowercased()) }
+        if wasIgnored {
+            prefs.excludedSenders = prefs.excludedSenders.filter { !senders.contains($0.kTrim.lowercased()) }
+            refreshSenderLists()
+        }
+        let name = entry.account.displayName
+        write { store in
+            store.restoreAccount(entry)
+            Verbose.shared.info(key: "log_account_restored", name)
+        }
+        if wasIgnored { readAgainSoon() }
+    }
+}
