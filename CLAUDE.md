@@ -217,7 +217,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   the other tabs share, and the Shortcut health check (572 engine tests).
 - **2026-12-10:** M6: Transactions (572 engine tests; app tests wait for the M6 build).
 - **2026-12-10:** M6: the record sheet (Read wrong? and manual add are their own tasks now).
-- **Next:** M6's "Read wrong?", then manual add. The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Read wrong? (578 engine tests).
+- **Next:** M6's manual add. The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -436,8 +437,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         Home's and Transactions' rows), the edits in `App/AppModel+Records.swift`,
         `Words.relativeTime` — 2026-12-10, AppModelTests for the M6 build. Removing stays
         on the swipe, as on Android, whose sheet has no Remove
-  - [ ] "Read wrong? Show Riyal" (`ReadingChoices`, the reading dialog, `teachReading`
-        then a full scan); Review uses it too
+  - [x] "Read wrong? Show Riyal" — `UI/ReadingChoices.swift` in the engine (`ReadingPick`,
+        `ReadingChoices` from Android's `Reading.kt`; ReadingChoicesTests of our own, as
+        Android has none), app `Pieces/ReadingSheet.swift` (`ReadingSheet`, and
+        `ReadingPicker` for Review), `teachReading` (fields stored, then a full scan once any
+        running scan ends) — 2026-12-10, 578 engine tests
   - [ ] Manual add (kind, amount, currency picker, accounts, shop, category; converted
         into the account's currency as Android's `countedIn`)
 - [ ] Needs review (teach, read it differently, dismiss/mute, transfers to confirm)

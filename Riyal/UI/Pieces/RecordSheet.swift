@@ -25,6 +25,9 @@ struct RecordSheet: View {
     @State private var use: [String: Int]?
     @State private var makeRule = false
     @State private var pickingTransfer = false
+    @State private var reading = false
+    /// What the reading sheet saved; taught once it has gone, then this sheet goes too.
+    @State private var shown: TemplateFields?
 
     private enum RuleChoice: Hashable { case once, remember, ask }
 
@@ -58,6 +61,16 @@ struct RecordSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .sheet(isPresented: $reading, onDismiss: {
+            guard let fields = shown else { return }
+            model.teachReading(sender: txn.sender, body: txn.body, fields: fields)
+            dismiss()
+        }) {
+            let choices = ReadingChoices(txn.body, defaultCurrency: model.prefs.defaultCurrency)
+            ReadingSheet(choices: choices,
+                         start: choices.start(txn.originalAmountMinor ?? txn.amountMinor,
+                                              txn.originalCurrency ?? txn.currency, txn.merchant)) { shown = $0 }
+        }
         .onAppear {
             if use == nil {
                 use = model.categoryUse
@@ -94,6 +107,15 @@ struct RecordSheet: View {
                     Text(verbatim: Words.string("sheet_reversed_note", Words.relativeTime(reversal.atMillis)))
                         .riyalFont(.footnote)
                         .foregroundStyle(colors.primary)
+                }
+                // The reader took this message wrong (the fee for the amount, no shop, the
+                // limit for the balance): put right here, it is put right for every message
+                // written like it.
+                if !txn.manual && txn.legIds.isEmpty
+                    && !ReadingChoices(txn.body, defaultCurrency: model.prefs.defaultCurrency).amounts.isEmpty {
+                    Button { reading = true } label: { Text("reading_wrong").riyalFont(.footnote, weight: 500) }
+                        .buttonStyle(.borderless)
+                        .padding(.top, 4)
                 }
             }
             .padding(.vertical, 4)

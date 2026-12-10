@@ -90,4 +90,24 @@ extension AppModel {
             Verbose.shared.info(key: "log_transfer_split")
         }
     }
+
+    /// The user showed where messages like `body` from `sender` keep their facts: which
+    /// amount moved, the balance after it, the shop. Every message of the kind is read again
+    /// with it, so the full scan waits for the fields to be stored, and for any scan running.
+    func teachReading(sender: String, body: String, fields: TemplateFields) {
+        guard let store else { return }
+        var taught = fields
+        taught.taught = true
+        taught.atMillis = Prefs.nowMillis()
+        let shown = taught
+        Task {
+            await Task.detached(priority: .userInitiated) {
+                store.setFields(Skeleton.of(sender, body), shown)
+                Verbose.shared.ok(key: "log_reading_taught", sender)
+                Verbose.shared.flush()
+            }.value
+            await scanFinished()
+            startScan(showSheet: false, full: true)
+        }
+    }
 }

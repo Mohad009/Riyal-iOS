@@ -358,4 +358,28 @@ import Testing
             == Words.string("set_ago", Words.counted("count_hours", 3)))
         #expect(Words.relativeTime(now - 30 * 24 * hour, now: now).hasPrefix(Words.string("set_on_date", "").kTrim))
     }
+
+    @Test func aReadingShownIsKeptForTheKindAndEverythingIsReadAgain() async throws {
+        try message("Purchase of OMR 5.000 at EXAMPLE CAFE. Available limit OMR 95.000", hoursAgo: 2)
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let txn = try #require(m.txns.first)
+        let choices = ReadingChoices(txn.body, defaultCurrency: "OMR")
+        let start = choices.start(txn.amountMinor, txn.currency, txn.merchant)
+        var pick = start
+        pick.balance = 1
+        let fields = try #require(choices.fields(start, pick))
+        let before = m.prefs.lastScanAt
+        m.teachReading(sender: txn.sender, body: txn.body, fields: fields)
+        for _ in 0..<200 where m.prefs.lastScanAt == before {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        await settle(m)
+        let kept = try #require(m.store?.fields[Skeleton.of(txn.sender, txn.body)])
+        #expect(kept.balance == 1)
+        #expect(kept.taught)
+        #expect(m.prefs.lastScanAt != before)
+    }
 }
