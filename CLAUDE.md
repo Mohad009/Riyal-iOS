@@ -239,10 +239,19 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Budgets and Goals.
 - **2026-12-10:** M6: backup, restore and CSV export, the activity log, the changelog and
   the privacy page (591 engine tests). Every M6 task is in but the live-capture video.
-- **Next:** the M6 build and review: push, `gh workflow run ios.yml --ref main`, read M6's
-  code over, fix what the build finds in batches. The live-capture video waits until the owner says to start
-  it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
-  fold it into the M6 build's check.
+- **2026-12-10:** M6 build and review. Read over first: the backup's save sheet was asked
+  for while its parts sheet was still closing (now waits for `onDismiss`). The build then
+  found, in five short passes: a retroactive `Identifiable` whose `id` had to be public;
+  `Banks.looksLikeBank` called through `AccountDiscovery`; `.caption` for UIKit's
+  `.caption1`; a loop inside a `body`; `fileExporter`'s cancellation callback, which a
+  document doesn't have; two inits reading `self` before every property was set. And a
+  flaky engine test: CurrenciesTests' rates changed ScanEngineTests' scan fingerprint
+  (suites sharing the rates now sit in one serialized parent, `SharedState`). Green on run
+  48485207001: 591 engine tests, 59 app tests on the simulator, `Riyal.ipa` built, no
+  compiler warnings. About 110 Actions minutes for the runs (Mac jobs fail in a minute).
+- **Next:** the owner's iPad check of the M6 build (steps given in chat, 2026-12-10), which
+  also covers the M5 and M2 checks; then M7, or fixes from the check first. The
+  live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
 
