@@ -224,8 +224,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-10:** M6: Analysis's figures, wheel and the category page.
 - **2026-12-10:** M6: Analysis's charts.
 - **2026-12-10:** M6: Analysis's insights; the Analysis overview is done.
-- **Next:** M6's Places (Analysis's Overview/Places switch, search, merge, a place's
-  records). The live-capture video waits until the owner says to start
+- **2026-12-10:** M6: Places.
+- **Next:** M6's Accounts (balances, add/edit/merge/archive). The live-capture video waits until the owner says to start
   it. Owner: iPad check of the M5 build (tabs, splash, English/Arabic, light/dark), or
   fold it into the M6 build's check.
 
@@ -468,7 +468,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] Analysis overview (wheel, comparison, trends, cash flow) and category detail. Split:
   - [x] The tab, period bar, the headline figures against the period before, the
         category wheel and its legend, and the category detail page —
-        `Screens/AnalysisView.swift` (the Overview/Places switch comes with Places),
+        `Screens/AnalysisView.swift`,
         `Pieces/CategoryWheel.swift` (arcs as an animatable `Shape`, filling clockwise slice
         after slice at `Rolls.spin`), `Pieces/Deltas.swift`, `Screens/CategoryDetailView.swift`
         (`Page.category`, `SortMenu`), `Pieces/SwipeableTxnRow.swift` (Transactions' row,
@@ -481,7 +481,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
         their category), `Pieces/BudgetLineRow.swift` (Budgets will reuse it),
         `Words.cadence` — 2026-12-10, AppModelTests for the M6 build. Pacing reads
         `prefs.budgetsEnabled` directly; the Budgets task makes the switch observed
-- [ ] Places (search, merge, place records)
+- [x] Places (search, merge, place records) — `Screens/PlacesView.swift` (`PlacesList` behind
+      Analysis's Overview/Places segmented control, with its own `.searchable`; Select in
+      the bar or a row's long press starts choosing, Merge names the chosen rows through
+      `PlaceNameSheet`; `PlaceDetailView` as `Page.place`, with rename and Separate under a
+      `DisclosureGroup`), `App/AppModel+Places.swift`, `AccountChips` shared with the
+      category page — 2026-12-10, AppModelTests for the M6 build
 - [ ] Accounts (balances, add/edit/merge/archive)
 - [ ] Settings (scanning, live capture, import, money, data, about)
 - [ ] Lists (keywords / senders / ignored), Categories editor, Deleted (bin)

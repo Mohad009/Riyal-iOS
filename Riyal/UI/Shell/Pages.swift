@@ -9,6 +9,8 @@ enum Page: Hashable {
     case liveCapture
     /// A category's records over a period, for one account or all (nil).
     case category(String, TimeSlice, String?)
+    /// A place's records over a period: its key, name and category, then as `category`.
+    case place(String, String, String, TimeSlice, String?)
 }
 
 extension View {
@@ -20,6 +22,9 @@ extension View {
                 LiveCaptureGuideView()
             case .category(let id, let slice, let accountId):
                 CategoryDetailView(categoryId: id, slice: slice, accountId: accountId)
+            case .place(let key, let name, let categoryId, let slice, let accountId):
+                PlaceDetailView(placeKey: key, placeName: name, categoryId: categoryId, slice: slice,
+                                accountId: accountId)
             case .review:
                 ReviewView()
             case .needsCategory:

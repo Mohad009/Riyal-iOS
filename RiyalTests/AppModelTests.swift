@@ -485,4 +485,36 @@ import Testing
         #expect(Delta.of(50, 0, upIsGood: true).text == Words.string("an_no_baseline"))
         #expect(Delta.of(100, 100, upIsGood: true).text == Words.string("an_level"))
     }
+
+    @Test func branchesMergeIntoOnePlaceThatCanBeRenamedAndTakenApart() async throws {
+        try message("Purchase of OMR 5.000 at ALPHA MART NORTH. Available limit OMR 95.000", hoursAgo: 4)
+        try message("Purchase of OMR 3.000 at ALPHA MART SOUTH. Available limit OMR 92.000", hoursAgo: 3)
+        let m = model()
+        await m.load()
+        m.startScan(showSheet: false)
+        await settle(m)
+        let currency = Stats.primaryCurrency(m.countedTxns, m.prefs.defaultCurrency)
+        let day: Int64 = 24 * hour
+        let now = Prefs.nowMillis()
+        let before = Stats.placesIn(m.countedTxns, now - day, now + day, currency, groups: m.placeGroups)
+        #expect(before.places.count == 2)
+
+        m.mergePlaces(Set(before.places.map(\.key)), "  Alpha Mart ")
+        try? await Task.sleep(for: .milliseconds(200))
+        let group = try #require(m.placeGroups.first)
+        #expect(group.name == "Alpha Mart")
+        let merged = Stats.placesIn(m.countedTxns, now - day, now + day, currency, groups: m.placeGroups)
+        #expect(merged.places.count == 1)
+        #expect(merged.places.first?.amountMinor == 8_000)
+
+        m.renamePlace(group.id, "Alpha")
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.placeGroups.first?.name == "Alpha")
+
+        // Down to one name, it is no merge at all.
+        let member = try #require(group.members.first)
+        m.separatePlace(group.id, member: member, memberName: member, placeName: "Alpha")
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.placeGroups.isEmpty)
+    }
 }

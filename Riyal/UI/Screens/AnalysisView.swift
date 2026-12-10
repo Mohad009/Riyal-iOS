@@ -10,16 +10,59 @@ struct AnalysisView: View {
     @Environment(\.riyal) private var colors
     /// Which side of the ledger the wheel shows.
     @State private var wheelType = TxnType.EXPENSE
+    @State private var tab = AnalysisTab.overview
+
+    private enum AnalysisTab: Hashable { case overview, places }
 
     var body: some View {
-        @Bindable var model = model
         let counted = model.countedTxns
         let currency = Stats.primaryCurrency(counted, model.prefs.defaultCurrency)
-        let filter = model.filter
         // One account chosen narrows every figure to it, its transfers included; several,
         // or categories, are the records the figures are made of.
-        let txns = filter.apply(counted)
-        let accountId = filter.oneAccount
+        let txns = model.filter.apply(counted)
+        let accountId = model.filter.oneAccount
+
+        Group {
+            if tab == .places && !counted.isEmpty {
+                PlacesList(txns: txns, currency: currency, accountId: accountId)
+            } else {
+                overview(counted: counted, txns: txns, accountId: accountId, currency)
+            }
+        }
+        // The two tabs as one segmented control pinned under the title, as Transactions'
+        // Records and Archived are.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if !counted.isEmpty {
+                Picker(selection: $tab) {
+                    Text("an_tab_overview").tag(AnalysisTab.overview)
+                    Text("an_tab_places").tag(AnalysisTab.places)
+                } label: {
+                    EmptyView()
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(.bar)
+            }
+        }
+        .navigationTitle(Text("an_title"))
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { FilterButton() }
+        }
+        .refreshable {
+            await model.scanFinished()
+            model.startScan(showSheet: false)
+            await model.scanFinished()
+        }
+        // Sent by Home's Top spending: the period and filter are already Home's, so the
+        // overview shows spending.
+        .onAppear(perform: cameFromHome)
+        .onChange(of: model.analysisFromHome) { cameFromHome() }
+    }
+
+    private func overview(counted: [Txn], txns: [Txn], accountId: String?, _ currency: String) -> some View {
+        @Bindable var model = model
+        let filter = model.filter
         let slice = model.analysisSlice
         let window = Stats.previousWindow(slice.start, slice.endExclusive)
         let totals = Stats.totalsIn(txns, slice.start, slice.endExclusive, currency, accountId: accountId)
@@ -31,7 +74,7 @@ struct AnalysisView: View {
                 .map { ($0.categoryId, $0.amountMinor) },
             uniquingKeysWith: { a, _ in a })
 
-        List {
+        return List {
             if counted.isEmpty {
                 ContentUnavailableView {
                     Label { Text("an_empty_title") } icon: { Image(systemName: "chart.pie") }
@@ -81,23 +124,11 @@ struct AnalysisView: View {
                 insights(txns, slice: slice, accountId: accountId, totals: totals, currency)
             }
         }
-        .navigationTitle(Text("an_title"))
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) { FilterButton() }
-        }
-        .refreshable {
-            await model.scanFinished()
-            model.startScan(showSheet: false)
-            await model.scanFinished()
-        }
-        // Sent by Home's Top spending: the period and filter are already Home's, so the
-        // wheel shows spending.
-        .onAppear(perform: cameFromHome)
-        .onChange(of: model.analysisFromHome) { cameFromHome() }
     }
 
     private func cameFromHome() {
         guard model.analysisFromHome else { return }
+        tab = .overview
         wheelType = .EXPENSE
         model.analysisFromHomeShown()
     }

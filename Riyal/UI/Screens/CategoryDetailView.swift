@@ -42,7 +42,7 @@ struct CategoryDetailView: View {
                 PeriodBar(slice: $slice, txns: txns)
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                 if live.count > 1 {
-                    accountChips(live)
+                    AccountChips(accountId: $accountId, accounts: live)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                 }
             }
@@ -130,14 +130,20 @@ struct CategoryDetailView: View {
         }
         return ranked.prefix(5).map { (name: $0.element, amount: sums[$0.element]!) }
     }
+}
 
-    /// All, or one account (Android's `AccountChips`).
-    private func accountChips(_ live: [Account]) -> some View {
+/// All, or one account (Android's `AccountChips`): the category and place pages' own
+/// choice, opened on the account the figure was read under.
+struct AccountChips: View {
+    @Binding var accountId: String?
+    let accounts: [Account]
+
+    var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 Chip(selected: accountId == nil) { accountId = nil } label: { Text("label_all") }
                     .fixedSize()
-                ForEach(live, id: \.id) { a in
+                ForEach(accounts, id: \.id) { a in
                     Chip(selected: accountId == a.id) { accountId = a.id } label: {
                         Label { Text(verbatim: a.displayName) } icon: { Image(systemName: a.kind.symbol) }
                     }
