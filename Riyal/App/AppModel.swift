@@ -36,8 +36,9 @@ final class AppModel {
         setupDone = prefs.setupDone
         defaultCurrency = prefs.defaultCurrency
         // The rates the user corrected apply from launch, as Android's `RiyalApp` sets them.
-        fxOverrides = Currencies.decode(prefs.fxRates)
-        Currencies.setOverrides(fxOverrides)
+        let rates = Currencies.decode(prefs.fxRates)
+        fxOverrides = rates
+        Currencies.setOverrides(rates)
         budgetsOn = prefs.budgetsEnabled
         goalsOn = prefs.goalsEnabled
         autoConfirmOn = prefs.autoConfirmTransfers
@@ -148,8 +149,9 @@ final class AppModel {
         onboardingDone = prefs.onboardingDone
         setupDone = prefs.setupDone
         defaultCurrency = prefs.defaultCurrency
-        fxOverrides = Currencies.decode(prefs.fxRates)
-        Currencies.setOverrides(fxOverrides)
+        let rates = Currencies.decode(prefs.fxRates)
+        fxOverrides = rates
+        Currencies.setOverrides(rates)
         budgetsOn = prefs.budgetsEnabled
         goalsOn = prefs.goalsEnabled
         autoConfirmOn = prefs.autoConfirmTransfers

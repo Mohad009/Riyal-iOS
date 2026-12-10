@@ -479,8 +479,9 @@ private struct GoalEditor: View {
         let isNew = goal.id.kIsBlank
         _name = State(initialValue: goal.name)
         _target = State(initialValue: isNew ? "" : plainAmount(goal.targetMinor, goal.currency))
-        savedBefore = isNew ? "" : plainAmount(savedMinor, goal.currency)
-        _saved = State(initialValue: savedBefore)
+        let before = isNew ? "" : plainAmount(savedMinor, goal.currency)
+        savedBefore = before
+        _saved = State(initialValue: before)
     }
 
     private var isNew: Bool { goal.id.kIsBlank }
