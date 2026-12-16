@@ -465,7 +465,7 @@ final class AppModel {
         let inbox = self.inbox
         scanTask = Task.detached(priority: .userInitiated) {
             // The engine asks for what came in at or after a moment, newest first.
-            let engine = ScanEngine(prefs: prefs, store: store) { since in
+            let engine = ScanEngine(prefs: prefs, store: store, appBuild: AppModel.build) { since in
                 Array(Inbox.messages(inbox.entries()).filter { $0.atMillis >= since }.reversed())
             }
             let summary = engine.run(full: full) { p in

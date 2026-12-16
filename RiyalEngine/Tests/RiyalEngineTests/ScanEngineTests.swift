@@ -32,8 +32,9 @@ extension SharedState {
 
     lazy var store = Store(file: dir.appendingPathComponent("riyal_store.json"), log: VerboseLog(), now: { [base] in base })
 
-    func engine() -> ScanEngine {
-        ScanEngine(prefs: prefs, store: store, log: VerboseLog(), now: { [base] in base + 1_000 * self.hour }) { since in
+    func engine(build: String = "0") -> ScanEngine {
+        ScanEngine(prefs: prefs, store: store, log: VerboseLog(), appBuild: build,
+                   now: { [base] in base + 1_000 * self.hour }) { since in
             self.asked.append(since)
             return self.inbox.filter { $0.atMillis >= since }.kSortedBy { -$0.atMillis }
         }
@@ -91,6 +92,17 @@ extension SharedState {
         // And again with nothing new: nothing changes.
         engine().run()
         #expect(store.txns.count == 5)
+    }
+
+    @Test func theFirstPassAfterAnUpdateReadsEverything() {
+        aMonth()
+        engine(build: "14").run()
+        engine(build: "14").run()
+        #expect(asked.last != 0)
+        // A new build may read messages differently: what was read the old way is read again.
+        engine(build: "15").run()
+        #expect(asked.last == 0)
+        #expect(prefs.scanFingerprint == engine(build: "15").fingerprintOf())
     }
 
     @Test func anIncrementalPassKeepsWhatFellOutsideItsWindow() {
