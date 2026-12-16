@@ -156,12 +156,17 @@ struct AccountChips: View {
     }
 }
 
-/// How a list of records is ordered (Android's `SortChip`): filled while the order is not
-/// the usual one, as the filter's button is.
+/// The order, as a button in the bar beside the filter (Android's `SortButton`): the icon of
+/// the order chosen, in the app's colour when it is not the usual newest first, plain
+/// otherwise. Its menu names each order beside its icon, so the bar holds an icon and the
+/// words are there when wanted.
 struct SortMenu: View {
     @Binding var sort: TxnSort
 
+    @Environment(\.riyal) private var colors
+
     var body: some View {
+        let ink = sort == .NEWEST ? colors.onSurface : colors.primary
         Menu {
             Picker(selection: $sort) {
                 ForEach(TxnSort.allCases, id: \.self) { order in
@@ -175,8 +180,9 @@ struct SortMenu: View {
             Label {
                 Text(LocalizedStringKey(sort.label))
             } icon: {
-                Image(systemName: sort == .NEWEST ? "arrow.up.arrow.down.circle" : "arrow.up.arrow.down.circle.fill")
+                Image(systemName: sort.symbol).foregroundStyle(ink)
             }
         }
+        .tint(ink)
     }
 }

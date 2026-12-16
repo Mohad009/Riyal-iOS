@@ -645,8 +645,9 @@ its CHANGELOG.md). Repair is M10.
       `navigationDestination(item:)` once the sheet is gone; `PageScreen` holds the pages)
 - [x] One period for the whole app: Home, Analysis and Places share one date choice —
       2026-12-16 (`AppModel.slice`)
-- [ ] Sort button: an icon showing the chosen order, coloured when not newest-first; its
-      menu names each order
+- [x] Sort button: an icon showing the chosen order, coloured when not newest-first; its
+      menu names each order — 2026-12-16 (`SortMenu`: the order's SF Symbol, primary when
+      not Newest, on-surface when it is; check on the iPad that iOS 26's bar keeps the colours)
 - [ ] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed
 - [ ] Notices follow you: one notice (with Undo) for the whole app, over any tab or page
 - [ ] Smooth start: the launch scan waits for the tabs, runs like a pull (indicator at the
