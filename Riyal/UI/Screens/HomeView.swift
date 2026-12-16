@@ -280,8 +280,11 @@ private struct AttentionBell: View {
     let action: () -> Void
 
     @Environment(\.riyal) private var colors
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
+        // An offset is not mirrored: the count sits past the bell's far top corner either way.
+        let outward: CGFloat = direction == .rightToLeft ? -8 : 8
         Button(action: action) {
             Label { Text("home_attention") } icon: {
                 Image(systemName: "bell")
@@ -293,7 +296,7 @@ private struct AttentionBell: View {
                                 .padding(.horizontal, 4)
                                 .frame(minWidth: 16, minHeight: 16)
                                 .background(colors.error, in: .capsule)
-                                .offset(x: 8, y: -8)
+                                .offset(x: outward, y: -8)
                                 .accessibilityHidden(true)
                         }
                     }
