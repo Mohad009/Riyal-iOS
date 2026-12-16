@@ -55,8 +55,8 @@ targets:
         # iPhone only (owner, 2026-12-10): on the test iPad it then runs in an iPhone-sized
         # window, showing the layout an iPhone gets instead of a stretched one.
         TARGETED_DEVICE_FAMILY: "1"
-        # No app icon yet (M7); XcodeGen otherwise asks the asset catalog for "AppIcon".
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        # Android's icon, rendered by tools/icons/app_icon.py (light, dark and tinted).
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     scheme:
       testTargets:
         - RiyalTests

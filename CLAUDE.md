@@ -595,13 +595,18 @@ M8–M14 came from the owner's check of the M6 build (2026-12-10 on). One branch
 stacked in this order; none merges before the owner checks its build.
 
 ### M8 — Fixes from testing (branch `fixes-1`)
-- [ ] App icon from Android's adaptive icon (`../Riyal/app/src/main/res/drawable/
+- [x] App icon from Android's adaptive icon (`../Riyal/app/src/main/res/drawable/
       ic_launcher_background.xml` + `ic_launcher_foreground.xml`): one 1024×1024 PNG, no
       transparency, rendered on the server (path data → SVG → PNG) into
       `AppIcon.appiconset`, plus the dark (foreground on dark) and tinted (monochrome
       layer) variants; the foreground scaled out of Android's safe zone so it fills the
       iOS square as it looks on Android; `ASSETCATALOG_COMPILER_APPICON_NAME` back to
-      `AppIcon`. Show the owner the PNGs before the build
+      `AppIcon`. Show the owner the PNGs before the build — 2026-12-16,
+      `tools/icons/app_icon.py` (headless Chrome draws the SVG; the middle 72dp of
+      Android's 108dp layer fills the square; dark is the sign in teal 400 `#26A69A` on
+      transparency, iOS laying its dark ground behind; tinted is the white sign). PNGs
+      sent to the owner; **not compiled yet**: the `Contents.json` appearances need
+      Xcode 16+ (CI has 26.6), iOS 17 shows the light one
 - [ ] Settings: remove the iOS-only "Bring your history" section (`HistoryOptionRows`,
       `history_title`, `set_history_footer`). Messages export and Paste messages move into
       Data next to Import from a backup (`set_restore`); the duplicate backup row and the
