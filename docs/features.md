@@ -130,11 +130,14 @@ importers) instead of the SMS inbox. Nothing else changes.
   Riyal (re-run tutor), **Lists** (Keywords / Senders / Ignored tabs, each entry
   reversible), learn from corrections, confirm transfers.
   **iOS:** "How far back" (scan range) and the SMS permission row go; **Live capture**
-  (status, last captured, guide) and **Import** come in.
+  (status, last captured, guide) comes in.
 - **Money:** default currency, exchange rates (editable), categories (`CategoriesScreen`:
   built-in + custom, icon and colour), budgets, goals.
 - **Data:** backup (by parts, message text optional), restore, export CSV, deleted records
   (bin, `DeletedScreen`), activity log, delete all data.
+  **iOS:** beside restore (Import from a backup), the other two ways to bring messages
+  in: **Messages export** (a bank chat's CSV/TXT) and **Paste messages**. No section of
+  its own (owner, 2026-12-10: keep Android's layout).
 - **About:** version, changelog (from GitHub releases, in the app's language), privacy.
   **iOS:** no updater (no APK); changelog only, shipped inside the app
   (`Riyal/Resources/Changelog.md`), as the repo is private; a privacy page.

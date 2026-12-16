@@ -1085,23 +1085,6 @@
         }
       }
     },
-    "set_history_footer": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What you bring in is read straight away, with what Riyal already has."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُقرأ ما تحضره فوراً مع ما لدى ريال من قبل."
-          }
-        }
-      }
-    },
     "set_language_ios": {
       "extractionState": "manual",
       "localizations": {

@@ -607,11 +607,12 @@ stacked in this order; none merges before the owner checks its build.
       transparency, iOS laying its dark ground behind; tinted is the white sign). PNGs
       sent to the owner; **not compiled yet**: the `Contents.json` appearances need
       Xcode 16+ (CI has 26.6), iOS 17 shows the light one
-- [ ] Settings: remove the iOS-only "Bring your history" section (`HistoryOptionRows`,
+- [x] Settings: remove the iOS-only "Bring your history" section (`HistoryOptionRows`,
       `history_title`, `set_history_footer`). Messages export and Paste messages move into
       Data next to Import from a backup (`set_restore`); the duplicate backup row and the
       section's footer go; check Data's footer still reads right. Setup's history step
-      stays
+      stays — 2026-12-16 (`set_history_footer` deleted from `IOS.xcstrings`; Data's
+      footer, the backup reminder, still fits)
 - [ ] iPad check (owner): the icon (light, dark, tinted), Settings' Data section
 
 ### M9 — Catch up with Android 1.8.7 (branch `android-1.8.7`)
