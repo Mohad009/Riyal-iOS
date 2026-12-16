@@ -2,7 +2,7 @@ import RiyalEngine
 import SwiftUI
 
 /// The setup's second step on iOS: make the Shortcuts automation, then see a message reach
-/// Riyal through it. The guide's steps, then a line that waits for the first message the
+/// Riyal through it, and allow the notifications that say what each message was (M11). The guide's steps, then a line that waits for the first message the
 /// Shortcut hands over (checked every two seconds while Riyal is on screen; the user is
 /// in Shortcuts or Messages meanwhile, so it is usually there on their return).
 struct SetupCaptureStep: View {
@@ -29,6 +29,14 @@ struct SetupCaptureStep: View {
                 if last == nil {
                     Text("setup_capture_test_body", tableName: "IOS")
                 }
+            }
+            // Asked here, once, with the reason: what each message was, as it arrives.
+            Section {
+                NoticePermissionRow()
+            } header: {
+                Text("notif_setup_title", tableName: "IOS")
+            } footer: {
+                Text("notif_setup_reason", tableName: "IOS")
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -61,6 +69,7 @@ struct SetupCaptureStep: View {
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
+            await model.refreshNoticeStatus()
             while !Task.isCancelled {
                 let stamp = model.inboxStamp
                 if stamp != seenStamp {

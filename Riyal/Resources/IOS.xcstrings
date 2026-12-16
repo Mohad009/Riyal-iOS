@@ -746,6 +746,57 @@
         }
       }
     },
+    "log_note_notices_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "capture notifications disabled"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعارات الالتقاط مُعطَّلة"
+          }
+        }
+      }
+    },
+    "log_note_notices_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "capture notifications enabled"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعارات الالتقاط مُفعَّلة"
+          }
+        }
+      }
+    },
+    "notif_allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow notifications"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح بالإشعارات"
+          }
+        }
+      }
+    },
     "notif_back": {
       "extractionState": "manual",
       "localizations": {
@@ -848,6 +899,57 @@
         }
       }
     },
+    "notif_off_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn them on in the iPhone's Settings."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّلها من إعدادات الآيفون."
+          }
+        }
+      }
+    },
+    "notif_off_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off for Riyal"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات متوقفة لريال"
+          }
+        }
+      }
+    },
+    "notif_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are on."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات مفعّلة."
+          }
+        }
+      }
+    },
     "notif_pair": {
       "extractionState": "manual",
       "localizations": {
@@ -895,6 +997,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ من %2$@: داخل أم خارج؟ اضغط للإجابة."
+          }
+        }
+      }
+    },
+    "notif_setup_reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal can tell you what each message was as it arrives: the amount, the place and its category, or that it needs you. They are made on your phone; nothing is sent anywhere."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستطيع ريال أن يخبرك بما كانت كل رسالة فور وصولها: المبلغ والمكان وفئته، أو أنها تحتاج إليك. تُنشأ الإشعارات على هاتفك، ولا يُرسل شيء إلى أي مكان."
+          }
+        }
+      }
+    },
+    "notif_setup_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات"
           }
         }
       }
@@ -1336,6 +1472,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "يتبع ريال اللغة المختارة له في إعدادات الآيفون"
+          }
+        }
+      }
+    },
+    "set_notices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say what each message was"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخبرني بما كانت كل رسالة"
+          }
+        }
+      }
+    },
+    "set_notices_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A notification as each message arrives through the Shortcut"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار عند وصول كل رسالة عبر الاختصار"
           }
         }
       }

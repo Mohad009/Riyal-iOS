@@ -1,5 +1,6 @@
 import Foundation
 import RiyalEngine
+import UserNotifications
 
 /// Settings' switches and choices (Android's setters in `MainViewModel` and the
 /// `note(...)` lines `SettingsScreen` writes). Each is saved to Prefs, mirrored where the
@@ -36,6 +37,28 @@ extension AppModel {
         prefs.scanOnLaunch = on
         scanOnLaunch = on
         noteSetting(on ? "log_note_scan_open_on" : "log_note_scan_open_off")
+    }
+
+    /// The capture notifications (iOS only). Turned on, iOS's question is asked if it
+    /// never was.
+    func setCaptureNotices(_ on: Bool) {
+        prefs.captureNotices = on
+        captureNotices = on
+        noteSetting(on ? "log_note_notices_on" : "log_note_notices_off")
+        guard on else { return }
+        Task {
+            if noticeStatus == nil { await refreshNoticeStatus() }
+            if noticeStatus == .notDetermined {
+                await CaptureNotifier.shared.ask()
+                await refreshNoticeStatus()
+            }
+        }
+    }
+
+    /// Reads iOS's answer about notifications again: it can change in the iPhone's Settings.
+    func refreshNoticeStatus() async {
+        let status = await CaptureNotifier.shared.status()
+        if status != noticeStatus { noticeStatus = status }
     }
 
     func setBudgetsOn(_ on: Bool) {

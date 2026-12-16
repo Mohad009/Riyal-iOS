@@ -14,6 +14,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     private enum Sheet: String, Identifiable {
         case currency, rates, backup, repair
@@ -155,6 +156,10 @@ struct SettingsView: View {
             await model.scanFinished()
         }
         .task { await readLastCapture() }
+        // iOS's answer about notifications can change in the iPhone's Settings meanwhile.
+        .task(id: scenePhase) {
+            if scenePhase == .active { await model.refreshNoticeStatus() }
+        }
         .historyImport(importer) { line in
             model.notices.show(line)
             // Read straight away: history added behind the scan's mark makes the next scan
@@ -288,6 +293,12 @@ struct SettingsView: View {
             Toggle(isOn: Binding(get: { model.scanOnLaunch }, set: { model.setScanOnLaunch($0) })) {
                 switchLabel("arrow.triangle.2.circlepath", "set_scan_on_open", "set_scan_on_open_detail")
             }
+            Toggle(isOn: Binding(get: { model.captureNotices }, set: { model.setCaptureNotices($0) })) {
+                switchLabel("bell", "set_notices", detail: Words.string("set_notices_detail"), table: "IOS")
+            }
+            if model.captureNotices {
+                NoticePermissionRow(showsAllowed: false)
+            }
             Button { model.startScan(full: true) } label: {
                 row("clock.arrow.circlepath", "set_rescan_all", chevron: false) { Text("set_rescan_detail") }
             }
@@ -374,10 +385,10 @@ struct SettingsView: View {
         switchLabel(symbol, title, detail: Words.string(detail))
     }
 
-    private func switchLabel(_ symbol: String, _ title: String, detail: String) -> some View {
+    private func switchLabel(_ symbol: String, _ title: String, detail: String, table: String? = nil) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title)).riyalFont(.body)
+                Text(LocalizedStringKey(title), tableName: table).riyalFont(.body)
                 Text(verbatim: detail).riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
             }
         } icon: {
