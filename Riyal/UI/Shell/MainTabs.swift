@@ -68,8 +68,7 @@ struct MainTabs: View {
                     onLeaving: { Rolls.shared.replay() },
                     onGone: {
                         splash = false
-                        // The launch scan waits for the roll, on a phone with nothing else to do.
-                        model.autoScanOnLaunch(fresh: true)
+                        settle()
                     }
                 )
             }
@@ -84,13 +83,27 @@ struct MainTabs: View {
                 // handed messages over meanwhile, and iOS has no "leave with Back".
                 if wasAway {
                     wasAway = false
-                    model.autoScanOnLaunch(fresh: true)
+                    settle()
                 }
             default:
                 break
             }
         }
     }
+
+    /// What waits for the app to be open and still: the scan on launch, once Home's figures
+    /// have rolled in and the screen has drawn its first frames, so the two never fight for
+    /// the phone (Android's `settle`, which builds its other tabs first; SwiftUI builds a
+    /// tab when it is first shown).
+    private func settle() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(Self.SCAN_AFTER_MS))
+            model.autoScanOnLaunch(fresh: true)
+        }
+    }
+
+    /// After the app has opened, how long before the scan on launch starts.
+    private static let SCAN_AFTER_MS = 400
 
     /// The five tabs, each with its own navigation and Add in its toolbar.
     private var tabs: some View {
@@ -116,6 +129,17 @@ struct MainTabs: View {
                 }
                 .tabItem { Label { t.title } icon: { Image(systemName: t.symbol) } }
                 .tag(t)
+            }
+        }
+        // The launch scan's indicator, at the top where a pull's would be: iOS starts no
+        // pull from code, and the launch scan opens no sheet.
+        .overlay(alignment: .top) {
+            if model.launchScanRunning {
+                ProgressView()
+                    .padding(10)
+                    .background(.regularMaterial, in: .circle)
+                    .padding(.top, 4)
+                    .accessibilityLabel(Text("set_status_scanning"))
             }
         }
         .sheet(isPresented: $model.manualAddVisible) { ManualAddView() }

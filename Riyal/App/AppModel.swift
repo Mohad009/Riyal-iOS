@@ -187,6 +187,7 @@ final class AppModel {
         newMessages = 0
         captureStamp = nil
         scanState = .idle
+        isScanning = false
         Verbose.shared.info(key: "log_wiped")
         Verbose.shared.flush()
     }
@@ -414,7 +415,18 @@ final class AppModel {
         case failed(key: String, detail: String?)
     }
 
+    /// How a scan is going, step by step: for what shows the steps (the scan sheet,
+    /// Settings' status card, Setup). Everything else reads `isScanning`.
     private(set) var scanState: ScanState = .idle
+
+    /// Whether a scan is reading, and nothing about how far: what the tabs' pull to refresh
+    /// and the rows that start a scan need. Reading `scanState` there redrew every screen
+    /// at every step of a scan, which on launch was most of why the app stuttered. Set
+    /// where a scan starts and ends, never at its steps.
+    private(set) var isScanning = false
+
+    /// A launch scan is reading: its indicator shows at the top, where a pull's would.
+    private(set) var launchScanRunning = false
     var scanSheetVisible = false
 
     /// The Add button is on every tab, so its request lives here.
@@ -422,8 +434,6 @@ final class AppModel {
 
     /// Notices, shown over whichever tab is open.
     let notices = Notices()
-
-    var isScanning: Bool { if case .running = scanState { true } else { false } }
 
     @ObservationIgnored private var launchScanDone = false
     @ObservationIgnored private var scanTask: Task<Void, Never>?
@@ -435,6 +445,9 @@ final class AppModel {
         }
     }
 
+    /// The least time between two steps of a scan's progress being shown.
+    nonisolated static let PROGRESS_EVERY_MS: Int64 = 150
+
     /// Scans when the app opens (Settings toggle, on by default). Quiet: no sheet.
     ///
     /// - Parameter fresh: the app came to the front, rather than a view being rebuilt.
@@ -445,7 +458,10 @@ final class AppModel {
         guard onboardingDone, scanOnLaunch else { return }
         Verbose.shared.info(key: "log_scan_on_launch")
         Verbose.shared.flush()
+        // Started as a pull would start it: its indicator over the page, no sheet.
+        let already = isScanning
         startScan(showSheet: false)
+        if !already && isScanning { launchScanRunning = true }
     }
 
     /// - Parameter full: read the whole range again instead of only what is new; for the
@@ -458,16 +474,27 @@ final class AppModel {
         }
         guard let store else { return }
         scanState = .running(processed: 0, total: 0, phase: "scan_phase_reading", noun: "scan_noun_messages")
+        isScanning = true
         // Set both ways, so an old request never brings the sheet up later.
         scanSheetVisible = showSheet
         let prefs = self.prefs
         let inbox = self.inbox
-        scanTask = Task.detached(priority: .userInitiated) {
+        // Below the screen's priority, so reading the inbox gives way to drawing instead of
+        // competing with it (Android: a thread of its own at background priority).
+        scanTask = Task.detached(priority: .utility) {
             // The engine asks for what came in at or after a moment, newest first.
             let engine = ScanEngine(prefs: prefs, store: store, appBuild: AppModel.build) { since in
                 Array(Inbox.messages(inbox.entries()).filter { $0.atMillis >= since }.reversed())
             }
+            // Often enough to move a bar, and no more: each step redraws what shows it.
+            var shownAt: Int64 = 0
+            var shownPhase = ""
             let summary = engine.run(full: full) { p in
+                let now = Prefs.nowMillis()
+                guard p.phase != shownPhase || p.processed >= p.total
+                    || now - shownAt >= AppModel.PROGRESS_EVERY_MS else { return }
+                shownAt = now
+                shownPhase = p.phase
                 Task { @MainActor in
                     guard self.isScanning else { return }
                     self.scanState = .running(processed: p.processed, total: p.total, phase: p.phase, noun: p.noun)
@@ -475,6 +502,8 @@ final class AppModel {
             }
             await MainActor.run {
                 prefs.lastScanAt = summary.at
+                self.launchScanRunning = false
+                self.isScanning = false
                 self.scanState = .done(summary)
                 self.countNewMessages()
                 // The figures roll again, changed or not: a refresh should be seen to land.
