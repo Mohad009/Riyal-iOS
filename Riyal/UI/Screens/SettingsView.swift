@@ -95,14 +95,6 @@ struct SettingsView: View {
                 NavigationLink(value: Page.log) {
                     row("text.alignleft", "set_verbose_log", chevron: false) { Text("set_log_detail") }
                 }
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("set_where_it_lives").riyalFont(.body)
-                        Text("set_this_phone_only").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
-                    }
-                } icon: {
-                    Image(systemName: "iphone")
-                }
             } header: {
                 Text("set_card_data")
             } footer: {
@@ -258,7 +250,8 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var scanning: some View {
-        let scan = model.scanState
+        // Pulled down, the page reads what is new, as every tab does: the status at the
+        // top says how that went, so no row of its own is needed for it.
         Section {
             NavigationLink(value: Page.captured) {
                 row("bolt.horizontal.circle", "set_capture", table: "IOS", chevron: false,
@@ -277,17 +270,6 @@ struct SettingsView: View {
             Toggle(isOn: Binding(get: { model.scanOnLaunch }, set: { model.setScanOnLaunch($0) })) {
                 switchLabel("arrow.triangle.2.circlepath", "set_scan_on_open", "set_scan_on_open_detail")
             }
-            Button { model.startScan() } label: {
-                row("envelope.open", "set_scan_now", chevron: false) {
-                    if case .running(let processed, let total, _, _) = scan {
-                        Text(verbatim: total > 0 ? Words.string("set_scan_progress", processed, total)
-                             : Words.string("set_scan_starting"))
-                    } else {
-                        Text("set_scan_now_detail")
-                    }
-                }
-            }
-            .disabled(model.isScanning)
             Button { model.startScan(full: true) } label: {
                 row("clock.arrow.circlepath", "set_rescan_all", chevron: false) { Text("set_rescan_detail") }
             }

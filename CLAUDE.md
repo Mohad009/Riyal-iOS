@@ -648,7 +648,8 @@ its CHANGELOG.md). Repair is M10.
 - [x] Sort button: an icon showing the chosen order, coloured when not newest-first; its
       menu names each order — 2026-12-16 (`SortMenu`: the order's SF Symbol, primary when
       not Newest, on-surface when it is; check on the iPad that iOS 26's bar keeps the colours)
-- [ ] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed
+- [x] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed —
+      2026-12-16 (Settings already pulled to refresh; the status card's first-run line says to pull)
 - [ ] Notices follow you: one notice (with Undo) for the whole app, over any tab or page
 - [ ] Smooth start: the launch scan waits for the tabs, runs like a pull (indicator at the
       top), at background priority, without redrawing the tabs at every step
