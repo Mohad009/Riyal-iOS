@@ -16,7 +16,7 @@ final class AppModel {
 
     let prefs: Prefs
     let inbox: InboxStore
-    @ObservationIgnored private let storeFile: URL
+    @ObservationIgnored let storeFile: URL
     @ObservationIgnored private(set) var store: Store?
 
     /// Once the store has been read from disk. The launch splash stays until then.
@@ -435,6 +435,16 @@ final class AppModel {
     /// Notices, shown over whichever tab is open.
     let notices = Notices()
 
+    // Settings' Repair (`AppModel+Repair`); set only there.
+
+    /// What the repair is doing, for its sheet.
+    var repair: RepairState = .idle
+    /// A repair's reading is running, even one cancelled: another waits until it has ended.
+    var repairReading = false
+    @ObservationIgnored var repairCopy: RepairCopy?
+    /// Numbers each reading, so a cancelled one's result is dropped.
+    @ObservationIgnored var repairRun = 0
+
     @ObservationIgnored private var launchScanDone = false
     @ObservationIgnored private var scanTask: Task<Void, Never>?
 
@@ -468,6 +478,9 @@ final class AppModel {
     ///   user asking in Settings. Launch and pull-to-refresh are incremental (unless older
     ///   history was put in since, which the engine notices itself).
     func startScan(showSheet: Bool = true, full: Bool = false) {
+        // A repair is reading into its copy, and its comparison is with the store as it
+        // stood: a scan now would change what it compares with.
+        if repair != .idle { return }
         if isScanning {
             if showSheet { scanSheetVisible = true }
             return
