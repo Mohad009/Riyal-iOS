@@ -182,8 +182,7 @@ final class AppModel {
         }.value
         readSettings()
         filter = RecordFilter()
-        homeSlice = .thisMonth()
-        analysisSlice = .thisMonth()
+        slice = .thisMonth()
         tab = .home
         newMessages = 0
         captureStamp = nil
@@ -526,20 +525,18 @@ final class AppModel {
     func toggleFilterCategory(_ id: String) { filter = filter.togglingCategory(id) }
     func clearFilter() { filter = RecordFilter() }
 
-    /// The period Home shows. Kept here so walking to another tab and back never returns
-    /// it to this month while the user was reading an earlier one. Separate from
-    /// Analysis's on purpose: two questions asked at once.
-    var homeSlice = TimeSlice.thisMonth()
+    /// The period the app is showing, as the filter is its one choice of accounts and
+    /// categories: dates chosen on Home are the dates Analysis and its Places read, and
+    /// theirs Home's. Kept here so opening a category, or walking to another tab and back,
+    /// never quietly returns it to this month.
+    var slice = TimeSlice.thisMonth()
 
-    /// The period Analysis reads, kept here so opening a category and coming back finds
-    /// the same one.
-    var analysisSlice = TimeSlice.thisMonth()
-
-    /// Set while Analysis has yet to show what Home's Top spending card asked for.
+    /// Set while Analysis has yet to show what Home's Top spending card asked for:
+    /// spending, and the overview from its top. The dates and the filter are already the
+    /// ones Home showed.
     private(set) var analysisFromHome = false
 
     func showHomeSpendingInAnalysis() {
-        analysisSlice = homeSlice
         analysisFromHome = true
     }
 

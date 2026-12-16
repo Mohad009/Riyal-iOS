@@ -25,7 +25,7 @@ struct HomeView: View {
         let txns = model.countedTxns
         let filter = model.filter
         let shown = filter.apply(txns)
-        let slice = model.homeSlice
+        let slice = model.slice
         let currency = Stats.primaryCurrency(txns, model.defaultCurrency)
         let totals = Stats.totalsIn(shown, slice.start, slice.endExclusive, currency, accountId: filter.oneAccount)
         let top = Array(Stats.breakdownIn(shown, slice.start, slice.endExclusive, currency,
@@ -42,7 +42,7 @@ struct HomeView: View {
                     .foregroundStyle(colors.primary)
                     .accessibilityAddTraits(.isHeader)
                     .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
-                PeriodBar(slice: $model.homeSlice, txns: txns)
+                PeriodBar(slice: $model.slice, txns: txns)
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                 if filter.count > 0 {
                     ActiveFilters()

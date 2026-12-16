@@ -63,7 +63,7 @@ struct AnalysisView: View {
     private func overview(counted: [Txn], txns: [Txn], accountId: String?, _ currency: String) -> some View {
         @Bindable var model = model
         let filter = model.filter
-        let slice = model.analysisSlice
+        let slice = model.slice
         let window = Stats.previousWindow(slice.start, slice.endExclusive)
         let totals = Stats.totalsIn(txns, slice.start, slice.endExclusive, currency, accountId: accountId)
         let previous = Stats.totalsIn(txns, window.0, window.1, currency, accountId: accountId)
@@ -84,7 +84,7 @@ struct AnalysisView: View {
                 .listRowBackground(Color.clear)
             } else {
                 Section {
-                    PeriodBar(slice: $model.analysisSlice, txns: txns)
+                    PeriodBar(slice: $model.slice, txns: txns)
                         .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                     // What the filter holds scopes everything below.
                     if filter.count > 0 {

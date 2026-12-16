@@ -643,7 +643,8 @@ its CHANGELOG.md). Repair is M10.
       screen's bar title, so the name heads the list and the bar is inline with no title;
       the count is drawn over SF Symbol `bell`; a tray row opens its page through
       `navigationDestination(item:)` once the sheet is gone; `PageScreen` holds the pages)
-- [ ] One period for the whole app: Home, Analysis and Places share one date choice
+- [x] One period for the whole app: Home, Analysis and Places share one date choice —
+      2026-12-16 (`AppModel.slice`)
 - [ ] Sort button: an icon showing the chosen order, coloured when not newest-first; its
       menu names each order
 - [ ] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed
