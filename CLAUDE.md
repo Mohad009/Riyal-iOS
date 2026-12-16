@@ -650,7 +650,9 @@ its CHANGELOG.md). Repair is M10.
       not Newest, on-surface when it is; check on the iPad that iOS 26's bar keeps the colours)
 - [x] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed —
       2026-12-16 (Settings already pulled to refresh; the status card's first-run line says to pull)
-- [ ] Notices follow you: one notice (with Undo) for the whole app, over any tab or page
+- [x] Notices follow you: one notice (with Undo) for the whole app, over any tab or page
+      — 2026-12-16, already so on iOS: `AppModel.notices` is shown over the tabs and every
+      page pushed in them (`MainTabs`), and no screen holds one of its own
 - [x] Smooth start: the launch scan waits for the tabs, runs like a pull (indicator at the
       top), at background priority, without redrawing the tabs at every step — 2026-12-16
       (`MainTabs.settle`: 400 ms after the splash or a return; SwiftUI builds a tab only
@@ -658,7 +660,9 @@ its CHANGELOG.md). Repair is M10.
       so a launch scan shows a `ProgressView` at the top (`launchScanRunning`). Scans at
       `.utility`; `isScanning` is stored, set at a scan's start and end; a step is shown at
       most every 150 ms or on a new phase)
-- [ ] Goal bar: wavy, standing still (Android `StillWaveBar`, `waveSpeed = 0`)
+- [x] Goal bar: wavy, standing still (Android `StillWaveBar`, `waveSpeed = 0`) —
+      2026-12-16 (`UI/Pieces/StillWaveBar.swift`: iOS has no wavy bar, so a `Canvas` draws
+      Material's: owner-asked exception to native components)
 - [ ] iPad check (owner)
 
 ### M10 — Repair (branch `repair`, from Android 1.8.7)

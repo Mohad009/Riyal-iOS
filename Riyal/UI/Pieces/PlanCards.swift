@@ -417,7 +417,7 @@ struct GoalsSection: View {
                     .riyalFont(.subheadline, weight: 500)
                     .foregroundStyle(tone)
             }
-            ProgressView(value: Double(estimate.fraction)).tint(tone)
+            StillWaveBar(fraction: Double(estimate.fraction), color: tone)
             MoneyAwareText(text: Words.string("goal_progress", Money.format(estimate.savedMinor, goal.currency),
                                               Money.format(goal.targetMinor, goal.currency)),
                            style: .caption1, weight: 500)
