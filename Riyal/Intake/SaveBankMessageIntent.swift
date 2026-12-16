@@ -2,14 +2,16 @@ import AppIntents
 import Foundation
 import RiyalEngine
 
-/// The action the user's Shortcuts automation runs for each bank message. It only appends
-/// the message to the inbox; reading it happens when the app opens. Keep this path light:
-/// iOS may launch the app in the background, phone locked, just to run it.
+/// The action the user's Shortcuts automation runs for each bank message. It appends the
+/// message to the inbox first, so it is kept whatever happens next, then reads it at once
+/// and says what it was in a notification (M11; `AppModel.readCaptured`). iOS may launch
+/// the app in the background, phone locked, just to run it, and gives it little time: the
+/// read takes only what is new, and one cut short is done again when the app opens.
 struct SaveBankMessageIntent: AppIntent {
     // TODO(M5): localise the title, description, parameters and phrase (AppShortcuts.xcstrings).
     static let title: LocalizedStringResource = "Save Bank Message"
     static let description = IntentDescription(
-        "Saves a bank message to Riyal. Riyal reads it the next time it opens."
+        "Saves a bank message to Riyal and reads it."
     )
     static let openAppWhenRun: Bool = false
 
@@ -22,17 +24,21 @@ struct SaveBankMessageIntent: AppIntent {
     @Parameter(title: "Received At")
     var receivedAt: Date?
 
+    @MainActor
     func perform() async throws -> some IntentResult {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty else { return .result() }
         let now = Date()
-        try InboxStore.shared.append(InboxEntry(
+        let entry = InboxEntry(
             sender: sender ?? "",
             body: text,
             atMillis: Self.millis(receivedAt ?? now),
             route: .shortcut,
             capturedAtMillis: Self.millis(now)
-        ))
+        )
+        // Saved first: a read that fails or is cut short leaves the message for the next.
+        try InboxStore.shared.append(entry)
+        await AppModel.shared.readCaptured(entry)
         return .result()
     }
 

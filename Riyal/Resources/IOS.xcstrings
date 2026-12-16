@@ -746,6 +746,244 @@
         }
       }
     },
+    "notif_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ came back to your account."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عاد %@ إلى حسابك."
+          }
+        }
+      }
+    },
+    "notif_back_from": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ came back from %2$@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عاد %1$@ من %2$@."
+          }
+        }
+      }
+    },
+    "notif_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ came in — %2$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصل %1$@ — %2$@"
+          }
+        }
+      }
+    },
+    "notif_in_from": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ in from %2$@ — %3$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ وصلت من %2$@ — %3$@"
+          }
+        }
+      }
+    },
+    "notif_in_from_uncategorised": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ in from %2$@ needs a category. Tap to choose one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ وصلت من %2$@ وتحتاج إلى فئة. اضغط لاختيارها."
+          }
+        }
+      }
+    },
+    "notif_in_uncategorised": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ came in, with no category yet. Tap to choose one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصل %@ بلا فئة بعد. اضغط لاختيارها."
+          }
+        }
+      }
+    },
+    "notif_pair": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left one account and reached another. A move between your accounts? Tap to say."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خرج %@ من حساب ووصل إلى آخر. هل هو نقل بين حساباتك؟ اضغط للإجابة."
+          }
+        }
+      }
+    },
+    "notif_review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A message from %@ couldn't be read. Tap to check it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة رسالة من %@. اضغط لمراجعتها."
+          }
+        }
+      }
+    },
+    "notif_review_amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ from %2$@: money in or out? Tap to say."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ من %2$@: داخل أم خارج؟ اضغط للإجابة."
+          }
+        }
+      }
+    },
+    "notif_spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ spent — %2$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صُرف %1$@ — %2$@"
+          }
+        }
+      }
+    },
+    "notif_spent_at": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ at %2$@ — %3$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ في %2$@ — %3$@"
+          }
+        }
+      }
+    },
+    "notif_spent_at_uncategorised": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ at %2$@ needs a category. Tap to choose one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ في %2$@ تحتاج إلى فئة. اضغط لاختيارها."
+          }
+        }
+      }
+    },
+    "notif_spent_uncategorised": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ spent, with no category yet. Tap to choose one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صُرف %@ بلا فئة بعد. اضغط لاختيارها."
+          }
+        }
+      }
+    },
+    "notif_transfer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ moved between your accounts."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نُقل %@ بين حساباتك."
+          }
+        }
+      }
+    },
     "onboarding_ios_hand_detail": {
       "extractionState": "manual",
       "localizations": {
