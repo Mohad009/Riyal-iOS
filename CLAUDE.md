@@ -637,9 +637,12 @@ its CHANGELOG.md). Repair is M10.
       — 2026-12-16, 595 tests (`ScanEngine(appBuild:)`, `AppModel.build` = `CFBundleVersion`;
       it only helps if `CURRENT_PROJECT_VERSION` in `project.yml` goes up with each build
       given to the owner)
-- [ ] Home: the app's name as a large bold title in the app colour; a bell with a red count
+- [x] Home: the app's name as a large bold title in the app colour; a bell with a red count
       opening a tray (Review, needs a category, a sender to answer) in place of the
-      attention card; the latest records section removed
+      attention card; the latest records section removed — 2026-12-16 (iOS can't colour one
+      screen's bar title, so the name heads the list and the bar is inline with no title;
+      the count is drawn over SF Symbol `bell`; a tray row opens its page through
+      `navigationDestination(item:)` once the sheet is gone; `PageScreen` holds the pages)
 - [ ] One period for the whole app: Home, Analysis and Places share one date choice
 - [ ] Sort button: an icon showing the chosen order, coloured when not newest-first; its
       menu names each order

@@ -2,14 +2,20 @@ import RiyalEngine
 import SwiftUI
 
 /// The dashboard, laid out the way people read one in every finance app: the period, then
-/// what came in, went out and is left over, then anything waiting on them, where the
-/// money went, and the latest records (Android's `HomeScreen`). The things that need the
-/// user are one list rather than a stack of banners.
+/// what came in, went out and is left over, the plans, and where the money went (Android's
+/// `HomeScreen`). Every section has one job. The things that need the user are counted on
+/// a bell in the bar and listed in its tray, rather than stacked as banners competing with
+/// the figures; the records themselves are the Transactions tab's.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
     @State private var askingAbout: SenderEvidence?
-    @State private var opened: Txn?
+    /// The bell's tray is open.
+    @State private var showAttention = false
+    /// The row picked in the tray, acted on once the tray has gone.
+    @State private var picked: Attention?
+    /// A page a tray row opens.
+    @State private var pushed: Page?
 
     /// How many senders that look like money Home asks about at once; the rest wait in Lists.
     private static let MONEY_SENDERS_SHOWN = 3
@@ -24,13 +30,18 @@ struct HomeView: View {
         let totals = Stats.totalsIn(shown, slice.start, slice.endExclusive, currency, accountId: filter.oneAccount)
         let top = Array(Stats.breakdownIn(shown, slice.start, slice.endExclusive, currency,
                                           accountId: filter.oneAccount).prefix(4))
-        // The newest records of the period chosen above, so the dates switch the list too.
-        let recent = Days.grouped(Array(shown.filter { slice.contains($0.atMillis) }
-            .sorted { $0.atMillis > $1.atMillis }
-            .prefix(8)))
+        let items = attentionItems
 
         List {
             Section {
+                // The app's name, large and bold in its own colour, the way a messaging app
+                // heads its home: this screen is the app, where the other tabs are one thing
+                // each. iOS colours no single screen's bar title, so it heads the list.
+                Text("tab_home")
+                    .riyalFont(.largeTitle, weight: 700)
+                    .foregroundStyle(colors.primary)
+                    .accessibilityAddTraits(.isHeader)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
                 PeriodBar(slice: $model.homeSlice, txns: txns)
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                 if filter.count > 0 {
@@ -51,8 +62,6 @@ struct HomeView: View {
                 GoalsSection(currency: currency)
             }
 
-            attention
-
             if !top.isEmpty {
                 Section {
                     ForEach(top, id: \.categoryId) { s in topRow(s, currency) }
@@ -64,56 +73,37 @@ struct HomeView: View {
                 }
             }
 
-            if recent.isEmpty {
+            // Nothing read yet: what the cards above are waiting for.
+            if txns.isEmpty {
                 Section {
-                    if txns.isEmpty {
-                        ContentUnavailableView {
-                            Label { Text("home_empty_title") } icon: { Image(systemName: "tray") }
-                        } description: {
-                            Text("home_ios_empty_detail", tableName: "IOS")
-                        }
-                    } else {
-                        // Records exist, just none in these dates.
-                        ContentUnavailableView {
-                            Label { Text(verbatim: Words.string("home_period_empty", slice.title)) } icon: {
-                                Image(systemName: "calendar")
-                            }
-                        } description: {
-                            Text("home_period_empty_hint")
-                        }
-                    }
-                } header: {
-                    Text("home_recent_transactions").riyalFont(.headline, weight: 500).textCase(nil)
-                }
-            } else {
-                ForEach(Array(recent.enumerated()), id: \.element.day) { i, group in
-                    Section {
-                        ForEach(group.txns, id: \.id) { txn in
-                            Button { opened = txn } label: {
-                                TxnRow(txn: txn, accounts: model.accounts, showDate: false,
-                                       reversed: model.reversed[txn.id] != nil)
-                            }
-                            .foregroundStyle(colors.onSurface)
-                        }
-                    } header: {
-                        VStack(alignment: .leading, spacing: 8) {
-                            if i == 0 {
-                                header("home_recent_transactions") { model.tab = .transactions }
-                            }
-                            Text(verbatim: Days.label(group.day))
-                                .riyalFont(.footnote, weight: 500)
-                                .foregroundStyle(colors.onSurfaceVariant)
-                                .textCase(nil)
-                        }
+                    ContentUnavailableView {
+                        Label { Text("home_empty_title") } icon: { Image(systemName: "tray") }
+                    } description: {
+                        Text("home_ios_empty_detail", tableName: "IOS")
                     }
                 }
             }
         }
-        .navigationTitle(Text("tab_home"))
+        // The name heads the list; the bar keeps only its buttons.
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
+            ToolbarItem(placement: .topBarTrailing) {
+                AttentionBell(count: items.count) { showAttention = true }
+            }
         }
-        .recordSheet($opened)
+        .sheet(isPresented: $showAttention, onDismiss: openPicked) {
+            AttentionTray(items: items) { a in
+                // The tray slides away first, then the row's page opens.
+                picked = a
+                showAttention = false
+            }
+        }
+        // Answered or opened from elsewhere: an empty tray has nothing to show.
+        .onChange(of: items.isEmpty) { _, empty in
+            if empty { showAttention = false }
+        }
+        .navigationDestination(item: $pushed) { PageScreen(page: $0) }
         .refreshable {
             await model.scanFinished()
             model.startScan(showSheet: false)
@@ -184,7 +174,7 @@ struct HomeView: View {
 
     // MARK: - Needs your attention
 
-    private struct Attention: Identifiable {
+    struct Attention: Identifiable {
         let id: String
         let symbol: String
         let title: String
@@ -241,44 +231,14 @@ struct HomeView: View {
         return items
     }
 
-    @ViewBuilder private var attention: some View {
-        let items = attentionItems
-        if !items.isEmpty {
-            Section {
-                ForEach(items) { a in
-                    if let page = a.page {
-                        NavigationLink(value: page) { attentionRow(a) }
-                    } else if let action = a.action {
-                        Button(action: action) {
-                            HStack {
-                                attentionRow(a)
-                                Spacer(minLength: 8)
-                                Image(systemName: "chevron.forward")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(.tertiary)
-                            }
-                        }
-                        .foregroundStyle(colors.onSurface)
-                    }
-                }
-            } header: {
-                Text("home_attention").riyalFont(.headline, weight: 500).textCase(nil)
-            }
-        }
-    }
-
-    private func attentionRow(_ a: Attention) -> some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: a.title).riyalFont(.body).lineLimit(1)
-                Text(verbatim: a.detail)
-                    .riyalFont(.footnote)
-                    .foregroundStyle(colors.onSurfaceVariant)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-        } icon: {
-            Image(systemName: a.symbol).foregroundStyle(colors.primary)
+    /// What a tray row does, once the tray is gone: a page, or its own action.
+    private func openPicked() {
+        guard let a = picked else { return }
+        picked = nil
+        if let page = a.page {
+            pushed = page
+        } else {
+            a.action?()
         }
     }
 
@@ -310,5 +270,77 @@ struct HomeView: View {
             Button(action: seeAll) { Text("home_see_all").riyalFont(.subheadline, weight: 500) }
         }
         .textCase(nil)
+    }
+}
+
+/// What is waiting on the user, as a bell in the bar with how many things it is: kept out of
+/// the way of the figures, and the count in the colour that means "for you to look at".
+private struct AttentionBell: View {
+    let count: Int
+    let action: () -> Void
+
+    @Environment(\.riyal) private var colors
+
+    var body: some View {
+        Button(action: action) {
+            Label { Text("home_attention") } icon: {
+                Image(systemName: "bell")
+                    .overlay(alignment: .topTrailing) {
+                        if count > 0 {
+                            Text(verbatim: String(count))
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(colors.onError)
+                                .padding(.horizontal, 4)
+                                .frame(minWidth: 16, minHeight: 16)
+                                .background(colors.error, in: .capsule)
+                                .offset(x: 8, y: -8)
+                                .accessibilityHidden(true)
+                        }
+                    }
+            }
+        }
+        .disabled(count == 0)
+        .accessibilityValue(Text(verbatim: count > 0 ? String(count) : ""))
+    }
+}
+
+/// The bell's tray: everything waiting on the user, one row each, each opening its page.
+private struct AttentionTray: View {
+    let items: [HomeView.Attention]
+    let onPick: (HomeView.Attention) -> Void
+
+    @Environment(\.riyal) private var colors
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(items) { a in
+                    Button { onPick(a) } label: {
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: a.title).riyalFont(.body).lineLimit(1)
+                                    Text(verbatim: a.detail)
+                                        .riyalFont(.footnote)
+                                        .foregroundStyle(colors.onSurfaceVariant)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
+                                }
+                            } icon: {
+                                Image(systemName: a.symbol).foregroundStyle(colors.primary)
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.forward")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .foregroundStyle(colors.onSurface)
+                }
+            }
+            .navigationTitle(Text("home_attention"))
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium, .large])
     }
 }
