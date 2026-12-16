@@ -390,7 +390,8 @@ struct AnalysisView: View {
             Circle().fill(colors.category(category.id)).frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: category.name).riyalFont(.subheadline)
-                DeltaText(now: s.amountMinor, previous: before)
+                // More coming in is good news, more going out is not.
+                DeltaText(now: s.amountMinor, previous: before, upIsGood: wheelType == .INCOME)
             }
             Spacer(minLength: 8)
             MoneyText(minor: s.amountMinor, currency: currency, sign: .NONE, style: .subheadline)

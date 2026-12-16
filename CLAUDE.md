@@ -624,7 +624,8 @@ stacked in this order; none merges before the owner checks its build.
 ### M9 — Catch up with Android 1.8.7 (branch `android-1.8.7`)
 Copy exactly what Android 1.8.7 has, nothing more (`git diff V1.8.6 V1.8.7` in `../Riyal`,
 its CHANGELOG.md). Repair is M10.
-- [ ] Analysis: income's change colours under the wheel the right way (rise green, fall red)
+- [x] Analysis: income's change colours under the wheel the right way (rise green, fall red)
+      — 2026-12-16
 - [ ] Sort: changing the order scrolls the list back to the top
 - [ ] Money sent back counts once: a return (`Reversals.RETURN_WORDS`) pairs with the
       payment it undoes (same sender, amount, account; same name first, then nearest);
