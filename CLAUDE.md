@@ -265,9 +265,15 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   that flag to know what the file was for (fixed: `HistoryImporter.pickedFor`). Picked
   files are now read through `NSFileCoordinator` (iCloud files not yet downloaded).
   Green on run 48499252104: 591 engine tests, 60 app tests, `.ipa` built.
-- **Next:** the owner's iPad check of the M6 build (steps given in chat, 2026-12-10), which
-  also covers the M5 and M2 checks; then M7, or fixes from the check first. The
-  live-capture video waits until the owner says to start it.
+- **2026-12-10 to 12-15:** the owner's iPad check of the M6 build turned up M8–M14
+  (collected outside the repo, then copied into the task list on 2026-12-16).
+- **2026-12-16:** M8 (`fixes-1`, local only): the app icon from Android's, and Settings'
+  history rows moved into Data. 591 engine tests. Reviewed (`git diff main..fixes-1`),
+  nothing found. **Not built**: Actions minutes are out; the M8 build checks the asset
+  catalog (the dark and tinted appearances) and SettingsView.
+- **Next:** M9 on `android-1.8.7`, branched from `fixes-1`. Builds wait for minutes; then
+  build M8 on, in order, each checked on the iPad before it merges. The live-capture
+  video waits until the owner says to start it.
 
 ## Milestones and tasks
 
