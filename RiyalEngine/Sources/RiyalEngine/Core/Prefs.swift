@@ -213,6 +213,13 @@ public final class Prefs: @unchecked Sendable {
         set { sp.set(NSNumber(value: newValue), forKey: "scan_history_added_at") }
     }
 
+    /// iOS only: say in a notification what each message the Shortcut hands over was read
+    /// as (M11). On until the user turns it off; iOS's own permission still decides.
+    public var captureNotices: Bool {
+        get { bool("capture_notices", true) }
+        set { sp.set(newValue, forKey: "capture_notices") }
+    }
+
     public var lastScanAt: Int64 {
         get { long("last_scan_at", 0) }
         set { sp.set(NSNumber(value: newValue), forKey: "last_scan_at") }
@@ -244,7 +251,7 @@ public final class Prefs: @unchecked Sendable {
         "accounts_confirmed", "auto_confirm_transfers", "swipe_tour_seen", "lists_tour_seen",
         "backup_include_messages", "sender_filter_enabled", "sender_allowlist", "allowlist_cleaned",
         "excluded_senders", "setup_done", "teach_right", "teach_wrong", "kw_expense", "kw_income",
-        "scan_high_water", "scan_fingerprint", "last_scan_at", "scan_history_added_at",
+        "scan_high_water", "scan_fingerprint", "last_scan_at", "scan_history_added_at", "capture_notices",
     ]
 
     /// How far before the high-water mark a scan starts reading: twice the widest window
