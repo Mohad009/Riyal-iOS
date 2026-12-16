@@ -85,6 +85,8 @@ final class AppModel {
     private(set) var archivedIds: Set<String> = []
     /// Payment id to the reversal that took it back: Transactions marks these Reversed.
     private(set) var reversed: [String: Reversal] = [:]
+    /// The records that brought such a payment back: marked Money back, counted nowhere.
+    private(set) var moneyBack: Set<String> = []
     /// Branches of one chain the user merged into one place; search finds a record by it.
     private(set) var placeGroups: [PlaceGroup] = []
     /// Shops and people the user wants asked about every time: no rule is saved for them.
@@ -378,6 +380,7 @@ final class AppModel {
         goals = store.goals
         archivedIds = store.archivedIds
         reversed = store.reversed
+        moneyBack = Set(reversed.values.compactMap(\.recordId))
         placeGroups = store.placeGroups
         askEachTime = store.askEachTime
         recordIndex = Stats.RecordIndex(txns, accounts: accounts, groups: placeGroups)

@@ -628,10 +628,11 @@ its CHANGELOG.md). Repair is M10.
       — 2026-12-16
 - [x] Sort: changing the order scrolls the list back to the top — 2026-12-16 (Transactions
       only, as on Android: the list takes the order as its identity)
-- [ ] Money sent back counts once: a return (`Reversals.RETURN_WORDS`) pairs with the
+- [x] Money sent back counts once: a return (`Reversals.RETURN_WORDS`) pairs with the
       payment it undoes (same sender, amount, account; same name first, then nearest);
       payment Reversed, return Money back; an unmatched return stays income. Engine
-      `Reversals` + the new `ReversalsTest` cases
+      `Reversals` + the new `ReversalsTest` cases — 2026-12-16, 594 tests (`Store` leaves out
+      both; the row and the record sheet say Money back; `AppModel.moneyBack`)
 - [ ] The scan fingerprint holds the app's build number, so an update reads everything again
 - [ ] Home: the app's name as a large bold title in the app colour; a bell with a red count
       opening a tray (Review, needs a category, a sender to answer) in place of the

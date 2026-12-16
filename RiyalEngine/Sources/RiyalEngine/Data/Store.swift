@@ -133,7 +133,8 @@ public final class Store: @unchecked Sendable {
     public var deferredIds: Set<String> { read { deferred } }
     public var bin: [BinRecord] { read { _bin } }
     public var binAccounts: [BinAccount] { read { _binAccounts } }
-    /// Payment id to the reversal that took it back.
+    /// Payment id to the reversal that took it back; a return written as money in of its own
+    /// is named by its `recordId`.
     public var reversed: [String: Reversal] { read { _reversed } }
 
     /// The records that count: all of them but the archived and the reversed. Every figure
@@ -141,7 +142,8 @@ public final class Store: @unchecked Sendable {
     public var countedTxns: [Txn] { read { countedLocked() } }
 
     private func countedLocked() -> [Txn] {
-        Stats.counted(_txns, _reversed.isEmpty ? archived : archived.union(_reversed.keys))
+        Stats.counted(_txns, _reversed.isEmpty ? archived
+            : archived.union(_reversed.keys).union(_reversed.values.compactMap(\.recordId)))
     }
 
     /// Live balance per account id, the one place every screen reads a balance from.
@@ -287,7 +289,9 @@ public final class Store: @unchecked Sendable {
             .map { t in manualTransfers[t.id].map { asMarkedTransfer(t, $0) } ?? t } + merged)
             .kSortedBy { -$0.atMillis }
         // After the merges: a payment that became half of a transfer is not one to take back.
-        _reversed = Reversals.pair(_txns, _reversals)
+        // Taken back by a message of its own first, then by money written as coming back.
+        let byMessage = Reversals.pair(_txns, _reversals)
+        _reversed = byMessage.merging(Reversals.returned(_txns, Set(byMessage.keys))) { _, new in new }
     }
 
     // MARK: - Learning

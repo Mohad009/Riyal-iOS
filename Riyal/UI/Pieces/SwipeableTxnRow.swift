@@ -22,7 +22,7 @@ struct SwipeableTxnRow: View {
         let rtl = direction == .rightToLeft
         Button(action: onOpen) {
             TxnRow(txn: txn, accounts: model.accounts, showDate: showDate, showAccount: showAccount,
-                   reversed: model.reversed[txn.id] != nil)
+                   reversed: model.reversed[txn.id] != nil, moneyBack: model.moneyBack.contains(txn.id))
         }
         .foregroundStyle(colors.onSurface)
         .swipeActions(edge: rtl ? .trailing : .leading, allowsFullSwipe: false) {

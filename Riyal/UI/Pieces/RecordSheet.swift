@@ -108,6 +108,11 @@ struct RecordSheet: View {
                         .riyalFont(.footnote)
                         .foregroundStyle(colors.primary)
                 }
+                if model.moneyBack.contains(txn.id) {
+                    Text("sheet_money_back_note")
+                        .riyalFont(.footnote)
+                        .foregroundStyle(colors.primary)
+                }
                 // The reader took this message wrong (the fee for the amount, no shop, the
                 // limit for the balance): put right here, it is put right for every message
                 // written like it.

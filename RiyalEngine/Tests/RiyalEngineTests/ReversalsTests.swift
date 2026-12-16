@@ -49,6 +49,53 @@ import Testing
         #expect(parser.reversalOf(body)?.amountMinor == 100)
         #expect(parser.reversalOf("Card of a/c 1111XXXXXXXX2222 used for OMR 0.100 at EXAMPLE PAY. Avl Bal OMR 5.250.") == nil)
     }
+
+    // MARK: money written as coming back
+
+    func sent(_ id: String, _ amount: Int64, _ at: Int64, _ to: String, account: String? = "acc_a") -> Txn {
+        Txn(id: id, atMillis: base + at, amountMinor: amount, currency: "OMR", type: .EXPENSE,
+            fromAccountId: account, merchant: to, sender: "ExampleBank",
+            body: "تم سحب ر.ع 1.000 من حساب رقم 001 ###### 00999 الى \(to).",
+            categoryId: "other", categorySource: "auto", confidence: 100)
+    }
+
+    func back(_ id: String, _ amount: Int64, _ at: Int64, _ from: String, account: String? = "acc_a") -> Txn {
+        Txn(id: id, atMillis: base + at, amountMinor: amount, currency: "OMR", type: .INCOME,
+            toAccountId: account, merchant: from, sender: "ExampleBank",
+            body: "تم إسترجاع ر.ع 1.000 في حساب رقم 00999 ###### 00999 من \(from).",
+            categoryId: "income", categorySource: "auto", confidence: 100)
+    }
+
+    @Test func moneyWrittenAsComingBackUndoesThePaymentToTheSameName() {
+        let records = [
+            sent("p1", 1_000, 0, "EXAMPLE PERSON"),
+            sent("other", 1_000, 2 * minute, "ANOTHER PERSON"),
+            back("r1", 1_000, 2 * minute + 2_000, "EXAMPLE PERSON"),
+        ]
+        let pairs = Reversals.returned(records, [])
+        // The nearer payment went to someone else: the one to the same name is undone.
+        #expect(Set(pairs.keys) == ["p1"])
+        #expect(pairs["p1"]?.recordId == "r1")
+    }
+
+    @Test func moneyBackMatchingNoPaymentStaysMoneyIn() {
+        let records = [
+            sent("p1", 1_000, 0, "EXAMPLE PERSON", account: "acc_a"),
+            back("r1", 1_000, minute, "EXAMPLE PERSON", account: "acc_b"),
+            back("r2", 2_500, minute, "EXAMPLE PERSON"),
+        ]
+        // Into another account, or another amount: nothing is undone.
+        #expect(Reversals.returned(records, []).isEmpty)
+        // A payment a reversal message already took back is not taken twice.
+        #expect(Reversals.returned([sent("p1", 1_000, 0, "X"), back("r1", 1_000, minute, "X")], ["p1"]).isEmpty)
+    }
+
+    @Test func ordinaryMoneyInIsNeverTakenForMoneyBack() {
+        let pay = sent("p1", 1_000, 0, "EXAMPLE PERSON")
+        var income = back("r1", 1_000, minute, "EXAMPLE PERSON")
+        income.body = "تم إيداع ر.ع 1.000 في حساب رقم 00999 ###### 00999 من EXAMPLE PERSON."
+        #expect(Reversals.returned([pay, income], []).isEmpty)
+    }
 }
 
 /// ScanWindow and ScanMerge have no Kotlin tests of their own (IncrementalScanTest covers

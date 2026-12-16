@@ -36,6 +36,8 @@ struct TxnRow: View {
     var showAccount = true
     /// The bank took this payment back: it counts towards nothing.
     var reversed = false
+    /// The money that came back for such a payment: it counts towards nothing either.
+    var moneyBack = false
 
     @Environment(\.riyal) private var colors
 
@@ -58,7 +60,7 @@ struct TxnRow: View {
                 MoneyText(minor: txn.amountMinor, currency: txn.currency,
                           sign: transfer ? .NONE : txn.type == .EXPENSE ? .OUT : .IN,
                           style: .subheadline, weight: 500)
-                    .foregroundStyle(transfer || reversed ? colors.onSurfaceVariant
+                    .foregroundStyle(transfer || reversed || moneyBack ? colors.onSurfaceVariant
                                      : txn.type == .EXPENSE ? colors.error : colors.success)
                 // Bought abroad: what the shop charged, under what it counts as.
                 if txn.isConverted, let amount = txn.originalAmountMinor, let currency = txn.originalCurrency {
@@ -66,8 +68,8 @@ struct TxnRow: View {
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
                 // Why a transfer's amount is neither red nor green.
-                if transfer || reversed {
-                    Text(reversed ? "row_reversed" : "row_not_counted")
+                if transfer || reversed || moneyBack {
+                    Text(reversed ? "row_reversed" : moneyBack ? "row_money_back" : "row_not_counted")
                         .riyalFont(.caption1)
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
