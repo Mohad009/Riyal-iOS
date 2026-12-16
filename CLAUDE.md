@@ -271,9 +271,17 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   history rows moved into Data. 591 engine tests. Reviewed (`git diff main..fixes-1`),
   nothing found. **Not built**: Actions minutes are out; the M8 build checks the asset
   catalog (the dark and tinted appearances) and SettingsView.
-- **Next:** M9 on `android-1.8.7`, branched from `fixes-1`. Builds wait for minutes; then
-  build M8 on, in order, each checked on the iPad before it merges. The live-capture
-  video waits until the owner says to start it.
+- **2026-12-16:** M9 (`android-1.8.7`, local only): Android 1.8.7 caught up but Repair.
+  Engine: money sent back pairs with the payment it undoes (`Reversals.returned`); the
+  scan fingerprint holds the build number. App: income's colours, a new order scrolls to
+  the top, Home's title, bell and tray (latest records gone), one period, the sort icon,
+  Settings without Scan now and Where it lives, a quieter launch scan, the wavy goal bar;
+  strings regenerated from 1.8.7. A flaky StoreTests (shared custom categories) fixed.
+  595 engine tests. Reviewed (`git diff fixes-1..android-1.8.7`): the bell's count didn't
+  mirror in Arabic (fixed). **Not built**: Actions minutes are out.
+- **Next:** M10 (Repair) on `repair`, branched from `android-1.8.7`. Builds wait for
+  minutes; then build M8 on, in order, each checked on the iPad before it merges. The
+  live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
 
@@ -663,7 +671,11 @@ its CHANGELOG.md). Repair is M10.
 - [x] Goal bar: wavy, standing still (Android `StillWaveBar`, `waveSpeed = 0`) —
       2026-12-16 (`UI/Pieces/StillWaveBar.swift`: iOS has no wavy bar, so a `Canvas` draws
       Material's: owner-asked exception to native components)
-- [ ] iPad check (owner)
+- [ ] iPad check (owner): Home (the title row, the bell's count in both languages, the
+      tray opening each page, no title in the bar), the sort icon's colours in iOS 26's
+      bar, the launch spinner at the top, the goal bar (wave, RTL), a pull in Settings,
+      income's colours under the wheel, Money back on a return. Bump
+      `CURRENT_PROJECT_VERSION` before this build, so it re-reads (fingerprint) once
 
 ### M10 — Repair (branch `repair`, from Android 1.8.7)
 - [ ] Settings › Repair: read every stored message again from a clean start into a copy of
