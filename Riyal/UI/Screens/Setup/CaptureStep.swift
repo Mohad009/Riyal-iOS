@@ -2,7 +2,8 @@ import RiyalEngine
 import SwiftUI
 
 /// The setup's second step on iOS: make the Shortcuts automation, then see a message reach
-/// Riyal through it, and allow the notifications that say what each message was (M11). The guide's steps, then a line that waits for the first message the
+/// Riyal through it, and allow the notifications that say what each message was (M11).
+/// The guide's steps, then a line that waits for the first message the
 /// Shortcut hands over (checked every two seconds while Riyal is on screen; the user is
 /// in Shortcuts or Messages meanwhile, so it is usually there on their return).
 struct SetupCaptureStep: View {

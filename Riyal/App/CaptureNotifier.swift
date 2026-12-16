@@ -34,7 +34,7 @@ final class CaptureNotifier: NSObject, UNUserNotificationCenterDelegate {
     /// Asks iOS's question; it shows only the first time. True when notifications may show.
     @discardableResult
     func ask() async -> Bool {
-        (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
     /// Shows `notice` for the message `messageId`, if the user allowed notifications.

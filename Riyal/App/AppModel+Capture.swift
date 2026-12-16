@@ -65,7 +65,8 @@ extension AppModel {
             guard !plan.readEverything else { return }
             // Another may have started while the plan was worked out.
             await scanFinished()
-            startScan(showSheet: false)
+            // An open scan sheet stays open and shows this read; none opens otherwise.
+            startScan(showSheet: scanSheetVisible)
             await scanFinished()
         }
         guard captureNotices, let notice = CaptureNotice.of(entry, in: store) else { return }
