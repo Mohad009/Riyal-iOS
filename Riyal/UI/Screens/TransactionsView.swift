@@ -49,6 +49,10 @@ struct TransactionsView: View {
                 list(records, archived: page == .archived, oneAccount: filter.accounts.count == 1)
             }
         }
+        // A new order starts at its top. Left alone, the list keeps whichever row was first
+        // on screen, wherever the new order puts it: the middle of the list, as often as
+        // not. A list with a new identity is a fresh one, scrolled to its start.
+        .id(sort)
         .safeAreaInset(edge: .top, spacing: 0) { controls(archivedCount: archivedIds.count) }
         .navigationTitle(Text("tab_transactions"))
         .searchable(text: $query, prompt: Text("txn_search"))

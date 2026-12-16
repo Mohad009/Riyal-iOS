@@ -626,7 +626,8 @@ Copy exactly what Android 1.8.7 has, nothing more (`git diff V1.8.6 V1.8.7` in `
 its CHANGELOG.md). Repair is M10.
 - [x] Analysis: income's change colours under the wheel the right way (rise green, fall red)
       — 2026-12-16
-- [ ] Sort: changing the order scrolls the list back to the top
+- [x] Sort: changing the order scrolls the list back to the top — 2026-12-16 (Transactions
+      only, as on Android: the list takes the order as its identity)
 - [ ] Money sent back counts once: a return (`Reversals.RETURN_WORDS`) pairs with the
       payment it undoes (same sender, amount, account; same name first, then nearest);
       payment Reversed, return Money back; an unmatched return stays income. Engine
