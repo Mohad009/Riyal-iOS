@@ -67,6 +67,9 @@ struct TransactionsView: View {
             ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }
         }
         .recordSheet($opened)
+        // A tap felt as a record is archived, brought back or removed, however it was done.
+        .sensoryFeedback(.success, trigger: archivedIds)
+        .sensoryFeedback(.impact(weight: .medium), trigger: model.bin.count)
         .refreshable {
             await model.scanFinished()
             model.startScan(showSheet: false)
