@@ -24,28 +24,13 @@ struct AnalysisView: View {
 
         Group {
             if tab == .places && !counted.isEmpty {
-                PlacesList(txns: txns, currency: currency, accountId: accountId)
+                PlacesList(txns: txns, currency: currency, accountId: accountId, header: AnyView(tabPicker))
             } else {
                 overview(counted: counted, txns: txns, accountId: accountId, currency)
             }
         }
-        // The two tabs as one segmented control pinned under the title, as Transactions'
-        // Records and Archived are.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if !counted.isEmpty {
-                Picker(selection: $tab) {
-                    Text("an_tab_overview").tag(AnalysisTab.overview)
-                    Text("an_tab_places").tag(AnalysisTab.places)
-                } label: {
-                    EmptyView()
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(.bar)
-            }
-        }
         .navigationTitle(Text("an_title"))
+        .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
         }
@@ -83,6 +68,7 @@ struct AnalysisView: View {
                 }
                 .listRowBackground(Color.clear)
             } else {
+                tabPicker
                 Section {
                     PeriodBar(slice: $model.slice, txns: txns)
                         .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
@@ -124,6 +110,25 @@ struct AnalysisView: View {
                 insights(txns, slice: slice, accountId: accountId, totals: totals, currency)
             }
         }
+    }
+
+    /// Overview and Places, at the top of either list. It scrolls with the list: pinned
+    /// over it, its bar hid the large title. Its row has no insets, so it spans the width
+    /// of the cards below.
+    private var tabPicker: some View {
+        Section {
+            Picker(selection: $tab) {
+                Text("an_tab_overview").tag(AnalysisTab.overview)
+                Text("an_tab_places").tag(AnalysisTab.places)
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.segmented)
+            .listRowInsets(EdgeInsets())
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listSectionSpacing(.compact)
     }
 
     private func cameFromHome() {

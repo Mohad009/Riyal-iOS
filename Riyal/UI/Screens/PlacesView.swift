@@ -15,6 +15,8 @@ struct PlacesList: View {
     let txns: [Txn]
     let currency: String
     let accountId: String?
+    /// What sits above the list's first row (Analysis's Overview and Places).
+    var header = AnyView(EmptyView())
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
@@ -33,6 +35,7 @@ struct PlacesList: View {
         let shown = q.isEmpty ? spending.places : spending.places.filter { $0.matches(q) }
 
         List {
+            header
             Section {
                 PeriodBar(slice: $model.slice, txns: txns)
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
