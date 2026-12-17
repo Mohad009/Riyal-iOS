@@ -47,10 +47,6 @@ targets:
         # so the two read as one (LaunchSplash.swift).
         UILaunchScreen:
           UIColorName: SplashBackground
-        # Android's faces (Riyal/Resources/Fonts, SIL OFL 1.1); see RiyalFont.swift.
-        UIAppFonts:
-          - NotoSans.ttf
-          - NotoSansArabicUI.ttf
         UISupportedInterfaceOrientations~iphone:
           - UIInterfaceOrientationPortrait
     # The App Group the widget reads the app's snapshot from (Shared/WidgetShare.swift).
