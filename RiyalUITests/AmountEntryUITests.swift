@@ -36,7 +36,8 @@ final class AmountEntryUITests: XCTestCase {
         let shown = app.keys.allElementsBoundByIndex.map(\.label)
         print("AMOUNT[\(language)] keyboard keys: \(shown)")
         for key in keys {
-            let button = app.keys[key]
+            // The Arabic pad lists each key twice (its preview layout too).
+            let button = app.keys[key].firstMatch
             if button.exists {
                 button.tap()
             } else {

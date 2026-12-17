@@ -152,6 +152,7 @@ struct TransactionsView: View {
 
     private func row(_ txn: Txn, archived: Bool, showDate: Bool, showAccount: Bool) -> some View {
         SwipeableTxnRow(txn: txn, archived: archived, showDate: showDate, showAccount: showAccount) { opened = txn }
+            .accessibilityIdentifier("record")
     }
 
     /// A day's name, and what went out that day in each currency it was spent in.

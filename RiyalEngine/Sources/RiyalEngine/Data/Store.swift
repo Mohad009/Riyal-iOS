@@ -980,8 +980,14 @@ public final class Store: @unchecked Sendable {
     }
 
     public func addManual(_ txn: Txn) {
+        addManual([txn])
+    }
+
+    /// Several records added as one change: one sort, one recompute and one write (iOS
+    /// only, for the demo store's long history).
+    public func addManual(_ txns: [Txn]) {
         mutate {
-            rawTxns = (rawTxns + [txn]).kSortedBy { -$0.atMillis }
+            rawTxns = (rawTxns + txns).kSortedBy { -$0.atMillis }
             recomputeTxnsLocked()
             persistLocked()
         }

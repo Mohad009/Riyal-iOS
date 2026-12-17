@@ -67,11 +67,14 @@ public enum DemoData {
         ].filter { n == 0 || $0.category != "car" } // the big one is this month's only
     }
 
-    /// The demo as of `now`: this month up to today, and the two months before in full.
-    public static func build(now: Int64, zone: TimeZone = .current) -> Contents {
+    /// The demo as of `now`: this month up to today, and the months before it in full,
+    /// `months` in all. Three for the screenshots; many more to time a long history (M17:
+    /// Transactions was slow to show on its first open).
+    public static func build(now: Int64, zone: TimeZone = .current, months: Int = 3) -> Contents {
         let thisMonth = YearMonth.of(now, zone)
         let (monthStart, monthEnd) = thisMonth.bounds(zone)
-        let opening = thisMonth.minusMonths(3).bounds(zone).0
+        let months = max(months, 1)
+        let opening = thisMonth.minusMonths(months).bounds(zone).0
 
         let accounts = [
             Account(id: MAIN_ACCOUNT, name: "Example Bank", bankName: "Example Bank", last4: "1234",
@@ -86,7 +89,7 @@ public enum DemoData {
         ]
 
         var txns: [Txn] = []
-        for back in 0..<3 {
+        for back in 0..<months {
             let (start, end) = back == 0 ? (monthStart, min(now, monthEnd)) : thisMonth.minusMonths(back).bounds(zone)
             // This month's records spread over the days so far, ending an hour ago.
             let span = max(end - start - DAY / 24, DAY / 24)

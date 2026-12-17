@@ -129,9 +129,9 @@ jobs:
           path: shots
           retention-days: 14
 
-  # Typing into the app on the simulator (RiyalUITests: an amount typed into Add, in Arabic
-  # and English), with each test's screenshots and a log of what the field held. Only
-  # when asked for (run: uitests).
+  # The app driven on the simulator (RiyalUITests: an amount typed into Add in Arabic and
+  # English; Transactions' first open timed on a long history), with each test's
+  # screenshots and what it logged. Only when asked for (run: uitests).
   uitests:
     name: UI tests (simulator)
     if: github.event_name == 'workflow_dispatch' && inputs.run == 'uitests'
@@ -164,7 +164,7 @@ jobs:
             test 2>&1 | tee ui.log | tail -n 80
       - name: What the field held
         if: always()
-        run: grep "AMOUNT\[" ui.log || true
+        run: grep -E "AMOUNT\[|TXNS\[" ui.log || true
       - name: Export screenshots
         if: always()
         run: |

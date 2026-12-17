@@ -46,4 +46,14 @@ import Testing
         #expect(demo.budget.startMillis == YearMonth(2026, 12).bounds(zone).0)
         #expect(demo.subscription.renewsMillis > now)
     }
+
+    @Test func aLongHistoryForTiming() {
+        let now = at(2026, 12, 17)
+        let demo = DemoData.build(now: now, zone: zone, months: 120)
+        let months = Set(demo.txns.map { YearMonth.of($0.atMillis, zone) })
+        #expect(months.count == 120)
+        #expect(demo.txns.count > 2_500)
+        #expect(Set(demo.txns.map(\.id)).count == demo.txns.count)
+        #expect(demo.txns.allSatisfy { $0.atMillis < now })
+    }
 }
