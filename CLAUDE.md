@@ -390,7 +390,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   Home's summary card, every amount takes a money role, balances in the text colour,
   a long press on records, haptics, the tab bar shrinking on iOS 26, no fixed heights.
   660 engine tests. Reviewed (`git diff design-1..redesign-1`).
-- **Next:** the M16 build and screenshots, then the owner's check. The M15 build and
+- **2026-12-17:** M16 built: run 50125920221 green (667 tests: 660 engine, 67 app; no
+  warnings); its screenshots showed a warning's orange wash turning brown on black
+  (fixed: neutral fill, orange icon). Green again on run 50130226294, the build the
+  owner checks. PR #9 into `design-1` (after #8).
+- **Next:** the owner's iPhone check of M16 (and M15). Then retarget #9 to `main`, merge #8
+  and #9 with merge commits. The M15 build and
   the owner's check. M14 (Apple Pay) starts with a spike on a
   real iPhone. Spending under Other (no shop found in those messages) is to look at with
   the owner. The live-capture video waits until the owner says to start it.
