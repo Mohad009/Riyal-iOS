@@ -110,12 +110,12 @@ struct AccountsView: View {
         let balance = model.balances[account.id] ?? account.openingBalanceMinor
         let tint = account.color != 0 ? account.color : Categories.colorFor("other")
         return HStack(spacing: 12) {
-            Image(systemName: account.kind.symbol)
+            Image(systemName: account.shownKind.symbol)
                 .foregroundStyle(colors.legible(argb: tint))
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: account.displayName).riyalFont(.body, weight: 500)
-                Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.kind.labelKey))
+                Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.shownKind.labelKey))
                     .riyalFont(.footnote)
                     .foregroundStyle(account.needsBalance ? colors.tertiary : colors.onSurfaceVariant)
             }
@@ -159,7 +159,7 @@ struct AccountEditor: View {
         _currency = State(initialValue: account.currency)
         _senders = State(initialValue: account.senderIds.sorted().joined(separator: ", "))
         _archived = State(initialValue: account.archived)
-        _kind = State(initialValue: account.kind)
+        _kind = State(initialValue: account.shownKind)
         _balance = State(initialValue: account.openingBalanceMinor == 0 && account.needsBalance ? ""
                          : Money.toMajorPlain(account.openingBalanceMinor, account.currency))
     }
@@ -222,7 +222,7 @@ struct AccountEditor: View {
                         Menu {
                             ForEach(targets) { target in
                                 Button { merging = target } label: {
-                                    Label { Text(verbatim: target.displayName) } icon: { Image(systemName: target.kind.symbol) }
+                                    Label { Text(verbatim: target.displayName) } icon: { Image(systemName: target.shownKind.symbol) }
                                 }
                             }
                         } label: {

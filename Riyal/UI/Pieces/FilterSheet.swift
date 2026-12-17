@@ -45,7 +45,7 @@ struct FilterSheet: View {
                                 Label {
                                     Text(verbatim: account.displayName)
                                 } icon: {
-                                    Image(systemName: account.kind.symbol).foregroundStyle(colors.primary)
+                                    Image(systemName: account.shownKind.symbol).foregroundStyle(colors.primary)
                                 }
                             }
                         }
