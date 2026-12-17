@@ -47,15 +47,18 @@ struct BudgetSection: View {
                 none(previous: previous, draft: draft)
             }
         } header: {
-            HStack {
-                Text("budget_title")
+            HStack(alignment: .firstTextBaseline) {
+                Text("budget_title").foregroundStyle(colors.onSurface)
                 Spacer()
                 if progress != nil {
                     Button { editing = true } label: { Text("action_edit") }
+                        .font(.body)
                         .textCase(nil)
                 }
             }
         }
+        // Home's section titles, all alike.
+        .headerProminence(.increased)
         .sheet(isPresented: $editing) {
             BudgetEditor(plan: draft, currency: currency, before: slice.shifted(back: true))
         }
@@ -111,7 +114,7 @@ struct BudgetSection: View {
                     .foregroundStyle(colors.onSurfaceVariant)
                 MoneyText(minor: progress.over ? progress.totalSpentMinor - progress.totalCapMinor
                           : progress.totalCapMinor - progress.totalSpentMinor,
-                          currency: currency, sign: .NONE, style: .title1, weight: 700, roll: true, shrink: true)
+                          currency: currency, sign: .NONE, role: .figure, roll: true)
                     .foregroundStyle(progress.over ? colors.error : colors.onSurface)
                 MoneyAwareText(text: Words.string("budget_of_total", Money.format(progress.totalCapMinor, currency)),
                                style: .subheadline)
@@ -383,11 +386,12 @@ struct GoalsSection: View {
                 }
             }
         } header: {
-            HStack {
-                Text("goals_title")
+            HStack(alignment: .firstTextBaseline) {
+                Text("goals_title").foregroundStyle(colors.onSurface)
                 Spacer()
                 if !goals.isEmpty {
                     Button { editing = fresh } label: { Text("goals_add") }
+                        .font(.body)
                         .textCase(nil)
                 }
             }
@@ -398,6 +402,7 @@ struct GoalsSection: View {
                 MoneyAwareText(text: Words.string("goal_pace", Money.format(pace, currency)), style: .caption1)
             }
         }
+        .headerProminence(.increased)
         .sheet(item: $editing) { goal in
             GoalEditor(goal: goal, savedMinor: estimates[goal.id]?.savedMinor ?? 0)
         }
