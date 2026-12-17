@@ -77,7 +77,8 @@ struct PlacesList: View {
                 .listRowBackground(Color.clear)
             }
         }
-        .searchable(text: $query, prompt: Text("places_search"))
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
+                    prompt: Text("places_search"))
         .toolbar {
             if !spending.places.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {

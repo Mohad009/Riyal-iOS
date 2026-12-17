@@ -58,7 +58,9 @@ struct TransactionsView: View {
         .id(sort)
         .navigationTitle(Text("tab_transactions"))
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $query, prompt: Text("txn_search"))
+        // In the navigation bar under the title, tucked away as the list scrolls.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
+                    prompt: Text("txn_search"))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
             // Sort and Filters live in the bar, not the chip row, so all three kinds fit.
