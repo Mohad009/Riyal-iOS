@@ -195,6 +195,20 @@ public enum Subscriptions {
         public var name: String
         public var amountMinor: Int64
         public var currency: String
+
+        // Swift's memberwise init is internal; the app makes these too (its tests).
+        public init(id: String, subscriptionId: String, kind: Kind, fireAtMillis: Int64, due: LocalDate,
+                    daysBefore: Int, name: String, amountMinor: Int64, currency: String) {
+            self.id = id
+            self.subscriptionId = subscriptionId
+            self.kind = kind
+            self.fireAtMillis = fireAtMillis
+            self.due = due
+            self.daysBefore = daysBefore
+            self.name = name
+            self.amountMinor = amountMinor
+            self.currency = currency
+        }
     }
 
     /// What the notification ids start with, so the app can clear only its own.
