@@ -24,7 +24,7 @@ struct AnalysisView: View {
 
         Group {
             if tab == .places && !counted.isEmpty {
-                PlacesList(txns: txns, currency: currency, accountId: accountId, header: AnyView(tabPicker))
+                PlacesList(txns: txns, currency: currency, accountId: accountId, header: tabPicker)
             } else {
                 overview(counted: counted, txns: txns, accountId: accountId, currency)
             }

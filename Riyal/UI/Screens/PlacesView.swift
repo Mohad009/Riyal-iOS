@@ -10,13 +10,14 @@ import SwiftUI
 /// A chain the bank names by branch is several rows for one place. Select (in the bar, or
 /// a row's long press) starts choosing, a tap adds or drops a row, and Merge makes the
 /// chosen rows one place under a name.
-struct PlacesList: View {
+struct PlacesList<Header: View>: View {
     /// The records under the app's filter.
     let txns: [Txn]
     let currency: String
     let accountId: String?
-    /// What sits above the list's first row (Analysis's Overview and Places).
-    var header = AnyView(EmptyView())
+    /// What sits above the list's first row (Analysis's Overview and Places), as its own
+    /// section.
+    let header: Header
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
