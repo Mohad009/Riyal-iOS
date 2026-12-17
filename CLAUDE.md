@@ -963,3 +963,26 @@ simulator screenshots before the other screens.
       tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
       on system colours. Build: run 50130226294
 
+
+### M17 — Fixes from the iPhone check of M15/M16 (branch `fixes-2`, from `main`)
+The owner's findings from their iPhone, 2026-12-17. Design the iPhone way; the engine
+and data formats don't change.
+- [ ] The period's arrows stick after one step back: the bar is a List row, and a row
+      fires every plain-styled button in it on a tap, so back and forward cancelled out.
+      Borderless chevrons; every other List row with several buttons checked
+- [ ] The rial sign never mirrored, the launch screen's included
+- [ ] The rial sign to the left of the figure in Arabic as in English (`﷼ 12.500`, a minus
+      next to the figure): rows, cards, the widget, notifications, charts, amount fields
+- [ ] An amount typed in Arabic shows in Add's amount field (reproduced on the simulator
+      first), and in every other amount field (budget, goal, balance, Review's add)
+- [ ] The widget's "Open Riyal": make the cause visible (whether the App Group is
+      reachable), fix what is in the app's hands, tell the owner if it is the sideload
+- [ ] Transactions shows at once on its first open: measured on a larger demo store; the
+      sorted, grouped records kept on the model, worked out once per change
+- [ ] "Inbox" in Settings says "the messages Riyal has kept" (iOS strings, English and
+      Arabic)
+- [ ] iPhone check (owner): the arrows back and forward several times on Home, Analysis,
+      Places, Categories and a category's page; Arabic: the splash's sign, amounts with
+      the sign on the left everywhere (widget, a notification too), typing an amount in
+      Add, a budget, a goal and an account's balance; what Settings › Live capture says
+      about the widget; Transactions' first open; the new wording in Settings
