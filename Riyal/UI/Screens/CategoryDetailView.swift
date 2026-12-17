@@ -156,10 +156,11 @@ struct AccountChips: View {
     }
 }
 
-/// The order, as a button in the bar beside the filter (Android's `SortButton`): the icon of
-/// the order chosen, in the app's colour when it is not the usual newest first, plain
-/// otherwise. Its menu names each order beside its icon, so the bar holds an icon and the
-/// words are there when wanted.
+/// The order, as a button in the bar beside the filter (Android's `SortButton`): one sort
+/// icon whatever the order, in the app's colour when it is not the usual newest first, plain
+/// otherwise. Android shows the chosen order's icon, but Newest's is a calendar, which on
+/// the iPhone read as "pick dates" (owner, 2026-12-17). Its menu names each order beside its
+/// icon; the button's name for VoiceOver is the order chosen.
 struct SortMenu: View {
     @Binding var sort: TxnSort
 
@@ -180,7 +181,7 @@ struct SortMenu: View {
             Label {
                 Text(LocalizedStringKey(sort.label))
             } icon: {
-                Image(systemName: sort.symbol).foregroundStyle(ink)
+                Image(systemName: "arrow.up.arrow.down").foregroundStyle(ink)
             }
         }
         .tint(ink)
