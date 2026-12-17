@@ -159,18 +159,19 @@ public enum Subscriptions {
         public var next: LocalDate
         /// Set while a free trial runs: the day to cancel by.
         public var trialEnd: LocalDate?
-        /// Days from today to what comes first: the trial's end, else the renewal.
+        /// Days from today to the trial's end while one runs, else to the renewal: the day
+        /// the row names. Renewals before a trial's end are not reminded of either.
         public var daysLeft: Int
     }
 
-    /// Every subscription, what comes first soonest.
+    /// Every subscription, the soonest first.
     public static func upcoming(_ subs: [Subscription], _ txns: [Txn], now: Int64 = Prefs.nowMillis(),
                                 zone: TimeZone = .current) -> [Upcoming] {
         let today = LocalDate.of(now, zone)
         return subs.map { sub in
             let next = nextRenewal(sub, txns, now: now, zone: zone)
             let trial = trialEnd(sub, now: now, zone: zone)
-            let first = trial.map { min($0, next) } ?? next
+            let first = trial ?? next
             return Upcoming(subscription: sub, next: next, trialEnd: trial,
                             daysLeft: Int(first.epochDay - today.epochDay))
         }

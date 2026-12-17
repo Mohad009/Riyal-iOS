@@ -206,6 +206,17 @@ Carried over from the Android repo's owner rules, translated to iOS:
   and `MoneyLine.swift` (its own file now) to draw the rial sign; its strings are its own
   `RiyalWidget/Localizable.xcstrings`. CI signs the widget and the app ad hoc with their
   entitlements, since an unsigned build carries none for Sideloadly to keep.
+- **Subscriptions (M13, iOS only):** a subscription stores a renewal day and a step; the
+  next renewal is worked out on every read, never stored: the last charge at its shop
+  (same currency, name compared trimmed and lowercased) on or after a few days before the
+  saved day (2 for a week up to 30 for a year) moves it to a step after that charge, and
+  days gone by roll forward. Reminders (`Subscriptions.reminders`, 9:00, the next three
+  renewals and a trial's end, at most 60) are set by `SubscriptionReminders` under ids
+  starting `sub.`, again only when their text or time changes, from `AppModel.reread`
+  and when the notification answer changes. The store writes `subscriptions` and
+  `notSubscriptions` only once there are any; backups carry them in the Budgets part,
+  whose Android label doesn't name them (`Localizable` is generated, so not changed).
+  The tap shares `CaptureNotifier`'s delegate (one per app).
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -319,9 +330,16 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   capture-notifications..widget`), nothing found. **Not built**: Actions minutes are out;
   its build is the first with an app extension and entitlements, so expect XcodeGen or
   signing fixes there.
-- **Next:** M13 (subscription reminders) on `subscriptions`, branched from `widget`.
-  Builds wait for minutes; then build M8 on, in order, each checked on the device
-  before it merges. The live-capture video waits until the owner says to start it.
+- **2026-12-17:** M13 (`subscriptions`, local only): Settings › Money › Subscriptions,
+  with found ones to follow or turn down, adding by hand, a free trial's last day, and a
+  reminder 1, 3 or 7 days before each renewal as the phone's own notification; a charge
+  at the shop moves the next date on. 656 engine tests. Reviewed (`git diff
+  widget..subscriptions`): a trial's row counted days to a renewal set before the trial's
+  end (fixed). **Not built**: Actions minutes are out.
+- **Next:** the milestone chain is done (M8–M13 on stacked local branches). Builds wait
+  for minutes; then build M8 on, in order, each checked on the device before it merges.
+  M14 (Apple Pay) starts with a spike on a real iPhone. The live-capture video waits
+  until the owner says to start it.
 
 ## Milestones and tasks
 
@@ -773,12 +791,24 @@ its CHANGELOG.md). Repair is M10.
       week). Not compiled yet: read over by hand; the widget's text is in the system font
 
 ### M13 — Subscription reminders (branch `subscriptions`, iOS-only)
-- [ ] A Subscriptions page: found ones (`Stats.recurring`) to confirm or reject, plus add
+- [x] A Subscriptions page: found ones (`Stats.recurring`) to confirm or reject, plus add
       by hand (name, amount, how often, next renewal); a reminder N days before (1/3/7),
       a "cancel by" date for free trials; local notifications only; the next date moves on
       when the renewal charge arrives. New store data as optional JSON fields only, so
-      backups still cross both ways
-- [ ] iPhone check (owner)
+      backups still cross both ways — 2026-12-17, 656 tests (engine
+      `Data/Subscriptions.swift`, `Store` subscriptions + notSubscriptions, `Backup`'s
+      Budgets part; app `AppModel+Subscriptions`, `SubscriptionReminders`,
+      `SubscriptionsView` (Settings › Money, and a link under Analysis's Looks recurring);
+      2 app tests)
+- [ ] iPhone check (owner): Settings › Money › Subscriptions: found ones (Follow it, Not a
+      subscription, Undo on each), add and edit by hand (every field, Arabic too), swipe
+      to delete; the notification question when the first one with a reminder is saved;
+      a reminder arriving at 9:00 the chosen days before with Riyal closed (set a renewal
+      a couple of days ahead with 1 day's notice), and before a trial's last day; a tap
+      opens the page; a renewal charge captured moves the next date on. A backup with
+      the Budgets part brings them to another iPhone. Not compiled yet: read over by
+      hand. Known edge: a renewal date set by hand within a few days after the last
+      charge at its shop is taken as already paid (the charge moves it on a step)
 
 ### M14 — Apple Pay capture (branch `apple-pay`, iOS-only; not started)
 - [ ] Spike on a real iPhone first: log what a Wallet "Transaction" automation sends for a

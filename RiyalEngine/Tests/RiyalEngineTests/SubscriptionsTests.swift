@@ -118,6 +118,13 @@ import Testing
         #expect(list[1].daysLeft == 8)
     }
 
+    @Test func whileATrialRunsItsEndIsTheDayCountedEvenWithARenewalBefore() {
+        let s = sub(renews: LocalDate(2026, 12, 20), trial: LocalDate(2027, 1, 2))
+        let u = Subscriptions.upcoming([s], [], now: now, zone: zone)[0]
+        #expect(u.trialEnd == LocalDate(2027, 1, 2))
+        #expect(u.daysLeft == 16)
+    }
+
     @Test func aTrialThatHasEndedIsNoLongerOne() {
         let s = sub(renews: LocalDate(2027, 1, 9), trial: LocalDate(2026, 12, 16))
         #expect(Subscriptions.trialEnd(s, now: now, zone: zone) == nil)
