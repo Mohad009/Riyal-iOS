@@ -395,8 +395,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   (fixed: neutral fill, orange icon). Green again on run 50130226294, the build the
   owner checks. PR #9 into `design-1` (after #8).
 - **Next:** the owner's iPhone check of M16 (and M15). Then retarget #9 to `main`, merge #8
-  and #9 with merge commits. The M15 build and
-  the owner's check. M14 (Apple Pay) starts with a spike on a
+  and #9 with merge commits. M14 (Apple Pay) starts with a spike on a
   real iPhone. Spending under Other (no shop found in those messages) is to look at with
   the owner. The live-capture video waits until the owner says to start it.
 
@@ -433,12 +432,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] Live-capture guide screen with the steps, Open Shortcuts, and the video slot
       (`Riyal/Resources/Guide/LiveCaptureGuide.mp4`, `-ar.mp4`) — 2026-12-09
 - [x] CI: app tests on the iPhone simulator in the manual build — 2026-12-09
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: install, run the action a few times, reopen — each listed once;
+- [ ] iPhone check (owner): install, run the action a few times, reopen — each listed once;
       guide screen in English and Arabic
 - Safety copy (shortcut also appends to an iCloud text file) — **moved to M7, optional**:
   it adds steps to the user's setup, which the owner wants minimal, and only guards
@@ -550,12 +544,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       (keys, aliases, custom icons; CategoryIconsTests); app `UI/Category/CategoryVisuals.swift`
       (`CategoryGlyph`, `CategoryBadge`, `CategoryIcon`, mirrored in Arabic where Android
       mirrors), CategoryVisualsTests — 2026-12-09, 554 engine tests
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: English/Arabic, light/dark, RTL mirroring; the splash on opening,
+- [ ] iPhone check (owner): English/Arabic, light/dark, RTL mirroring; the splash on opening,
       the five tabs, Add opening its (empty) sheet, captured messages still listed on Home
 
 ### M6 — Screens (in the order people meet them)
@@ -754,12 +743,7 @@ stacked in this order; none merges before the owner checks its build.
       section's footer go; check Data's footer still reads right. Setup's history step
       stays — 2026-12-16 (`set_history_footer` deleted from `IOS.xcstrings`; Data's
       footer, the backup reminder, still fits)
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: the icon (light, dark, tinted), Settings' Data section
+- [ ] iPhone check (owner): the icon (light, dark, tinted), Settings' Data section
 
 ### M9 — Catch up with Android 1.8.7 (branch `android-1.8.7`)
 Copy exactly what Android 1.8.7 has, nothing more (`git diff V1.8.6 V1.8.7` in `../Riyal`,
@@ -803,12 +787,7 @@ its CHANGELOG.md). Repair is M10.
 - [x] Goal bar: wavy, standing still (Android `StillWaveBar`, `waveSpeed = 0`) —
       2026-12-16 (`UI/Pieces/StillWaveBar.swift`: iOS has no wavy bar, so a `Canvas` draws
       Material's: owner-asked exception to native components)
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: Home (the title row, the bell's count in both languages, the
+- [ ] iPhone check (owner): Home (the title row, the bell's count in both languages, the
       tray opening each page, no title in the bar), the sort icon's colours in iOS 26's
       bar, the launch spinner at the top, the goal bar (wave, RTL), a pull in Settings,
       income's colours under the wheel, Money back on a return. Bump
@@ -826,12 +805,7 @@ its CHANGELOG.md). Repair is M10.
       Data above the activity log. No SMS permission on iOS, so the row is held back only
       while a scan or a repair reads; a cancelled reading runs out in the background and
       its result is dropped, as Swift can't stop the pass midway)
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: Settings › Data › Repair on the installed store: the sheet's
+- [ ] iPhone check (owner): Settings › Data › Repair on the installed store: the sheet's
       progress, then "Nothing to repair" or the list of changes (English and Arabic plurals,
       RTL); Cancel and a swipe down change nothing; Repair applies and the figures roll;
       a scan (pull) is held while the sheet is open. Not compiled yet: read over by hand
@@ -849,12 +823,7 @@ its CHANGELOG.md). Repair is M10.
       sign as "ر.ع"/"OMR", check). Later idea: category buttons on the notification
       — 2026-12-16 (`NoticePermissionRow`; Settings › Scanning › "Say what each message
       was"; "OMR 3.500" in English, "3.500 ر.ع." in Arabic. Category buttons not done)
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: real messages through the Shortcut: a known shop (filed, its
+- [ ] iPhone check (owner): real messages through the Shortcut: a known shop (filed, its
       category named), a new shop (tap opens Needs a category), a message Riyal can't read
       (tap opens Review); with Riyal open and closed, phone locked; English and Arabic;
       Setup's question and Settings' switch (off: no notification, the message still read).
@@ -870,12 +839,7 @@ its CHANGELOG.md). Repair is M10.
       the plan:** the store does not move; the app writes a small snapshot into the group
       instead (see Decisions). No separate tiny widget: the real one shows "Open Riyal…"
       when the group doesn't work, which is the same test
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: add the widget (small and medium) after the setup; it shows
+- [ ] iPhone check (owner): add the widget (small and medium) after the setup; it shows
       spent this month as Home does, and the budget left with its bar and days left (or
       "No budget this month"); a captured message changes it without opening Riyal;
       English and Arabic (does the widget follow Riyal's own language in the iPhone's
@@ -894,12 +858,7 @@ its CHANGELOG.md). Repair is M10.
       Budgets part; app `AppModel+Subscriptions`, `SubscriptionReminders`,
       `SubscriptionsView` (Settings › Money, and a link under Analysis's Looks recurring);
       2 app tests)
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: Settings › Money › Subscriptions: found ones (Follow it, Not a
+- [ ] iPhone check (owner): Settings › Money › Subscriptions: found ones (Follow it, Not a
       subscription, Undo on each), add and edit by hand (every field, Arabic too), swipe
       to delete; the notification question when the first one with a reminder is saved;
       a reminder arriving at 9:00 the chosen days before with Riyal closed (set a renewal
@@ -945,12 +904,7 @@ shorter transfer wording. Spending under Other (why no shop is found) is left fo
       — 2026-12-17 (flat ends, a 3-point gap, at least 4 points of arc)
 - [x] Accounts: a wallet isn't shown as "Current" — 2026-12-17, 657 tests
       (`Banks.isWallet`, `Account.shownKind`; nothing stored changes)
-- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
-      blue, the iPhone's font, the large titles at one height, amounts no smaller than
-      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
-      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
-      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build: Transactions and Analysis show their titles, large then
+- [ ] iPhone check (owner): Transactions and Analysis show their titles, large then
       small on scroll, with no lighter band; search under the title, tucking away on
       scroll (Places too); Records/Archived and Overview/Places as wide as the cards;
       Home's Expense and Income amounts and Analysis's three figures larger than their
@@ -1007,5 +961,5 @@ simulator screenshots before the other screens.
       the text beside them; Home's and Analysis's summary cards alike (Analysis with its
       comparisons); a long press on a record (edit, copy amount, archive, remove) and the
       tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
-      on system colours. Not compiled here: read over by hand, then the build
+      on system colours. Build: run 50130226294
 
