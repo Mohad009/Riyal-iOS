@@ -2725,6 +2725,23 @@
           }
         }
       }
+    },
+    "txn_show_earlier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show earlier records"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض السجلات الأقدم"
+          }
+        }
+      }
     }
   }
 }

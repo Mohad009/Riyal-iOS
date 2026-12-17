@@ -19,9 +19,9 @@ struct TransactionsView: View {
     @State private var sort = TxnSort.NEWEST
     @State private var query = ""
     @State private var opened: Txn?
-    /// How much of the list the List is given: the newest first, more as the end comes
-    /// into view (M17: a long history made the first open slow, the List laying out every
-    /// day's section at once).
+    /// How much of the list the List is given: the newest first, more on a tap at its end
+    /// (M17: a long history made the first open slow, the List laying out every day's
+    /// section at once; 14.3 s on a ten-year demo store, 9 s in parts).
     @State private var reach = TransactionsView.STEP
 
     /// Days (or ranked records) handed to the List at a time.
@@ -162,13 +162,17 @@ struct TransactionsView: View {
         }
     }
 
-    /// The end of what the List holds so far: coming into view, it brings the next part.
+    /// The end of what the List holds so far: a tap brings the next part. A button, not
+    /// a row that loads as it appears: walking the whole list (VoiceOver, the UI test) made
+    /// that one load part after part until the app stopped answering.
     private var more: some View {
-        ProgressView()
-            .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .onAppear { reach += Self.STEP }
+        Button { reach += Self.STEP } label: {
+            Label { Text("txn_show_earlier", tableName: "IOS") } icon: { Image(systemName: "clock.arrow.circlepath") }
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderless)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 
     private func row(_ txn: Txn, archived: Bool, showDate: Bool, showAccount: Bool) -> some View {
