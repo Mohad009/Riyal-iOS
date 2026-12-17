@@ -550,4 +550,24 @@ func with<T>(_ value: T, _ change: (inout T) -> Void) -> T {
         ])
         #expect(accounts.count == 1)
     }
+
+    // iOS only: wallets are shown as wallets.
+    @Test func aWalletsAccountShowsAsAWalletUntilTheUserPicksAKind() {
+        #expect(Banks.isWallet("Thawani Pay"))
+        #expect(Banks.isWallet("ThawaniPay"))
+        #expect(Banks.isWallet("Example Wallet"))
+        #expect(!Banks.isWallet("Bank Muscat"))
+        #expect(!Banks.isWallet("Example Pay"))
+
+        func account(_ bank: String, senders: Set<String> = [], kind: AccountKind = .CURRENT) -> Account {
+            Account(id: "acc_1", name: "", bankName: bank, last4: "1234", currency: "OMR",
+                    openingBalanceMinor: 0, openingAtMillis: 0, senderIds: senders, kind: kind)
+        }
+        #expect(account("Thawani Pay").shownKind == .WALLET)
+        #expect(account("", senders: ["ThawaniPay"]).shownKind == .WALLET)
+        #expect(account("Bank Muscat").shownKind == .CURRENT)
+        #expect(account("Thawani Pay", kind: .CARD).shownKind == .CARD)
+        #expect(account("Bank Muscat", kind: .SAVINGS).shownKind == .SAVINGS)
+    }
+
 }

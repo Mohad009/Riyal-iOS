@@ -32,6 +32,9 @@ struct TransactionsView: View {
         let records = matching.filter { page == .archived ? archivedIds.contains($0.id) : !archivedIds.contains($0.id) }
 
         List {
+            // The pages, the kinds and the filter scroll with the records: pinned over the
+            // list they took a third of the screen, and their bar hid the large title.
+            controls(archivedCount: archivedIds.count)
             if records.isEmpty {
                 empty(trimmed)
                     .listRowBackground(Color.clear)
@@ -53,9 +56,11 @@ struct TransactionsView: View {
         // on screen, wherever the new order puts it: the middle of the list, as often as
         // not. A list with a new identity is a fresh one, scrolled to its start.
         .id(sort)
-        .safeAreaInset(edge: .top, spacing: 0) { controls(archivedCount: archivedIds.count) }
         .navigationTitle(Text("tab_transactions"))
-        .searchable(text: $query, prompt: Text("txn_search"))
+        .navigationBarTitleDisplayMode(.large)
+        // In the navigation bar under the title, tucked away as the list scrolls.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
+                    prompt: Text("txn_search"))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
             // Sort and Filters live in the bar, not the chip row, so all three kinds fit.
@@ -71,9 +76,10 @@ struct TransactionsView: View {
 
     // MARK: - Over the list
 
-    /// The two pages, the kinds, and what the filter holds, pinned over the list.
+    /// The two pages, the kinds, and what the filter holds, at the top of the list. Their
+    /// rows have no insets of their own, so they span the width of the cards below.
     private func controls(archivedCount: Int) -> some View {
-        VStack(spacing: 8) {
+        Section {
             Picker(selection: $page) {
                 Text("txn_tab_records").tag(TxnPage.records)
                 if archivedCount == 0 {
@@ -85,7 +91,7 @@ struct TransactionsView: View {
                 EmptyView()
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
 
             // One row, four chips: the answers to "what kind of thing am I looking at?".
             // Categories and accounts have dozens of options each and live in the sheet.
@@ -102,16 +108,18 @@ struct TransactionsView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
             }
             .scrollIndicators(.hidden)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
 
             if model.filter.count > 0 {
                 ActiveFilters()
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             }
         }
-        .padding(.vertical, 8)
-        .background(.bar)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listSectionSpacing(.compact)
     }
 
     // MARK: - The records

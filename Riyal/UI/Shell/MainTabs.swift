@@ -19,6 +19,11 @@ enum MainTab: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Whether Add (a record) is in the tab's bar. Only where records are shown: on
+    /// Accounts it read as "add an account", on Settings as "add a setting" (owner,
+    /// 2026-12-17; Android has Add on every tab).
+    var addsRecords: Bool { self == .home || self == .transactions }
+
     /// SF Symbols closest to Android's `ic_nav_*`; the tab bar fills the chosen one.
     var symbol: String {
         switch self {
@@ -31,8 +36,8 @@ enum MainTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// The app's window: the welcome and the setup on a first run, then the five tabs, with Add in each
-/// tab's toolbar (Android's floating toolbar and its Add button), the notices over them,
+/// The app's window: the welcome and the setup on a first run, then the five tabs, with Add in
+/// Home's and Transactions' toolbars (Android's floating toolbar and its Add button), the notices over them,
 /// and the drawn splash over all of it on a fresh start.
 ///
 /// Each tab keeps its own navigation, and the tab view keeps every tab built once shown,
@@ -105,7 +110,7 @@ struct MainTabs: View {
     /// After the app has opened, how long before the scan on launch starts.
     private static let SCAN_AFTER_MS = 400
 
-    /// The five tabs, each with its own navigation and Add in its toolbar.
+    /// The five tabs, each with its own navigation; Add in the bar where `addsRecords`.
     private var tabs: some View {
         @Bindable var model = model
         return TabView(selection: $model.tab) {
@@ -114,14 +119,16 @@ struct MainTabs: View {
                     screen(t)
                         .pages()
                         .toolbar {
-                            ToolbarItem(placement: .primaryAction) {
-                                Button {
-                                    model.manualAddVisible = true
-                                } label: {
-                                    Label {
-                                        Text("action_add_transaction")
-                                    } icon: {
-                                        Image(systemName: "plus")
+                            if t.addsRecords {
+                                ToolbarItem(placement: .primaryAction) {
+                                    Button {
+                                        model.manualAddVisible = true
+                                    } label: {
+                                        Label {
+                                            Text("action_add_transaction")
+                                        } icon: {
+                                            Image(systemName: "plus")
+                                        }
                                     }
                                 }
                             }

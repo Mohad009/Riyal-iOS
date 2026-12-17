@@ -257,12 +257,12 @@ private struct SetupAccountsStep: View {
     private func accountRow(_ account: Account) -> some View {
         let balance = model.balances[account.id] ?? account.openingBalanceMinor
         return HStack(spacing: 12) {
-            Image(systemName: account.kind.symbol)
+            Image(systemName: account.shownKind.symbol)
                 .foregroundStyle(colors.onSurfaceVariant)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: account.shortName).riyalFont(.body)
-                Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.kind.labelKey))
+                Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.shownKind.labelKey))
                     .riyalFont(.footnote)
                     .foregroundStyle(colors.onSurfaceVariant)
             }

@@ -67,6 +67,15 @@ public enum Banks {
         return BRANDS.contains { matches($0.0, sender) }
     }
 
+    /// Wallets on the list above, which neither app ever marks as one: a new account is
+    /// Current until the user picks its kind. iOS only.
+    private static let WALLETS = ["thawani"]
+
+    /// Whether `name` (a bank name or a sender id) is a wallet's, not a bank's. iOS only.
+    public static func isWallet(_ name: String) -> Bool {
+        squash(name).kContains("wallet") || WALLETS.contains { matches($0, name) }
+    }
+
     /// The bank's own name for a sender id. Falls back to the sender with camel-case split
     /// ("BankMuscat" → "Bank Muscat").
     public static func displayName(_ sender: String) -> String {
@@ -568,5 +577,16 @@ public enum AccountDiscovery {
             balance += t.signedFor(account.id)
         }
         return balance
+    }
+}
+
+extension Account {
+    /// The kind to show and to start the editor on. An account never given a kind is
+    /// Current, which a wallet's is not: on the iPhone a Thawani Pay account read "Current"
+    /// (owner, 2026-12-17). A wallet's bank or sender left at Current shows as a wallet;
+    /// a kind the user chose shows as it is. iOS only.
+    public var shownKind: AccountKind {
+        guard kind == .CURRENT else { return kind }
+        return Banks.isWallet(bankName) || senderIds.contains(where: Banks.isWallet) ? .WALLET : kind
     }
 }

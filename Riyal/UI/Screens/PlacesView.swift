@@ -10,11 +10,14 @@ import SwiftUI
 /// A chain the bank names by branch is several rows for one place. Select (in the bar, or
 /// a row's long press) starts choosing, a tap adds or drops a row, and Merge makes the
 /// chosen rows one place under a name.
-struct PlacesList: View {
+struct PlacesList<Header: View>: View {
     /// The records under the app's filter.
     let txns: [Txn]
     let currency: String
     let accountId: String?
+    /// What sits above the list's first row (Analysis's Overview and Places), as its own
+    /// section.
+    let header: Header
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
@@ -33,6 +36,7 @@ struct PlacesList: View {
         let shown = q.isEmpty ? spending.places : spending.places.filter { $0.matches(q) }
 
         List {
+            header
             Section {
                 PeriodBar(slice: $model.slice, txns: txns)
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
@@ -74,7 +78,8 @@ struct PlacesList: View {
                 .listRowBackground(Color.clear)
             }
         }
-        .searchable(text: $query, prompt: Text("places_search"))
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
+                    prompt: Text("places_search"))
         .toolbar {
             if !spending.places.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
