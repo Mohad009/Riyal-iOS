@@ -199,6 +199,7 @@ private struct ReviewCard: View {
     @State private var account: String?
     @State private var newAccount = false
     @State private var reading = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let choices = ReadingChoices(item.body, defaultCurrency: model.defaultCurrency)
@@ -217,20 +218,22 @@ private struct ReviewCard: View {
             && (item.directionOnly || current.amount != nil)
 
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                Image(systemName: "envelope.open")
-                    .foregroundStyle(colors.onSecondaryContainer)
-                    .frame(width: 40, height: 40)
-                    .background(colors.secondaryContainer, in: .circle)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: item.sender).riyalFont(.subheadline, weight: 500).lineLimit(1)
-                    Text(verbatim: reviewTime(item.atMillis))
-                        .riyalFont(.caption1)
-                        .foregroundStyle(colors.onSurfaceVariant)
+            // At the largest text sizes the sender, its time and the amount stack, as
+            // iOS's own rows do, instead of squeezing the sender to a letter or two.
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    senderLines
+                    amountText
                 }
-                Spacer(minLength: 8)
-                if item.directionOnly, let amount = item.amountMinor {
-                    MoneyText(minor: amount, currency: item.currency ?? "", sign: .NONE, role: .row)
+            } else {
+                HStack(spacing: 12) {
+                    Image(systemName: "envelope.open")
+                        .foregroundStyle(colors.onSecondaryContainer)
+                        .frame(width: 40, height: 40)
+                        .background(colors.secondaryContainer, in: .circle)
+                    senderLines
+                    Spacer(minLength: 8)
+                    amountText
                 }
             }
             // Why it stopped.
@@ -332,6 +335,21 @@ private struct ReviewCard: View {
             .buttonBorderShape(.capsule)
         }
         .padding(.vertical, 6)
+    }
+
+    private var senderLines: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: item.sender).riyalFont(.subheadline, weight: 500).lineLimit(2)
+            Text(verbatim: reviewTime(item.atMillis))
+                .riyalFont(.caption1)
+                .foregroundStyle(colors.onSurfaceVariant)
+        }
+    }
+
+    @ViewBuilder private var amountText: some View {
+        if item.directionOnly, let amount = item.amountMinor {
+            MoneyText(minor: amount, currency: item.currency ?? "", sign: .NONE, role: .row)
+        }
     }
 
     /// One answer to what the message was, in its kind's colours once picked.

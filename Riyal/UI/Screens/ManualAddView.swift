@@ -74,6 +74,7 @@ struct ManualAddView: View {
                     HStack(spacing: 8) {
                         AmountField(text: $amount, placeholder: Words.string("label_amount"),
                                     style: .title2, weight: .medium, focusOnAppear: true, identifier: "amount")
+                            .separatorFromHere()
                         CurrencySign(code: code, style: .title2, weight: 500)
                             .foregroundStyle(colors.onSurfaceVariant)
                     }

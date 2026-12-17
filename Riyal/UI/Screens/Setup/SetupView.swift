@@ -647,6 +647,8 @@ struct CategoryChips: View {
                         .riyalFont(.subheadline, weight: 500)
                 }
                 .buttonStyle(.borderless)
+                .padding(.horizontal, 4)
+                .padding(.bottom, 4)
             }
         }
     }

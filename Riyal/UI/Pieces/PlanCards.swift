@@ -319,6 +319,7 @@ private struct BudgetEditor: View {
                     let cap = Binding(get: { caps.indices.contains(i) ? caps[i].text : "" },
                                       set: { if caps.indices.contains(i) { caps[i].text = $0 } })
                     AmountField(text: cap, placeholder: Words.string("label_amount"))
+                        .separatorFromHere()
                     CurrencySign(code: currency, style: .body)
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
@@ -559,6 +560,7 @@ private struct GoalEditor: View {
     private func amountField(_ text: Binding<String>, _ label: String, _ currency: String) -> some View {
         HStack(spacing: 6) {
             AmountField(text: text, placeholder: Words.string(label))
+                .separatorFromHere()
             CurrencySign(code: currency, style: .body)
                 .foregroundStyle(colors.onSurfaceVariant)
         }

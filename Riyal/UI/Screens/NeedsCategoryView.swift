@@ -124,36 +124,64 @@ struct NeedsCategoryView: View {
 /// and the amount keeps its full width.
 private struct MerchantRow: View {
     let group: Stats.MerchantGroup
+    /// In the list, where a tap opens the name's sheet; not in the sheet itself.
+    var opens = true
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let marked = model.askEachTime.contains(UserRule.patternOf(group.merchant))
         let tone = colors.tone(group.type)
-        HStack(spacing: 12) {
-            Image(systemName: group.type.symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(tone.ink)
-                .frame(width: 36, height: 36)
-                .background(tone.fill, in: .circle)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: group.merchant).riyalFont(.body).lineLimit(2)
-                Text(verbatim: marked ? Words.string("needs_always_asked")
-                     : Words.string("needs_group_line", Words.counted("count_records", group.count),
-                                    Words.string(group.type == .INCOME ? "label_income" : group.type == .EXPENSE ? "label_expense" : "label_transfer")))
-                    .riyalFont(.footnote)
-                    .foregroundStyle(colors.onSurfaceVariant)
+        // At the largest text sizes the name, its line and the amount stack, as iOS's own
+        // rows do, so the name is never squeezed out.
+        if typeSize.isAccessibilitySize {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: group.merchant).riyalFont(.body)
+                    detail
+                    MoneyText(minor: group.amountMinor, currency: group.currency, sign: .NONE, role: .row)
+                }
+                Spacer(minLength: 0)
+                chevron
             }
-            Spacer(minLength: 8)
-            MoneyText(minor: group.amountMinor, currency: group.currency, sign: .NONE, role: .row)
-                .fixedSize()
-                .layoutPriority(1)
+            .contentShape(.rect)
+        } else {
+            HStack(spacing: 12) {
+                Image(systemName: group.type.symbol)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(tone.ink)
+                    .frame(width: 36, height: 36)
+                    .background(tone.fill, in: .circle)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: group.merchant).riyalFont(.body).lineLimit(2)
+                    detail
+                }
+                Spacer(minLength: 8)
+                MoneyText(minor: group.amountMinor, currency: group.currency, sign: .NONE, role: .row)
+                    .fixedSize()
+                    .layoutPriority(1)
+                chevron
+            }
+            .contentShape(.rect)
+        }
+    }
+
+    private var detail: some View {
+        let marked = model.askEachTime.contains(UserRule.patternOf(group.merchant))
+        return Text(verbatim: marked ? Words.string("needs_always_asked")
+                    : Words.string("needs_group_line", Words.counted("count_records", group.count),
+                                   Words.string(group.type == .INCOME ? "label_income" : group.type == .EXPENSE ? "label_expense" : "label_transfer")))
+            .riyalFont(.footnote)
+            .foregroundStyle(colors.onSurfaceVariant)
+    }
+
+    @ViewBuilder private var chevron: some View {
+        if opens {
             Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
-        .contentShape(.rect)
     }
 }
 
@@ -183,7 +211,7 @@ private struct MerchantSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    MerchantRow(group: group)
+                    MerchantRow(group: group, opens: false)
                 }
                 Section {
                     CategoryChips(type: group.type, selected: picked ?? "", use: use) { picked = $0 }

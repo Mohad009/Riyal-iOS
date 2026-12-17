@@ -83,6 +83,15 @@ struct AmountField: UIViewRepresentable {
     }
 }
 
+extension View {
+    /// A list row's divider starts under this view, as it would under a row's first text.
+    /// The list can't see into UIKit's field, so without it the divider started under the
+    /// currency sign beside it.
+    func separatorFromHere() -> some View {
+        alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+    }
+}
+
 enum AmountEntry {
     /// `typed` with Arabic-Indic and Persian digits and the Arabic decimal and thousands
     /// marks in Latin, and nothing else changed.
