@@ -27,9 +27,10 @@ iOS gives apps no access to SMS. So:
 
 ## Owner and environment
 
-- The owner has **no Mac and no iPhone**: an **Ubuntu server** (where code is written and
-  the engine tested), a **Windows 10 PC** (Sideloadly), an **iPad 9th gen on iPadOS 26.5**
-  (the test device). Real SMS capture needs an iPhone (a friend's, or one bought later).
+- The owner has **no Mac**: an **Ubuntu server** (where code is written and the engine
+  tested), a **Windows 10 PC** (Sideloadly) and an **iPhone on iOS 26** (the test device,
+  since 2026-12-17; real SMS capture is tested on it). The first builds were checked on an
+  iPad, which the owner no longer uses for testing.
 - **Engine:** `cd RiyalEngine && swift test` (Swift 6.4.3 via swiftly; in a non-login shell
   run `. ~/.local/share/swiftly/env.sh` first). Count the tests in the output
   (`Test run with N tests … passed`); don't trust the exit code alone.
@@ -38,10 +39,9 @@ iOS gives apps no access to SMS. So:
   **only on manual "Run workflow" or a `v*` tag** — private repo, macOS minutes are scarce
   (~200/month). Output: unsigned `Riyal.ipa` artifact.
 - **Install:** owner downloads the artifact on Windows → Sideloadly (free Apple ID, 7-day
-  signature) → iPad. Developer Mode is on. Give the owner click-by-click steps with where
+  signature) → iPhone (Developer Mode on). Give the owner click-by-click steps with where
   each button is, and what to do if it isn't there.
-- Bundle id `com.mohad009.riyal`, iOS 17+, **iPhone only** (owner, 2026-12-10): the iPad runs
-  it in an iPhone-sized window, so tests there show the iPhone layout.
+- Bundle id `com.mohad009.riyal`, iOS 17+, **iPhone only** (owner, 2026-12-10).
 - The owner's real Android backup (with message text) was checked here on 2026-12-10, counts
   only, and never copied: every record has its text; it imports, and a full rescan keeps
   every record, category and amount. Their real files stay outside the repo.
@@ -90,10 +90,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
 2. For engine tasks: open the Kotlin file and its tests in `../Riyal`, port both, run
    `swift test`, and note the test count.
 3. A task is **done** when: the code is in, its tests pass (count noted), CI is green if it
-   was pushed, and anything the owner must check on the iPad is listed.
-4. Tick it: `- [x] … — 2026-12-09, 41 tests` (date, and test count or "on iPad ✓"). Update
+   was pushed, and anything the owner must check on the iPhone is listed.
+4. Tick it: `- [x] … — 2026-12-09, 41 tests` (date, and test count or "on iPhone ✓"). Update
    **Where we are**. Commit the code and this file together.
-5. Push when the owner asks, or when an iPad build is needed. Trigger the macOS build only
+5. Push when the owner asks, or when an iPhone build is needed. Trigger the macOS build only
    when there is something new to install.
 6. **Build and review at every milestone's end** (owner's rule, 2026-12-09): before starting
    the next milestone, push, run the full workflow (`gh workflow run ios.yml --ref <branch>`:
@@ -336,6 +336,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   at the shop moves the next date on. 656 engine tests. Reviewed (`git diff
   widget..subscriptions`): a trial's row counted days to a renewal set before the trial's
   end (fixed). **Not built**: Actions minutes are out.
+- **2026-12-17:** the owner now tests on an iPhone (iOS 26); the docs say so (branch
+  `iphone-docs`, on `subscriptions`). The repo history was scanned before a possible
+  switch to public: no secrets, emails or real message data (checked locally against the
+  owner's files, counts only).
 - **Next:** the milestone chain is done (M8–M13 on stacked local branches). Builds wait
   for minutes; then build M8 on, in order, each checked on the device before it merges.
   M14 (Apple Pay) starts with a spike on a real iPhone. The live-capture video waits
@@ -374,7 +378,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] Live-capture guide screen with the steps, Open Shortcuts, and the video slot
       (`Riyal/Resources/Guide/LiveCaptureGuide.mp4`, `-ar.mp4`) — 2026-12-09
 - [x] CI: app tests on the iPhone simulator in the manual build — 2026-12-09
-- [ ] iPad check (owner): install, run the action a few times, reopen — each listed once;
+- [ ] iPhone check (owner): install, run the action a few times, reopen — each listed once;
       guide screen in English and Arabic
 - Safety copy (shortcut also appends to an iCloud text file) — **moved to M7, optional**:
   it adds steps to the user's setup, which the owner wants minimal, and only guards
@@ -486,7 +490,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       (keys, aliases, custom icons; CategoryIconsTests); app `UI/Category/CategoryVisuals.swift`
       (`CategoryGlyph`, `CategoryBadge`, `CategoryIcon`, mirrored in Arabic where Android
       mirrors), CategoryVisualsTests — 2026-12-09, 554 engine tests
-- [ ] iPad check (owner): English/Arabic, light/dark, RTL mirroring; the splash on opening,
+- [ ] iPhone check (owner): English/Arabic, light/dark, RTL mirroring; the splash on opening,
       the five tabs, Add opening its (empty) sheet, captured messages still listed on Home
 
 ### M6 — Screens (in the order people meet them)
@@ -659,7 +663,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 
 ### M7 — Distribution
 - [ ] SideStore (on-device re-signing) instead of weekly Sideloadly
-- [ ] iPhone test: automation on a real phone with a bank SIM (friend or own)
+- [ ] iPhone test: automation on the owner's iPhone with the bank SIM
 - [ ] Apple Developer Program → TestFlight from CI (App Store Connect API key)
 - [ ] App Store submission (review notes: no network collection; Shortcut is user-made)
 
@@ -685,7 +689,7 @@ stacked in this order; none merges before the owner checks its build.
       section's footer go; check Data's footer still reads right. Setup's history step
       stays — 2026-12-16 (`set_history_footer` deleted from `IOS.xcstrings`; Data's
       footer, the backup reminder, still fits)
-- [ ] iPad check (owner): the icon (light, dark, tinted), Settings' Data section
+- [ ] iPhone check (owner): the icon (light, dark, tinted), Settings' Data section
 
 ### M9 — Catch up with Android 1.8.7 (branch `android-1.8.7`)
 Copy exactly what Android 1.8.7 has, nothing more (`git diff V1.8.6 V1.8.7` in `../Riyal`,
@@ -713,7 +717,7 @@ its CHANGELOG.md). Repair is M10.
       2026-12-16 (`AppModel.slice`)
 - [x] Sort button: an icon showing the chosen order, coloured when not newest-first; its
       menu names each order — 2026-12-16 (`SortMenu`: the order's SF Symbol, primary when
-      not Newest, on-surface when it is; check on the iPad that iOS 26's bar keeps the colours)
+      not Newest, on-surface when it is; check on the iPhone that iOS 26's bar keeps the colours)
 - [x] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed —
       2026-12-16 (Settings already pulled to refresh; the status card's first-run line says to pull)
 - [x] Notices follow you: one notice (with Undo) for the whole app, over any tab or page
@@ -729,7 +733,7 @@ its CHANGELOG.md). Repair is M10.
 - [x] Goal bar: wavy, standing still (Android `StillWaveBar`, `waveSpeed = 0`) —
       2026-12-16 (`UI/Pieces/StillWaveBar.swift`: iOS has no wavy bar, so a `Canvas` draws
       Material's: owner-asked exception to native components)
-- [ ] iPad check (owner): Home (the title row, the bell's count in both languages, the
+- [ ] iPhone check (owner): Home (the title row, the bell's count in both languages, the
       tray opening each page, no title in the bar), the sort icon's colours in iOS 26's
       bar, the launch spinner at the top, the goal bar (wave, RTL), a pull in Settings,
       income's colours under the wheel, Money back on a return. Bump
@@ -747,7 +751,7 @@ its CHANGELOG.md). Repair is M10.
       Data above the activity log. No SMS permission on iOS, so the row is held back only
       while a scan or a repair reads; a cancelled reading runs out in the background and
       its result is dropped, as Swift can't stop the pass midway)
-- [ ] iPad check (owner): Settings › Data › Repair on the installed store: the sheet's
+- [ ] iPhone check (owner): Settings › Data › Repair on the installed store: the sheet's
       progress, then "Nothing to repair" or the list of changes (English and Arabic plurals,
       RTL); Cancel and a swipe down change nothing; Repair applies and the figures roll;
       a scan (pull) is held while the sheet is open. Not compiled yet: read over by hand
