@@ -24,6 +24,20 @@ struct CapturedListView: View {
                     }
                 }
             }
+            // Whether the widget can be given figures (M17: it only ever said to open
+            // Riyal), said where the rest of what arrives from outside the app is.
+            Section {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("widget_reach_title", tableName: "IOS")
+                        widgetReach.font(.footnote).foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: WidgetShare.reach == .unreachable
+                          ? "exclamationmark.triangle" : "square.grid.2x2")
+                        .foregroundStyle(WidgetShare.reach == .unreachable ? Color.orange : Color.accentColor)
+                }
+            }
             // Nothing yet: said in the list, under its first section, wherever that ends.
             if messages.isEmpty {
                 ContentUnavailableView {
@@ -61,6 +75,14 @@ struct CapturedListView: View {
         .onAppear(perform: load)
         .onChange(of: phase) { _, now in
             if now == .active { load() }
+        }
+    }
+
+    private var widgetReach: Text {
+        switch WidgetShare.reach {
+        case .reachable(renamed: false): Text("widget_reach_ok", tableName: "IOS")
+        case .reachable(renamed: true): Text("widget_reach_renamed", tableName: "IOS")
+        case .unreachable: Text("widget_reach_none", tableName: "IOS")
         }
     }
 
