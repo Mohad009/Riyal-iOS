@@ -74,7 +74,7 @@ struct ManualAddView: View {
                     // The amount is what the form is for, so it is written large.
                     HStack(spacing: 8) {
                         TextField(text: $amount) { Text("label_amount") }
-                            .keyboardType(.decimalPad)
+                            .amountEntry($amount)
                             .riyalFont(.title2, weight: 500)
                             .focused($amountFocused)
                             .accessibilityIdentifier("amount")

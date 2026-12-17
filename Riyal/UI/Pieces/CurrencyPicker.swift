@@ -204,7 +204,7 @@ private struct RateEditor: View {
                 Section {
                     HStack {
                         TextField(text: $text) { Text(verbatim: Words.string("cur_rate_edit_label", info.code)) }
-                            .keyboardType(.decimalPad)
+                            .amountEntry($text)
                         CurrencySign(code: base, style: .body)
                     }
                 } header: {
