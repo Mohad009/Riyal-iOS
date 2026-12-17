@@ -261,7 +261,7 @@ private struct BudgetEditor: View {
                                                                          before.endExclusive, currency))
                         }
                         LabeledContent {
-                            MoneyText(minor: total, currency: currency, sign: .NONE, style: .headline, weight: 500)
+                            MoneyText(minor: total, currency: currency, sign: .NONE, role: .row)
                         } label: {
                             Text("budget_total").riyalFont(.headline, weight: 500)
                         }

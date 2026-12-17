@@ -160,7 +160,7 @@ private struct MerchantCard: View {
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
                 Spacer(minLength: 8)
-                MoneyText(minor: group.amountMinor, currency: group.currency, sign: .NONE, style: .headline, weight: 500)
+                MoneyText(minor: group.amountMinor, currency: group.currency, sign: .NONE, role: .row)
                 Image(systemName: "chevron.down")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(colors.onSurfaceVariant)
@@ -252,7 +252,7 @@ private struct MerchantCard: View {
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 8)
-                        MoneyText(minor: txn.amountMinor, currency: txn.currency, sign: .NONE, style: .subheadline)
+                        MoneyText(minor: txn.amountMinor, currency: txn.currency, sign: .NONE, role: .row)
                         Image(systemName: "envelope")
                             .foregroundStyle(isShowing ? colors.primary : colors.onSurfaceVariant)
                             .accessibilityLabel(Text(isShowing ? "needs_hide_message" : "needs_read_message"))

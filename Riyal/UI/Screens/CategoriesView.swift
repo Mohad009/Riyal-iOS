@@ -119,9 +119,10 @@ struct CategoriesView: View {
                 CategoryBadge(categoryId: cat.id, size: 40)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(verbatim: cat.name).riyalFont(.subheadline, weight: 500)
+                        Text(verbatim: cat.name).riyalFont(.body).lineLimit(1)
                         Spacer(minLength: 8)
-                        MoneyText(minor: amount, currency: currency, sign: .NONE, style: .subheadline, weight: 500)
+                        MoneyText(minor: amount, currency: currency, sign: .NONE, role: .row)
+                            .layoutPriority(1)
                             .foregroundStyle(amount == 0 ? colors.onSurfaceVariant
                                              : cat.income ? colors.success : colors.onSurface)
                     }

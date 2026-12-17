@@ -104,11 +104,12 @@ struct SubscriptionsView: View {
                         Image(systemName: "bell.slash").accessibilityLabel(Text("subs_remind_off", tableName: "IOS"))
                     }
                 }
-                .riyalFont(.caption2)
+                .riyalFont(.footnote)
                 .foregroundStyle(colors.onSurfaceVariant)
             }
             Spacer(minLength: 8)
-            MoneyText(minor: sub.amountMinor, currency: sub.currency, sign: .NONE, style: .subheadline, weight: 500)
+            MoneyText(minor: sub.amountMinor, currency: sub.currency, sign: .NONE, role: .row)
+                .layoutPriority(1)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
@@ -128,7 +129,8 @@ struct SubscriptionsView: View {
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
                 Spacer(minLength: 8)
-                MoneyText(minor: r.typicalMinor, currency: f.currency, sign: .NONE, style: .subheadline, weight: 500)
+                MoneyText(minor: r.typicalMinor, currency: f.currency, sign: .NONE, role: .row)
+                    .layoutPriority(1)
             }
             .accessibilityElement(children: .combine)
             HStack(spacing: 8) {

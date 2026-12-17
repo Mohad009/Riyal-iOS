@@ -149,8 +149,7 @@ private struct TransferCard: View {
             HStack(spacing: 12) {
                 Image(systemName: "arrow.left.arrow.right").foregroundStyle(colors.primary)
                 VStack(alignment: .leading, spacing: 2) {
-                    MoneyText(minor: proposal.amountMinor, currency: proposal.currency, sign: .NONE,
-                              style: .headline, weight: 500)
+                    MoneyText(minor: proposal.amountMinor, currency: proposal.currency, sign: .NONE, role: .row)
                     Text(verbatim: reviewTime(proposal.atMillis)).riyalFont(.caption1)
                 }
             }
@@ -242,7 +241,7 @@ private struct ReviewCard: View {
                 }
                 Spacer(minLength: 8)
                 if item.directionOnly, let amount = item.amountMinor {
-                    MoneyText(minor: amount, currency: item.currency ?? "", sign: .NONE, style: .headline, weight: 500)
+                    MoneyText(minor: amount, currency: item.currency ?? "", sign: .NONE, role: .row)
                 }
             }
             // Why it stopped.
