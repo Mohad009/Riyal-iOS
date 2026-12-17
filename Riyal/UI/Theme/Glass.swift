@@ -13,3 +13,16 @@ extension View {
         }
     }
 }
+
+extension View {
+    /// On iOS 26 the tab bar shrinks while a list scrolls down and comes back on the way
+    /// up, leaving the content the screen; before 26 the bar stays as it was.
+    @ViewBuilder
+    func tabBarShrinksOnScroll() -> some View {
+        if #available(iOS 26, *) {
+            tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
+        }
+    }
+}
