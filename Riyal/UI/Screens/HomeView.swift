@@ -104,6 +104,13 @@ struct HomeView: View {
             if empty { showAttention = false }
         }
         .navigationDestination(item: $pushed) { PageScreen(page: $0) }
+        // A tapped notification's page, also when the tap launched the app.
+        .onChange(of: model.homeOpens, initial: true) { _, page in
+            guard let page else { return }
+            model.homeOpens = nil
+            showAttention = false
+            pushed = page
+        }
         .refreshable {
             await model.scanFinished()
             model.startScan(showSheet: false)

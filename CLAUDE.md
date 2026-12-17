@@ -182,6 +182,17 @@ Carried over from the Android repo's owner rules, translated to iOS:
   Arabic after `<!-- lang:ar -->`), named in `project.yml` so XcodeGen copies it. Add a
   release's notes there with each version; a test checks every release has both
   languages. Riyal then never goes online.
+- **Capture reads at once (M11):** the Save Bank Message intent runs in the app's own
+  process (launched in the background if need be), so it reads through `AppModel.shared`,
+  the model the window uses: one store, one scan at a time, no clash with the open app.
+  It saves the message first, then runs the usual incremental scan, but only when
+  `ScanEngine.plan` says the pass would read just what is new (a first pass after an
+  update or new history waits for the app to open), never during the setup or a repair.
+  `CaptureNotice` says from the store what the message became; nothing to tell, no
+  notification. A notification's identifier is the message's id, so one message makes
+  one notification. It names a category as the screens do, so built-in ones read in
+  English in Arabic too: `Categories.setNames` is never called, though the `cat_*`
+  strings exist (found while building M11; on the findings list, not fixed).
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -283,8 +294,13 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   ported with `RepairTest` and our own whole-repair tests (604 engine tests); the app's
   sheet and row. Reviewed (`git diff android-1.8.7..repair`). **Not built**: Actions
   minutes are out.
-- **Next:** M11 (capture notifications) on `capture-notifications`, branched from
-  `repair`. Builds wait for minutes; then build M8 on, in order, each checked on the iPad
+- **2026-12-16:** M11 (`capture-notifications`, local only): the Shortcut's action reads
+  the message it saved and says what it was in a notification; a tap opens Needs a
+  category or Review. Setup asks for notifications, Settings can turn them off. 619
+  engine tests. Reviewed (`git diff repair..capture-notifications`): an open scan sheet
+  closed when a message arrived, and the question asked for badges it never uses (both
+  fixed). **Not built**: Actions minutes are out.
+- **Next:** M12 (Home Screen widget) on `widget`, branched from `capture-notifications`. Builds wait for minutes; then build M8 on, in order, each checked on the iPad
   before it merges. The live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
@@ -699,14 +715,24 @@ its CHANGELOG.md). Repair is M10.
       a scan (pull) is held while the sheet is open. Not compiled yet: read over by hand
 
 ### M11 — Capture notifications (branch `capture-notifications`, iOS-only)
-- [ ] When the Shortcut saves a message, read it right away (save first, then read only the
+- [x] When the Shortcut saves a message, read it right away (save first, then read only the
       new message; a failed or cut-short read waits for the next open; no clash with the
       open app's store) and notify what was read, e.g. "OMR 3.500 at Example Cafe — Food";
       unknown shop → "needs a category" (tap opens Needs a category); uncertain → Review
-- [ ] Notification permission asked once with a reason (Setup's live capture step); a
+      — 2026-12-16, 619 tests (engine: `CaptureNotice`, `ScanEngine.plan`,
+      `Prefs.captureNotices`. App: `AppModel.shared`, `AppModel.readCaptured/open`,
+      `CaptureNotifier`, the intent, Home's `homeOpens`; 5 app tests)
+- [x] Notification permission asked once with a reason (Setup's live capture step); a
       Settings switch; one notification per message; English and Arabic (plain text: the
       sign as "ر.ع"/"OMR", check). Later idea: category buttons on the notification
-- [ ] iPhone check (owner): real messages through the Shortcut
+      — 2026-12-16 (`NoticePermissionRow`; Settings › Scanning › "Say what each message
+      was"; "OMR 3.500" in English, "3.500 ر.ع." in Arabic. Category buttons not done)
+- [ ] iPhone check (owner): real messages through the Shortcut: a known shop (filed, its
+      category named), a new shop (tap opens Needs a category), a message Riyal can't read
+      (tap opens Review); with Riyal open and closed, phone locked; English and Arabic;
+      Setup's question and Settings' switch (off: no notification, the message still read).
+      Not compiled yet: read over by hand. Unsure until built: whether iOS gives the
+      action enough time for the read (a cut-short read is done at the next open)
 
 ### M12 — Home Screen widget (branch `widget`, iOS-only)
 - [ ] Spent this month and budget left, small and medium (Lock Screen later). Widget

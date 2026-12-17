@@ -91,22 +91,33 @@ public final class ScanEngine: @unchecked Sendable {
     /// - Parameter commit: write what the run read up to, and what it read with, to the
     ///   preferences. A repair's run into a copy of the store does not: nothing changes
     ///   until the copy is accepted.
-    @discardableResult
-    public func run(full: Bool = false, commit: Bool = true, onProgress: (Progress) -> Void = { _ in }) -> ScanSummary {
-        let startedAt = now()
-        self.startedAt = startedAt
+    /// What a pass started now would read, without reading anything (iOS: the capture
+    /// action reads a new message at once only when the pass would read only what is new).
+    public func plan(full: Bool = false) -> ScanWindow.Plan {
+        window(full: full, at: now()).plan
+    }
+
+    private func window(full: Bool, at startedAt: Int64) -> (months: Int, freshStart: Int64, since: Int64,
+                                                             fingerprint: String, plan: ScanWindow.Plan) {
         let months = prefs.scanRangeMonths
-        let window: Int64 = months <= 0 ? 0 : ScanEngine.monthsBefore(startedAt, months)
+        let rolling: Int64 = months <= 0 ? 0 : ScanEngine.monthsBefore(startedAt, months)
         // Two floors, and the later one wins: a rolling window would undo a fresh start.
         let freshStart = prefs.scanSinceMillis
-        let since = max(window, freshStart)
-
+        let since = max(rolling, freshStart)
         // What the stored records were produced with: if any of it changed, they are stale.
         let fingerprint = fingerprintOf()
         let plan = ScanWindow.plan(full: full, sinceMillis: since, highWaterMillis: prefs.scanHighWaterMillis,
                                    storedFingerprint: prefs.scanFingerprint, fingerprint: fingerprint,
                                    overlapMillis: Prefs.SCAN_OVERLAP_MILLIS,
                                    historyAdded: prefs.scanHistoryAddedAt > 0)
+        return (months, freshStart, since, fingerprint, plan)
+    }
+
+    @discardableResult
+    public func run(full: Bool = false, commit: Bool = true, onProgress: (Progress) -> Void = { _ in }) -> ScanSummary {
+        let startedAt = now()
+        self.startedAt = startedAt
+        let (months, freshStart, since, fingerprint, plan) = window(full: full, at: startedAt)
         let readEverything = plan.readEverything
         let from = plan.fromMillis
 

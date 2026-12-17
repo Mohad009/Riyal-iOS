@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import RiyalEngine
+import UserNotifications
 
 /// One model for every screen, as Android's `MainViewModel`: the store's contents as the
 /// screens read them, scanning, and the choices that hold across tabs (the filter, Home's
@@ -13,6 +14,11 @@ import RiyalEngine
 @MainActor
 @Observable
 final class AppModel {
+
+    /// The app's one model. The Shortcut's action runs in the app's process (launched in
+    /// the background when needed) and reads through this same model, so it and the open
+    /// app never hold two copies of the store.
+    static let shared = AppModel()
 
     let prefs: Prefs
     let inbox: InboxStore
@@ -44,6 +50,7 @@ final class AppModel {
         autoConfirmOn = prefs.autoConfirmTransfers
         smartRules = prefs.smartRules
         scanOnLaunch = prefs.scanOnLaunch
+        captureNotices = prefs.captureNotices
         Verbose.shared.attach(AppStrings())
     }
 
@@ -144,6 +151,10 @@ final class AppModel {
     /// Remember a shop's category when the user changes it.
     var smartRules: Bool
     var scanOnLaunch: Bool
+    /// Say in a notification what each captured message was (iOS only).
+    var captureNotices: Bool
+    /// What the user answered iOS's notification question; nil until first read.
+    var noticeStatus: UNAuthorizationStatus? = nil
 
     /// Everything kept from the settings, read again (after a wipe, from the defaults).
     func readSettings() {
@@ -159,6 +170,7 @@ final class AppModel {
         autoConfirmOn = prefs.autoConfirmTransfers
         smartRules = prefs.smartRules
         scanOnLaunch = prefs.scanOnLaunch
+        captureNotices = prefs.captureNotices
         refreshSenderLists()
     }
 
@@ -554,6 +566,10 @@ final class AppModel {
 
     /// The tab on screen, here so a screen can send the user to another (Home's See all).
     var tab: MainTab = .home
+
+    /// A page Home is to open, for a tapped notification (Review, Needs a category). Home
+    /// opens it and clears it.
+    var homeOpens: Page? = nil
 
     /// Whether the Shortcut still hands messages over, for Home (iOS only).
     var captureHealth: CaptureHealth = .fine

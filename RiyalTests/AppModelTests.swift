@@ -757,4 +757,85 @@ import Testing
         #expect(Verbose.shared.lines.count == 1)
         #expect(!m.logText().contains("something happened"))
     }
+
+    // MARK: - M11: a captured message read at once
+
+    func setUp(_ m: AppModel) {
+        m.prefs.setupDone = true
+        m.closeSetup()
+        // Tests post nothing: iOS's question is never asked here.
+        m.captureNotices = false
+    }
+
+    func captured(_ body: String) throws -> InboxEntry {
+        let at = Prefs.nowMillis()
+        let entry = InboxEntry(sender: "BankMuscat", body: body, atMillis: at, route: .shortcut, capturedAtMillis: at)
+        try InboxStore(url: dir.appending(path: "Inbox.jsonl")).append(entry)
+        return entry
+    }
+
+    @Test func aCapturedMessageIsReadAtOnce() async throws {
+        try aMonth()
+        let m = model()
+        setUp(m)
+        await m.load()
+        m.autoScanOnLaunch(fresh: true)
+        await settle(m)
+        let entry = try captured("OMR 3.500 is debited from your a/c 0427XXXXXXXX1234 at Example Qx on 28/08/2026 17:05:11. New Available Balance is OMR 576.500.")
+        await m.readCaptured(entry)
+        let store = try #require(m.store)
+        #expect(store.txns.contains { $0.id == CaptureNotice.messageId(entry) })
+        guard case .needsCategory = CaptureNotice.of(entry, in: store) else {
+            Issue.record("\(String(describing: CaptureNotice.of(entry, in: store)))")
+            return
+        }
+    }
+
+    @Test func aCapturedMessageWaitsWhileTheSetupRuns() async throws {
+        try aMonth()
+        let m = model()
+        m.captureNotices = false
+        let entry = try captured("OMR 3.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 17:05:11. New Available Balance is OMR 576.500.")
+        await m.readCaptured(entry)
+        #expect(!m.isScanning)
+        #expect(m.txns.isEmpty)
+    }
+
+    @Test func aFirstReadIsLeftForTheAppToOpen() async throws {
+        try aMonth()
+        let m = model()
+        setUp(m)
+        let entry = try captured("OMR 3.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 17:05:11. New Available Balance is OMR 576.500.")
+        await m.readCaptured(entry)
+        // Nothing read yet: the pass would read everything, which waits for the app.
+        #expect(m.store?.txns.isEmpty == true)
+        #expect(m.prefs.scanHighWaterMillis == 0)
+    }
+
+    @Test func aTappedNotificationOpensItsPageOnHome() {
+        let m = model()
+        setUp(m)
+        m.tab = .settings
+        m.open(.needsCategory)
+        #expect(m.tab == .home)
+        #expect(m.homeOpens == .needsCategory)
+        m.open(.review)
+        #expect(m.homeOpens == .review)
+    }
+
+    @Test func theNotificationSaysTheAmountThePlaceAndTheCategory() {
+        let txn = Txn(id: "a", atMillis: 0, amountMinor: 3_500, currency: "OMR", type: .EXPENSE,
+                      merchant: "Example Cafe", sender: "BankMuscat", body: "", categoryId: "food",
+                      categorySource: "auto", confidence: 100)
+        let filed = CaptureNotifier.text(.filed(txn))
+        #expect(filed.contains("3.500"))
+        #expect(filed.contains("Example Cafe"))
+        #expect(filed.contains(Categories.byId("food").name))
+        var unfiled = txn
+        unfiled.categoryId = Categories.DEFAULT_EXPENSE
+        let asks = CaptureNotifier.text(.needsCategory(unfiled))
+        #expect(asks.contains("Example Cafe"))
+        #expect(!asks.contains(Categories.byId(Categories.DEFAULT_EXPENSE).name))
+        #expect(!asks.contains("notif_"), "every key has its words")
+    }
 }

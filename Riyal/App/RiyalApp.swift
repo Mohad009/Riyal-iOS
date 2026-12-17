@@ -3,11 +3,14 @@ import TipKit
 
 @main
 struct RiyalApp: App {
-    @State private var model = AppModel()
+    // The one model the Shortcut's action reads through too (`AppModel.shared`).
+    @State private var model = AppModel.shared
 
     init() {
         // The one-time tips (Transactions' swipes) keep whether they were seen on the phone.
         try? Tips.configure()
+        // Before launch ends, so a tap on a capture notification that opened Riyal arrives.
+        CaptureNotifier.shared.start()
     }
 
     var body: some Scene {

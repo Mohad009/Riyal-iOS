@@ -746,6 +746,380 @@
         }
       }
     },
+    "log_note_notices_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "capture notifications disabled"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعارات الالتقاط مُعطَّلة"
+          }
+        }
+      }
+    },
+    "log_note_notices_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "capture notifications enabled"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعارات الالتقاط مُفعَّلة"
+          }
+        }
+      }
+    },
+    "notif_allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow notifications"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح بالإشعارات"
+          }
+        }
+      }
+    },
+    "notif_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ came back to your account."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عاد %@ إلى حسابك."
+          }
+        }
+      }
+    },
+    "notif_back_from": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ came back from %2$@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عاد %1$@ من %2$@."
+          }
+        }
+      }
+    },
+    "notif_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ came in — %2$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصل %1$@ — %2$@"
+          }
+        }
+      }
+    },
+    "notif_in_from": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ in from %2$@ — %3$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ وصلت من %2$@ — %3$@"
+          }
+        }
+      }
+    },
+    "notif_in_from_uncategorised": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ in from %2$@ needs a category. Tap to choose one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ وصلت من %2$@ وتحتاج إلى فئة. اضغط لاختيارها."
+          }
+        }
+      }
+    },
+    "notif_in_uncategorised": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ came in, with no category yet. Tap to choose one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصل %@ بلا فئة بعد. اضغط لاختيارها."
+          }
+        }
+      }
+    },
+    "notif_off_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn them on in the iPhone's Settings."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّلها من إعدادات الآيفون."
+          }
+        }
+      }
+    },
+    "notif_off_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off for Riyal"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات متوقفة لريال"
+          }
+        }
+      }
+    },
+    "notif_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are on."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات مفعّلة."
+          }
+        }
+      }
+    },
+    "notif_pair": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left one account and reached another. A move between your accounts? Tap to say."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خرج %@ من حساب ووصل إلى آخر. هل هو نقل بين حساباتك؟ اضغط للإجابة."
+          }
+        }
+      }
+    },
+    "notif_review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A message from %@ couldn't be read. Tap to check it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة رسالة من %@. اضغط لمراجعتها."
+          }
+        }
+      }
+    },
+    "notif_review_amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ from %2$@: money in or out? Tap to say."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ من %2$@: داخل أم خارج؟ اضغط للإجابة."
+          }
+        }
+      }
+    },
+    "notif_setup_reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal can tell you what each message was as it arrives: the amount, the place and its category, or that it needs you. They are made on your phone; nothing is sent anywhere."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستطيع ريال أن يخبرك بما كانت كل رسالة فور وصولها: المبلغ والمكان وفئته، أو أنها تحتاج إليك. تُنشأ الإشعارات على هاتفك، ولا يُرسل شيء إلى أي مكان."
+          }
+        }
+      }
+    },
+    "notif_setup_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات"
+          }
+        }
+      }
+    },
+    "notif_spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ spent — %2$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صُرف %1$@ — %2$@"
+          }
+        }
+      }
+    },
+    "notif_spent_at": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ at %2$@ — %3$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ في %2$@ — %3$@"
+          }
+        }
+      }
+    },
+    "notif_spent_at_uncategorised": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ at %2$@ needs a category. Tap to choose one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ في %2$@ تحتاج إلى فئة. اضغط لاختيارها."
+          }
+        }
+      }
+    },
+    "notif_spent_uncategorised": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ spent, with no category yet. Tap to choose one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صُرف %@ بلا فئة بعد. اضغط لاختيارها."
+          }
+        }
+      }
+    },
+    "notif_transfer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ moved between your accounts."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نُقل %@ بين حساباتك."
+          }
+        }
+      }
+    },
     "onboarding_ios_hand_detail": {
       "extractionState": "manual",
       "localizations": {
@@ -1098,6 +1472,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "يتبع ريال اللغة المختارة له في إعدادات الآيفون"
+          }
+        }
+      }
+    },
+    "set_notices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say what each message was"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخبرني بما كانت كل رسالة"
+          }
+        }
+      }
+    },
+    "set_notices_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A notification as each message arrives through the Shortcut"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار عند وصول كل رسالة عبر الاختصار"
           }
         }
       }
