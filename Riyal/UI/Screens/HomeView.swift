@@ -46,7 +46,7 @@ struct HomeView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
-            summary(totals, currency)
+            Section { PeriodSummary(totals: totals, currency: currency) }
 
             // Plans for all of the money: the filter does not narrow them.
             if model.budgetsOn {
@@ -122,88 +122,6 @@ struct HomeView: View {
             Button(role: .cancel) {} label: { Text("action_cancel") }
         } message: { e in
             Text(verbatim: Words.moneyEvidence(e) + "\n\n" + Words.string("money_ask_body"))
-        }
-    }
-
-    // MARK: - Summary
-
-    /// What the period came to, as one card: what is left, the screen's one large figure,
-    /// then what went out and came in side by side under it. Net is the figure people open
-    /// a money app to read; the colours stay on the small arrows, the figures in the text
-    /// colour, as iOS's own summaries have them.
-    @ViewBuilder
-    private func summary(_ totals: Stats.MonthTotals, _ currency: String) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("home_net")
-                    .riyalFont(.subheadline)
-                    .foregroundStyle(colors.onSurfaceVariant)
-                MoneyText(minor: totals.net, currency: currency, sign: .NEGATIVE, role: .hero, roll: true)
-                    .foregroundStyle(totals.net < 0 ? colors.error : colors.onSurface)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 4)
-            .accessibilityElement(children: .combine)
-
-            // Side by side when both fit whole at their size, one under the other when not
-            // (a small iPhone, large text): never one smaller than the other, never cut.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 16) {
-                    side("arrow.up.circle.fill", "label_expense", totals.spent, currency, colors.error)
-                    Divider()
-                    side("arrow.down.circle.fill", "label_income", totals.received, currency, colors.success)
-                }
-                // The divider as tall as the two sides, and no taller.
-                .fixedSize(horizontal: false, vertical: true)
-                VStack(alignment: .leading, spacing: 12) {
-                    side("arrow.up.circle.fill", "label_expense", totals.spent, currency, colors.error, whole: false)
-                    side("arrow.down.circle.fill", "label_income", totals.received, currency, colors.success,
-                         whole: false)
-                }
-            }
-            .padding(.vertical, 4)
-
-            if totals.otherCurrencyCount > 0 {
-                Text(verbatim: Words.string("home_other_currencies",
-                                            Words.counted("count_transactions", totals.otherCurrencyCount)))
-                    .riyalFont(.footnote)
-                    .foregroundStyle(colors.onSurfaceVariant)
-            }
-        }
-    }
-
-    /// One side of the net: its arrow in the colour of money out or in, its name, and its
-    /// total, larger than the name. `whole`: at its full width, for `ViewThatFits` to see
-    /// whether two fit side by side; stacked, a figure wider than the screen shrinks.
-    @ViewBuilder
-    private func side(_ symbol: String, _ label: LocalizedStringKey, _ minor: Int64, _ currency: String,
-                      _ tint: Color, whole: Bool = true) -> some View {
-        let content = VStack(alignment: .leading, spacing: 4) {
-            Label {
-                Text(label).foregroundStyle(colors.onSurfaceVariant)
-            } icon: {
-                Image(systemName: symbol).foregroundStyle(tint)
-            }
-            .riyalFont(.subheadline)
-            .lineLimit(1)
-            if whole {
-                MoneyText(minor: minor, currency: currency, sign: .NONE, style: MoneyRole.figure.style,
-                          weight: MoneyRole.figure.weight, roll: true)
-                    .foregroundStyle(colors.onSurface)
-            } else {
-                MoneyText(minor: minor, currency: currency, sign: .NONE, role: .figure, roll: true)
-                    .foregroundStyle(colors.onSurface)
-            }
-        }
-        if whole {
-            content
-                .fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-        } else {
-            content
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
         }
     }
 
