@@ -31,7 +31,7 @@ public enum Backup {
         case RULES
         /// Kinds of message taught and dismissed, and senders ignored or added.
         case LISTS
-        /// Budget plans and goals, and whether each is on.
+        /// Budget plans and goals, and whether each is on; on iOS, subscriptions too.
         case BUDGETS
 
         public var label: String { "backup_part_" + rawValue.lowercased() }
@@ -46,7 +46,8 @@ public enum Backup {
             case .CATEGORIES: return ["categories"]
             case .RULES: return ["rules", "askEachTime", "placeGroups"]
             case .LISTS: return ["skeleton", "labels", "fields", "muted", IGNORED_SENDERS, ADDED_SENDERS]
-            case .BUDGETS: return ["budgets", BUDGETS_ON, "goals", GOALS_ON]
+            // Subscriptions are iOS only: Android's backup leaves keys it doesn't know.
+            case .BUDGETS: return ["budgets", BUDGETS_ON, "goals", GOALS_ON, "subscriptions", "notSubscriptions"]
             }
         }
     }
@@ -94,7 +95,7 @@ public enum Backup {
         case .CATEGORIES: return a("categories")
         case .RULES: return a("rules") + a("askEachTime") + a("placeGroups")
         case .LISTS: return (root.optJSONObject("labels")?.length ?? 0) + a("muted") + a(IGNORED_SENDERS) + a(ADDED_SENDERS)
-        case .BUDGETS: return a("budgets") + a("goals")
+        case .BUDGETS: return a("budgets") + a("goals") + a("subscriptions")
         }
     }
 
@@ -320,6 +321,25 @@ public enum Backup {
             goals.put(g.copy())
         }
         if theirs.optBoolean(GOALS_ON) { mine.put(GOALS_ON, true) }
+
+        // Subscriptions (iOS only), as goals: one with an id already here is that one. One
+        // following a shop a subscription here follows is that one too.
+        let subs = arrayIn(mine, "subscriptions")
+        var subIds = Set(objects(subs).compactMap { try? $0.getString("id") })
+        var shops = Set(objects(subs).map { Subscriptions.key($0.optString("shop")) }.filter { !$0.isEmpty })
+        for s in objects(theirs.optJSONArray("subscriptions")) {
+            guard let id = try? s.getString("id"), !subIds.contains(id) else { continue }
+            let shop = Subscriptions.key(s.optString("shop"))
+            if !shop.isEmpty && shops.contains(shop) { continue }
+            subIds.insert(id)
+            if !shop.isEmpty { shops.insert(shop) }
+            let copy = s.copy()
+            if !copy.optString("cat").isEmpty { copy.put("cat", idOf(copy.optString("cat"))) }
+            subs.put(copy)
+        }
+        if subs.length == 0 { mine.remove("subscriptions") }
+        let not = Set(strings(mine.optJSONArray("notSubscriptions"))).union(strings(theirs.optJSONArray("notSubscriptions")))
+        if !not.isEmpty { mine.put("notSubscriptions", JSONArray(strings: not.sorted { $0.kCompare($1) < 0 })) }
     }
 
     /// Every message the store holds, as (sender, text): what labels are carried over through.

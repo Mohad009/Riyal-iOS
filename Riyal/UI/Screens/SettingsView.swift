@@ -340,6 +340,12 @@ struct SettingsView: View {
                             model.goalsOn && !model.goals.isEmpty
                                 ? Words.counted("count_goals", model.goals.count) : Words.string("set_goals_detail"))
             }
+            NavigationLink(value: Page.subscriptions) {
+                row("repeat", "subs_title", table: "IOS", chevron: false) {
+                    Text(verbatim: model.subscriptions.isEmpty ? Words.string("subs_detail")
+                         : Words.counted("count_subscriptions", model.subscriptions.count))
+                }
+            }
             Toggle(isOn: Binding(get: { model.autoConfirmOn }, set: { model.setAutoConfirm($0) })) {
                 switchLabel("arrow.left.arrow.right", "set_confirm_transfers", "set_confirm_transfers_detail")
             }

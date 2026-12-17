@@ -96,6 +96,50 @@ extension SharedState {
         #expect(again.senders == ["BankMuscat"])
     }
 
+    @Test func subscriptionsAndTheShopsTurnedDownComeBackAndAreNotWrittenUntilThereAreAny() throws {
+        let store = open()
+        scan(store, [txn("t1", 4_500)])
+        let plain = try JSONObject(String(contentsOf: file, encoding: .utf8))
+        #expect(!plain.has("subscriptions") && !plain.has("notSubscriptions"))
+
+        store.saveSubscription(Subscription(id: "sub_a", name: "Example Stream", amountMinor: 4_500, currency: "OMR",
+                                            every: .MONTH, renewsMillis: base, remindDays: 7, trialEndsMillis: base + 5,
+                                            merchant: "Example Stream", categoryId: "entertainment"))
+        store.saveSubscription(Subscription(id: "sub_b", name: "Gym", amountMinor: 20_000, currency: "OMR",
+                                            every: .YEAR, renewsMillis: base, remindDays: 0))
+        store.setNotSubscription("  Zeta Trading ")
+        store.setNotSubscription("Example Cafe")
+        store.setNotSubscription("example cafe", false)
+
+        let again = open()
+        #expect(again.subscriptions.map(\.id) == ["sub_a", "sub_b"])
+        let a = try #require(again.subscriptions.first)
+        #expect(a == store.subscriptions[0])
+        #expect(a.trialEndsMillis == base + 5 && a.remindDays == 7 && a.every == .MONTH)
+        let b = again.subscriptions[1]
+        #expect(b.merchant == nil && b.categoryId == nil && b.trialEndsMillis == nil && b.remindDays == 0)
+        #expect(again.notSubscriptions == ["zeta trading"])
+
+        // Following a shop takes back "not a subscription" for it; changed and deleted in place.
+        again.setNotSubscription("Example Stream")
+        var changed = a
+        changed.amountMinor = 5_000
+        again.saveSubscription(changed)
+        #expect(again.notSubscriptions == ["zeta trading"])
+        again.deleteSubscription("sub_b")
+        #expect(open().subscriptions.map(\.amountMinor) == [5_000])
+    }
+
+    @Test func aRepairKeepsTheSubscriptions() throws {
+        let store = open()
+        store.saveSubscription(Subscription(id: "sub_a", name: "Example Stream", amountMinor: 4_500, currency: "OMR",
+                                            every: .MONTH, renewsMillis: base))
+        store.setNotSubscription("Zeta Trading")
+        let seed = try JSONObject(store.repairSeed())
+        #expect(try seed.getJSONArray("subscriptions").length == 1)
+        #expect(try seed.getJSONArray("notSubscriptions").length == 1)
+    }
+
     @Test func anAndroidFileReadsWithItsOptionalFieldsMissingAndABadRowSkipped() throws {
         let android = """
             {"v":2,

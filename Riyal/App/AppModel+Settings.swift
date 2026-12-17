@@ -59,7 +59,11 @@ extension AppModel {
     /// Reads iOS's answer about notifications again: it can change in the iPhone's Settings.
     func refreshNoticeStatus() async {
         let status = await CaptureNotifier.shared.status()
-        if status != noticeStatus { noticeStatus = status }
+        if status != noticeStatus {
+            noticeStatus = status
+            // Allowed in the iPhone's Settings since: the subscriptions' reminders can be set.
+            setSubscriptionReminders()
+        }
     }
 
     func setBudgetsOn(_ on: Bool) {

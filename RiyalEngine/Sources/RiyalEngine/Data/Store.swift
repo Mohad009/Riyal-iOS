@@ -54,6 +54,9 @@ public final class Store: @unchecked Sendable {
     private var _accounts: [Account] = []
     private var _budgets: [BudgetPlan] = []
     private var _goals: [Goal] = []
+    /// iOS only (M13): charges the user follows, and the shops (keys) they said are not one.
+    private var _subscriptions: [Subscription] = []
+    private var _notSubscriptions: Set<String> = []
     private var _transfers: [TransferProposal] = []
     private var _lastSummary: ScanSummary?
     /// What the user taught about kinds of message, keyed by `Skeleton`.
@@ -125,6 +128,8 @@ public final class Store: @unchecked Sendable {
     public var accounts: [Account] { read { _accounts } }
     public var budgets: [BudgetPlan] { read { _budgets } }
     public var goals: [Goal] { read { _goals } }
+    public var subscriptions: [Subscription] { read { _subscriptions } }
+    public var notSubscriptions: Set<String> { read { _notSubscriptions } }
     public var transfers: [TransferProposal] { read { _transfers } }
     public var lastSummary: ScanSummary? { read { _lastSummary } }
     public var labels: [String: TemplateLabel] { read { _labels } }
@@ -594,6 +599,39 @@ public final class Store: @unchecked Sendable {
     public func deleteGoal(_ id: String) {
         mutate {
             _goals.removeAll { $0.id == id }
+            persistLocked()
+        }
+    }
+
+    // MARK: - Subscriptions (iOS only)
+
+    /// Saves `sub` in place of the one with its id, or after the others when it is new. A
+    /// shop it follows is no longer one the user said is not a subscription.
+    public func saveSubscription(_ sub: Subscription) {
+        mutate {
+            if _subscriptions.contains(where: { $0.id == sub.id }) {
+                _subscriptions = _subscriptions.map { $0.id == sub.id ? sub : $0 }
+            } else {
+                _subscriptions.append(sub)
+            }
+            if let merchant = sub.merchant { _notSubscriptions.remove(Subscriptions.key(merchant)) }
+            persistLocked()
+        }
+    }
+
+    public func deleteSubscription(_ id: String) {
+        mutate {
+            _subscriptions.removeAll { $0.id == id }
+            persistLocked()
+        }
+    }
+
+    /// The user says the steady charges at `merchant` are not a subscription, or, with
+    /// `not` false, takes that back.
+    public func setNotSubscription(_ merchant: String, _ not: Bool = true) {
+        mutate {
+            let key = Subscriptions.key(merchant)
+            if not { _notSubscriptions.insert(key) } else { _notSubscriptions.remove(key) }
             persistLocked()
         }
     }
@@ -1102,6 +1140,7 @@ public final class Store: @unchecked Sendable {
         _senders = []; _muted = []; _needed = []; _categories = []
         Categories.setCustom([])
         _accounts = []; _budgets = []; _goals = []; _transfers = []; _lastSummary = nil
+        _subscriptions = []; _notSubscriptions = []
         _labels = [:]; _templates = []; _senderEvidence = []; _fields = [:]; _reversals = []; _reversed = [:]
         overrides = [:]; accountOverrides = [:]; transferDecisions = [:]; archived = []; deferred = []
         manualTransfers = [:]; ignored = []; _bin = []; _binAccounts = []
@@ -1220,6 +1259,8 @@ public final class Store: @unchecked Sendable {
             _accounts = Store.list(root, "accounts", Store.accountFromJson).kDistinctBy(\.id)
             _budgets = Store.list(root, "budgets", Store.budgetFromJson).kSortedBy { -$0.startMillis }
             _goals = Store.list(root, "goals", Store.goalFromJson).kDistinctBy(\.id)
+            _subscriptions = Store.list(root, "subscriptions", Store.subscriptionFromJson).kDistinctBy(\.id)
+            _notSubscriptions = Set(Store.strings(root.optJSONArray("notSubscriptions")))
             _transfers = Store.list(root, "transfers", Store.transferFromJson).kSortedBy { -$0.atMillis }
             if let o = root.optJSONObject("overrides") { for k in o.keys { overrides[k] = try o.getString(k) } }
             if let o = root.optJSONObject("accountOverrides") { for k in o.keys { accountOverrides[k] = try o.getString(k) } }
@@ -1322,6 +1363,11 @@ public final class Store: @unchecked Sendable {
         root.put("accounts", JSONArray(_accounts.map { .object(Store.accountToJson($0)) }))
         root.put("budgets", JSONArray(_budgets.map { .object(Store.budgetToJson($0)) }))
         root.put("goals", JSONArray(_goals.map { .object(Store.goalToJson($0)) }))
+        // iOS only, and only once there are any, so a store without them reads as before.
+        if !_subscriptions.isEmpty {
+            root.put("subscriptions", JSONArray(_subscriptions.map { .object(Store.subscriptionToJson($0)) }))
+        }
+        if !_notSubscriptions.isEmpty { root.put("notSubscriptions", sorted(_notSubscriptions)) }
         root.put("transfers", JSONArray(_transfers.map { .object(Store.transferToJson($0)) }))
         root.put("overrides", map(overrides))
         root.put("accountOverrides", map(accountOverrides))
@@ -1471,6 +1517,24 @@ public final class Store: @unchecked Sendable {
     static func goalFromJson(_ o: JSONObject) throws -> Goal {
         Goal(id: try o.getString("id"), name: o.optString("name"), targetMinor: try o.getLong("target"),
              currency: try o.getString("cur"), startMinor: o.optLong("start"), sinceMillis: o.optLong("since"))
+    }
+
+    static func subscriptionToJson(_ s: Subscription) -> JSONObject {
+        let o = JSONObject().put("id", s.id).put("name", s.name).put("amt", s.amountMinor).put("cur", s.currency)
+            .put("every", s.every.rawValue.lowercased()).put("renews", s.renewsMillis).put("remind", s.remindDays)
+        if let trial = s.trialEndsMillis { o.put("trial", trial) }
+        if let merchant = s.merchant { o.put("shop", merchant) }
+        if let category = s.categoryId { o.put("cat", category) }
+        return o
+    }
+
+    static func subscriptionFromJson(_ o: JSONObject) throws -> Subscription {
+        let every = Subscription.Every(rawValue: o.optString("every").uppercased()) ?? .MONTH
+        return Subscription(id: try o.getString("id"), name: o.optString("name"), amountMinor: try o.getLong("amt"),
+                            currency: try o.getString("cur"), every: every, renewsMillis: try o.getLong("renews"),
+                            remindDays: max(o.optInt("remind", Subscriptions.DEFAULT_REMIND), 0),
+                            trialEndsMillis: o.has("trial") ? o.optLong("trial") : nil,
+                            merchant: o.optNullableString("shop"), categoryId: o.optNullableString("cat"))
     }
 
     static func transferToJson(_ t: TransferProposal) -> JSONObject {

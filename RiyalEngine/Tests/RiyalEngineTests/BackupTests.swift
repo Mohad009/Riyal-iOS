@@ -205,6 +205,41 @@ import Foundation
         #expect(try Backup.contents(saved) == [.BUDGETS: 3])
     }
 
+    @Test func subscriptionsComeWithTheBudgetsAndOneHereStays() throws {
+        let friend = try JSONObject("""
+            {"v":2,
+             "subscriptions":[{"id":"sub_a","name":"Theirs","amt":1000,"cur":"OMR","every":"month","renews":1,"remind":3},
+                              {"id":"sub_b","name":"Same shop","amt":4500,"cur":"OMR","every":"month","renews":1,
+                               "remind":3,"shop":"EXAMPLE STREAM"},
+                              {"id":"sub_c","name":"Coffee club","amt":2000,"cur":"OMR","every":"week","renews":1,
+                               "remind":1,"cat":"u_coffee"}],
+             "notSubscriptions":["zeta trading"]}
+            """)
+        let here = try mine()
+            .put("subscriptions", JSONArray()
+                .put(JSONObject().put("id", "sub_a").put("name", "Mine"))
+                .put(JSONObject().put("id", "sub_x").put("name", "Stream").put("shop", "Example Stream")))
+            .put("notSubscriptions", JSONArray(strings: ["other shop"]))
+        let merged = Backup.merge(here, friend, [.BUDGETS], builtIn)
+        let subs = try merged.getJSONArray("subscriptions")
+        #expect(try names(subs) == ["Mine", "Stream", "Coffee club"])
+        #expect(try subs.getJSONObject(2).getString("cat") == "u_coffee")
+        #expect(try Store.strings(merged.getJSONArray("notSubscriptions")) == ["other shop", "zeta trading"])
+        let saved = #"{"v":2,"parts":["budgets"],"subscriptions":[{"id":"s"}],"goals":[{"id":"g"}]}"#
+        #expect(try Backup.contents(saved) == [.BUDGETS: 2])
+    }
+
+    @Test func aBackupWithoutSubscriptionsLeavesTheseAlone() throws {
+        let here = try mine().put("subscriptions", JSONArray().put(JSONObject().put("id", "sub_a").put("name", "Mine")))
+        let merged = Backup.merge(here, try JSONObject(#"{"v":2,"goals":[]}"#), [.BUDGETS], builtIn)
+        #expect(try names(try merged.getJSONArray("subscriptions")) == ["Mine"])
+        let none = Backup.merge(try mine(), try JSONObject(#"{"v":2}"#), [.BUDGETS], builtIn)
+        #expect(!none.has("subscriptions") && !none.has("notSubscriptions"))
+        let written = try JSONObject(try Backup.write(#"{"v":2,"subscriptions":[{"id":"s"}]}"#, JSONObject(), [.BUDGETS],
+                                                       includeMessages: true))
+        #expect(try written.getJSONArray("subscriptions").length == 1)
+    }
+
     @Test func recordsReplaceTheseFiledUnderTheCategoriesTheyCameWith() throws {
         let merged = Backup.merge(try mine(), try JSONObject(store), [.RECORDS], builtIn)
         let txn = try merged.getJSONArray("txns").getJSONObject(0)

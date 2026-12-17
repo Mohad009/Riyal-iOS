@@ -277,6 +277,12 @@ struct AnalysisView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+            // Followed there, with a reminder before each renews (iOS only).
+            NavigationLink(value: Page.subscriptions) {
+                Label { Text("subs_follow", tableName: "IOS").riyalFont(.subheadline) } icon: {
+                    Image(systemName: "bell.badge").foregroundStyle(colors.primary)
+                }
+            }
         } header: {
             Text("an_recurring")
         } footer: {

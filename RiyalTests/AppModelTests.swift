@@ -371,6 +371,61 @@ import Testing
         #expect(Words.cadence(10) == Words.counted("count_days", 10))
     }
 
+    @Test func subscriptionsAreWordedInTheAppsLanguage() {
+        for every in Subscription.Every.allCases {
+            #expect(SubscriptionWords.every(every) != "subs_every_" + every.rawValue.lowercased())
+        }
+        #expect(SubscriptionWords.whenIn(0) == Words.string("subs_today"))
+        #expect(SubscriptionWords.whenIn(1) == Words.string("subs_tomorrow"))
+        #expect(SubscriptionWords.whenIn(5) == Words.string("subs_in", Words.counted("count_days", 5)))
+        let reminder = Subscriptions.Reminder(id: "sub.sub_a.2026-12-25", subscriptionId: "sub_a", kind: .renews,
+                                              fireAtMillis: 0, due: LocalDate(2026, 12, 25), daysBefore: 3,
+                                              name: "Example Stream", amountMinor: 4_500, currency: "OMR")
+        let text = SubscriptionReminders.text(reminder, arabic: false)
+        #expect(text.contains("4.500"))
+        #expect(!text.contains("subs_"))
+        var trial = reminder
+        trial.kind = .trialEnds
+        trial.daysBefore = 1
+        #expect(SubscriptionReminders.text(trial, arabic: false).contains(Words.string("subs_tomorrow")))
+    }
+
+    @Test func aFoundSubscriptionIsFollowedOrTurnedDownWithUndo() async throws {
+        let m = model()
+        await m.load()
+        let day: Int64 = 24 * hour
+        let now = Prefs.nowMillis()
+        m.write { store in
+            for (i, back) in [95, 65, 35, 5].enumerated() {
+                store.addManual(Txn(id: "sub-m\(i)", atMillis: now - Int64(back) * day, amountMinor: 4_500, currency: "OMR",
+                                    type: .EXPENSE, merchant: "Example Stream", sender: "", body: "made-up \(i)",
+                                    categoryId: "entertainment", categorySource: "user", confidence: 100,
+                                    manual: true))
+            }
+        }
+        try? await Task.sleep(for: .milliseconds(300))
+        let found = try #require(m.foundSubscriptions.first)
+        #expect(found.recurring.merchant == "Example Stream")
+
+        m.turnDownFound(found)
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(m.foundSubscriptions.isEmpty)
+        #expect(m.notSubscriptions == ["example stream"])
+        m.notices.current?.perform?()
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(m.foundSubscriptions.count == 1)
+
+        var sub = Subscriptions.from(found, id: "sub_t")
+        sub.remindDays = 0 // no notification question in a test
+        m.saveSubscription(sub)
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(m.subscriptions.map(\.id) == ["sub_t"])
+        #expect(m.foundSubscriptions.isEmpty)
+        m.deleteSubscription("sub_t")
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(m.subscriptions.isEmpty)
+    }
+
     @Test func aReadingShownIsKeptForTheKindAndEverythingIsReadAgain() async throws {
         try message("Purchase of OMR 5.000 at EXAMPLE CAFE. Available limit OMR 95.000", hoursAgo: 2)
         let m = model()
