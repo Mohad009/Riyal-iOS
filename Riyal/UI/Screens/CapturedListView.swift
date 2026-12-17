@@ -24,6 +24,19 @@ struct CapturedListView: View {
                     }
                 }
             }
+            // Nothing yet: said in the list, under its first section, wherever that ends.
+            if messages.isEmpty {
+                ContentUnavailableView {
+                    Label {
+                        Text("capture_empty_title", tableName: "IOS")
+                    } icon: {
+                        Image(systemName: "tray")
+                    }
+                } description: {
+                    Text("capture_empty_body", tableName: "IOS")
+                }
+                .listRowBackground(Color.clear)
+            }
             Section {
                 ForEach(messages, id: \.self) { msg in
                     VStack(alignment: .leading, spacing: 4) {
@@ -41,20 +54,6 @@ struct CapturedListView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-            }
-        }
-        .overlay {
-            if messages.isEmpty {
-                ContentUnavailableView {
-                    Label {
-                        Text("capture_empty_title", tableName: "IOS")
-                    } icon: {
-                        Image(systemName: "tray")
-                    }
-                } description: {
-                    Text("capture_empty_body", tableName: "IOS")
-                }
-                .padding(.top, 120)
             }
         }
         .navigationTitle(Text("app_captured_title", tableName: "IOS"))
