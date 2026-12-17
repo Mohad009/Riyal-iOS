@@ -7329,40 +7329,6 @@
         }
       }
     },
-    "home_period_empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا شيء في %1$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing in %1$@"
-          }
-        }
-      }
-    },
-    "home_period_empty_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختر تواريخ أخرى في الأعلى لعرض المزيد."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick other dates above to see more."
-          }
-        }
-      }
-    },
     "home_possible_transfers": {
       "extractionState": "manual",
       "localizations": {
@@ -7424,23 +7390,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "home_recent_transactions": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "آخر المعاملات"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recent transactions"
           }
         }
       }
@@ -9992,6 +9941,108 @@
         }
       }
     },
+    "log_repair_applied": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصلاح: حلّت النسخة محل السجلات، بموافقتك"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "repair: the copy replaced the records, by you"
+          }
+        }
+      }
+    },
+    "log_repair_cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصلاح: أُلغي، ولم يتغير شيء"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "repair: cancelled, nothing changed"
+          }
+        }
+      }
+    },
+    "log_repair_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصلاح: توقف (%1$@)، ولم يتغير شيء"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "repair: stopped (%1$@), nothing changed"
+          }
+        }
+      }
+    },
+    "log_repair_ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصلاح: سجلات تُضاف %1$lld، وتُزال %2$lld، وتُقرأ بشكل مختلف %3$lld؛ وحسابات تُزال %4$lld، وجديدة %5$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "repair: records added %1$lld, removed %2$lld, read differently %3$lld; accounts gone %4$lld, new %5$lld"
+          }
+        }
+      }
+    },
+    "log_repair_stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصلاح: تغيّرت السجلات أثناء القراءة، فتُعاد القراءة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "repair: the records changed while it read, so it reads again"
+          }
+        }
+      }
+    },
+    "log_repair_started": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصلاح: إعادة قراءة كل الرسائل في نسخة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "repair: reading every message again into a copy"
+          }
+        }
+      }
+    },
     "log_restore_cancelled": {
       "extractionState": "manual",
       "localizations": {
@@ -12536,6 +12587,419 @@
         }
       }
     },
+    "repair_account_added": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حساب جديد: %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New account: %1$@"
+          }
+        }
+      }
+    },
+    "repair_account_removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حساب يُزال: %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account gone: %1$@"
+          }
+        }
+      }
+    },
+    "repair_added": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُضاف %lld سجلات"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُضاف %lld سجلاً"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُضاف سجل واحد"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُضاف %lld سجل"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُضاف سجلان"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا سجل يُضاف"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld record added"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld records added"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repair_apply": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصلاح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repair"
+          }
+        }
+      }
+    },
+    "repair_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُقرأ %lld سجلات بشكل مختلف"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُقرأ %lld سجلاً بشكل مختلف"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُقرأ سجل واحد بشكل مختلف"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُقرأ %lld سجل بشكل مختلف"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُقرأ سجلان بشكل مختلف"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا سجل يُقرأ بشكل مختلف"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld record read differently"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld records read differently"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repair_checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُعاد قراءة كل الرسائل في نسخة، من بداية نظيفة، كما يقرؤها هذا الإصدار. ولا يتغير شيء حتى توافق."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every message is read again into a copy, from a clean start, the way this version reads them. Nothing changes until you say so."
+          }
+        }
+      }
+    },
+    "repair_keeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما علّمته أو عدّلته أو أرشفته أو أضفته بيدك يبقى كما هو."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you taught, edited, archived or added by hand stays as it is."
+          }
+        }
+      }
+    },
+    "repair_none_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بإعادة القراءة يبقى كل شيء كما هو الآن."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read again, everything comes out as it is now."
+          }
+        }
+      }
+    },
+    "repair_none_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء يحتاج إصلاحًا"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to repair"
+          }
+        }
+      }
+    },
+    "repair_ready_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصلاح هذه؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repair these?"
+          }
+        }
+      }
+    },
+    "repair_removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُزال %lld سجلات"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُزال %lld سجلاً"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُزال سجل واحد"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُزال %lld سجل"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يُزال سجلان"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا سجل يُزال"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld record removed"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld records removed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repair_reversed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُعلَّم %lld دفعات بأن البنك استردها"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُعلَّم %lld دفعة بأن البنك استردها"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُعلَّم دفعة واحدة بأن البنك استردها"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُعلَّم %lld دفعة بأن البنك استردها"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُعلَّم دفعتان بأن البنك استردهما"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا دفعة استردها البنك"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payment marked as taken back by the bank"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payments marked as taken back by the bank"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repair_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة القراءة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading again"
+          }
+        }
+      }
+    },
     "review_account_from": {
       "extractionState": "manual",
       "localizations": {
@@ -13144,6 +13608,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deleted"
+          }
+        }
+      }
+    },
+    "row_money_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مبلغ مُعاد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Money back"
           }
         }
       }
@@ -15681,6 +16162,57 @@
         }
       }
     },
+    "set_repair": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصلاح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repair"
+          }
+        }
+      }
+    },
+    "set_repair_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة قراءة كل الرسائل كما يقرؤها هذا الإصدار"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read every message again the way this version reads them"
+          }
+        }
+      }
+    },
+    "set_repair_needs_sms": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج إذن الرسائل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs SMS access"
+          }
+        }
+      }
+    },
     "set_rescan_all": {
       "extractionState": "manual",
       "localizations": {
@@ -15745,40 +16277,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "All of a backup or only part of it, such as a friend’s categories"
-          }
-        }
-      }
-    },
-    "set_scan_now": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افحص الآن"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan now"
-          }
-        }
-      }
-    },
-    "set_scan_now_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قراءة الرسائل التي وصلت منذ آخر فحص"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read messages that arrived since the last scan"
           }
         }
       }
@@ -15959,13 +16457,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ابدأ القراءة لتُبنى سجلاتك من رسائل بنكك"
+            "value": "اسحب للأسفل لتُبنى سجلاتك من رسائل بنكك"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan to build your records from your bank's messages"
+            "value": "Pull down to build your records from your bank's messages"
           }
         }
       }
@@ -16103,23 +16601,6 @@
         }
       }
     },
-    "set_this_phone_only": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "على هذا الهاتف وحده"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "this phone only"
-          }
-        }
-      }
-    },
     "set_update_available": {
       "extractionState": "manual",
       "localizations": {
@@ -16150,23 +16631,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbose log"
-          }
-        }
-      }
-    },
-    "set_where_it_lives": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أين تُحفظ"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Where it lives"
           }
         }
       }
@@ -17079,6 +17543,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Merchant / from (optional)"
+          }
+        }
+      }
+    },
+    "sheet_money_back_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُعيد عن دفعة بالمبلغ نفسه، فلا يُحسب أيٌّ منهما في شيء."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent back for a payment of the same amount, so neither counts towards anything."
           }
         }
       }

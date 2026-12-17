@@ -261,10 +261,11 @@ import Testing
         m.clearFilter()
         #expect(m.filter.count == 0)
 
-        m.homeSlice = m.homeSlice.shifted(back: true)
-        #expect(m.analysisSlice == TimeSlice.thisMonth())
+        // One period for the whole app (1.8.7): Home's dates are Analysis's.
+        let earlier = TimeSlice.thisMonth().shifted(back: true)
+        m.slice = earlier
         m.showHomeSpendingInAnalysis()
-        #expect(m.analysisSlice == m.homeSlice)
+        #expect(m.slice == earlier)
         #expect(m.analysisFromHome)
         m.analysisFromHomeShown()
         #expect(!m.analysisFromHome)

@@ -85,6 +85,8 @@ final class AppModel {
     private(set) var archivedIds: Set<String> = []
     /// Payment id to the reversal that took it back: Transactions marks these Reversed.
     private(set) var reversed: [String: Reversal] = [:]
+    /// The records that brought such a payment back: marked Money back, counted nowhere.
+    private(set) var moneyBack: Set<String> = []
     /// Branches of one chain the user merged into one place; search finds a record by it.
     private(set) var placeGroups: [PlaceGroup] = []
     /// Shops and people the user wants asked about every time: no rule is saved for them.
@@ -180,12 +182,12 @@ final class AppModel {
         }.value
         readSettings()
         filter = RecordFilter()
-        homeSlice = .thisMonth()
-        analysisSlice = .thisMonth()
+        slice = .thisMonth()
         tab = .home
         newMessages = 0
         captureStamp = nil
         scanState = .idle
+        isScanning = false
         Verbose.shared.info(key: "log_wiped")
         Verbose.shared.flush()
     }
@@ -378,6 +380,7 @@ final class AppModel {
         goals = store.goals
         archivedIds = store.archivedIds
         reversed = store.reversed
+        moneyBack = Set(reversed.values.compactMap(\.recordId))
         placeGroups = store.placeGroups
         askEachTime = store.askEachTime
         recordIndex = Stats.RecordIndex(txns, accounts: accounts, groups: placeGroups)
@@ -412,7 +415,18 @@ final class AppModel {
         case failed(key: String, detail: String?)
     }
 
+    /// How a scan is going, step by step: for what shows the steps (the scan sheet,
+    /// Settings' status card, Setup). Everything else reads `isScanning`.
     private(set) var scanState: ScanState = .idle
+
+    /// Whether a scan is reading, and nothing about how far: what the tabs' pull to refresh
+    /// and the rows that start a scan need. Reading `scanState` there redrew every screen
+    /// at every step of a scan, which on launch was most of why the app stuttered. Set
+    /// where a scan starts and ends, never at its steps.
+    private(set) var isScanning = false
+
+    /// A launch scan is reading: its indicator shows at the top, where a pull's would.
+    private(set) var launchScanRunning = false
     var scanSheetVisible = false
 
     /// The Add button is on every tab, so its request lives here.
@@ -420,8 +434,6 @@ final class AppModel {
 
     /// Notices, shown over whichever tab is open.
     let notices = Notices()
-
-    var isScanning: Bool { if case .running = scanState { true } else { false } }
 
     @ObservationIgnored private var launchScanDone = false
     @ObservationIgnored private var scanTask: Task<Void, Never>?
@@ -433,6 +445,9 @@ final class AppModel {
         }
     }
 
+    /// The least time between two steps of a scan's progress being shown.
+    nonisolated static let PROGRESS_EVERY_MS: Int64 = 150
+
     /// Scans when the app opens (Settings toggle, on by default). Quiet: no sheet.
     ///
     /// - Parameter fresh: the app came to the front, rather than a view being rebuilt.
@@ -443,7 +458,10 @@ final class AppModel {
         guard onboardingDone, scanOnLaunch else { return }
         Verbose.shared.info(key: "log_scan_on_launch")
         Verbose.shared.flush()
+        // Started as a pull would start it: its indicator over the page, no sheet.
+        let already = isScanning
         startScan(showSheet: false)
+        if !already && isScanning { launchScanRunning = true }
     }
 
     /// - Parameter full: read the whole range again instead of only what is new; for the
@@ -456,16 +474,27 @@ final class AppModel {
         }
         guard let store else { return }
         scanState = .running(processed: 0, total: 0, phase: "scan_phase_reading", noun: "scan_noun_messages")
+        isScanning = true
         // Set both ways, so an old request never brings the sheet up later.
         scanSheetVisible = showSheet
         let prefs = self.prefs
         let inbox = self.inbox
-        scanTask = Task.detached(priority: .userInitiated) {
+        // Below the screen's priority, so reading the inbox gives way to drawing instead of
+        // competing with it (Android: a thread of its own at background priority).
+        scanTask = Task.detached(priority: .utility) {
             // The engine asks for what came in at or after a moment, newest first.
-            let engine = ScanEngine(prefs: prefs, store: store) { since in
+            let engine = ScanEngine(prefs: prefs, store: store, appBuild: AppModel.build) { since in
                 Array(Inbox.messages(inbox.entries()).filter { $0.atMillis >= since }.reversed())
             }
+            // Often enough to move a bar, and no more: each step redraws what shows it.
+            var shownAt: Int64 = 0
+            var shownPhase = ""
             let summary = engine.run(full: full) { p in
+                let now = Prefs.nowMillis()
+                guard p.phase != shownPhase || p.processed >= p.total
+                    || now - shownAt >= AppModel.PROGRESS_EVERY_MS else { return }
+                shownAt = now
+                shownPhase = p.phase
                 Task { @MainActor in
                     guard self.isScanning else { return }
                     self.scanState = .running(processed: p.processed, total: p.total, phase: p.phase, noun: p.noun)
@@ -473,6 +502,8 @@ final class AppModel {
             }
             await MainActor.run {
                 prefs.lastScanAt = summary.at
+                self.launchScanRunning = false
+                self.isScanning = false
                 self.scanState = .done(summary)
                 self.countNewMessages()
                 // The figures roll again, changed or not: a refresh should be seen to land.
@@ -523,20 +554,18 @@ final class AppModel {
     func toggleFilterCategory(_ id: String) { filter = filter.togglingCategory(id) }
     func clearFilter() { filter = RecordFilter() }
 
-    /// The period Home shows. Kept here so walking to another tab and back never returns
-    /// it to this month while the user was reading an earlier one. Separate from
-    /// Analysis's on purpose: two questions asked at once.
-    var homeSlice = TimeSlice.thisMonth()
+    /// The period the app is showing, as the filter is its one choice of accounts and
+    /// categories: dates chosen on Home are the dates Analysis and its Places read, and
+    /// theirs Home's. Kept here so opening a category, or walking to another tab and back,
+    /// never quietly returns it to this month.
+    var slice = TimeSlice.thisMonth()
 
-    /// The period Analysis reads, kept here so opening a category and coming back finds
-    /// the same one.
-    var analysisSlice = TimeSlice.thisMonth()
-
-    /// Set while Analysis has yet to show what Home's Top spending card asked for.
+    /// Set while Analysis has yet to show what Home's Top spending card asked for:
+    /// spending, and the overview from its top. The dates and the filter are already the
+    /// ones Home showed.
     private(set) var analysisFromHome = false
 
     func showHomeSpendingInAnalysis() {
-        analysisSlice = homeSlice
         analysisFromHome = true
     }
 

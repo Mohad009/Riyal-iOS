@@ -26,7 +26,7 @@ struct PlacesList: View {
 
     var body: some View {
         @Bindable var model = model
-        let slice = model.analysisSlice
+        let slice = model.slice
         let spending = Stats.placesIn(txns, slice.start, slice.endExclusive, currency,
                                       accountId: accountId, groups: model.placeGroups)
         let q = query.kTrim
@@ -34,7 +34,7 @@ struct PlacesList: View {
 
         List {
             Section {
-                PeriodBar(slice: $model.analysisSlice, txns: txns)
+                PeriodBar(slice: $model.slice, txns: txns)
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
             .listRowBackground(Color.clear)

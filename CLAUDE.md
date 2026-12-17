@@ -271,9 +271,17 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   history rows moved into Data. 591 engine tests. Reviewed (`git diff main..fixes-1`),
   nothing found. **Not built**: Actions minutes are out; the M8 build checks the asset
   catalog (the dark and tinted appearances) and SettingsView.
-- **Next:** M9 on `android-1.8.7`, branched from `fixes-1`. Builds wait for minutes; then
-  build M8 on, in order, each checked on the iPad before it merges. The live-capture
-  video waits until the owner says to start it.
+- **2026-12-16:** M9 (`android-1.8.7`, local only): Android 1.8.7 caught up but Repair.
+  Engine: money sent back pairs with the payment it undoes (`Reversals.returned`); the
+  scan fingerprint holds the build number. App: income's colours, a new order scrolls to
+  the top, Home's title, bell and tray (latest records gone), one period, the sort icon,
+  Settings without Scan now and Where it lives, a quieter launch scan, the wavy goal bar;
+  strings regenerated from 1.8.7. A flaky StoreTests (shared custom categories) fixed.
+  595 engine tests. Reviewed (`git diff fixes-1..android-1.8.7`): the bell's count didn't
+  mirror in Arabic (fixed). **Not built**: Actions minutes are out.
+- **Next:** M10 (Repair) on `repair`, branched from `android-1.8.7`. Builds wait for
+  minutes; then build M8 on, in order, each checked on the iPad before it merges. The
+  live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
 
@@ -624,25 +632,50 @@ stacked in this order; none merges before the owner checks its build.
 ### M9 — Catch up with Android 1.8.7 (branch `android-1.8.7`)
 Copy exactly what Android 1.8.7 has, nothing more (`git diff V1.8.6 V1.8.7` in `../Riyal`,
 its CHANGELOG.md). Repair is M10.
-- [ ] Analysis: income's change colours under the wheel the right way (rise green, fall red)
-- [ ] Sort: changing the order scrolls the list back to the top
-- [ ] Money sent back counts once: a return (`Reversals.RETURN_WORDS`) pairs with the
+- [x] Analysis: income's change colours under the wheel the right way (rise green, fall red)
+      — 2026-12-16
+- [x] Sort: changing the order scrolls the list back to the top — 2026-12-16 (Transactions
+      only, as on Android: the list takes the order as its identity)
+- [x] Money sent back counts once: a return (`Reversals.RETURN_WORDS`) pairs with the
       payment it undoes (same sender, amount, account; same name first, then nearest);
       payment Reversed, return Money back; an unmatched return stays income. Engine
-      `Reversals` + the new `ReversalsTest` cases
-- [ ] The scan fingerprint holds the app's build number, so an update reads everything again
-- [ ] Home: the app's name as a large bold title in the app colour; a bell with a red count
+      `Reversals` + the new `ReversalsTest` cases — 2026-12-16, 594 tests (`Store` leaves out
+      both; the row and the record sheet say Money back; `AppModel.moneyBack`)
+- [x] The scan fingerprint holds the app's build number, so an update reads everything again
+      — 2026-12-16, 595 tests (`ScanEngine(appBuild:)`, `AppModel.build` = `CFBundleVersion`;
+      it only helps if `CURRENT_PROJECT_VERSION` in `project.yml` goes up with each build
+      given to the owner)
+- [x] Home: the app's name as a large bold title in the app colour; a bell with a red count
       opening a tray (Review, needs a category, a sender to answer) in place of the
-      attention card; the latest records section removed
-- [ ] One period for the whole app: Home, Analysis and Places share one date choice
-- [ ] Sort button: an icon showing the chosen order, coloured when not newest-first; its
-      menu names each order
-- [ ] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed
-- [ ] Notices follow you: one notice (with Undo) for the whole app, over any tab or page
-- [ ] Smooth start: the launch scan waits for the tabs, runs like a pull (indicator at the
-      top), at background priority, without redrawing the tabs at every step
-- [ ] Goal bar: wavy, standing still (Android `StillWaveBar`, `waveSpeed = 0`)
-- [ ] iPad check (owner)
+      attention card; the latest records section removed — 2026-12-16 (iOS can't colour one
+      screen's bar title, so the name heads the list and the bar is inline with no title;
+      the count is drawn over SF Symbol `bell`; a tray row opens its page through
+      `navigationDestination(item:)` once the sheet is gone; `PageScreen` holds the pages)
+- [x] One period for the whole app: Home, Analysis and Places share one date choice —
+      2026-12-16 (`AppModel.slice`)
+- [x] Sort button: an icon showing the chosen order, coloured when not newest-first; its
+      menu names each order — 2026-12-16 (`SortMenu`: the order's SF Symbol, primary when
+      not Newest, on-surface when it is; check on the iPad that iOS 26's bar keeps the colours)
+- [x] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed —
+      2026-12-16 (Settings already pulled to refresh; the status card's first-run line says to pull)
+- [x] Notices follow you: one notice (with Undo) for the whole app, over any tab or page
+      — 2026-12-16, already so on iOS: `AppModel.notices` is shown over the tabs and every
+      page pushed in them (`MainTabs`), and no screen holds one of its own
+- [x] Smooth start: the launch scan waits for the tabs, runs like a pull (indicator at the
+      top), at background priority, without redrawing the tabs at every step — 2026-12-16
+      (`MainTabs.settle`: 400 ms after the splash or a return; SwiftUI builds a tab only
+      when first shown, so there are no tabs to wait for. iOS can't start a pull from code,
+      so a launch scan shows a `ProgressView` at the top (`launchScanRunning`). Scans at
+      `.utility`; `isScanning` is stored, set at a scan's start and end; a step is shown at
+      most every 150 ms or on a new phase)
+- [x] Goal bar: wavy, standing still (Android `StillWaveBar`, `waveSpeed = 0`) —
+      2026-12-16 (`UI/Pieces/StillWaveBar.swift`: iOS has no wavy bar, so a `Canvas` draws
+      Material's: owner-asked exception to native components)
+- [ ] iPad check (owner): Home (the title row, the bell's count in both languages, the
+      tray opening each page, no title in the bar), the sort icon's colours in iOS 26's
+      bar, the launch spinner at the top, the goal bar (wave, RTL), a pull in Settings,
+      income's colours under the wheel, Money back on a return. Bump
+      `CURRENT_PROJECT_VERSION` before this build, so it re-reads (fingerprint) once
 
 ### M10 — Repair (branch `repair`, from Android 1.8.7)
 - [ ] Settings › Repair: read every stored message again from a clean start into a copy of

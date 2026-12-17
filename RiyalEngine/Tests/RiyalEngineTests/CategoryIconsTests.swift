@@ -1,6 +1,7 @@
 import Testing
 @testable import RiyalEngine
 
+extension SharedState {
 /// `CategoryIcons` and the generated `CategoryPaths`. Android has no tests for
 /// `CategoryVisuals`; these are our own. Serialized: one sets the process-wide custom
 /// categories.
@@ -59,4 +60,5 @@ import Testing
         #expect(CategoryIcons.drawableByKey("no_such_icon") == "ic_cat_other")
         #expect(CategoryIcons.artFor("u_coffee") == CategoryPaths.all["ic_cat_food"])
     }
+}
 }

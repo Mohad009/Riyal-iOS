@@ -30,34 +30,41 @@ enum Page: Hashable {
 extension View {
     /// Where every tab's navigation goes for a `Page`.
     func pages() -> some View {
-        navigationDestination(for: Page.self) { page in
-            switch page {
-            case .liveCapture:
-                LiveCaptureGuideView()
-            case .captured:
-                CapturedListView()
-            case .lists:
-                ListsView()
-            case .categories:
-                CategoriesView()
-            case .deleted:
-                DeletedView()
-            case .log:
-                LogView()
-            case .changelog:
-                ChangelogView()
-            case .privacy:
-                PrivacyView()
-            case .category(let id, let slice, let accountId):
-                CategoryDetailView(categoryId: id, slice: slice, accountId: accountId)
-            case .place(let key, let name, let categoryId, let slice, let accountId):
-                PlaceDetailView(placeKey: key, placeName: name, categoryId: categoryId, slice: slice,
-                                accountId: accountId)
-            case .review:
-                ReviewView()
-            case .needsCategory:
-                NeedsCategoryView()
-            }
+        navigationDestination(for: Page.self) { page in PageScreen(page: page) }
+    }
+}
+
+/// The screen for a `Page`, for a push by value and for one made from code (Home's tray).
+struct PageScreen: View {
+    let page: Page
+
+    var body: some View {
+        switch page {
+        case .liveCapture:
+            LiveCaptureGuideView()
+        case .captured:
+            CapturedListView()
+        case .lists:
+            ListsView()
+        case .categories:
+            CategoriesView()
+        case .deleted:
+            DeletedView()
+        case .log:
+            LogView()
+        case .changelog:
+            ChangelogView()
+        case .privacy:
+            PrivacyView()
+        case .category(let id, let slice, let accountId):
+            CategoryDetailView(categoryId: id, slice: slice, accountId: accountId)
+        case .place(let key, let name, let categoryId, let slice, let accountId):
+            PlaceDetailView(placeKey: key, placeName: name, categoryId: categoryId, slice: slice,
+                            accountId: accountId)
+        case .review:
+            ReviewView()
+        case .needsCategory:
+            NeedsCategoryView()
         }
     }
 }

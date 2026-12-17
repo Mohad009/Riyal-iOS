@@ -36,14 +36,18 @@ public final class ScanEngine: @unchecked Sendable {
     private let inbox: (Int64) -> [RawSms]
     private let log: VerboseLog
     private let now: () -> Int64
+    private let appBuild: String
 
+    /// - Parameter appBuild: the app's build number (`CFBundleVersion`; Android's version
+    ///   code), part of the fingerprint so the first scan after an update reads everything.
     /// - Parameter inbox: the messages received at or after a moment (0 for all), newest first.
-    public init(prefs: Prefs, store: Store, log: VerboseLog = Verbose.shared,
+    public init(prefs: Prefs, store: Store, log: VerboseLog = Verbose.shared, appBuild: String = "0",
                 now: @escaping () -> Int64 = { Prefs.nowMillis() }, inbox: @escaping (Int64) -> [RawSms]) {
         self.prefs = prefs
         self.store = store
         self.inbox = inbox
         self.log = log
+        self.appBuild = appBuild
         self.now = now
     }
 
@@ -616,6 +620,9 @@ public final class ScanEngine: @unchecked Sendable {
         }.joined(separator: ",")
         return [
             "v\(SmsParser.VERSION)",
+            // Every update reads the inbox again: a change to how messages are read does not
+            // always come with a version above, and records read the old way stayed so.
+            "app=\(appBuild)",
             prefs.expenseKeywords.kSortedWith(byName).joined(separator: ","),
             prefs.incomeKeywords.kSortedWith(byName).joined(separator: ","),
             prefs.defaultCurrency,

@@ -75,4 +75,10 @@ extension AppModel {
         guard let build = info["CFBundleVersion"] as? String, build != short else { return short }
         return "\(short) (\(build))"
     }
+
+    /// The build number alone (`CFBundleVersion`), which the scan's fingerprint holds so
+    /// the first scan after an update reads every message again (Android's version code).
+    nonisolated static var build: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+    }
 }

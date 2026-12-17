@@ -2,6 +2,7 @@ import Testing
 import Foundation
 @testable import RiyalEngine
 
+extension SharedState {
 /// The store has no Android unit tests (it needs an Android `Context` there); these are our
 /// own, on what must hold for a rescan, an Android backup and the user's word. Made-up data.
 /// Serialized: the store sets the process-wide custom categories, as on Android.
@@ -373,4 +374,5 @@ import Foundation
         store.setCategory("t1", "shopping")
         #expect(count.n == 2)
     }
+}
 }
