@@ -1,6 +1,6 @@
 name: iOS
 
-# Private repo: macOS minutes count 10x. Engine tests (Linux, cheap) run on every push;
+# Public repo: standard runners cost no minutes. Engine tests (Linux) run on every push;
 # the iPhone build (macOS) runs only when started by hand or on a v* tag.
 on:
   push:

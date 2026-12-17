@@ -5,7 +5,7 @@ Riyal for iPhone: a Swift port of the Android app **Riyal** (`../Riyal`, GitHub
 builds its records from bank SMS: no bank login, no typing, nothing uploaded. English and
 Arabic (RTL), light and dark.
 
-This repo: `github.com/Mohad009/Riyal-iOS` (private), branch `main`.
+This repo: `github.com/Mohad009/Riyal-iOS` (public since 2026-12-17), branch `main`.
 
 | Read | For |
 | --- | --- |
@@ -36,8 +36,8 @@ iOS gives apps no access to SMS. So:
   (`Test run with N tests … passed`); don't trust the exit code alone.
 - **App:** never built locally. GitHub Actions (`.github/workflows/ios.yml`): engine tests
   on Linux on every push; the app on `macos-26` (Xcode 26.6, XcodeGen from `project.yml`)
-  **only on manual "Run workflow" or a `v*` tag** — private repo, macOS minutes are scarce
-  (~200/month). Output: unsigned `Riyal.ipa` artifact.
+  **only on manual "Run workflow" or a `v*` tag**. The repo is public, so standard runners
+  (macOS included) cost no minutes. Output: unsigned `Riyal.ipa` artifact.
 - **Install:** owner downloads the artifact on Windows → Sideloadly (free Apple ID, 7-day
   signature) → iPhone (Developer Mode on). Give the owner click-by-click steps with where
   each button is, and what to do if it isn't there.
@@ -75,10 +75,12 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **One branch per milestone** (owner, 2026-12-10): never commit app work straight to
   `main`. Each fix or feature milestone (M8 on) gets its own branch, built once at its end,
   and merges to `main` only after the owner has checked that build on the device.
-- **Commit locally, no push, while Actions minutes are out** (owner, 2026-12-10/16): the
-  month's minutes are used up. Commit on the branch, run `swift test` here; no push, no
-  `gh workflow run`, no PR until the owner says builds can run again. The branches M8–M13
-  are stacked (each from the one before), so they build and merge in order later.
+- **Stacked milestones, checked one by one** (owner, 2026-12-17): the branches M8–M13 and
+  `iphone-docs` are stacked (each from the one before). Each has its own PR into the branch
+  below it, its own iPhone build and its own device check, and merges only after the owner
+  says that one is good, in order. A compile error is fixed on the branch that brought it
+  in, and the branches above are rebased (`git rebase --update-refs`). Merge with a merge
+  commit, never squash: a squash rewrites what the next branches are built on.
 - **While the owner tests, collect, don't fix** (owner, 2026-12-10): findings from a device
   check go into a list (outside the repo) and become a fix milestone the owner starts.
   Answer questions, but no code changes, commits, pushes or builds until then.
@@ -97,14 +99,12 @@ Carried over from the Android repo's owner rules, translated to iOS:
    when there is something new to install.
 6. **Build and review at every milestone's end** (owner's rule, 2026-12-09): before starting
    the next milestone, push, run the full workflow (`gh workflow run ios.yml --ref <branch>`:
-   from M8 on, the milestone's branch, and only while Actions minutes are available),
+   from M8 on, the milestone's branch),
    and review the milestone's code; fix what either turns up first. **Only at a
-   milestone's end** (owner, 2026-12-09: no build per task; the minutes are shared with
-   other projects). Inside a milestone, commit locally and run `swift test` here; push
-   only at the milestone's end too, since every push runs the Linux job. Budget: Pro
-   plan, 3,000 minutes a month shared across projects; a full build is about 33 (Mac
-   minutes count 10×). If a milestone-end build fails, fix and rebuild once per fix
-   batch, not per error.
+   milestone's end** (owner, 2026-12-09: no build per task). Inside a milestone, commit
+   locally and run `swift test` here; push only at the milestone's end too. Since the repo
+   went public (2026-12-17) builds cost no minutes; a full build takes about 30 minutes.
+   If a milestone-end build fails, fix and rebuild once per fix batch, not per error.
 7. If a task turns out wrong or too big, split or edit it here rather than working around
    the list.
 
@@ -176,8 +176,8 @@ Carried over from the Android repo's owner rules, translated to iOS:
   (`log_import_messages`); the app's `VerboseStrings` looks a key up in `Localizable`, then
   `IOS`. Regenerate `Localizable.xcstrings` with `python3 tools/strings/convert.py` whenever
   Android's strings change.
-- **Changelog in the app:** Android reads its releases from GitHub; this repo is private,
-  so there is no public list. The notes ship as `Riyal/Resources/Changelog.md` (a
+- **Changelog in the app:** Android reads its releases from GitHub; this repo was private
+  when this was decided, and the notes stay in the app so Riyal never goes online. The notes ship as `Riyal/Resources/Changelog.md` (a
   `<!-- release: X.Y.Z date -->` line per release, newest first, Android's notes shape,
   Arabic after `<!-- lang:ar -->`), named in `project.yml` so XcodeGen copies it. Add a
   release's notes there with each version; a test checks every release has both
@@ -340,8 +340,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   `iphone-docs`, on `subscriptions`). The repo history was scanned before a possible
   switch to public: no secrets, emails or real message data (checked locally against the
   owner's files, counts only).
-- **Next:** the milestone chain is done (M8–M13 on stacked local branches). Builds wait
-  for minutes; then build M8 on, in order, each checked on the device before it merges.
+- **2026-12-17:** the repo is public (the owner, after the history scan), so builds are
+  free. A README credits the Android project. Every branch pushed, with stacked PRs.
+- **Next:** build M8 on, in order, each checked on the iPhone before its PR merges.
   M14 (Apple Pay) starts with a spike on a real iPhone. The live-capture video waits
   until the owner says to start it.
 
