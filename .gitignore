@@ -23,5 +23,8 @@ sms.db
 riyal-backup*.json
 riyal-inbox.txt
 
-# XcodeGen writes this from project.yml
+# XcodeGen writes these from project.yml
 Riyal/Info.plist
+Riyal/Riyal.entitlements
+RiyalWidget/Info.plist
+RiyalWidget/RiyalWidget.entitlements

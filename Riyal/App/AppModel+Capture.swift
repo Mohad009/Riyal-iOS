@@ -69,6 +69,8 @@ extension AppModel {
             startScan(showSheet: scanSheetVisible)
             await scanFinished()
         }
+        // Before the action ends, so the widget shows the new record without the app.
+        await publishWidget()
         guard captureNotices, let notice = CaptureNotice.of(entry, in: store) else { return }
         await CaptureNotifier.shared.post(notice, messageId: CaptureNotice.messageId(entry))
     }

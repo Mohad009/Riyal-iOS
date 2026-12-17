@@ -74,6 +74,13 @@ jobs:
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/Riyal.app Payload/
+          # Ad-hoc signatures carry the entitlements (the widget's App Group) into the .ipa,
+          # where an unsigned build has none for Sideloadly to keep. The widget first: the
+          # app's signature covers what it holds.
+          codesign --force --sign - --entitlements RiyalWidget/RiyalWidget.entitlements \
+            Payload/Riyal.app/PlugIns/RiyalWidget.appex
+          codesign --force --sign - --entitlements Riyal/Riyal.entitlements Payload/Riyal.app
+          codesign -d --entitlements - Payload/Riyal.app/PlugIns/RiyalWidget.appex
           zip -qry Riyal.ipa Payload
       - uses: actions/upload-artifact@v7
         with:

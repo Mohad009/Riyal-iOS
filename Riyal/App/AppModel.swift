@@ -172,6 +172,7 @@ final class AppModel {
         scanOnLaunch = prefs.scanOnLaunch
         captureNotices = prefs.captureNotices
         refreshSenderLists()
+        Task { await publishWidget() }
     }
 
     /// Settings' Delete everything (Android's `wipeAll`): the records, what was learned and
@@ -377,6 +378,7 @@ final class AppModel {
     func closeSetup() {
         setupDone = true
         setup = nil
+        Task { await publishWidget() }
     }
 
     private func reread() {
@@ -414,6 +416,7 @@ final class AppModel {
         let kept = filter.keepingAccounts(Set(accounts.map(\.id)))
         if kept != filter { filter = kept }
         Task { await refreshCaptureHealth() }
+        Task { await publishWidget() }
     }
 
     // MARK: - Scanning
