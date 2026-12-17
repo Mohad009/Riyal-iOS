@@ -19,6 +19,13 @@ struct TransactionsView: View {
     @State private var sort = TxnSort.NEWEST
     @State private var query = ""
     @State private var opened: Txn?
+    /// How much of the list the List is given: the newest first, more as the end comes
+    /// into view (M17: a long history made the first open slow, the List laying out every
+    /// day's section at once).
+    @State private var reach = TransactionsView.STEP
+
+    /// Days (or ranked records) handed to the List at a time.
+    static let STEP = 60
 
     private let swipeTip = SwipeTip()
 
@@ -66,6 +73,10 @@ struct TransactionsView: View {
             ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }
         }
         .recordSheet($opened)
+        // Another list starts from its newest part again.
+        .onChange(of: RecordListKey(page: page, kind: kind, sort: sort, query: trimmed, filter: filter)) {
+            reach = Self.STEP
+        }
         // A tap felt as a record is archived, brought back or removed, however it was done.
         .sensoryFeedback(.success, trigger: archivedIds)
         .sensoryFeedback(.impact(weight: .medium), trigger: model.bin.count)
@@ -131,7 +142,7 @@ struct TransactionsView: View {
         // Sorted by date the list reads as days; sorted by size it reads as one ranking,
         // and day headers would just chop the ranking into meaningless pieces.
         if sort.byDate {
-            ForEach(shown.days, id: \.day) { group in
+            ForEach(shown.days.prefix(reach), id: \.day) { group in
                 Section {
                     ForEach(group.txns, id: \.id) { txn in
                         row(txn, archived: archived, showDate: false, showAccount: !oneAccount)
@@ -140,13 +151,24 @@ struct TransactionsView: View {
                     dayHeader(group.day, group.txns)
                 }
             }
+            if shown.days.count > reach { more }
         } else {
             Section {
-                ForEach(shown.records, id: \.id) { txn in
+                ForEach(shown.records.prefix(reach * 5), id: \.id) { txn in
                     row(txn, archived: archived, showDate: true, showAccount: !oneAccount)
                 }
+                if shown.records.count > reach * 5 { more }
             }
         }
+    }
+
+    /// The end of what the List holds so far: coming into view, it brings the next part.
+    private var more: some View {
+        ProgressView()
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .onAppear { reach += Self.STEP }
     }
 
     private func row(_ txn: Txn, archived: Bool, showDate: Bool, showAccount: Bool) -> some View {
