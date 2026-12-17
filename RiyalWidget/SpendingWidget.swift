@@ -76,6 +76,7 @@ struct SpendingView: View {
 
     @Environment(\.widgetFamily) private var family
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.layoutDirection) private var direction
 
 
     var body: some View {
@@ -168,7 +169,8 @@ struct SpendingView: View {
     /// An amount with its currency's drawn sign, as the app writes money.
     private func amount(_ minor: Int64, _ currency: String, size: CGFloat) -> some View {
         let font = UIFont.systemFont(ofSize: size, weight: .bold)
-        return MoneyLine.text(MoneyWriting.amount(minor, currency, sign: .NONE), font: font, scale: displayScale)
+        return MoneyLine.text(MoneyWriting.amount(minor, currency, sign: .NONE), font: font, scale: displayScale,
+                                 direction: direction)
             .font(Font(font as CTFont))
             .monospacedDigit()
             .lineLimit(1)
