@@ -48,6 +48,10 @@ public struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var currency: String
         public var spentMinor: Int64
         public var budget: BudgetFigures?
+
+        public init(currency: String, spentMinor: Int64, budget: BudgetFigures?) {
+            self.currency = currency; self.spentMinor = spentMinor; self.budget = budget
+        }
     }
 
     public struct BudgetFigures: Hashable, Sendable {
@@ -55,6 +59,11 @@ public struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var spentMinor: Int64
         /// Whole days left, counting today, as Home's "N days left".
         public var daysLeft: Int
+
+        public init(capMinor: Int64, spentMinor: Int64, daysLeft: Int) {
+            self.capMinor = capMinor; self.spentMinor = spentMinor; self.daysLeft = daysLeft
+        }
+
         public var leftMinor: Int64 { capMinor - spentMinor }
         public var over: Bool { spentMinor > capMinor }
         public var fraction: Double { capMinor > 0 ? min(Double(spentMinor) / Double(capMinor), 1) : 0 }

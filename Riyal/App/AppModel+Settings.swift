@@ -18,6 +18,7 @@ extension AppModel {
         prefs.defaultCurrency = code
         defaultCurrency = code
         noteSetting("log_note_currency", code)
+        Task { await publishWidget() }
     }
 
     /// Corrects one floating rate, as rials per unit; nil goes back to the built-in one.
@@ -65,6 +66,7 @@ extension AppModel {
         prefs.budgetsEnabled = on
         budgetsOn = on
         noteSetting(on ? "log_note_budget_on" : "log_note_budget_off")
+        Task { await publishWidget() }
     }
 
     func setGoalsOn(_ on: Bool) {

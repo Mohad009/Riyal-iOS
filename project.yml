@@ -29,8 +29,12 @@ targets:
       # a Markdown file as a resource rather than leaving it out of the app.
       - path: Riyal/Resources/Changelog.md
         buildPhase: resources
+      # What the app and the Home Screen widget share (the App Group, the widget's file).
+      - Shared
     dependencies:
       - package: RiyalEngine
+      # The Home Screen widget, embedded in the app (M12).
+      - target: RiyalWidget
     info:
       path: Riyal/Info.plist
       properties:
@@ -49,6 +53,13 @@ targets:
           - NotoSansArabicUI.ttf
         UISupportedInterfaceOrientations~iphone:
           - UIInterfaceOrientationPortrait
+    # The App Group the widget reads the app's snapshot from (Shared/WidgetShare.swift).
+    # XcodeGen writes the file; CI signs the app with it (ad hoc) so Sideloadly sees it.
+    entitlements:
+      path: Riyal/Riyal.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.mohad009.riyal
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mohad009.riyal
@@ -60,6 +71,41 @@ targets:
     scheme:
       testTargets:
         - RiyalTests
+
+  # The Home Screen widget (M12): spent this month and the budget left. It reads only the
+  # snapshot the app writes into the App Group, never the store. It draws money with the
+  # app's sign code, so those two files are compiled into it too.
+  RiyalWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - RiyalWidget
+      - Shared
+      - Riyal/UI/Money/SignShape.swift
+      - Riyal/UI/Money/MoneyLine.swift
+    dependencies:
+      - package: RiyalEngine
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: RiyalWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Riyal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ar]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: RiyalWidget/RiyalWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.mohad009.riyal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mohad009.riyal.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
 
   RiyalTests:
     type: bundle.unit-test
