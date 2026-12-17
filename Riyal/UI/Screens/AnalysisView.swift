@@ -184,10 +184,11 @@ struct AnalysisView: View {
                 if let symbol { Image(systemName: symbol).foregroundStyle(ink) }
             }
             .labelStyle(.titleAndIcon)
-            .riyalFont(.caption1, weight: 500)
+            .riyalFont(.caption1)
             .lineLimit(1)
+            // The figure is what the card is for: larger and heavier than its name.
             MoneyText(minor: amount, currency: currency, sign: signed ? .NEGATIVE : .NONE,
-                      style: .headline, weight: 600, roll: true, shrink: true)
+                      style: .title3, weight: 700, roll: true, shrink: true)
                 .foregroundStyle(ink)
             DeltaPill(now: amount, previous: previous, upIsGood: upIsGood)
         }

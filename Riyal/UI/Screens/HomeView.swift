@@ -160,15 +160,15 @@ struct HomeView: View {
     }
 
     /// One side of the net on a tile of its own colour: an arrow and its name, small, over
-    /// its total, which has the line to itself.
+    /// its total, which has the line to itself and is the tile's largest text.
     private func tile(_ symbol: String, _ label: LocalizedStringKey, _ minor: Int64, _ currency: String,
                       _ fill: Color, _ ink: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Label { Text(label) } icon: { Image(systemName: symbol) }
-                .riyalFont(.caption1, weight: 500)
+                .riyalFont(.footnote, weight: 400)
                 .labelStyle(.titleAndIcon)
                 .lineLimit(1)
-            MoneyText(minor: minor, currency: currency, sign: .NONE, style: .headline, weight: 500,
+            MoneyText(minor: minor, currency: currency, sign: .NONE, style: .title2, weight: 600,
                       roll: true, shrink: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
