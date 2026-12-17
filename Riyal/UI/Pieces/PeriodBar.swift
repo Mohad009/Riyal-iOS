@@ -65,9 +65,11 @@ struct PeriodBar: View {
                 HStack(spacing: 8) {
                     // At the largest sizes the period's name needs the room more than its icons.
                     if !dynamicType.isAccessibilitySize { Image(systemName: "calendar") }
+                    // One line, drawn smaller if need be: a month's name broken over two
+                    // lines read as "Decem-ber 20…" at the largest size.
                     Text(verbatim: slice.title)
-                        .lineLimit(dynamicType.isAccessibilitySize ? 2 : 1)
-                        .multilineTextAlignment(.center)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     if !dynamicType.isAccessibilitySize {
                         Image(systemName: "chevron.down").font(.caption.weight(.semibold))
                     }
