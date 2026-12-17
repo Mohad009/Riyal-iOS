@@ -351,6 +351,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   lines, "Read in last scan", flat-ended wheel slices, wallets shown as wallets. 657
   engine tests. Reviewed (`git diff main..design-1`): Places' header went through an
   `AnyView` a List may not see into (fixed).
+  Green first time on run 50069868757: 657 engine tests, 67 app tests, `.ipa` built, no
+  compiler warnings.
 - **Next:** the M15 build and the owner's check. M14 (Apple Pay) starts with a spike on a
   real iPhone. Spending under Other (no shop found in those messages) is to look at with
   the owner. The live-capture video waits until the owner says to start it.
