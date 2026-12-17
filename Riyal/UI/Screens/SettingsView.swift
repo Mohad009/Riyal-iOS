@@ -463,10 +463,13 @@ private struct SettingsStatus: View {
             if !never {
                 // Side by side in equal shares, so the counts are one line in any language.
                 HStack(spacing: 8) {
-                    tile("creditcard", model.countedTxns.count, "set_stat_records")
-                    tile("building.columns", model.accounts.count, "set_stat_accounts")
+                    tile("creditcard", model.countedTxns.count, Text("set_stat_records"))
+                    tile("building.columns", model.accounts.count, Text("set_stat_accounts"))
+                    // What the last scan read, which a usual scan keeps to the newest
+                    // messages: named as the last scan's, so a few beside many records
+                    // doesn't look like a mistake (Android: "Messages read").
                     if let read = model.lastSummary?.scanned {
-                        tile("envelope.open", read, "set_stat_messages_read")
+                        tile("envelope.open", read, Text("set_stat_last_scan_read", tableName: "IOS"))
                     }
                 }
             }
@@ -476,7 +479,7 @@ private struct SettingsStatus: View {
     }
 
     /// One count under the status: the figure with its icon, and what it counts under it.
-    private func tile(_ symbol: String, _ count: Int, _ label: String) -> some View {
+    private func tile(_ symbol: String, _ count: Int, _ label: Text) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Image(systemName: symbol)
@@ -484,7 +487,7 @@ private struct SettingsStatus: View {
                     .foregroundStyle(colors.onSurfaceVariant)
                 Text(verbatim: "\(count)").riyalFont(.headline, weight: 500).lineLimit(1)
             }
-            Text(LocalizedStringKey(label))
+            label
                 .riyalFont(.caption1)
                 .foregroundStyle(colors.onSurfaceVariant)
                 .lineLimit(1)
