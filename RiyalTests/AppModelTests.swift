@@ -40,7 +40,9 @@ import Testing
     }
 
     func settle(_ m: AppModel) async {
-        for _ in 0..<200 {
+        // Up to 20 s: scans run below the screen's priority (1.8.7), and a busy CI
+        // simulator has taken over 5 s. It returns as soon as the scan ends.
+        for _ in 0..<800 {
             if case .done = m.scanState { break }
             if case .failed = m.scanState { break }
             try? await Task.sleep(for: .milliseconds(25))
@@ -113,7 +115,7 @@ import Testing
         #expect(setup.step == .capture)
         setup.continueFromCapture()
         #expect(setup.step == .reading)
-        for _ in 0..<200 where setup.step == .reading {
+        for _ in 0..<800 where setup.step == .reading {
             try? await Task.sleep(for: .milliseconds(25))
         }
         #expect(setup.step == .accounts)
@@ -383,7 +385,7 @@ import Testing
         let fields = try #require(choices.fields(start, pick))
         let before = m.prefs.lastScanAt
         m.teachReading(sender: txn.sender, body: txn.body, fields: fields)
-        for _ in 0..<200 where m.prefs.lastScanAt == before {
+        for _ in 0..<800 where m.prefs.lastScanAt == before {
             try? await Task.sleep(for: .milliseconds(25))
         }
         await settle(m)
@@ -441,7 +443,7 @@ import Testing
 
         let before = m.txns.count
         m.teach(item, .OUT, accountId: nil, fields: nil)
-        for _ in 0..<200 where m.txns.count == before {
+        for _ in 0..<800 where m.txns.count == before {
             try? await Task.sleep(for: .milliseconds(25))
         }
         await settle(m)
