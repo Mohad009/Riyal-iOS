@@ -66,7 +66,7 @@ for appearance in light dark; do
         xcrun simctl launch "$udid" "$bundle" -RiyalDemo -RiyalTab "$tab" \
           -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
         # The splash, the figures rolling in, the tab drawing.
-        sleep 5
+        sleep 8
         xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$tab.png" > /dev/null
       done
     done

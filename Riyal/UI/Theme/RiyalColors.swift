@@ -90,8 +90,9 @@ struct RiyalColors: Sendable {
 
     /// "Look at this, soon": a balance to fill in, a budget running ahead, a renewal near.
     var tertiary: Color { Color(uiColor: .systemOrange) }
-    var tertiaryContainer: Color { tertiary.opacity(0.15) }
-    var onTertiaryContainer: Color { Color(uiColor: .label) }
+    /// A neutral fill with the orange on it: an orange wash over black reads as brown.
+    var tertiaryContainer: Color { Color(uiColor: .tertiarySystemFill) }
+    var onTertiaryContainer: Color { tertiary }
 
     // MARK: - Money
 
