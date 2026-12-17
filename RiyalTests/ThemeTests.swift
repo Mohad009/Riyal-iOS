@@ -6,7 +6,7 @@ import UIKit
 @testable import Riyal
 
 /// The theme on a real iOS runtime: the system font in both scripts, iOS's text sizes, and
-/// the gold accent readable in light and dark.
+/// the system's colours.
 @Suite struct ThemeTests {
 
     /// The family of the font CoreText actually draws each run of `text` in.
@@ -51,8 +51,8 @@ import UIKit
         #expect(Int((a * 255).rounded()) == 0x80)
     }
 
-    /// The gold is a button's text on white and on black: at least 4.5:1 on each.
-    @Test func theGoldReadsOnBothBackgrounds() {
+    /// Money in is readable as text on white; the accent is the system's own blue.
+    @Test func incomeReadsAndTheAccentIsTheSystems() {
         func argb(_ color: UIColor, _ style: UIUserInterfaceStyle) -> Int32 {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: &a)
@@ -60,8 +60,7 @@ import UIKit
             let v: UInt32 = 0xFF00_0000 | (red << 16) | (green << 8) | blue
             return Int32(bitPattern: v)
         }
-        #expect(Contrast.contrast(argb(.riyalGold, .light), Int32(bitPattern: 0xFFFF_FFFF)) >= 4.5)
-        #expect(Contrast.contrast(argb(.riyalGold, .dark), Int32(bitPattern: 0xFF00_0000)) >= 4.5)
+        #expect(UIColor.riyalAccent == UIColor.systemBlue)
         #expect(Contrast.contrast(argb(.riyalIncome, .light), Int32(bitPattern: 0xFFFF_FFFF)) >= 3)
     }
 

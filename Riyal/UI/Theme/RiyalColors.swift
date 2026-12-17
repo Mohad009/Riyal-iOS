@@ -32,9 +32,10 @@ extension UIColor {
         }
     }
 
-    /// The app's one accent: the gold of the coin, dark enough on white (4.7:1) to be a
-    /// button's text, bright on black. Owner, 2026-12-17: gold, on iOS's own backgrounds.
-    static let riyalGold = UIColor.riyal(light: 0x9A6B00, dark: 0xF5C04A, lightHigh: 0x7A5500, darkHigh: 0xFFD47A)
+    /// The app's accent: the iPhone's own blue, as Apple's apps have it (owner,
+    /// 2026-12-17: no colour of the app's own, which had begun to look like other apps').
+    /// It follows light, dark and Increase Contrast by itself.
+    static let riyalAccent = UIColor.systemBlue
 
     /// Money in, as text: the system green, at its Increase Contrast shade in light mode,
     /// where the plain one is too pale on white to read (2.2:1).
@@ -46,7 +47,7 @@ extension UIColor {
 
 /// The app's colours, iOS's own wherever iOS has one (owner, 2026-12-17: the iPhone way,
 /// not Android's Material palette). System colours follow light, dark and Increase Contrast
-/// by themselves; the one colour of the app's own is the gold accent.
+/// by themselves, and the accent is the system blue.
 ///
 /// The names are the roles the screens were written against (Android's `primary`,
 /// `onSurfaceVariant`, `errorContainer`…), each now answered by its iOS equivalent:
@@ -65,9 +66,9 @@ struct RiyalColors: Sendable {
 
     // MARK: - Accent
 
-    var primary: Color { Color(uiColor: .riyalGold) }
-    /// Text or a glyph on the accent: white on the dark gold, black on the bright one.
-    var onPrimary: Color { dark ? .black : .white }
+    var primary: Color { Color(uiColor: .riyalAccent) }
+    /// Text or a glyph on the accent.
+    var onPrimary: Color { .white }
     var primaryContainer: Color { primary.opacity(0.16) }
     var onPrimaryContainer: Color { Color(uiColor: .label) }
 
@@ -136,14 +137,14 @@ extension EnvironmentValues {
 }
 
 /// At the root of every window: the colours for the appearance (they follow light and dark
-/// as the system switches), the gold tint, and the system font at body size.
+/// as the system switches) and the system's blue tint.
 private struct RiyalTheme: ViewModifier {
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         content
             .environment(\.riyal, RiyalColors.of(scheme))
-            .tint(Color(uiColor: .riyalGold))
+            .tint(Color(uiColor: .riyalAccent))
     }
 }
 

@@ -69,8 +69,11 @@ Carried over from the Android repo's owner rules, translated to iOS:
   The owner's three decisions (2026-12-17), final:
   - **Colour:** iOS system colours (`systemBackground`, the grouped backgrounds, `label`,
     `secondaryLabel`, fills), which follow light, dark and Increase Contrast by
-    themselves; **one gold accent**; money in and out in system green and red. No brown
-    (Android's Material containers).
+    themselves; the accent is the **system blue** (owner, later on 2026-12-17: the gold
+    first chosen looked like other apps'; iPhone gives apps no theme colour of the
+    user's, so the system's own is the one that follows the phone); money in and out
+    in system green and red. No brown (Android's Material containers). Don't suggest a
+    fashionable accent of the app's own.
   - **Font:** the system font (SF Pro, SF Arabic), with Dynamic Type; figures use
     `.monospacedDigit()`. No bundled fonts.
   - **Minimum iOS 17:** standard components turn to Liquid Glass on iOS 26 by
@@ -904,8 +907,8 @@ shorter transfer wording. Spending under Other (why no shop is found) is left fo
       Arabic. Not compiled yet: read over by hand
 
 ### M16 — iPhone-native redesign (branch `redesign-1`, from `design-1`)
-Owner, 2026-12-17: the iPhone way, with Liquid Glass; gold accent on system colours, the
-system font, iOS 17 kept. Builds on M15 (PR #8). Home first, shown to the owner on
+Owner, 2026-12-17: the iPhone way, with Liquid Glass; system colours with the system blue
+accent (gold dropped after Home's screenshots), the system font, iOS 17 kept. Builds on M15 (PR #8). Home first, shown to the owner on
 simulator screenshots before the other screens.
 - [x] Screenshots in CI: a demo store of made-up records behind a launch argument, and a
       hand-started job that shoots each tab on an iPhone SE, a 6.1" with Dynamic Island
@@ -915,7 +918,8 @@ simulator screenshots before the other screens.
       about 30 min; a new workflow file can't be started by hand until it is on `main`)
 - [x] Colours: iOS system colours and one gold accent; money in and out in system green
       and red; no Material containers (the brown) — 2026-12-17 (`RiyalColors` keeps the
-      role names, each now an iOS colour; gold #9A6B00 light, #F5C04A dark)
+      role names, each now an iOS colour; the accent the system blue, after a first
+      try in gold the owner turned down)
 - [x] Font: the system font (SF Pro, SF Arabic) instead of Noto Sans; the bundled fonts go
       — 2026-12-17
 - [ ] Money type roles: hero, figure, row, second, mapped once to Dynamic Type
@@ -937,6 +941,6 @@ simulator screenshots before the other screens.
       Analysis, Accounts, Settings and the pages under them, Setup, the sheets)
 - [ ] No fixed sizes: `AnalysisView`'s divider heights, the guide video's height,
       `CapturedListView`'s top padding, chart heights (H item 14)
-- [ ] The widget on system colours and the gold accent
+- [x] The widget on system colours and the system blue — 2026-12-17
 - [ ] iPhone check (owner)
 
