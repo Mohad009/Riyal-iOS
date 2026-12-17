@@ -79,6 +79,8 @@ public final class Store: @unchecked Sendable {
     private var _reversed: [String: Reversal] = [:]
     /// Txn ids left under Other for now; cleared by the next scan.
     private var deferred: Set<String> = []
+    /// How many times the file has been written: a repair checks nothing changed under it.
+    private var _writes: Int64 = 0
 
     /// Opens the store at `file`, reading it if it is there.
     public init(file: URL, autoConfirmTransfers: Bool = true, log: VerboseLog = Verbose.shared,
@@ -140,6 +142,8 @@ public final class Store: @unchecked Sendable {
     /// The records that count: all of them but the archived and the reversed. Every figure
     /// reads this; `txns` is for the archive's own list, a scan, the export and a backup.
     public var countedTxns: [Txn] { read { countedLocked() } }
+    /// How many times the file has been written (or wiped) since this store was opened.
+    public var writes: Int64 { read { _writes } }
 
     private func countedLocked() -> [Txn] {
         Stats.counted(_txns, _reversed.isEmpty ? archived
@@ -481,36 +485,43 @@ public final class Store: @unchecked Sendable {
     /// move across, and its digits stay with the survivor as an alias.
     public func mergeAccount(_ fromId: String, into intoId: String) {
         mutate {
-            guard fromId != intoId,
-                  let from = _accounts.first(where: { $0.id == fromId }),
-                  let into = _accounts.first(where: { $0.id == intoId }) else { return }
-            var digits = from.aliases.union(from.last4.map { [$0] } ?? [])
-            if let l = into.last4 { digits.remove(l) }
-            // The balance starts from whichever of the two was quoted last; that figure already
-            // counts everything before it.
-            let opening = [into, from].filter { !$0.needsBalance }.kMaxBy(\.openingAtMillis) ?? into
-            var merged = into
-            merged.aliases = into.aliases.union(digits)
-            merged.senderIds = into.senderIds.union(from.senderIds)
-            merged.openingBalanceMinor = opening.openingBalanceMinor
-            merged.openingAtMillis = opening.openingAtMillis
-            merged.needsBalance = opening.needsBalance
-            _accounts = _accounts.compactMap { a in a.id == fromId ? nil : a.id == intoId ? merged : a }
-            rawTxns = rawTxns.map { t in
-                var t = t
-                if t.fromAccountId == fromId { t.fromAccountId = intoId }
-                if t.toAccountId == fromId { t.toAccountId = intoId }
-                return t
+            if mergeAccountLocked(fromId, intoId) {
+                recomputeTxnsLocked()
+                persistLocked()
             }
-            for (k, v) in accountOverrides where v == fromId { accountOverrides[k] = intoId }
-            _labels = _labels.mapValues { l in
-                var l = l
-                if l.accountId == fromId { l.accountId = intoId }
-                return l
-            }
-            recomputeTxnsLocked()
-            persistLocked()
         }
+    }
+
+    /// `mergeAccount` under the lock, leaving the recompute and the write to the caller.
+    private func mergeAccountLocked(_ fromId: String, _ intoId: String) -> Bool {
+        guard fromId != intoId,
+              let from = _accounts.first(where: { $0.id == fromId }),
+              let into = _accounts.first(where: { $0.id == intoId }) else { return false }
+        var digits = from.aliases.union(from.last4.map { [$0] } ?? [])
+        if let l = into.last4 { digits.remove(l) }
+        // The balance starts from whichever of the two was quoted last; that figure already
+        // counts everything before it.
+        let opening = [into, from].filter { !$0.needsBalance }.kMaxBy(\.openingAtMillis) ?? into
+        var merged = into
+        merged.aliases = into.aliases.union(digits)
+        merged.senderIds = into.senderIds.union(from.senderIds)
+        merged.openingBalanceMinor = opening.openingBalanceMinor
+        merged.openingAtMillis = opening.openingAtMillis
+        merged.needsBalance = opening.needsBalance
+        _accounts = _accounts.compactMap { a in a.id == fromId ? nil : a.id == intoId ? merged : a }
+        rawTxns = rawTxns.map { t in
+            var t = t
+            if t.fromAccountId == fromId { t.fromAccountId = intoId }
+            if t.toAccountId == fromId { t.toAccountId = intoId }
+            return t
+        }
+        for (k, v) in accountOverrides where v == fromId { accountOverrides[k] = intoId }
+        _labels = _labels.mapValues { l in
+            var l = l
+            if l.accountId == fromId { l.accountId = intoId }
+            return l
+        }
+        return true
     }
 
     /// `last4` becomes the account's number; the number it had becomes an alias.
@@ -583,6 +594,105 @@ public final class Store: @unchecked Sendable {
     public func deleteGoal(_ id: String) {
         mutate {
             _goals.removeAll { $0.id == id }
+            persistLocked()
+        }
+    }
+
+    // MARK: - Repair
+
+    /// The store as a repair starts it: everything the user decided, and nothing the inbox
+    /// was read into. A pass over everything builds the rest again with this version's
+    /// reading. Kept: records made by hand, accounts made by hand or that a taught kind of
+    /// message is routed to, what the user showed about where a kind keeps its facts, and
+    /// every answer, edit, list, budget and goal.
+    public func repairSeed() -> String {
+        read {
+            let root = rootJson()
+            let routed = Set(_labels.values.compactMap(\.accountId))
+            root.put("txns", JSONArray(rawTxns.filter(\.manual).map { .object(Store.txnToJson($0)) }))
+            root.put("accounts", JSONArray(_accounts.filter { $0.senderIds.isEmpty || routed.contains($0.id) }
+                .map { .object(Store.accountToJson($0)) }))
+            let fields = JSONObject()
+            for key in _fields.keys.kSortedWith({ $0.kCompare($1) < 0 }) where _fields[key]!.taught {
+                fields.put(key, Store.fieldsToJson(_fields[key]!))
+            }
+            root.put("fields", fields)
+            for key in ["transfers", "templates", "moneySenders", "reversals", "summary", "senders"] { root.remove(key) }
+            return root.description
+        }
+    }
+
+    /// The whole store as its file would hold it now.
+    public func exportJson() -> String { read { rootJson().description } }
+
+    /// Everything replaced by `json`, a store's whole file: a repair's copy, once it is
+    /// accepted. False, and nothing changed, if the file could not be written.
+    @discardableResult
+    public func replaceWith(_ json: String) -> Bool {
+        mutate {
+            guard writeFile(json) else { return false }
+            _writes += 1
+            clearLocked()
+            loadLocked()
+            return true
+        }
+    }
+
+    /// This store's file deleted: a repair's copy, once it has been compared.
+    public func deleteFile() {
+        read { try? FileManager.default.removeItem(at: file) }
+    }
+
+    /// After a repair's reading, what the user did to the accounts it found again: their
+    /// names, kinds and colours, a balance they gave one the bank never quotes, the digits
+    /// they merged into one (whose account, made again by this reading, is merged into it
+    /// again), and the ones they deleted. `old` is the accounts before the repair; one
+    /// found again has the same id, which is made from its sender and its number.
+    public func adoptAccounts(_ old: [Account], deletedIds: Set<String>) {
+        mutate {
+            let before = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+            // Deleted, and found again only because its messages are still in the inbox.
+            let unwanted = Set(_accounts.filter { deletedIds.contains($0.id) && before[$0.id] == nil }.map(\.id))
+            _accounts = _accounts.filter { !unwanted.contains($0.id) }.map { a in
+                guard let was = before[a.id] else { return a }
+                let opening = a.needsBalance && !was.needsBalance ? was : a
+                var a = a
+                a.name = was.name
+                a.kind = was.kind
+                a.color = was.color
+                a.archived = was.archived
+                a.aliases = a.aliases.union(was.aliases)
+                if let l = a.last4 { a.aliases.remove(l) }
+                a.openingBalanceMinor = opening.openingBalanceMinor
+                a.openingAtMillis = opening.openingAtMillis
+                a.needsBalance = opening.needsBalance
+                return a
+            }
+            for was in old {
+                for tail in was.aliases.kSortedWith({ $0.kCompare($1) < 0 }) {
+                    guard let into = _accounts.first(where: { $0.id == was.id }) else { break }
+                    let senders = Set(into.senderIds.map { $0.lowercased() })
+                    guard let other = _accounts.first(where: { a in
+                        a.id != into.id && a.last4 == tail && a.senderIds.contains { senders.contains($0.lowercased()) }
+                    }) else { continue }
+                    _ = mergeAccountLocked(other.id, into.id)
+                }
+            }
+            // Whatever pointed at an account that is gone points nowhere in particular.
+            let ids = Set(_accounts.map(\.id))
+            rawTxns = rawTxns.map { t in
+                var t = t
+                if let id = t.fromAccountId, !ids.contains(id) { t.fromAccountId = nil }
+                if let id = t.toAccountId, !ids.contains(id) { t.toAccountId = nil }
+                return t
+            }
+            for (k, v) in accountOverrides where !ids.contains(v) { accountOverrides.removeValue(forKey: k) }
+            _labels = _labels.mapValues { l in
+                var l = l
+                if let id = l.accountId, !ids.contains(id) { l.accountId = nil }
+                return l
+            }
+            recomputeTxnsLocked()
             persistLocked()
         }
     }
@@ -980,6 +1090,7 @@ public final class Store: @unchecked Sendable {
         mutate {
             clearLocked()
             try? FileManager.default.removeItem(at: file)
+            _writes += 1
             log.info(key: "log_store_wiped")
             log.flush()
         }
@@ -1001,7 +1112,8 @@ public final class Store: @unchecked Sendable {
     /// The store's file as it stands now, for `Backup.write`.
     public func fileJson() -> String {
         read {
-            persistLocked()
+            // The same contents written again: not a change a repair has to start over for.
+            _ = writeFile(rootJson().description)
             return (try? String(contentsOf: file, encoding: .utf8)) ?? JSONObject().put("v", Store.SCHEMA_VERSION).description
         }
     }
@@ -1043,6 +1155,7 @@ public final class Store: @unchecked Sendable {
                 merged.remove(key)
             }
             guard writeFile(merged.description) else { return nil }
+            _writes += 1
             // What was in memory goes first: loading only adds to some of it.
             clearLocked()
             loadLocked()
@@ -1252,7 +1365,7 @@ public final class Store: @unchecked Sendable {
     }
 
     private func persistLocked() {
-        _ = writeFile(rootJson().description)
+        if writeFile(rootJson().description) { _writes += 1 }
     }
 
     // MARK: - JSON rows

@@ -38,6 +38,12 @@ public final class ScanEngine: @unchecked Sendable {
     private let now: () -> Int64
     private let appBuild: String
 
+    /// The time of the newest message the last `run` read. A run that does not commit
+    /// leaves the preferences alone; a repair writes this once its copy is accepted.
+    public private(set) var readUpTo: Int64 = 0
+    /// When the last `run` started: history put in before then was read by it.
+    public private(set) var startedAt: Int64 = 0
+
     /// - Parameter appBuild: the app's build number (`CFBundleVersion`; Android's version
     ///   code), part of the fingerprint so the first scan after an update reads everything.
     /// - Parameter inbox: the messages received at or after a moment (0 for all), newest first.
@@ -82,9 +88,13 @@ public final class ScanEngine: @unchecked Sendable {
     /// - Parameter full: read the whole range again rather than only what is new: the only
     ///   pass that notices a message gone from the inbox, and the only one that re-reads
     ///   old records.
+    /// - Parameter commit: write what the run read up to, and what it read with, to the
+    ///   preferences. A repair's run into a copy of the store does not: nothing changes
+    ///   until the copy is accepted.
     @discardableResult
-    public func run(full: Bool = false, onProgress: (Progress) -> Void = { _ in }) -> ScanSummary {
+    public func run(full: Bool = false, commit: Bool = true, onProgress: (Progress) -> Void = { _ in }) -> ScanSummary {
         let startedAt = now()
+        self.startedAt = startedAt
         let months = prefs.scanRangeMonths
         let window: Int64 = months <= 0 ? 0 : ScanEngine.monthsBefore(startedAt, months)
         // Two floors, and the later one wins: a rolling window would undo a fresh start.
@@ -190,7 +200,7 @@ public final class ScanEngine: @unchecked Sendable {
 
         // An earlier version approved any sender whose message happened to parse. Drop the
         // ones that hold no account and look nothing like a bank. Once only.
-        if !allowlist.isEmpty && !prefs.allowlistCleaned {
+        if commit && !allowlist.isEmpty && !prefs.allowlistCleaned {
             let bogus = allowlist.filter { name in
                 !(Banks.looksLikeBank(name) || AccountDiscovery.isKnownSender(existingAccounts, name))
             }
@@ -201,7 +211,7 @@ public final class ScanEngine: @unchecked Sendable {
                          bogus.kSortedWith(byName).joined(separator: ", "))
             }
         }
-        prefs.allowlistCleaned = true
+        if commit { prefs.allowlistCleaned = true }
 
         // ── stage 1: read every message ──
         //
@@ -580,11 +590,14 @@ public final class ScanEngine: @unchecked Sendable {
         let took = now() - startedAt
 
         // The high-water mark moves only after the store has taken the work.
-        prefs.scanHighWaterMillis = max(prefs.scanHighWaterMillis, messages.map(\.atMillis).max() ?? 0)
-        prefs.scanFingerprint = fingerprint
-        // Everything was read, so history added before this pass began is in. History added
-        // while it ran may have been missed: that keeps its mark for the next pass.
-        if prefs.scanHistoryAddedAt <= startedAt { prefs.scanHistoryAddedAt = 0 }
+        readUpTo = messages.map(\.atMillis).max() ?? 0
+        if commit {
+            prefs.scanHighWaterMillis = max(prefs.scanHighWaterMillis, readUpTo)
+            prefs.scanFingerprint = fingerprint
+            // Everything was read, so history added before this pass began is in. History
+            // added while it ran may have been missed: that keeps its mark for the next pass.
+            if prefs.scanHistoryAddedAt <= startedAt { prefs.scanHistoryAddedAt = 0 }
+        }
 
         log.scan(key: "scanlog_finished", String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), Double(took) / 1000))
         log.scan(key: "scanlog_time", queryMs, parseMs, storeMs)
@@ -604,6 +617,8 @@ public final class ScanEngine: @unchecked Sendable {
     /// Everything that decides what a stored record would say if it were read again. Any
     /// change means every stored record could read differently, so the inbox is read again.
     /// Not a hash as a whole: it is worth being able to look at.
+    public func fingerprint() -> String { fingerprintOf() }
+
     func fingerprintOf() -> String {
         let byName: (String, String) -> Bool = { $0.kCompare($1) < 0 }
         func text(_ v: Any?) -> String { v.map { "\($0)" } ?? "null" }

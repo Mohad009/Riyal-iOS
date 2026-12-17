@@ -279,9 +279,13 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   strings regenerated from 1.8.7. A flaky StoreTests (shared custom categories) fixed.
   595 engine tests. Reviewed (`git diff fixes-1..android-1.8.7`): the bell's count didn't
   mirror in Arabic (fixed). **Not built**: Actions minutes are out.
-- **Next:** M10 (Repair) on `repair`, branched from `android-1.8.7`. Builds wait for
-  minutes; then build M8 on, in order, each checked on the iPad before it merges. The
-  live-capture video waits until the owner says to start it.
+- **2026-12-16:** M10 (`repair`, local only): Settings › Repair, from Android 1.8.7. Engine
+  ported with `RepairTest` and our own whole-repair tests (604 engine tests); the app's
+  sheet and row. Reviewed (`git diff android-1.8.7..repair`). **Not built**: Actions
+  minutes are out.
+- **Next:** M11 (capture notifications) on `capture-notifications`, branched from
+  `repair`. Builds wait for minutes; then build M8 on, in order, each checked on the iPad
+  before it merges. The live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
 
@@ -678,12 +682,21 @@ its CHANGELOG.md). Repair is M10.
       `CURRENT_PROJECT_VERSION` before this build, so it re-reads (fingerprint) once
 
 ### M10 — Repair (branch `repair`, from Android 1.8.7)
-- [ ] Settings › Repair: read every stored message again from a clean start into a copy of
+- [x] Settings › Repair: read every stored message again from a clean start into a copy of
       the store, keeping what the user taught, edited, archived or added by hand, and their
       lists, budgets and goals; show what would change before anything does; apply only
       on yes. Android `data/Repair.kt`, `RepairDialog.kt`, `Store` (`repairSeed`,
-      `adoptAccounts`, `replaceWith`), `RepairTest.kt`. iOS re-reads Riyal's own inbox
-- [ ] iPad check (owner)
+      `adoptAccounts`, `replaceWith`), `RepairTest.kt`. iOS re-reads Riyal's own inbox —
+      2026-12-16, 604 tests (engine: `Repair`, `Store.repairSeed/exportJson/replaceWith/
+      deleteFile/adoptAccounts/writes`, `ScanEngine.run(commit:)` + `readUpTo`; our own
+      `RepairRunTests` run whole repairs. App: `AppModel+Repair`, `RepairSheet`, the row in
+      Data above the activity log. No SMS permission on iOS, so the row is held back only
+      while a scan or a repair reads; a cancelled reading runs out in the background and
+      its result is dropped, as Swift can't stop the pass midway)
+- [ ] iPad check (owner): Settings › Data › Repair on the installed store: the sheet's
+      progress, then "Nothing to repair" or the list of changes (English and Arabic plurals,
+      RTL); Cancel and a swipe down change nothing; Repair applies and the figures roll;
+      a scan (pull) is held while the sheet is open. Not compiled yet: read over by hand
 
 ### M11 — Capture notifications (branch `capture-notifications`, iOS-only)
 - [ ] When the Shortcut saves a message, read it right away (save first, then read only the

@@ -134,7 +134,9 @@ importers) instead of the SMS inbox. Nothing else changes.
 - **Money:** default currency, exchange rates (editable), categories (`CategoriesScreen`:
   built-in + custom, icon and colour), budgets, goals.
 - **Data:** backup (by parts, message text optional), restore, export CSV, deleted records
-  (bin, `DeletedScreen`), activity log, delete all data.
+  (bin, `DeletedScreen`), **Repair** (every message read again into a copy of the store,
+  from a clean start with only what the user decided; what that would change is shown,
+  and applied only on yes; Android 1.8.7), activity log, delete all data.
   **iOS:** beside restore (Import from a backup), the other two ways to bring messages
   in: **Messages export** (a bank chat's CSV/TXT) and **Paste messages**. No section of
   its own (owner, 2026-12-10: keep Android's layout).

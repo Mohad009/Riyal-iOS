@@ -16,7 +16,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
 
     private enum Sheet: String, Identifiable {
-        case currency, rates, backup
+        case currency, rates, backup, repair
         var id: String { rawValue }
     }
 
@@ -92,6 +92,15 @@ struct SettingsView: View {
                         Text("history_paste_detail", tableName: "IOS")
                     }
                 }
+                // Riyal's inbox read again the way this version reads it, from a clean start;
+                // what that changes is asked first.
+                Button {
+                    model.checkRepair()
+                    if model.repair != .idle { sheet = .repair }
+                } label: {
+                    row("wrench.and.screwdriver", "set_repair", chevron: false) { Text("set_repair_detail") }
+                }
+                .disabled(model.isScanning || model.repairReading)
                 NavigationLink(value: Page.log) {
                     row("text.alignleft", "set_verbose_log", chevron: false) { Text("set_log_detail") }
                 }
@@ -155,7 +164,7 @@ struct SettingsView: View {
                 model.startScan()
             }
         }
-        .sheet(item: $sheet, onDismiss: makeChosenBackup) { which in
+        .sheet(item: $sheet, onDismiss: sheetClosed) { which in
             switch which {
             case .currency:
                 CurrencyPickerSheet(selected: model.defaultCurrency) { model.setDefaultCurrency($0) }
@@ -166,6 +175,8 @@ struct SettingsView: View {
                     backupChosen = (parts, withMessages)
                     sheet = nil
                 }
+            case .repair:
+                RepairSheet()
             }
         }
         .alert(Text(verbatim: Words.string("set_export_title", Words.counted("count_records", model.txns.count))),
@@ -212,6 +223,13 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    /// Whichever sheet closed: a repair not accepted is cancelled (nothing if it was
+    /// applied or none ran), and a backup chosen is made.
+    private func sheetClosed() {
+        model.cancelRepair()
+        makeChosenBackup()
     }
 
     private func makeChosenBackup() {
