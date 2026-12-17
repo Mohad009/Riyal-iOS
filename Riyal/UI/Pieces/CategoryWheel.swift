@@ -36,6 +36,8 @@ struct CategoryWheel<Center: View>: View {
                 WheelArc(fill: fill, from: 0, sweep: 360)
                     .stroke(colors.category(slices[0].categoryId), style: StrokeStyle(lineWidth: thickness, lineCap: .butt))
                     .padding(thickness / 2)
+                    // Clockwise in Arabic too.
+                    .drawnAsIs()
             } else {
                 ForEach(Array(slices.enumerated()), id: \.element.categoryId) { i, s in
                     let start = angles.prefix(i).reduce(Float(0), +)
@@ -43,6 +45,7 @@ struct CategoryWheel<Center: View>: View {
                     WheelArc(fill: fill, from: Double(start + gapDegrees / 2), sweep: Double(sweep))
                         .stroke(colors.category(s.categoryId), style: StrokeStyle(lineWidth: thickness, lineCap: .butt))
                         .padding(thickness / 2)
+                        .drawnAsIs()
                 }
             }
             center()

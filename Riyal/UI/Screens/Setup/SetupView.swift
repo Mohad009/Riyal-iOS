@@ -659,6 +659,8 @@ private struct SetupDoneStep: View {
                     .stroke(colors.onPrimary, style: StrokeStyle(lineWidth: 96 * 0.075, lineCap: .round, lineJoin: .round))
             }
             .frame(width: 96, height: 96)
+            // A tick is the same way round in Arabic.
+            .drawnAsIs()
             .accessibilityHidden(true)
             Text("setup_done_title")
                 .riyalFont(.title2, weight: 500)

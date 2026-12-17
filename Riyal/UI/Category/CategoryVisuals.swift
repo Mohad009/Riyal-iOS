@@ -8,6 +8,8 @@ struct CategoryGlyph: View {
     let art: CategoryArt
     var color: Color
 
+    @Environment(\.layoutDirection) private var direction
+
     init(categoryId: String, color: Color) {
         art = CategoryIcons.artFor(categoryId)
         self.color = color
@@ -25,7 +27,9 @@ struct CategoryGlyph: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .flipsForRightToLeftLayoutDirection(art.mirrored)
+        .drawnAsIs()
+        // Turned round only where Android's icon is `autoMirrored`.
+        .scaleEffect(x: art.mirrored && direction == .rightToLeft ? -1 : 1, y: 1)
         .accessibilityHidden(true)
     }
 }

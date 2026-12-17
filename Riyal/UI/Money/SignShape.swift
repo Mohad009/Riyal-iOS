@@ -199,3 +199,12 @@ enum SignArt {
         }
     }
 }
+
+extension View {
+    /// Drawn art as it was drawn, in either language. SwiftUI mirrors a shape's path in a
+    /// right-to-left layout, which turned the rial sign and the category icons round in
+    /// Arabic; a sign never turns round, and an icon only where it is meant to.
+    func drawnAsIs() -> some View {
+        environment(\.layoutDirection, .leftToRight)
+    }
+}

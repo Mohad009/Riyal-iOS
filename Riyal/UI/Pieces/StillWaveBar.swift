@@ -12,6 +12,7 @@ struct StillWaveBar: View {
     let color: Color
 
     @Environment(\.riyal) private var colors
+    @Environment(\.layoutDirection) private var direction
 
     private static let stroke: CGFloat = 4
     private static let amplitude: CGFloat = 3
@@ -55,7 +56,10 @@ struct StillWaveBar: View {
             }
         }
         .frame(height: Self.stroke + 2 * Self.amplitude)
-        .flipsForRightToLeftLayoutDirection(true)
+        // Drawn left to right, then turned round in Arabic so it fills from the right:
+        // left to SwiftUI, a drawing's direction is not one to count on.
+        .drawnAsIs()
+        .scaleEffect(x: direction == .rightToLeft ? -1 : 1, y: 1)
         .accessibilityElement()
         .accessibilityValue(Text(verbatim: Words.string("an_percent", Int(f * 100))))
     }
