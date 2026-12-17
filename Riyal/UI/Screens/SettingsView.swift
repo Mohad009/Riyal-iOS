@@ -67,14 +67,6 @@ struct SettingsView: View {
 
             scanning
 
-            Section {
-                HistoryOptionRows(importer: importer)
-            } header: {
-                Text("history_title", tableName: "IOS")
-            } footer: {
-                Text("set_history_footer", tableName: "IOS")
-            }
-
             money
 
             Section {
@@ -87,6 +79,18 @@ struct SettingsView: View {
                 // Nothing changes on picking a file: what is in it is offered first.
                 Button { importer.picking = .backup } label: {
                     row("arrow.counterclockwise", "set_restore", chevron: false) { Text("set_restore_detail") }
+                }
+                // iPhone's other ways in for old messages, beside the backup (Setup's
+                // history step offers the same three).
+                Button { importer.picking = .export } label: {
+                    row("doc.text", "history_export_title", table: "IOS", chevron: false) {
+                        Text("history_export_detail", tableName: "IOS")
+                    }
+                }
+                Button { importer.pasting = true } label: {
+                    row("doc.on.clipboard", "history_paste_title", table: "IOS", chevron: false) {
+                        Text("history_paste_detail", tableName: "IOS")
+                    }
                 }
                 NavigationLink(value: Page.log) {
                     row("text.alignleft", "set_verbose_log", chevron: false) { Text("set_log_detail") }

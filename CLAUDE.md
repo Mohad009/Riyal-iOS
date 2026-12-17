@@ -72,6 +72,16 @@ Carried over from the Android repo's owner rules, translated to iOS:
   ICU regex, as iOS does); text rules via `KotlinText`/`kTrim`/`kIsBlank`; money maths
   via `JavaDecimal`; message ids through `Core/SHA256.swift` (no package dependencies).
 - Edit regex source with the Edit/Write tools, never inline `sed`/heredocs (backslashes).
+- **One branch per milestone** (owner, 2026-12-10): never commit app work straight to
+  `main`. Each fix or feature milestone (M8 on) gets its own branch, built once at its end,
+  and merges to `main` only after the owner has checked that build on the device.
+- **Commit locally, no push, while Actions minutes are out** (owner, 2026-12-10/16): the
+  month's minutes are used up. Commit on the branch, run `swift test` here; no push, no
+  `gh workflow run`, no PR until the owner says builds can run again. The branches M8–M13
+  are stacked (each from the one before), so they build and merge in order later.
+- **While the owner tests, collect, don't fix** (owner, 2026-12-10): findings from a device
+  check go into a list (outside the repo) and become a fix milestone the owner starts.
+  Answer questions, but no code changes, commits, pushes or builds until then.
 
 ## How to work through the task list
 
@@ -86,7 +96,8 @@ Carried over from the Android repo's owner rules, translated to iOS:
 5. Push when the owner asks, or when an iPad build is needed. Trigger the macOS build only
    when there is something new to install.
 6. **Build and review at every milestone's end** (owner's rule, 2026-12-09): before starting
-   the next milestone, push, run the full workflow (`gh workflow run ios.yml --ref main`),
+   the next milestone, push, run the full workflow (`gh workflow run ios.yml --ref <branch>`:
+   from M8 on, the milestone's branch, and only while Actions minutes are available),
    and review the milestone's code; fix what either turns up first. **Only at a
    milestone's end** (owner, 2026-12-09: no build per task; the minutes are shared with
    other projects). Inside a milestone, commit locally and run `swift test` here; push
@@ -254,9 +265,15 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   that flag to know what the file was for (fixed: `HistoryImporter.pickedFor`). Picked
   files are now read through `NSFileCoordinator` (iCloud files not yet downloaded).
   Green on run 48499252104: 591 engine tests, 60 app tests, `.ipa` built.
-- **Next:** the owner's iPad check of the M6 build (steps given in chat, 2026-12-10), which
-  also covers the M5 and M2 checks; then M7, or fixes from the check first. The
-  live-capture video waits until the owner says to start it.
+- **2026-12-10 to 12-15:** the owner's iPad check of the M6 build turned up M8–M14
+  (collected outside the repo, then copied into the task list on 2026-12-16).
+- **2026-12-16:** M8 (`fixes-1`, local only): the app icon from Android's, and Settings'
+  history rows moved into Data. 591 engine tests. Reviewed (`git diff main..fixes-1`),
+  nothing found. **Not built**: Actions minutes are out; the M8 build checks the asset
+  catalog (the dark and tinted appearances) and SettingsView.
+- **Next:** M9 on `android-1.8.7`, branched from `fixes-1`. Builds wait for minutes; then
+  build M8 on, in order, each checked on the iPad before it merges. The live-capture
+  video waits until the owner says to start it.
 
 ## Milestones and tasks
 
@@ -579,3 +596,95 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [ ] iPhone test: automation on a real phone with a bank SIM (friend or own)
 - [ ] Apple Developer Program → TestFlight from CI (App Store Connect API key)
 - [ ] App Store submission (review notes: no network collection; Shortcut is user-made)
+
+M8–M14 came from the owner's check of the M6 build (2026-12-10 on). One branch each,
+stacked in this order; none merges before the owner checks its build.
+
+### M8 — Fixes from testing (branch `fixes-1`)
+- [x] App icon from Android's adaptive icon (`../Riyal/app/src/main/res/drawable/
+      ic_launcher_background.xml` + `ic_launcher_foreground.xml`): one 1024×1024 PNG, no
+      transparency, rendered on the server (path data → SVG → PNG) into
+      `AppIcon.appiconset`, plus the dark (foreground on dark) and tinted (monochrome
+      layer) variants; the foreground scaled out of Android's safe zone so it fills the
+      iOS square as it looks on Android; `ASSETCATALOG_COMPILER_APPICON_NAME` back to
+      `AppIcon`. Show the owner the PNGs before the build — 2026-12-16,
+      `tools/icons/app_icon.py` (headless Chrome draws the SVG; the middle 72dp of
+      Android's 108dp layer fills the square; dark is the sign in teal 400 `#26A69A` on
+      transparency, iOS laying its dark ground behind; tinted is the white sign). PNGs
+      sent to the owner; **not compiled yet**: the `Contents.json` appearances need
+      Xcode 16+ (CI has 26.6), iOS 17 shows the light one
+- [x] Settings: remove the iOS-only "Bring your history" section (`HistoryOptionRows`,
+      `history_title`, `set_history_footer`). Messages export and Paste messages move into
+      Data next to Import from a backup (`set_restore`); the duplicate backup row and the
+      section's footer go; check Data's footer still reads right. Setup's history step
+      stays — 2026-12-16 (`set_history_footer` deleted from `IOS.xcstrings`; Data's
+      footer, the backup reminder, still fits)
+- [ ] iPad check (owner): the icon (light, dark, tinted), Settings' Data section
+
+### M9 — Catch up with Android 1.8.7 (branch `android-1.8.7`)
+Copy exactly what Android 1.8.7 has, nothing more (`git diff V1.8.6 V1.8.7` in `../Riyal`,
+its CHANGELOG.md). Repair is M10.
+- [ ] Analysis: income's change colours under the wheel the right way (rise green, fall red)
+- [ ] Sort: changing the order scrolls the list back to the top
+- [ ] Money sent back counts once: a return (`Reversals.RETURN_WORDS`) pairs with the
+      payment it undoes (same sender, amount, account; same name first, then nearest);
+      payment Reversed, return Money back; an unmatched return stays income. Engine
+      `Reversals` + the new `ReversalsTest` cases
+- [ ] The scan fingerprint holds the app's build number, so an update reads everything again
+- [ ] Home: the app's name as a large bold title in the app colour; a bell with a red count
+      opening a tray (Review, needs a category, a sender to answer) in place of the
+      attention card; the latest records section removed
+- [ ] One period for the whole app: Home, Analysis and Places share one date choice
+- [ ] Sort button: an icon showing the chosen order, coloured when not newest-first; its
+      menu names each order
+- [ ] Settings: pull to refresh in place of Scan now; the "Where it lives" row removed
+- [ ] Notices follow you: one notice (with Undo) for the whole app, over any tab or page
+- [ ] Smooth start: the launch scan waits for the tabs, runs like a pull (indicator at the
+      top), at background priority, without redrawing the tabs at every step
+- [ ] Goal bar: wavy, standing still (Android `StillWaveBar`, `waveSpeed = 0`)
+- [ ] iPad check (owner)
+
+### M10 — Repair (branch `repair`, from Android 1.8.7)
+- [ ] Settings › Repair: read every stored message again from a clean start into a copy of
+      the store, keeping what the user taught, edited, archived or added by hand, and their
+      lists, budgets and goals; show what would change before anything does; apply only
+      on yes. Android `data/Repair.kt`, `RepairDialog.kt`, `Store` (`repairSeed`,
+      `adoptAccounts`, `replaceWith`), `RepairTest.kt`. iOS re-reads Riyal's own inbox
+- [ ] iPad check (owner)
+
+### M11 — Capture notifications (branch `capture-notifications`, iOS-only)
+- [ ] When the Shortcut saves a message, read it right away (save first, then read only the
+      new message; a failed or cut-short read waits for the next open; no clash with the
+      open app's store) and notify what was read, e.g. "OMR 3.500 at Example Cafe — Food";
+      unknown shop → "needs a category" (tap opens Needs a category); uncertain → Review
+- [ ] Notification permission asked once with a reason (Setup's live capture step); a
+      Settings switch; one notification per message; English and Arabic (plain text: the
+      sign as "ر.ع"/"OMR", check). Later idea: category buttons on the notification
+- [ ] iPhone check (owner): real messages through the Shortcut
+
+### M12 — Home Screen widget (branch `widget`, iOS-only)
+- [ ] Spent this month and budget left, small and medium (Lock Screen later). Widget
+      extension + App Group; the store moves into the shared container (migrated once);
+      reloaded when the app or the capture action saves a record. First a tiny widget to
+      test that Sideloadly keeps the App Group working (an extra App ID counts against the
+      free account's 10 a week)
+- [ ] iPhone check (owner)
+
+### M13 — Subscription reminders (branch `subscriptions`, iOS-only)
+- [ ] A Subscriptions page: found ones (`Stats.recurring`) to confirm or reject, plus add
+      by hand (name, amount, how often, next renewal); a reminder N days before (1/3/7),
+      a "cancel by" date for free trials; local notifications only; the next date moves on
+      when the renewal charge arrives. New store data as optional JSON fields only, so
+      backups still cross both ways
+- [ ] iPhone check (owner)
+
+### M14 — Apple Pay capture (branch `apple-pay`, iOS-only; not started)
+- [ ] Spike on a real iPhone first: log what a Wallet "Transaction" automation sends for a
+      few real payments (fields, in-store only?, timing) before designing anything
+- [ ] Then: an App Intent takes each payment; matched to the bank SMS by amount, time and
+      card (a one-time Wallet card → account link), the SMS stays the record and Apple
+      Pay's merchant name helps the category; unclear matches to Review; a payment with no
+      SMS held (30–60 min) then asked about, allowing "didn't happen". Foreign currency,
+      late SMS and same-amount pairs to handle; the new field must not break backups
+
+M11, M13 and M14 need notification permission: whichever comes first sets it up.
