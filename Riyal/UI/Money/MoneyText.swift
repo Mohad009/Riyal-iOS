@@ -41,7 +41,7 @@ struct MoneyText: View {
                     line(value, font.withSize(font.pointSize * 0.8))
                     // Last, and allowed to give way a little more, so it never overflows.
                     line(value, font.withSize(font.pointSize * 0.6), fixed: false)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.5)
                 }
             } else {
                 line(value, font)
