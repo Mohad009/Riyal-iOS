@@ -59,9 +59,32 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **Every string in English and Arabic** (`Localizable.xcstrings`), Arabic plurals in all
   six forms. No hard-coded user-visible text.
 - **Money shows signs, not codes** (the Omani rial sign drawn from its path data).
-- **Native components only** (SwiftUI `List`, `TabView`, `.sheet`, `.swipeActions`,
-  `.searchable`, Swift Charts, SF Symbols). No hand-drawn widgets.
-- **No decorative motion**, with the Android owner's exceptions (`docs/features.md` §3).
+- **Design the iPhone way** (owner, 2026-12-17: "forget everything about the Android
+  version, think of it as only iPhone"). UI and UX follow iOS conventions and iOS 26's
+  Liquid Glass; Android is a reference only when the owner asks for something from it.
+  Don't justify a design choice by "Android does it". This replaces the earlier parity
+  rules for design (Android's look, the Material palette, Noto fonts, motion copied from
+  Android in `docs/features.md` §3 and the plan's §5). **Not design, so unchanged:** the
+  engine, ids and data formats (Android backup import, `Txn.id`, JSON keys).
+  The owner's three decisions (2026-12-17), final:
+  - **Colour:** iOS system colours (`systemBackground`, the grouped backgrounds, `label`,
+    `secondaryLabel`, fills), which follow light, dark and Increase Contrast by
+    themselves; **one gold accent**; money in and out in system green and red. No brown
+    (Android's Material containers).
+  - **Font:** the system font (SF Pro, SF Arabic), with Dynamic Type; figures use
+    `.monospacedDigit()`. No bundled fonts.
+  - **Minimum iOS 17:** standard components turn to Liquid Glass on iOS 26 by
+    themselves; custom glass only behind `if #available(iOS 26, *)`.
+- **Native components only** (SwiftUI `List`, `TabView`, `.sheet` with detents,
+  `.swipeActions`, `.contextMenu`, `.searchable`, `Menu`, Swift Charts, SF Symbols,
+  `.sensoryFeedback`). No hand-drawn widgets.
+- **Responsive, never fixed:** money through `MoneyText(role:)` (one type scale mapped
+  to Dynamic Type), one tab layout placed by the system's bars and safe areas, no fixed
+  heights or offsets that don't scale (use content size, `@ScaledMetric` or aspect
+  ratios). Check with the screenshots job on several iPhones, text sizes and both
+  languages before sending the owner a build.
+- **Motion only where it means something** (a figure rolling to a new value, a sheet,
+  iOS's own transitions); Reduce Motion respected.
 - **`RiyalEngine` stays pure Swift**: no UIKit, SwiftUI or AppIntents; must build and test on
   Linux. One Swift file per Kotlin file, same name; its Kotlin tests translated in the same
   step, with the same made-up messages.
@@ -872,3 +895,33 @@ shorter transfer wording. Spending under Other (why no shop is found) is left fo
       reads "From …"/"To …" with its time; Settings' "Read in last scan"; the wheel's
       small slices as short flat bars; a Thawani Pay account as Wallet. English and
       Arabic. Not compiled yet: read over by hand
+
+### M16 — iPhone-native redesign (branch `redesign-1`, from `design-1`)
+Owner, 2026-12-17: the iPhone way, with Liquid Glass; gold accent on system colours, the
+system font, iOS 17 kept. Builds on M15 (PR #8). Home first, shown to the owner on
+simulator screenshots before the other screens.
+- [ ] Screenshots in CI: a demo store of made-up records behind a launch argument, and a
+      hand-started job that shoots each tab on an iPhone SE, a 6.1" with Dynamic Island
+      and a Pro Max, light and dark, English and Arabic, normal and the largest text
+- [ ] Colours: iOS system colours and one gold accent; money in and out in system green
+      and red; no Material containers (the brown)
+- [ ] Font: the system font (SF Pro, SF Arabic) instead of Noto Sans; the bundled fonts go
+- [ ] Money type roles: hero, figure, row, second, mapped once to Dynamic Type
+      (`MoneyText(role:)`); every amount at least `.body` in a list (H item 12)
+- [ ] One tab layout: system large titles on every tab, collapsing on scroll, at the same
+      height everywhere (H item 13); no title built into a list
+- [ ] Home restyled (system colours, gold accent, SF, money roles, the tab layout, glass
+      controls); screenshots looked over, then sent to the owner, **waiting for their OK**
+- [ ] Navigation: the tab bar shrinking on scroll on iOS 26, Add as a glass button, the
+      period picker and filter as glass controls
+- [ ] Search: `.searchable` where there is a list to search (Transactions, Places)
+- [ ] Record details in a sheet with detents (half, full)
+- [ ] Context menus on rows (archive, category, copy amount); native swipe actions
+- [ ] Haptics on actions (`.sensoryFeedback`); Menus for filter and sort
+- [ ] Every other screen: system colours, money roles, the tab layout (Transactions,
+      Analysis, Accounts, Settings and the pages under them, Setup, the sheets)
+- [ ] No fixed sizes: `AnalysisView`'s divider heights, the guide video's height,
+      `CapturedListView`'s top padding, chart heights (H item 14)
+- [ ] The widget on system colours and the gold accent
+- [ ] iPhone check (owner)
+
