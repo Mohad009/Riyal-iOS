@@ -64,10 +64,16 @@ jobs:
                           print(d["udid"]); sys.exit()
           ')
           echo "Simulator: $UDID"
+          status=0
           xcodebuild -project Riyal.xcodeproj -scheme Riyal \
             -destination "id=$UDID" -derivedDataPath build-tests \
-            test 2>&1 | tee test.log | tail -n 120
+            test > test.log 2>&1 || status=$?
+          tail -n 120 test.log
+          # Every failing test and issue, wherever it fell in the log.
+          echo "--- issues ---"
+          grep -E "✘|recorded an issue|Expectation failed|error:" test.log | head -60 || true
           grep -E "Test run with [0-9]+ tests" test.log
+          exit $status
       - name: Build
         run: |
           set -o pipefail
