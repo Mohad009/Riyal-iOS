@@ -232,6 +232,20 @@ Carried over from the Android repo's owner rules, translated to iOS:
   and `MoneyLine.swift` (its own file now) to draw the rial sign; its strings are its own
   `RiyalWidget/Localizable.xcstrings`. CI signs the widget and the app ad hoc with their
   entitlements, since an unsigned build carries none for Sideloadly to keep.
+- **Drawn art and direction (M17):** SwiftUI mirrors a `Shape`'s path in a right-to-left
+  layout, so drawn art goes through `drawnAsIs()` (pinned left to right) and is turned
+  round by hand only where meant (Android's `autoMirrored` icons, the goal bar). An
+  amount alone has no letter to set its direction, so `MoneyLine` starts it with a
+  mark in the screen's direction: in Arabic the rial sign then sits left of the figure.
+  Amount fields are left to right with Latin digits (`amountEntry()`): a right-to-left
+  field drew nothing for Arabic-Indic digits.
+- **The widget's group (M17):** a sideload may sign the app with a renamed App Group, so
+  `WidgetShare.group` is the first group the install was signed with
+  (`ALTAppGroups`, then the embedded profile, then the built name) that iOS opens a
+  folder for. Settings › Live capture says whether it does.
+- **UI tests (M17):** `RiyalUITests`, its own scheme, run by hand
+  (`gh workflow run ios.yml --ref <branch> -f run=uitests`): an amount typed in Add in
+  Arabic and English, and Transactions' first open timed on a ten-year demo store.
 - **Subscriptions (M13, iOS only):** a subscription stores a renewal day and a step; the
   next renewal is worked out on every read, never stored: the last charge at its shop
   (same currency, name compared trimmed and lowercased) on or after a few days before the
@@ -394,9 +408,17 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   warnings); its screenshots showed a warning's orange wash turning brown on black
   (fixed: neutral fill, orange icon). Green again on run 50130226294, the build the
   owner checks. PR #9 into `design-1` (after #8).
-- **Next:** the owner's iPhone check of M16 (and M15). Then retarget #9 to `main`, merge #8
-  and #9 with merge commits. M14 (Apple Pay) starts with a spike on a
-  real iPhone. Spending under Other (no shop found in those messages) is to look at with
+- **2026-12-17:** M15 and M16 checked on the iPhone and merged (main b3c8b0b).
+- **2026-12-17:** M17 (`fixes-2`): the owner's findings from that check. The period's
+  arrows (List row buttons), drawn art mirrored in Arabic (the splash's sign, category
+  icons, the wheel), the rial sign left of the figure in Arabic, an amount typed in
+  Arabic drawn out of sight (reproduced by a new UI test, then fixed in all six amount
+  fields), the widget's group looked up as the install was signed, Transactions' list
+  kept on the model and given in parts (14.3 s first open on a ten-year demo before),
+  "the messages Riyal has kept" for "inbox". 662 engine tests. Reviewed
+  (`git diff origin/main..fixes-2`).
+- **Next:** M17's build and the owner's iPhone check. M14 (Apple Pay) starts with a spike
+  on a real iPhone. Spending under Other (no shop found in those messages) is to look at with
   the owner. The live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
@@ -967,22 +989,37 @@ simulator screenshots before the other screens.
 ### M17 — Fixes from the iPhone check of M15/M16 (branch `fixes-2`, from `main`)
 The owner's findings from their iPhone, 2026-12-17. Design the iPhone way; the engine
 and data formats don't change.
-- [ ] The period's arrows stick after one step back: the bar is a List row, and a row
+- [x] The period's arrows stick after one step back: the bar is a List row, and a row
       fires every plain-styled button in it on a tap, so back and forward cancelled out.
-      Borderless chevrons; every other List row with several buttons checked
-- [ ] The rial sign never mirrored, the launch screen's included
-- [ ] The rial sign to the left of the figure in Arabic as in English (`﷼ 12.500`, a minus
-      next to the figure): rows, cards, the widget, notifications, charts, amount fields
-- [ ] An amount typed in Arabic shows in Add's amount field (reproduced on the simulator
-      first), and in every other amount field (budget, goal, balance, Review's add)
-- [ ] The widget's "Open Riyal": make the cause visible (whether the App Group is
-      reachable), fix what is in the app's hands, tell the owner if it is the sideload
-- [ ] Transactions shows at once on its first open: measured on a larger demo store; the
-      sorted, grouped records kept on the model, worked out once per change
-- [ ] "Inbox" in Settings says "the messages Riyal has kept" (iOS strings, English and
-      Arabic)
+      Borderless chevrons; every other List row with several buttons checked —
+      2026-12-17 (the others already had a style of their own)
+- [x] The rial sign never mirrored, the launch screen's included — 2026-12-17 (SwiftUI
+      mirrors a shape's path in Arabic: the splash's sign, every category icon, the wheel
+      and the setup's tick; `drawnAsIs()`, icons turned only where Android's are
+      `autoMirrored`)
+- [x] The rial sign to the left of the figure in Arabic (`﷼ 12.500`, a minus next to the
+      figure): rows, cards, the widget, notifications, charts, amount fields — 2026-12-17
+      (a direction mark in `MoneyLine`; English unchanged; notifications already right,
+      charts have no sign)
+- [x] An amount typed in Arabic shows in Add's amount field (reproduced on the simulator
+      first), and in every other amount field (budget, goal, balance, Review's add) —
+      2026-12-17 (UI test run 50149645010: the field held "١٢٫٥", Save on, nothing drawn;
+      `amountEntry()`: left to right, Latin digits as typed, on all six fields)
+- [x] The widget's "Open Riyal": make the cause visible (whether the App Group is
+      reachable), fix what is in the app's hands, tell the owner if it is the sideload —
+      2026-12-17 (the group the install was signed with is looked up; Settings › Live
+      capture and the log say whether the folder opens)
+- [x] Transactions shows at once on its first open: measured on a larger demo store; the
+      sorted, grouped records kept on the model, worked out once per change — 2026-12-17,
+      662 engine tests (ten-year demo, `-RiyalDemoMonths 120`: 14.3 s first open, 3.6 s
+      again, before; `RecordList` on the model, made ahead after each change; the List
+      given 60 days at a time)
+- [x] "Inbox" in Settings says "the messages Riyal has kept" (iOS strings, English and
+      Arabic) — 2026-12-17 (Rescan everything, the scan sheet and Setup's, Lists' senders)
 - [ ] iPhone check (owner): the arrows back and forward several times on Home, Analysis,
-      Places, Categories and a category's page; Arabic: the splash's sign, amounts with
-      the sign on the left everywhere (widget, a notification too), typing an amount in
-      Add, a budget, a goal and an account's balance; what Settings › Live capture says
-      about the widget; Transactions' first open; the new wording in Settings
+      Places, Categories and a category's page; Arabic: the splash's sign, category icons
+      the same way round as in English (the fuel pump), amounts with the sign on the left
+      everywhere (widget, a notification too), typing an amount in Add, a budget, a goal
+      and an account's balance; what Settings › Live capture says about the widget, and
+      whether the widget now shows figures; Transactions' first open and scrolling far
+      back; the new wording in Settings

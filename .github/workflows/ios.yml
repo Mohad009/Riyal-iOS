@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "What to run on the Mac: the iPhone build, the screenshots, both, or the UI tests"
+        description: "What to run on the Mac: the iPhone build, the screenshots, the UI tests, or both (all three)"
         type: choice
         options: [build, screenshots, both, uitests]
         default: build
@@ -131,10 +131,10 @@ jobs:
 
   # The app driven on the simulator (RiyalUITests: an amount typed into Add in Arabic and
   # English; Transactions' first open timed on a long history), with each test's
-  # screenshots and what it logged. Only when asked for (run: uitests).
+  # screenshots and what it logged. Only when asked for (run: uitests or both).
   uitests:
     name: UI tests (simulator)
-    if: github.event_name == 'workflow_dispatch' && inputs.run == 'uitests'
+    if: github.event_name == 'workflow_dispatch' && (inputs.run == 'uitests' || inputs.run == 'both')
     needs: engine
     runs-on: macos-26
     timeout-minutes: 30
