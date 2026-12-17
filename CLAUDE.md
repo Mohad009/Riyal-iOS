@@ -193,6 +193,19 @@ Carried over from the Android repo's owner rules, translated to iOS:
   one notification. It names a category as the screens do, so built-in ones read in
   English in Arabic too: `Categories.setNames` is never called, though the `cat_*`
   strings exist (found while building M11; on the findings list, not fixed).
+- **The widget reads a snapshot, not the store (M12):** the plan was to move the store
+  into the App Group's folder. Instead the app writes `widget.json` there
+  (`WidgetSnapshot`: spent this month, the budgets of this month and the next two) after
+  every store change, the budgets switch, the default currency and the Shortcut's read,
+  and reloads the widget only when the figures change. Nothing is migrated, the widget
+  never touches the store, and if a sideload drops the App Group the app runs as before
+  (`containerURL` is nil, nothing is written, the widget asks for Riyal to be opened).
+  The snapshot is read at later moments too: a new month shows nothing spent and the
+  budget made ahead for it; the timeline has an entry at each midnight to the month's
+  end. Before the setup is done the file is removed. The widget compiles `SignShape.swift`
+  and `MoneyLine.swift` (its own file now) to draw the rial sign; its strings are its own
+  `RiyalWidget/Localizable.xcstrings`. CI signs the widget and the app ad hoc with their
+  entitlements, since an unsigned build carries none for Sideloadly to keep.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -300,7 +313,14 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   engine tests. Reviewed (`git diff repair..capture-notifications`): an open scan sheet
   closed when a message arrived, and the question asked for badges it never uses (both
   fixed). **Not built**: Actions minutes are out.
-- **Next:** M12 (Home Screen widget) on `widget`, branched from `capture-notifications`. Builds wait for minutes; then build M8 on, in order, each checked on the iPad
+- **2026-12-17:** M12 (`widget`, local only): a Home Screen widget, small and medium,
+  with spent this month and the budget left, read from a snapshot the app writes into the
+  App Group (the store doesn't move). 631 engine tests. Reviewed (`git diff
+  capture-notifications..widget`), nothing found. **Not built**: Actions minutes are out;
+  its build is the first with an app extension and entitlements, so expect XcodeGen or
+  signing fixes there.
+- **Next:** M13 (subscription reminders) on `subscriptions`, branched from `widget`.
+  Builds wait for minutes; then build M8 on, in order, each checked on the device
   before it merges. The live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
@@ -735,12 +755,22 @@ its CHANGELOG.md). Repair is M10.
       action enough time for the read (a cut-short read is done at the next open)
 
 ### M12 — Home Screen widget (branch `widget`, iOS-only)
-- [ ] Spent this month and budget left, small and medium (Lock Screen later). Widget
-      extension + App Group; the store moves into the shared container (migrated once);
-      reloaded when the app or the capture action saves a record. First a tiny widget to
-      test that Sideloadly keeps the App Group working (an extra App ID counts against the
-      free account's 10 a week)
-- [ ] iPhone check (owner)
+- [x] Spent this month and budget left, small and medium (Lock Screen later). Widget
+      extension + App Group; reloaded when the app or the capture action saves a record —
+      2026-12-17, 631 tests (engine `Widget/WidgetSnapshot.swift` + tests; app
+      `AppModel+Widget.swift`, `Shared/WidgetShare.swift`; extension `RiyalWidget/`;
+      `project.yml` target and App Group entitlements; CI signs ad hoc). **Changed from
+      the plan:** the store does not move; the app writes a small snapshot into the group
+      instead (see Decisions). No separate tiny widget: the real one shows "Open Riyal…"
+      when the group doesn't work, which is the same test
+- [ ] iPhone check (owner): add the widget (small and medium) after the setup; it shows
+      spent this month as Home does, and the budget left with its bar and days left (or
+      "No budget this month"); a captured message changes it without opening Riyal;
+      English and Arabic (does the widget follow Riyal's own language in the iPhone's
+      Settings, or only the phone's?), light, dark and tinted. If it only ever says "Open
+      Riyal…", Sideloadly dropped the App Group (try SideStore, or wait for the paid
+      account). Sideloadly asks for one more App ID for the widget (free account: 10 a
+      week). Not compiled yet: read over by hand; the widget's text is in the system font
 
 ### M13 — Subscription reminders (branch `subscriptions`, iOS-only)
 - [ ] A Subscriptions page: found ones (`Stats.recurring`) to confirm or reject, plus add
