@@ -825,3 +825,20 @@ its CHANGELOG.md). Repair is M10.
       late SMS and same-amount pairs to handle; the new field must not break backups
 
 M11, M13 and M14 need notification permission: whichever comes first sets it up.
+
+### M15 — Design pass (branch `design-1`, from the owner's iPhone screenshots)
+Owner's choices, 2026-12-17: the + only on Home and Transactions; a neutral sort icon;
+shorter transfer wording. Spending under Other (why no shop is found) is left for now.
+- [ ] Transactions and Analysis get large titles that shrink on scroll, on the same black
+      as the other tabs (no lighter band)
+- [ ] Transactions' header: search in the navigation bar (`.searchable`), the rest
+      tighter so the first record sits higher
+- [ ] Segmented controls (Records/Archived, Overview/Places) line up with the cards
+- [ ] Home's Expense/Income pills and Analysis's summary: the amount larger than its label
+- [ ] The + only on Home and Transactions
+- [ ] The sort button shows a neutral sort icon, not the chosen order's
+- [ ] Transfer rows: a shorter "not linked" wording so the time fits
+- [ ] Settings' status tiles: "Messages read" says it is the last scan's
+- [ ] Analysis's wheel: tiny slices drawn without round dots overlapping their neighbours
+- [ ] Accounts: a wallet isn't shown as "Current"
+- [ ] iPhone check (owner)
