@@ -1506,6 +1506,42 @@
         }
       }
     },
+    "row_transfer_from": {
+      "extractionState": "manual",
+      "comment": "A transfer's second line when only the account it left is known: %1$@ is the account, %2$@ the time.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %1$@ · %2$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "row_transfer_to": {
+      "extractionState": "manual",
+      "comment": "A transfer's second line when only the account it reached is known: %1$@ is the account, %2$@ the time.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$@ · %2$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى %1$@ · %2$@"
+          }
+        }
+      }
+    },
     "scanlog_reason_history": {
       "extractionState": "manual",
       "comment": "Engine scan log line (ScanWindow.HISTORY_ADDED): why this scan reads every message.",

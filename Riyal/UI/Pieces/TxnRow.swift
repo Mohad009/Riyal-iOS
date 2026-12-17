@@ -83,11 +83,21 @@ struct TxnRow: View {
         let time = Dates.pattern(showDate ? "dd MMM · h:mm a" : "h:mm a")
             .string(from: Date(timeIntervalSince1970: Double(txn.atMillis) / 1000))
         if transfer {
-            let unassigned = Words.string("row_unassigned")
-            return Words.string("row_transfer_route",
-                                accountName(txn.fromAccountId) ?? unassigned,
-                                accountName(txn.toAccountId) ?? unassigned,
-                                time)
+            // An end that is none of the user's accounts goes unsaid: "From Wallet" rather
+            // than Android's "Wallet → unassigned", which on the iPhone left no room for
+            // the time and read like a raw value (owner, 2026-12-17).
+            let from = accountName(txn.fromAccountId)
+            let to = accountName(txn.toAccountId)
+            switch (from, to) {
+            case let (from?, to?):
+                return Words.string("row_transfer_route", from, to, time)
+            case let (from?, nil):
+                return Words.string("row_transfer_from", from, time)
+            case let (nil, to?):
+                return Words.string("row_transfer_to", to, time)
+            case (nil, nil):
+                return time
+            }
         }
         // The category is said in words only when the headline is a shop: without one the
         // headline already is the category.
