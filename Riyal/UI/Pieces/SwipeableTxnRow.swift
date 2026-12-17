@@ -1,5 +1,6 @@
 import RiyalEngine
 import SwiftUI
+import UIKit
 import TipKit
 
 /// A record in a list that can change it (Android's `SwipeableTxnRow`): tapped, it opens the
@@ -41,6 +42,32 @@ struct SwipeableTxnRow: View {
         .swipeActions(edge: rtl ? .leading : .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
                 SwipeTip().invalidate(reason: .actionPerformed)
+                model.remove(txn)
+            } label: {
+                Label { Text(LocalizedStringKey(AppModel.removeLabel(txn))) } icon: { Image(systemName: "trash") }
+            }
+        }
+        // A long press: the same actions, plus the ones a swipe has no room for.
+        .contextMenu {
+            Button(action: onOpen) {
+                Label { Text("action_edit") } icon: { Image(systemName: "pencil") }
+            }
+            Button {
+                UIPasteboard.general.string = Money.format(txn.amountMinor, txn.currency)
+            } label: {
+                Label { Text("row_copy_amount", tableName: "IOS") } icon: { Image(systemName: "doc.on.doc") }
+            }
+            Button {
+                model.archive(txn, !archived)
+            } label: {
+                Label {
+                    Text(archived ? "row_unarchive" : "row_archive")
+                } icon: {
+                    Image(systemName: archived ? "tray.and.arrow.up" : "archivebox")
+                }
+            }
+            Divider()
+            Button(role: .destructive) {
                 model.remove(txn)
             } label: {
                 Label { Text(LocalizedStringKey(AppModel.removeLabel(txn))) } icon: { Image(systemName: "trash") }

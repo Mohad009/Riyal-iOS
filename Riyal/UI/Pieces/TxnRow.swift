@@ -40,12 +40,14 @@ struct TxnRow: View {
     var moneyBack = false
 
     @Environment(\.riyal) private var colors
+    /// The badge grows with the text beside it.
+    @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 40
 
     var body: some View {
         let category = Categories.byId(txn.categoryId)
         let transfer = txn.type == .TRANSFER
         HStack(spacing: 14) {
-            CategoryBadge(categoryId: category.id, size: 40)
+            CategoryBadge(categoryId: category.id, size: badgeSize)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: transfer ? Words.string("label_transfer") : txn.merchant.map(Bits.unmasked) ?? category.name)
                     .riyalFont(.body)
@@ -59,21 +61,23 @@ struct TxnRow: View {
             VStack(alignment: .trailing, spacing: 2) {
                 MoneyText(minor: txn.amountMinor, currency: txn.currency,
                           sign: transfer ? .NONE : txn.type == .EXPENSE ? .OUT : .IN,
-                          style: .subheadline, weight: 500)
+                          role: .row)
                     .foregroundStyle(transfer || reversed || moneyBack ? colors.onSurfaceVariant
                                      : txn.type == .EXPENSE ? colors.error : colors.success)
                 // Bought abroad: what the shop charged, under what it counts as.
                 if txn.isConverted, let amount = txn.originalAmountMinor, let currency = txn.originalCurrency {
-                    MoneyText(minor: amount, currency: currency, sign: .NONE, style: .caption1)
+                    MoneyText(minor: amount, currency: currency, sign: .NONE, role: .second)
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
                 // Why a transfer's amount is neither red nor green.
                 if transfer || reversed || moneyBack {
                     Text(reversed ? "row_reversed" : moneyBack ? "row_money_back" : "row_not_counted")
-                        .riyalFont(.caption1)
+                        .riyalFont(.footnote)
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
             }
+            // The amount is whole before the name gives way.
+            .layoutPriority(1)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)

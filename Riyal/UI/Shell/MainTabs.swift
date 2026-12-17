@@ -138,6 +138,7 @@ struct MainTabs: View {
                 .tag(t)
             }
         }
+        .tabBarShrinksOnScroll()
         // The launch scan's indicator, at the top where a pull's would be: iOS starts no
         // pull from code, and the launch scan opens no sheet.
         .overlay(alignment: .top) {

@@ -176,9 +176,9 @@ struct PlacesList<Header: View>: View {
         HStack(spacing: 12) {
             Text(verbatim: text)
             Spacer(minLength: 8)
-            MoneyText(minor: minor, currency: currency, sign: .NONE, style: .footnote, weight: 500)
+            MoneyText(minor: minor, currency: currency, sign: .NONE, role: .second)
         }
-        .riyalFont(.footnote, weight: 500)
+        .riyalFont(.subheadline)
         .foregroundStyle(colors.onSurfaceVariant)
         .textCase(nil)
     }
@@ -217,7 +217,8 @@ private struct PlaceRowLabel: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
-            MoneyText(minor: place.amountMinor, currency: currency, sign: .NONE, style: .subheadline, weight: 500)
+            MoneyText(minor: place.amountMinor, currency: currency, sign: .NONE, role: .row)
+                .layoutPriority(1)
         }
         .accessibilityElement(children: .combine)
     }
@@ -356,7 +357,7 @@ struct PlaceDetailView: View {
                 HStack(spacing: 16) {
                     CategoryBadge(categoryId: categoryId, size: 56)
                     VStack(alignment: .leading, spacing: 2) {
-                        MoneyText(minor: total, currency: currency, sign: .NONE, style: .title2, weight: 500)
+                        MoneyText(minor: total, currency: currency, sign: .NONE, role: .hero)
                         Text(verbatim: Words.string("cat_detail_in_period", Words.counted("count_records", records.count),
                                                     slice.title))
                             .riyalFont(.footnote)

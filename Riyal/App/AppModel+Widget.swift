@@ -12,7 +12,8 @@ extension AppModel {
     /// the widget if it changed. Before the setup is done there is nothing to show: the
     /// file goes, and the widget asks for Riyal to be opened.
     func publishWidget() async {
-        guard let store, let file = WidgetShare.snapshotFile else { return }
+        // A demo's figures never reach the user's widget.
+        guard !AppModel.isDemo, let store, let file = WidgetShare.snapshotFile else { return }
         let ready = onboardingDone && setupDone
         let budgetsOn = self.budgetsOn
         let currency = defaultCurrency

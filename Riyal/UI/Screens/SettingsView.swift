@@ -413,6 +413,7 @@ struct SettingsView: View {
 private struct SettingsStatus: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @ScaledMetric(relativeTo: .title2) private var badgeSize: CGFloat = 48
 
     var body: some View {
         let scan = model.scanState
@@ -438,9 +439,9 @@ private struct SettingsStatus: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
                 Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .medium))
+                    .font(.title2.weight(.medium))
                     .foregroundStyle(onTone)
-                    .frame(width: 48, height: 48)
+                    .frame(width: badgeSize, height: badgeSize)
                     .background(tone, in: .circle)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: running != nil ? Words.string("set_status_scanning")
@@ -461,16 +462,11 @@ private struct SettingsStatus: View {
                 ProgressView(value: Double(running.processed), total: Double(running.total))
             }
             if !never {
-                // Side by side in equal shares, so the counts are one line in any language.
-                HStack(spacing: 8) {
-                    tile("creditcard", model.countedTxns.count, Text("set_stat_records"))
-                    tile("building.columns", model.accounts.count, Text("set_stat_accounts"))
-                    // What the last scan read, which a usual scan keeps to the newest
-                    // messages: named as the last scan's, so a few beside many records
-                    // doesn't look like a mistake (Android: "Messages read").
-                    if let read = model.lastSummary?.scanned {
-                        tile("envelope.open", read, Text("set_stat_last_scan_read", tableName: "IOS"))
-                    }
+                // Side by side in equal shares when they fit, one under the other when not
+                // (large text), never cut.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { tiles(whole: true) }
+                    VStack(spacing: 8) { tiles(whole: false) }
                 }
             }
         }
@@ -478,21 +474,33 @@ private struct SettingsStatus: View {
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder
+    private func tiles(whole: Bool) -> some View {
+        tile("creditcard", model.countedTxns.count, Text("set_stat_records"), whole: whole)
+        tile("building.columns", model.accounts.count, Text("set_stat_accounts"), whole: whole)
+        // What the last scan read, which a usual scan keeps to the newest messages: named
+        // as the last scan's, so a few beside many records doesn't look like a mistake.
+        if let read = model.lastSummary?.scanned {
+            tile("envelope.open", read, Text("set_stat_last_scan_read", tableName: "IOS"), whole: whole)
+        }
+    }
+
     /// One count under the status: the figure with its icon, and what it counts under it.
-    private func tile(_ symbol: String, _ count: Int, _ label: Text) -> some View {
+    /// `whole`: at its full width, for `ViewThatFits` to see whether three fit in a row.
+    private func tile(_ symbol: String, _ count: Int, _ label: Text, whole: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Image(systemName: symbol)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(colors.onSurfaceVariant)
-                Text(verbatim: "\(count)").riyalFont(.headline, weight: 500).lineLimit(1)
+                Text(verbatim: "\(count)").riyalFont(.title3, weight: 600).monospacedDigit().lineLimit(1)
             }
             label
-                .riyalFont(.caption1)
+                .riyalFont(.footnote)
                 .foregroundStyle(colors.onSurfaceVariant)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
+        .fixedSize(horizontal: whole, vertical: false)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)

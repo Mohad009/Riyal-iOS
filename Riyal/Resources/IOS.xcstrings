@@ -2555,6 +2555,23 @@
           }
         }
       }
+    },
+    "row_copy_amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy amount"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ المبلغ"
+          }
+        }
+      }
     }
   }
 }

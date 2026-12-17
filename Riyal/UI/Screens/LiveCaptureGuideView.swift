@@ -31,8 +31,12 @@ struct LiveCaptureGuideSections: View {
             }
             if let video = guideVideo {
                 Section {
+                    // A phone's screen recording: its own shape, as tall as most of the
+                    // screen allows on any iPhone.
                     VideoPlayer(player: AVPlayer(url: video))
-                        .frame(height: 460)
+                        .aspectRatio(9.0 / 19.5, contentMode: .fit)
+                        .containerRelativeFrame(.vertical) { height, _ in height * 0.7 }
+                        .frame(maxWidth: .infinity)
                         .listRowInsets(EdgeInsets())
                 }
             }

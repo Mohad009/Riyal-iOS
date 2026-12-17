@@ -30,7 +30,7 @@ struct DeltaPill: View {
         case false?: (colors.errorContainer, colors.onErrorContainer)
         }
         Text(verbatim: d.text)
-            .riyalFont(.caption2, weight: 500)
+            .riyalFont(.footnote, weight: 500)
             .lineLimit(1)
             .foregroundStyle(ink)
             .padding(.horizontal, 8)
@@ -50,7 +50,7 @@ struct DeltaText: View {
     var body: some View {
         let d = Delta.of(now, previous, upIsGood: upIsGood)
         Text(verbatim: d.text)
-            .riyalFont(.caption2)
+            .riyalFont(.footnote)
             .foregroundStyle(d.good == nil ? colors.onSurfaceVariant : d.good! ? colors.success : colors.error)
     }
 }
@@ -74,7 +74,7 @@ struct ComparisonLine: View {
             } else {
                 Words.string("compare_nothing_before")
             }
-            MoneyAwareText(text: text, style: .caption1)
+            MoneyAwareText(text: text, style: .footnote)
                 .foregroundStyle(colors.onSurfaceVariant)
         }
     }

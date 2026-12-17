@@ -13,6 +13,8 @@ struct AnalysisCharts: View {
 
     @Environment(\.riyal) private var colors
     @State private var showTrend = false
+    /// Taller with larger text, so the axis labels keep room for the marks.
+    @ScaledMetric(relativeTo: .caption) private var chartHeight: CGFloat = 200
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -43,7 +45,7 @@ struct AnalysisCharts: View {
                 }
                 .chartXAxis { labels(trend.map(\.label)) }
                 .chartYAxis { amounts }
-                .frame(height: 200)
+                .frame(height: chartHeight)
             } else {
                 Chart {
                     ForEach(Array(flow.enumerated()), id: \.offset) { i, p in
@@ -57,7 +59,7 @@ struct AnalysisCharts: View {
                 }
                 .chartXAxis { labels(flow.map(\.label)) }
                 .chartYAxis { amounts }
-                .frame(height: 200)
+                .frame(height: chartHeight)
             }
 
             HStack(spacing: 14) {

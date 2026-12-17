@@ -90,7 +90,7 @@ struct RecordSheet: View {
                     Spacer(minLength: 8)
                     MoneyText(minor: txn.amountMinor, currency: txn.currency,
                               sign: txn.isTransfer ? .NONE : txn.isExpense ? .OUT : .IN,
-                              style: .headline, weight: 500)
+                              role: .figure)
                 }
                 Text(verbatim: txn.body)
                     .riyalFont(.footnote)

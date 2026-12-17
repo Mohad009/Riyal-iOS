@@ -1,0 +1,78 @@
+#!/bin/bash
+# Screenshots of every tab on the made-up demo store (M16), for checking the layout on
+# iPhones nobody here owns. Run on a Mac runner after building the app for the simulator:
+#
+#   tools/screenshots/shoot.sh <slot> <Riyal.app> <out-dir>
+#
+# <slot> is se, mid or max: the smallest iPhone, a 6.1" with Dynamic Island, a Pro Max.
+# The first device type the runtime has from the slot's list is used. Each tab is shot in
+# light and dark, English and Arabic, at the standard text size and the largest. The app
+# opens with -RiyalDemo, its own throwaway store: no real data can reach a screenshot.
+set -euo pipefail
+
+slot=$1
+app=$2
+out=$3
+mkdir -p "$out"
+
+case $slot in
+  se)  wanted=("iPhone SE (3rd generation)" "iPhone SE (2nd generation)" "iPhone 16e") ;;
+  mid) wanted=("iPhone 16" "iPhone 15" "iPhone 17") ;;
+  max) wanted=("iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 15 Pro Max") ;;
+  *) echo "unknown slot $slot"; exit 2 ;;
+esac
+
+runtime=$(xcrun simctl list runtimes available --json | python3 -c '
+import json, sys
+rts = [r for r in json.load(sys.stdin)["runtimes"] if r["identifier"].find("iOS") >= 0]
+print(sorted(rts, key=lambda r: [int(x) for x in r["version"].split(".")])[-1]["identifier"])')
+types=$(xcrun simctl list devicetypes --json)
+udid=""
+for name in "${wanted[@]}"; do
+  id=$(echo "$types" | python3 -c '
+import json, sys
+name = sys.argv[1]
+for t in json.load(sys.stdin)["devicetypes"]:
+    if t["name"] == name:
+        print(t["identifier"])' "$name")
+  [ -n "$id" ] || continue
+  # A device type the runtime no longer supports fails here; try the next.
+  if udid=$(xcrun simctl create "shots-$slot" "$id" "$runtime" 2> /dev/null); then
+    device_name=$name
+    break
+  fi
+  udid=""
+done
+[ -n "$udid" ] || { echo "none of ${wanted[*]} on this runner"; exit 1; }
+echo "Slot $slot: $device_name on $runtime"
+
+xcrun simctl boot "$udid"
+xcrun simctl bootstatus "$udid" -b > /dev/null
+xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 \
+  --cellularMode active --cellularBars 4 --wifiBars 3 || true
+xcrun simctl install "$udid" "$app"
+bundle=com.mohad009.riyal
+tag=$(echo "$device_name" | tr -cd '[:alnum:]')
+
+for appearance in light dark; do
+  xcrun simctl ui "$udid" appearance "$appearance"
+  for size in large accessibility-extra-extra-extra-large; do
+    xcrun simctl ui "$udid" content_size "$size"
+    short=$([ "$size" = large ] && echo std || echo ax5)
+    for lang in en ar; do
+      locale=$([ "$lang" = en ] && echo en_OM || echo ar_OM)
+      for tab in home transactions analysis accounts settings; do
+        xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
+        xcrun simctl launch "$udid" "$bundle" -RiyalDemo -RiyalTab "$tab" \
+          -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
+        # The splash, the figures rolling in, the tab drawing.
+        sleep 8
+        xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$tab.png" > /dev/null
+      done
+    done
+  done
+done
+
+xcrun simctl shutdown "$udid"
+xcrun simctl delete "$udid"
+ls "$out" | wc -l

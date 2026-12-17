@@ -52,6 +52,7 @@ struct PeriodBar: View {
 
     @State private var picking = false
     @State private var ranging = false
+    @Environment(\.dynamicTypeSize) private var dynamicType
 
     var body: some View {
         HStack {
@@ -62,13 +63,20 @@ struct PeriodBar: View {
             Spacer(minLength: 4)
             Button { picking = true } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "calendar")
-                    Text(verbatim: slice.title).lineLimit(1)
-                    Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+                    // At the largest sizes the period's name needs the room more than its icons.
+                    if !dynamicType.isAccessibilitySize { Image(systemName: "calendar") }
+                    // One line, drawn smaller if need be: a month's name broken over two
+                    // lines read as "Decem-ber 20…" at the largest size.
+                    Text(verbatim: slice.title)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    if !dynamicType.isAccessibilitySize {
+                        Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+                    }
                 }
                 .riyalFont(.subheadline, weight: 500)
             }
-            .buttonStyle(.bordered)
+            .glassButton()
             .buttonBorderShape(.capsule)
             .accessibilityHint(Text("period_pick"))
             Spacer(minLength: 4)

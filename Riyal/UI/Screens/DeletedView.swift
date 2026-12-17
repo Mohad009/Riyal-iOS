@@ -42,9 +42,9 @@ struct DeletedView: View {
                                 .riyalFont(.body)
                                 .lineLimit(1)
                             HStack(spacing: 0) {
-                                MoneyText(minor: t.amountMinor, currency: t.currency, sign: .NONE, style: .footnote)
+                                MoneyText(minor: t.amountMinor, currency: t.currency, sign: .NONE, role: .second)
                                 Text(verbatim: " · " + Words.string("deleted_when", Words.relativeTime(entry.atMillis)))
-                                    .riyalFont(.footnote)
+                                    .riyalFont(.subheadline)
                                     .lineLimit(1)
                             }
                             .foregroundStyle(colors.onSurfaceVariant)

@@ -59,9 +59,35 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **Every string in English and Arabic** (`Localizable.xcstrings`), Arabic plurals in all
   six forms. No hard-coded user-visible text.
 - **Money shows signs, not codes** (the Omani rial sign drawn from its path data).
-- **Native components only** (SwiftUI `List`, `TabView`, `.sheet`, `.swipeActions`,
-  `.searchable`, Swift Charts, SF Symbols). No hand-drawn widgets.
-- **No decorative motion**, with the Android owner's exceptions (`docs/features.md` §3).
+- **Design the iPhone way** (owner, 2026-12-17: "forget everything about the Android
+  version, think of it as only iPhone"). UI and UX follow iOS conventions and iOS 26's
+  Liquid Glass; Android is a reference only when the owner asks for something from it.
+  Don't justify a design choice by "Android does it". This replaces the earlier parity
+  rules for design (Android's look, the Material palette, Noto fonts, motion copied from
+  Android in `docs/features.md` §3 and the plan's §5). **Not design, so unchanged:** the
+  engine, ids and data formats (Android backup import, `Txn.id`, JSON keys).
+  The owner's three decisions (2026-12-17), final:
+  - **Colour:** iOS system colours (`systemBackground`, the grouped backgrounds, `label`,
+    `secondaryLabel`, fills), which follow light, dark and Increase Contrast by
+    themselves; the accent is the **system blue** (owner, later on 2026-12-17: the gold
+    first chosen looked like other apps'; iPhone gives apps no theme colour of the
+    user's, so the system's own is the one that follows the phone); money in and out
+    in system green and red. No brown (Android's Material containers). Don't suggest a
+    fashionable accent of the app's own.
+  - **Font:** the system font (SF Pro, SF Arabic), with Dynamic Type; figures use
+    `.monospacedDigit()`. No bundled fonts.
+  - **Minimum iOS 17:** standard components turn to Liquid Glass on iOS 26 by
+    themselves; custom glass only behind `if #available(iOS 26, *)`.
+- **Native components only** (SwiftUI `List`, `TabView`, `.sheet` with detents,
+  `.swipeActions`, `.contextMenu`, `.searchable`, `Menu`, Swift Charts, SF Symbols,
+  `.sensoryFeedback`). No hand-drawn widgets.
+- **Responsive, never fixed:** money through `MoneyText(role:)` (one type scale mapped
+  to Dynamic Type), one tab layout placed by the system's bars and safe areas, no fixed
+  heights or offsets that don't scale (use content size, `@ScaledMetric` or aspect
+  ratios). Check with the screenshots job on several iPhones, text sizes and both
+  languages before sending the owner a build.
+- **Motion only where it means something** (a figure rolling to a new value, a sheet,
+  iOS's own transitions); Reduce Motion respected.
 - **`RiyalEngine` stays pure Swift**: no UIKit, SwiftUI or AppIntents; must build and test on
   Linux. One Swift file per Kotlin file, same name; its Kotlin tests translated in the same
   step, with the same made-up messages.
@@ -353,7 +379,23 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   `AnyView` a List may not see into (fixed).
   Green first time on run 50069868757: 657 engine tests, 67 app tests, `.ipa` built, no
   compiler warnings.
-- **Next:** the M15 build and the owner's check. M14 (Apple Pay) starts with a spike on a
+- **2026-12-17:** M16 (`redesign-1`, from `design-1`): CI screenshots on a made-up demo
+  store; iOS system colours with a gold accent, the system font, money type roles; Home
+  restyled (system large title, one summary card, larger amounts, glass period button,
+  money out and in stacking when they don't fit). 660 engine tests. Screenshots looked
+  over on the SE, iPhone 16 and Pro Max; waiting for the owner's OK on Home before the
+  other screens. The colours and font reach every screen already; their layouts don't.
+- **2026-12-17:** the owner turned the gold down (seen in another app) and asked for the
+  phone's theme: the accent is the system blue. Then every screen: Analysis shares
+  Home's summary card, every amount takes a money role, balances in the text colour,
+  a long press on records, haptics, the tab bar shrinking on iOS 26, no fixed heights.
+  660 engine tests. Reviewed (`git diff design-1..redesign-1`).
+- **2026-12-17:** M16 built: run 50125920221 green (667 tests: 660 engine, 67 app; no
+  warnings); its screenshots showed a warning's orange wash turning brown on black
+  (fixed: neutral fill, orange icon). Green again on run 50130226294, the build the
+  owner checks. PR #9 into `design-1` (after #8).
+- **Next:** the owner's iPhone check of M16 (and M15). Then retarget #9 to `main`, merge #8
+  and #9 with merge commits. M14 (Apple Pay) starts with a spike on a
   real iPhone. Spending under Other (no shop found in those messages) is to look at with
   the owner. The live-capture video waits until the owner says to start it.
 
@@ -872,3 +914,52 @@ shorter transfer wording. Spending under Other (why no shop is found) is left fo
       reads "From …"/"To …" with its time; Settings' "Read in last scan"; the wheel's
       small slices as short flat bars; a Thawani Pay account as Wallet. English and
       Arabic. Not compiled yet: read over by hand
+
+### M16 — iPhone-native redesign (branch `redesign-1`, from `design-1`)
+Owner, 2026-12-17: the iPhone way, with Liquid Glass; system colours with the system blue
+accent (gold dropped after Home's screenshots), the system font, iOS 17 kept. Builds on M15 (PR #8). Home first, shown to the owner on
+simulator screenshots before the other screens.
+- [x] Screenshots in CI: a demo store of made-up records behind a launch argument, and a
+      hand-started job that shoots each tab on an iPhone SE, a 6.1" with Dynamic Island
+      and a Pro Max, light and dark, English and Arabic, normal and the largest text —
+      2026-12-17, 660 engine tests (`DemoData`, `-RiyalDemo`, `-RiyalTab`;
+      `gh workflow run ios.yml --ref <branch> -f run=screenshots`, 40 shots per iPhone,
+      about 30 min; a new workflow file can't be started by hand until it is on `main`)
+- [x] Colours: iOS system colours and one gold accent; money in and out in system green
+      and red; no Material containers (the brown) — 2026-12-17 (`RiyalColors` keeps the
+      role names, each now an iOS colour; the accent the system blue, after a first
+      try in gold the owner turned down)
+- [x] Font: the system font (SF Pro, SF Arabic) instead of Noto Sans; the bundled fonts go
+      — 2026-12-17
+- [x] Money type roles: hero, figure, row, second, mapped once to Dynamic Type
+      (`MoneyText(role:)`); every amount at least `.body` in a list (H item 12) — roles
+      in 2026-12-17, used on Home; a figure keeps its full size whenever it fits
+      (`ViewThatFits` steps, not `minimumScaleFactor`, which shrank figures with room)
+- [x] One tab layout: system large titles on every tab, collapsing on scroll, at the same
+      height everywhere (H item 13); no title built into a list — 2026-12-17
+- [x] Home restyled (system colours, gold accent, SF, money roles, the tab layout, glass
+      controls); screenshots looked over, then sent to the owner, **waiting for their OK**
+      — 2026-12-17, screenshots run 50105189686 (before: 50092493015)
+- [x] Navigation: the tab bar shrinking on scroll on iOS 26, Add as a glass button, the
+      period picker and filter as glass controls — 2026-12-17 (toolbar buttons are glass
+      on 26 by themselves; `glassButton()`, `tabBarShrinksOnScroll()` in `Theme/Glass`)
+- [x] Search: `.searchable` where there is a list to search (Transactions, Places) — M15
+- [x] Record details in a sheet with detents (half, full) — already so (`RecordSheet`)
+- [x] Context menus on rows (archive, category, copy amount); native swipe actions —
+      2026-12-17 (`SwipeableTxnRow`: edit, copy amount, archive, remove)
+- [x] Haptics on actions (`.sensoryFeedback`); Menus for filter and sort — 2026-12-17
+      (archive and remove; sort was a Menu; the filter stays a sheet, it picks several)
+- [x] Every other screen: system colours, money roles, the tab layout (Transactions,
+      Analysis, Accounts, Settings and the pages under them, Setup, the sheets) —
+      2026-12-17 (`PeriodSummary` shared by Home and Analysis; every `MoneyText` by role;
+      balances in the text colour)
+- [x] No fixed sizes: `AnalysisView`'s divider heights, the guide video's height,
+      `CapturedListView`'s top padding, chart heights (H item 14) — 2026-12-17, 660 tests
+- [x] The widget on system colours and the system blue — 2026-12-17
+- [ ] iPhone check (owner): every tab in light and dark, English and Arabic: the system
+      blue, the iPhone's font, the large titles at one height, amounts no smaller than
+      the text beside them; Home's and Analysis's summary cards alike (Analysis with its
+      comparisons); a long press on a record (edit, copy amount, archive, remove) and the
+      tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
+      on system colours. Build: run 50130226294
+

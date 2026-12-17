@@ -128,7 +128,7 @@ struct ReadingPicker: View {
     @ViewBuilder
     private func amount(_ c: SmsParser.AmountChoice) -> some View {
         if let minor = c.minor {
-            MoneyText(minor: minor, currency: c.currency, sign: .NONE, style: .subheadline)
+            MoneyText(minor: minor, currency: c.currency, sign: .NONE, role: .row)
         } else {
             Text(verbatim: c.raw)
         }

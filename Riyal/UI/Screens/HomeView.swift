@@ -9,6 +9,8 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    /// The category badges grow with the text beside them.
+    @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 36
     @State private var askingAbout: SenderEvidence?
     /// The bell's tray is open.
     @State private var showAttention = false
@@ -34,14 +36,6 @@ struct HomeView: View {
 
         List {
             Section {
-                // The app's name, large and bold in its own colour, the way a messaging app
-                // heads its home: this screen is the app, where the other tabs are one thing
-                // each. iOS colours no single screen's bar title, so it heads the list.
-                Text("tab_home")
-                    .riyalFont(.largeTitle, weight: 700)
-                    .foregroundStyle(colors.primary)
-                    .accessibilityAddTraits(.isHeader)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
                 PeriodBar(slice: $model.slice, txns: txns)
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                 if filter.count > 0 {
@@ -52,7 +46,7 @@ struct HomeView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
-            Section { summary(totals, currency) }
+            Section { PeriodSummary(totals: totals, currency: currency) }
 
             // Plans for all of the money: the filter does not narrow them.
             if model.budgetsOn {
@@ -71,6 +65,7 @@ struct HomeView: View {
                         model.tab = .analysis
                     }
                 }
+                .headerProminence(.increased)
             }
 
             // Nothing read yet: what the cards above are waiting for.
@@ -84,8 +79,9 @@ struct HomeView: View {
                 }
             }
         }
-        // The name heads the list; the bar keeps only its buttons.
-        .navigationBarTitleDisplayMode(.inline)
+        // The same large title as every tab, shrinking into the bar on scroll.
+        .navigationTitle(Text("tab_home"))
+        .listSectionSpacing(.compact)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
             ToolbarItem(placement: .topBarTrailing) {
@@ -127,56 +123,6 @@ struct HomeView: View {
         } message: { e in
             Text(verbatim: Words.moneyEvidence(e) + "\n\n" + Words.string("money_ask_body"))
         }
-    }
-
-    // MARK: - Summary
-
-    /// What the period came to: what is left, large, with what went out and came in as two
-    /// tiles under it. Net is the figure people open a money app to read.
-    private func summary(_ totals: Stats.MonthTotals, _ currency: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("home_net")
-                .riyalFont(.subheadline, weight: 500)
-                .foregroundStyle(colors.onSurfaceVariant)
-            MoneyText(minor: totals.net, currency: currency, sign: .NEGATIVE, style: .largeTitle, weight: 700,
-                      roll: true, shrink: true)
-                .foregroundStyle(totals.net < 0 ? colors.error : colors.onSurface)
-            HStack(spacing: 8) {
-                tile("arrow.up", "label_expense", totals.spent, currency,
-                     colors.errorContainer, colors.onErrorContainer)
-                tile("arrow.down", "label_income", totals.received, currency,
-                     colors.successContainer, colors.onSuccessContainer)
-            }
-            .padding(.top, 10)
-            if totals.otherCurrencyCount > 0 {
-                Text(verbatim: Words.string("home_other_currencies",
-                                            Words.counted("count_transactions", totals.otherCurrencyCount)))
-                    .riyalFont(.caption1)
-                    .foregroundStyle(colors.onSurfaceVariant)
-                    .padding(.top, 8)
-            }
-        }
-        .padding(.vertical, 8)
-    }
-
-    /// One side of the net on a tile of its own colour: an arrow and its name, small, over
-    /// its total, which has the line to itself and is the tile's largest text.
-    private func tile(_ symbol: String, _ label: LocalizedStringKey, _ minor: Int64, _ currency: String,
-                      _ fill: Color, _ ink: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Label { Text(label) } icon: { Image(systemName: symbol) }
-                .riyalFont(.footnote, weight: 400)
-                .labelStyle(.titleAndIcon)
-                .lineLimit(1)
-            MoneyText(minor: minor, currency: currency, sign: .NONE, style: .title2, weight: 600,
-                      roll: true, shrink: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .foregroundStyle(ink)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(fill, in: .rect(cornerRadius: 16))
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Needs your attention
@@ -254,12 +200,13 @@ struct HomeView: View {
     private func topRow(_ s: Stats.Slice, _ currency: String) -> some View {
         let category = Categories.byId(s.categoryId)
         return HStack(spacing: 12) {
-            CategoryBadge(categoryId: category.id, size: 36)
+            CategoryBadge(categoryId: category.id, size: badgeSize)
             VStack(spacing: 6) {
-                HStack {
-                    Text(verbatim: category.name).riyalFont(.subheadline).lineLimit(1)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: category.name).riyalFont(.body).lineLimit(1)
                     Spacer(minLength: 8)
-                    MoneyText(minor: s.amountMinor, currency: currency, sign: .NONE, style: .subheadline)
+                    MoneyText(minor: s.amountMinor, currency: currency, sign: .NONE, role: .row)
+                        .layoutPriority(1)
                 }
                 ProgressView(value: Double(s.fraction))
                     .tint(colors.category(category.id))
@@ -271,10 +218,11 @@ struct HomeView: View {
 
     /// A section's title, with its one way further in on the other side.
     private func header(_ title: LocalizedStringKey, seeAll: @escaping () -> Void) -> some View {
-        HStack {
-            Text(title).riyalFont(.headline, weight: 500).foregroundStyle(colors.onSurface)
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).foregroundStyle(colors.onSurface)
             Spacer()
-            Button(action: seeAll) { Text("home_see_all").riyalFont(.subheadline, weight: 500) }
+            Button(action: seeAll) { Text("home_see_all") }
+                .font(.body)
         }
         .textCase(nil)
     }

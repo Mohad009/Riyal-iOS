@@ -16,7 +16,6 @@ struct LaunchSplash: View {
     let onGone: () -> Void
 
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.riyal) private var colors
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var trace: CGFloat = 0
@@ -49,7 +48,8 @@ struct LaunchSplash: View {
         // The brand teal, lightened on the dark splash or darkened on the light one, until
         // the name reads as text does: 4.5:1.
         let teal = Color(argb: Contrast.legibleOn(Self.BRAND_TEAL, background, Contrast.TEXT_CONTRAST))
-        let pen = LinearGradient(colors: [teal, colors.tertiary], startPoint: .topLeading, endPoint: .bottomTrailing)
+        // The icon's teal alone: the app's other colours are the system's now.
+        let pen = teal
         ZStack {
             Color(argb: background)
             VStack(spacing: 20) {

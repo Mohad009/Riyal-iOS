@@ -11,6 +11,9 @@ struct AnalysisView: View {
     /// Which side of the ledger the wheel shows.
     @State private var wheelType = TxnType.EXPENSE
     @State private var tab = AnalysisTab.overview
+    /// A category's dot and an insight's icon grow with the text beside them.
+    @ScaledMetric(relativeTo: .body) private var dotSize: CGFloat = 10
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 38
 
     private enum AnalysisTab: Hashable { case overview, places }
 
@@ -81,9 +84,12 @@ struct AnalysisView: View {
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
 
-                // The headline numbers, compact: Home already makes them large, and the
-                // wheel below is what this screen is for.
-                Section { kpis(totals, previous, moved: moved, currency) }
+                // The same card as Home's, with each figure against the period before.
+                Section {
+                    PeriodSummary(totals: totals, currency: currency, previous: previous,
+                                  notesOtherCurrencies: false)
+                    if moved > 0 { movedRow(moved, currency) }
+                }
 
                 Section {
                     wheel(slices, totals: totals, currency)
@@ -140,60 +146,21 @@ struct AnalysisView: View {
 
     // MARK: - The headline figures
 
-    /// The period's three figures side by side, each with its pill against the period
-    /// before, and what moved between the user's own accounts on a line of its own:
-    /// neither spending nor income, so shown apart from both.
-    private func kpis(_ totals: Stats.MonthTotals, _ previous: Stats.MonthTotals, moved: Int64,
-                      _ currency: String) -> some View {
-        VStack(spacing: 10) {
-            HStack(alignment: .top, spacing: 0) {
-                kpi("home_net", symbol: nil, totals.net, previous.net, currency,
-                    ink: totals.net < 0 ? colors.error : colors.onSurface, upIsGood: true, signed: true)
-                Divider().frame(height: 56)
-                kpi("label_expense", symbol: TxnType.EXPENSE.symbol, totals.spent, previous.spent, currency,
-                    ink: colors.error, upIsGood: false)
-                Divider().frame(height: 56)
-                kpi("label_income", symbol: TxnType.INCOME.symbol, totals.received, previous.received, currency,
-                    ink: colors.success, upIsGood: true)
+    /// What moved between the user's own accounts, on a line of its own: neither spending
+    /// nor income, so shown apart from both.
+    private func movedRow(_ moved: Int64, _ currency: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: TxnType.TRANSFER.symbol).foregroundStyle(colors.onSurfaceVariant)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("an_moved_label").riyalFont(.body)
+                Text("row_not_counted")
+                    .riyalFont(.footnote)
+                    .foregroundStyle(colors.onSurfaceVariant)
             }
-            if moved > 0 {
-                Divider()
-                HStack(spacing: 8) {
-                    Image(systemName: TxnType.TRANSFER.symbol).foregroundStyle(colors.onSurfaceVariant)
-                    Text("an_moved_label").riyalFont(.subheadline)
-                    Spacer(minLength: 8)
-                    MoneyText(minor: moved, currency: currency, sign: .NONE, style: .subheadline, weight: 500, roll: true)
-                    Text("row_not_counted")
-                        .riyalFont(.caption2)
-                        .foregroundStyle(colors.onSecondaryContainer)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(colors.secondaryContainer, in: .capsule)
-                }
-            }
+            Spacer(minLength: 8)
+            MoneyText(minor: moved, currency: currency, sign: .NONE, role: .row, roll: true)
+                .layoutPriority(1)
         }
-        .padding(.vertical, 4)
-    }
-
-    private func kpi(_ label: LocalizedStringKey, symbol: String?, _ amount: Int64, _ previous: Int64, _ currency: String,
-                     ink: Color, upIsGood: Bool, signed: Bool = false) -> some View {
-        VStack(spacing: 4) {
-            Label {
-                Text(label).foregroundStyle(colors.onSurfaceVariant)
-            } icon: {
-                if let symbol { Image(systemName: symbol).foregroundStyle(ink) }
-            }
-            .labelStyle(.titleAndIcon)
-            .riyalFont(.caption1)
-            .lineLimit(1)
-            // The figure is what the card is for: larger and heavier than its name.
-            MoneyText(minor: amount, currency: currency, sign: signed ? .NEGATIVE : .NONE,
-                      style: .title3, weight: 700, roll: true, shrink: true)
-                .foregroundStyle(ink)
-            DeltaPill(now: amount, previous: previous, upIsGood: upIsGood)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
     }
 
@@ -248,12 +215,12 @@ struct AnalysisView: View {
                 let up = mover.deltaMinor > 0
                 NavigationLink(value: Page.category(mover.categoryId, slice, accountId)) {
                     HStack(spacing: 10) {
-                        Circle().fill(colors.category(mover.categoryId)).frame(width: 10, height: 10)
-                        Text(verbatim: Categories.byId(mover.categoryId).name).riyalFont(.subheadline)
+                        Circle().fill(colors.category(mover.categoryId)).frame(width: dotSize, height: dotSize)
+                        Text(verbatim: Categories.byId(mover.categoryId).name).riyalFont(.body)
                         Spacer(minLength: 8)
                         MoneyAwareText(text: Words.string(up ? "an_up_amount" : "an_down_amount",
                                                           Money.format(abs(mover.deltaMinor), currency)),
-                                       style: .subheadline)
+                                       style: .body, weight: 600)
                             .foregroundStyle(up ? colors.error : colors.success)
                     }
                     .accessibilityElement(children: .combine)
@@ -272,20 +239,21 @@ struct AnalysisView: View {
                 HStack(spacing: 10) {
                     CategoryIcon(categoryId: r.categoryId, size: 18)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: r.merchant).riyalFont(.subheadline)
+                        Text(verbatim: r.merchant).riyalFont(.body)
                         Text(verbatim: Words.string("an_recurring_line", Words.cadence(r.intervalDays),
                                                     r.occurrences, Self.day(r.nextAtMillis)))
-                            .riyalFont(.caption2)
+                            .riyalFont(.footnote)
                             .foregroundStyle(colors.onSurfaceVariant)
                     }
                     Spacer(minLength: 8)
-                    MoneyText(minor: r.typicalMinor, currency: currency, sign: .NONE, style: .subheadline)
+                    MoneyText(minor: r.typicalMinor, currency: currency, sign: .NONE, role: .row)
+                        .layoutPriority(1)
                 }
                 .accessibilityElement(children: .combine)
             }
             // Followed there, with a reminder before each renews (iOS only).
             NavigationLink(value: Page.subscriptions) {
-                Label { Text("subs_follow", tableName: "IOS").riyalFont(.subheadline) } icon: {
+                Label { Text("subs_follow", tableName: "IOS") } icon: {
                     Image(systemName: "bell.badge").foregroundStyle(colors.primary)
                 }
             }
@@ -337,13 +305,13 @@ struct AnalysisView: View {
     private func insightRow(_ symbol: String, _ label: LocalizedStringKey, _ value: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(colors.onTertiaryContainer)
-                .frame(width: 38, height: 38)
-                .background(colors.tertiaryContainer, in: .circle)
+                .font(.body.weight(.medium))
+                .foregroundStyle(colors.primary)
+                .frame(width: iconSize, height: iconSize)
+                .background(colors.primaryContainer, in: .circle)
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).riyalFont(.caption1, weight: 500).foregroundStyle(colors.onSurfaceVariant)
-                MoneyAwareText(text: value, style: .subheadline)
+                Text(label).riyalFont(.subheadline).foregroundStyle(colors.onSurfaceVariant)
+                MoneyAwareText(text: value, style: .body, weight: 600)
             }
         }
         .accessibilityElement(children: .combine)
@@ -351,9 +319,9 @@ struct AnalysisView: View {
 
     private func statLine(_ label: LocalizedStringKey, _ value: String, ink: Color? = nil) -> some View {
         HStack {
-            Text(label).riyalFont(.subheadline).foregroundStyle(colors.onSurfaceVariant)
+            Text(label).riyalFont(.body).foregroundStyle(colors.onSurfaceVariant)
             Spacer(minLength: 8)
-            MoneyAwareText(text: value, style: .subheadline)
+            MoneyAwareText(text: value, style: .body, weight: 600)
                 .foregroundStyle(ink ?? colors.onSurface)
         }
         .accessibilityElement(children: .combine)
@@ -379,13 +347,13 @@ struct AnalysisView: View {
             CategoryWheel(slices: slices) {
                 VStack(spacing: 2) {
                     Text(wheelType == .EXPENSE ? "an_donut_spent" : "an_donut_received")
-                        .riyalFont(.caption1)
+                        .riyalFont(.footnote)
                         .foregroundStyle(colors.onSurfaceVariant)
                     MoneyText(minor: wheelType == .EXPENSE ? totals.spent : totals.received, currency: currency,
-                              sign: .NONE, style: .title2, weight: 500, roll: true, shrink: true)
+                              sign: .NONE, role: .figure, roll: true)
                     Text(verbatim: slices.isEmpty ? Words.string("an_donut_nothing")
                          : Words.counted("count_categories", slices.count))
-                        .riyalFont(.caption1)
+                        .riyalFont(.footnote)
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
                 .padding(.horizontal, 28)
@@ -399,18 +367,21 @@ struct AnalysisView: View {
     private func legendRow(_ s: Stats.Slice, before: Int64, _ currency: String) -> some View {
         let category = Categories.byId(s.categoryId)
         return HStack(spacing: 10) {
-            Circle().fill(colors.category(category.id)).frame(width: 10, height: 10)
+            Circle().fill(colors.category(category.id)).frame(width: dotSize, height: dotSize)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: category.name).riyalFont(.subheadline)
+                Text(verbatim: category.name).riyalFont(.body).lineLimit(1)
                 // More coming in is good news, more going out is not.
                 DeltaText(now: s.amountMinor, previous: before, upIsGood: wheelType == .INCOME)
             }
             Spacer(minLength: 8)
-            MoneyText(minor: s.amountMinor, currency: currency, sign: .NONE, style: .subheadline)
-            Text(verbatim: Words.string("an_percent", Int((s.fraction * 100).rounded())))
-                .riyalFont(.caption1)
-                .foregroundStyle(colors.onSurfaceVariant)
-                .frame(minWidth: 36, alignment: .trailing)
+            VStack(alignment: .trailing, spacing: 2) {
+                MoneyText(minor: s.amountMinor, currency: currency, sign: .NONE, role: .row)
+                // Its share, under the amount rather than in a column of its own.
+                Text(verbatim: Words.string("an_percent", Int((s.fraction * 100).rounded())))
+                    .riyalFont(.footnote)
+                    .foregroundStyle(colors.onSurfaceVariant)
+            }
+            .layoutPriority(1)
         }
         .accessibilityElement(children: .combine)
     }

@@ -53,7 +53,7 @@ struct CategoryDetailView: View {
                 HStack(spacing: 16) {
                     CategoryBadge(categoryId: categoryId, size: 56)
                     VStack(alignment: .leading, spacing: 2) {
-                        MoneyText(minor: total, currency: currency, sign: .NONE, style: .title2, weight: 500)
+                        MoneyText(minor: total, currency: currency, sign: .NONE, role: .hero)
                             .foregroundStyle(category.income ? colors.success : colors.onSurface)
                         Text(verbatim: Words.string("cat_detail_in_period", Words.counted("count_records", inCategory.count),
                                                     slice.title))
@@ -69,9 +69,10 @@ struct CategoryDetailView: View {
                 Section {
                     ForEach(merchants, id: \.name) { m in
                         HStack {
-                            Text(verbatim: m.name).riyalFont(.subheadline)
+                            Text(verbatim: m.name).riyalFont(.body).lineLimit(1)
                             Spacer(minLength: 8)
-                            MoneyText(minor: m.amount, currency: currency, sign: .NONE, style: .subheadline)
+                            MoneyText(minor: m.amount, currency: currency, sign: .NONE, role: .row)
+                                .layoutPriority(1)
                         }
                     }
                 } header: {

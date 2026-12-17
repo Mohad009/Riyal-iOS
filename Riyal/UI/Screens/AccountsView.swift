@@ -11,6 +11,8 @@ struct AccountsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
     @State private var editing: Account?
+    /// The kind's icon column grows with the text beside it.
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
 
     var body: some View {
         let accounts = model.accounts
@@ -93,11 +95,14 @@ struct AccountsView: View {
             sums[a.currency, default: 0] += model.balances[a.id] ?? a.openingBalanceMinor
         }
         return VStack(alignment: .leading, spacing: 2) {
-            Text("acct_total").riyalFont(.caption1, weight: 500).foregroundStyle(colors.onSurfaceVariant)
+            Text("acct_total").riyalFont(.subheadline).foregroundStyle(colors.onSurfaceVariant)
+            // The screen's one large figure, as net is Home's. A balance is neither money
+            // in nor out, so it is in the text colour, red only below zero.
             ForEach(order, id: \.self) { currency in
                 let sum = sums[currency] ?? 0
-                MoneyText(minor: sum, currency: currency, style: .title2, weight: 500, roll: true)
-                    .foregroundStyle(sum < 0 ? colors.error : colors.success)
+                MoneyText(minor: sum, currency: currency, role: .hero, roll: true)
+                    .foregroundStyle(sum < 0 ? colors.error : colors.onSurface)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(.vertical, 4)
@@ -112,7 +117,7 @@ struct AccountsView: View {
         return HStack(spacing: 12) {
             Image(systemName: account.shownKind.symbol)
                 .foregroundStyle(colors.legible(argb: tint))
-                .frame(width: 28)
+                .frame(width: iconWidth)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: account.displayName).riyalFont(.body, weight: 500)
                 Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.shownKind.labelKey))
@@ -120,8 +125,9 @@ struct AccountsView: View {
                     .foregroundStyle(account.needsBalance ? colors.tertiary : colors.onSurfaceVariant)
             }
             Spacer(minLength: 8)
-            MoneyText(minor: balance, currency: account.currency, style: .headline, weight: 500, roll: true)
-                .foregroundStyle(balance < 0 ? colors.error : colors.success)
+            MoneyText(minor: balance, currency: account.currency, role: .row, roll: true)
+                .foregroundStyle(balance < 0 ? colors.error : colors.onSurface)
+                .layoutPriority(1)
         }
         .opacity(account.archived ? 0.6 : 1)
         .accessibilityElement(children: .combine)

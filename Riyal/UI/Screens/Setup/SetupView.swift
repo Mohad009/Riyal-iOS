@@ -267,7 +267,7 @@ private struct SetupAccountsStep: View {
                     .foregroundStyle(colors.onSurfaceVariant)
             }
             Spacer()
-            MoneyText(minor: balance, currency: account.currency, style: .subheadline, weight: 500)
+            MoneyText(minor: balance, currency: account.currency, role: .row)
                 .foregroundStyle(balance < 0 ? colors.error : colors.onSurface)
         }
     }
@@ -456,7 +456,7 @@ private struct QuestionCard: View {
                 if let amount = q.amountMinor, let currency = q.currency {
                     MoneyText(minor: amount, currency: currency,
                               sign: q.guess == .OUT ? .OUT : (q.guess == .IN ? .IN : .NONE),
-                              style: .headline, weight: 500)
+                              role: .row)
                         .foregroundStyle(tint)
                 }
             }

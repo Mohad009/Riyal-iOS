@@ -18,7 +18,8 @@ final class AppModel {
     /// The app's one model. The Shortcut's action runs in the app's process (launched in
     /// the background when needed) and reads through this same model, so it and the open
     /// app never hold two copies of the store.
-    static let shared = AppModel()
+    /// With `-RiyalDemo` (CI's screenshots), the made-up store instead (`AppModel+Demo`).
+    static let shared = isDemo ? AppModel.demo() : AppModel()
 
     let prefs: Prefs
     let inbox: InboxStore
