@@ -1,7 +1,7 @@
 name: iOS
 
-# Private repo: macOS minutes count 10x. Engine tests (Linux, cheap) run on every push;
-# the iPad build (macOS) runs only when started by hand or on a v* tag.
+# Public repo: standard runners cost no minutes. Engine tests (Linux) run on every push;
+# the iPhone build (macOS) runs only when started by hand or on a v* tag.
 on:
   push:
     branches: [main]
@@ -34,7 +34,7 @@ jobs:
           python3 -m unittest discover -s tools/strings -v
 
   app:
-    name: iPad/iPhone build (unsigned .ipa)
+    name: iPhone build (unsigned .ipa)
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: engine
     runs-on: macos-26

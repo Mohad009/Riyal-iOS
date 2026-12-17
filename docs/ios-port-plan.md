@@ -13,13 +13,12 @@ hard difference is that iOS gives apps **no access to the SMS inbox**. So:
 Decisions made:
 - A Swift port of the engine.
 - An iOS-native look that keeps the same layout.
-- A new sibling repo at `/home/mohad/projects/Riyal-iOS`.
-- The owner has **no Mac** and **no iPhone**: a Windows PC and an iPad 9th gen.
-  - Xcode does not run on iPad or Windows.
+- A new sibling repo, `Riyal-iOS`, next to the Android repo `Riyal`.
+- The owner has **no Mac**: a Windows PC and an iPhone (iOS 26, since 2026-12-17).
+  - Xcode does not run on Windows.
   - The toolchain section below works around this.
-  - The iPad is the test device for the UI, the importers and the App Intent (run by
-    hand from Shortcuts). Bank SMS only reach an iPhone, so live capture needs one
-    (borrowed, or a used iPhone XR or newer on iOS 17+).
+  - The iPhone is the test device: the UI, the importers, the App Intent and live capture
+    of real bank SMS. (Before it arrived, the first builds were checked on an iPad.)
 
 **Verdict: feasible.** About 95% of Riyal is logic and UI that do not depend on how
 messages arrive. The Android engine's only link to SMS is one function,
@@ -143,11 +142,10 @@ In order of priority:
 | --- | --- |
 | Engine code and tests | **Swift toolchain** in WSL2 (Ubuntu) on Windows, or the native Windows toolchain (swift.org), or this Linux environment. The engine is a pure Swift Package, `swift test`, no Apple SDK. Most of the work happens here. |
 | Building the iOS app | **GitHub Actions macOS runner**, `xcodebuild`, producing an unsigned `.ipa` as an artifact, plus the tests on the iOS simulator. Free and unlimited on a **public** repo; on a private repo macOS minutes count 10× against the free allowance (about 200 macOS minutes a month), so build the app only on demand or on tags. |
-| Test device (now) | The **iPad**: UI, importers, Arabic/dark mode, and the App Intent run by hand from Shortcuts. The app is built as iPhone + iPad (universal), so it also runs full-screen there. |
-| Test device (live capture) | An **iPhone** on iOS 17+ with a SIM that gets the bank SMS: borrowed for the spikes, or a used one. Needed before Setup's live-capture step can be finished. |
+| Test device | The owner's **iPhone** (iOS 26) with the SIM that gets the bank SMS: UI, importers, Arabic/dark mode, the App Intent and live capture. The app is iPhone only. |
 | Installing (now) | **Sideloadly** on Windows signs the `.ipa` with a free Apple ID. Expires every 7 days. **SideStore** (or AltStore) can then re-sign on the device itself, so the app doesn't lapse unnoticed. App Intents work in sideloaded apps. |
 | Installing (later) | Apple Developer Program ($99/yr). CI uploads to **TestFlight** with an App Store Connect API key. No Mac needed. |
-| Designing screens | **Swift Playgrounds on the iPad**, for live SwiftUI previews of screens. Check whether it can pull `RiyalEngine` as a git package dependency; if so, preview real screens on the real engine instead of sample data. App Intents and multi-target projects are not supported there. |
+| Designing screens | Optional: **Swift Playgrounds on an iPad or Mac** (it doesn't run on iPhone), for live SwiftUI previews of screens. Check whether it can pull `RiyalEngine` as a git package dependency; if so, preview real screens on the real engine instead of sample data. App Intents and multi-target projects are not supported there. |
 | Occasional Xcode GUI | Optional cloud Mac rental (e.g. MacinCloud) for debugging that CI logs can't settle. |
 
 The project file is generated from `project.yml` with **XcodeGen** in CI, so no
@@ -155,7 +153,7 @@ The project file is generated from `project.yml` with **XcodeGen** in CI, so no
 
 ---
 
-## 3. Repo layout: `/home/mohad/projects/Riyal-iOS`
+## 3. Repo layout: `Riyal-iOS`
 
 ```
 Riyal-iOS/
@@ -324,7 +322,7 @@ section is the outline.
 
 | Risk | Mitigation |
 | --- | --- |
-| No iPhone to test live capture | iPad covers everything else; borrow or buy a used iPhone before milestone 2 ships to real use |
+| No iPhone to test live capture | Resolved 2026-12-17: the owner has an iPhone |
 | Message automation doesn't fire or needs a tap on some iOS versions | Spike 0; fallback: the user shares or pastes a message into Riyal (Share extension later) |
 | A bank's wording has no shared cue for *Message Contains* | Several automations, one per cue; the guide lists the cues per Omani bank |
 | Sideload signature expires; the automation's Riyal action fails silently | SideStore re-signs on the device; the shortcut's safety copy keeps the message |
@@ -347,7 +345,7 @@ section is the outline.
   - the intent appends to the inbox, and duplicates are dropped;
   - two identical messages through the same route are both kept;
   - the safety-copy file is merged and emptied.
-- **On the iPad (owner):**
+- **On the iPhone (owner):**
   1. Sideload.
   2. Import an Android backup: records, accounts and labels match Android.
   3. Run *Save Bank Message* by hand from Shortcuts with the app closed: it shows in
