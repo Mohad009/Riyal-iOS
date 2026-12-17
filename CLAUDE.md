@@ -376,7 +376,14 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   `AnyView` a List may not see into (fixed).
   Green first time on run 50069868757: 657 engine tests, 67 app tests, `.ipa` built, no
   compiler warnings.
-- **Next:** the M15 build and the owner's check. M14 (Apple Pay) starts with a spike on a
+- **2026-12-17:** M16 (`redesign-1`, from `design-1`): CI screenshots on a made-up demo
+  store; iOS system colours with a gold accent, the system font, money type roles; Home
+  restyled (system large title, one summary card, larger amounts, glass period button,
+  money out and in stacking when they don't fit). 660 engine tests. Screenshots looked
+  over on the SE, iPhone 16 and Pro Max; waiting for the owner's OK on Home before the
+  other screens. The colours and font reach every screen already; their layouts don't.
+- **Next:** the owner's OK on Home's screenshots, then the rest of M16. The M15 build and
+  the owner's check. M14 (Apple Pay) starts with a spike on a
   real iPhone. Spending under Other (no shop found in those messages) is to look at with
   the owner. The live-capture video waits until the owner says to start it.
 
@@ -900,18 +907,26 @@ shorter transfer wording. Spending under Other (why no shop is found) is left fo
 Owner, 2026-12-17: the iPhone way, with Liquid Glass; gold accent on system colours, the
 system font, iOS 17 kept. Builds on M15 (PR #8). Home first, shown to the owner on
 simulator screenshots before the other screens.
-- [ ] Screenshots in CI: a demo store of made-up records behind a launch argument, and a
+- [x] Screenshots in CI: a demo store of made-up records behind a launch argument, and a
       hand-started job that shoots each tab on an iPhone SE, a 6.1" with Dynamic Island
-      and a Pro Max, light and dark, English and Arabic, normal and the largest text
-- [ ] Colours: iOS system colours and one gold accent; money in and out in system green
-      and red; no Material containers (the brown)
-- [ ] Font: the system font (SF Pro, SF Arabic) instead of Noto Sans; the bundled fonts go
+      and a Pro Max, light and dark, English and Arabic, normal and the largest text —
+      2026-12-17, 660 engine tests (`DemoData`, `-RiyalDemo`, `-RiyalTab`;
+      `gh workflow run ios.yml --ref <branch> -f run=screenshots`, 40 shots per iPhone,
+      about 30 min; a new workflow file can't be started by hand until it is on `main`)
+- [x] Colours: iOS system colours and one gold accent; money in and out in system green
+      and red; no Material containers (the brown) — 2026-12-17 (`RiyalColors` keeps the
+      role names, each now an iOS colour; gold #9A6B00 light, #F5C04A dark)
+- [x] Font: the system font (SF Pro, SF Arabic) instead of Noto Sans; the bundled fonts go
+      — 2026-12-17
 - [ ] Money type roles: hero, figure, row, second, mapped once to Dynamic Type
-      (`MoneyText(role:)`); every amount at least `.body` in a list (H item 12)
+      (`MoneyText(role:)`); every amount at least `.body` in a list (H item 12) — roles
+      in 2026-12-17, used on Home; a figure keeps its full size whenever it fits
+      (`ViewThatFits` steps, not `minimumScaleFactor`, which shrank figures with room)
 - [ ] One tab layout: system large titles on every tab, collapsing on scroll, at the same
       height everywhere (H item 13); no title built into a list
-- [ ] Home restyled (system colours, gold accent, SF, money roles, the tab layout, glass
+- [x] Home restyled (system colours, gold accent, SF, money roles, the tab layout, glass
       controls); screenshots looked over, then sent to the owner, **waiting for their OK**
+      — 2026-12-17, screenshots run 50105189686 (before: 50092493015)
 - [ ] Navigation: the tab bar shrinking on scroll on iOS 26, Add as a glass button, the
       period picker and filter as glass controls
 - [ ] Search: `.searchable` where there is a list to search (Transactions, Places)
