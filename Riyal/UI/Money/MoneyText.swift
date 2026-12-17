@@ -61,6 +61,47 @@ struct MoneyText: View {
     }
 }
 
+/// What an amount is on its screen, which sets its size: one scale for the whole app, so
+/// a list row's amount reads the same on every tab and every figure grows with Dynamic
+/// Type (owner, 2026-12-17: numbers were small across the app; iOS reads `.body`, 17 pt,
+/// as normal text).
+enum MoneyRole: CaseIterable {
+    /// The one figure a screen is about: Home's net, a total at the head of a page.
+    case hero
+    /// A card's figures: Home's money out and in, a summary's totals.
+    case figure
+    /// A list row's amount: never smaller than the row's own text.
+    case row
+    /// A second amount beside a first: the charge in its own currency, a share.
+    case second
+
+    var style: UIFont.TextStyle {
+        switch self {
+        case .hero: .largeTitle
+        case .figure: .title2
+        case .row: .body
+        case .second: .subheadline
+        }
+    }
+
+    var weight: Int {
+        switch self {
+        case .hero: 700
+        case .figure, .row: 600
+        case .second: 400
+        }
+    }
+}
+
+extension MoneyText {
+    /// An amount at its role's size. Every role shrinks a figure too wide for its room
+    /// (down to half) rather than cutting it.
+    init(minor: Int64, currency: String, sign: MoneySign = .NEGATIVE, role: MoneyRole, roll: Bool = false) {
+        self.init(minor: minor, currency: currency, sign: sign, style: role.style, weight: role.weight,
+                  roll: roll, shrink: true)
+    }
+}
+
 /// When figures roll in from zero: for a moment after the app starts, and after each scan
 /// or refresh lands, when `replay()` also rolls every rolling figure on screen in again. A
 /// figure that appears outside those moments shows its value at once.
