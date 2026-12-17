@@ -3,7 +3,7 @@ import SwiftUI
 import TipKit
 
 /// Transactions' two pages: the records that count, and the ones archived.
-enum TxnPage: Hashable {
+enum TxnPage: Hashable, Sendable {
     case records, archived
 }
 
@@ -26,10 +26,9 @@ struct TransactionsView: View {
         let filter = model.filter
         let trimmed = query.kTrim
         let archivedIds = model.archivedIds
-        let matching = model.recordIndex.find(trimmed).filter { t in
-            filter.admits(t) && (kind == nil || t.type == kind)
-        }
-        let records = matching.filter { page == .archived ? archivedIds.contains($0.id) : !archivedIds.contains($0.id) }
+        // Kept on the model, worked out once per change (M17: slow on the first open).
+        let shown = model.recordList(RecordListKey(page: page, kind: kind, sort: sort, query: trimmed, filter: filter))
+        let records = shown.records
 
         List {
             // The pages, the kinds and the filter scroll with the records: pinned over the
@@ -49,7 +48,7 @@ struct TransactionsView: View {
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                         .listRowSeparator(.hidden)
                 }
-                list(records, archived: page == .archived, oneAccount: filter.accounts.count == 1)
+                list(shown, archived: page == .archived, oneAccount: filter.accounts.count == 1)
             }
         }
         // A new order starts at its top. Left alone, the list keeps whichever row was first
@@ -128,11 +127,11 @@ struct TransactionsView: View {
     // MARK: - The records
 
     @ViewBuilder
-    private func list(_ records: [Txn], archived: Bool, oneAccount: Bool) -> some View {
+    private func list(_ shown: RecordList, archived: Bool, oneAccount: Bool) -> some View {
         // Sorted by date the list reads as days; sorted by size it reads as one ranking,
         // and day headers would just chop the ranking into meaningless pieces.
         if sort.byDate {
-            ForEach(Days.grouped(sort.applyTo(records)), id: \.day) { group in
+            ForEach(shown.days, id: \.day) { group in
                 Section {
                     ForEach(group.txns, id: \.id) { txn in
                         row(txn, archived: archived, showDate: false, showAccount: !oneAccount)
@@ -143,7 +142,7 @@ struct TransactionsView: View {
             }
         } else {
             Section {
-                ForEach(sort.applyTo(records), id: \.id) { txn in
+                ForEach(shown.records, id: \.id) { txn in
                     row(txn, archived: archived, showDate: true, showAccount: !oneAccount)
                 }
             }
