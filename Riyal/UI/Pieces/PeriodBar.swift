@@ -56,9 +56,15 @@ struct PeriodBar: View {
 
     var body: some View {
         HStack {
+            // Every bar sits in a List row, and a row fires each of its plain-styled
+            // buttons on any tap: back and forward then undid each other. Borderless
+            // buttons take only their own taps.
             Button { slice = slice.shifted(back: true) } label: {
-                Image(systemName: "chevron.backward").frame(width: 44, height: 44)
+                Image(systemName: "chevron.backward")
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
             }
+            .buttonStyle(.borderless)
             .accessibilityLabel(Text("period_earlier"))
             Spacer(minLength: 4)
             Button { picking = true } label: {
@@ -81,8 +87,11 @@ struct PeriodBar: View {
             .accessibilityHint(Text("period_pick"))
             Spacer(minLength: 4)
             Button { slice = slice.shifted(back: false) } label: {
-                Image(systemName: "chevron.forward").frame(width: 44, height: 44)
+                Image(systemName: "chevron.forward")
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
             }
+            .buttonStyle(.borderless)
             .disabled(!allowFuture && slice.endExclusive > Prefs.nowMillis())
             .accessibilityLabel(Text("period_later"))
         }
