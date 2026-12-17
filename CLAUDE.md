@@ -342,9 +342,18 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   owner's files, counts only).
 - **2026-12-17:** the repo is public (the owner, after the history scan), so builds are
   free. A README credits the Android project. Every branch pushed, with stacked PRs.
-- **Next:** build M8 on, in order, each checked on the iPhone before its PR merges.
-  M14 (Apple Pay) starts with a spike on a real iPhone. The live-capture video waits
-  until the owner says to start it.
+- **2026-12-17:** M8–M13 and the docs built, checked on the iPhone and merged (main
+  3e0fda6).
+- **2026-12-17:** M15 (`design-1`): the design pass from the owner's iPhone screenshots.
+  Transactions and Analysis get their large titles (their controls are the list's first
+  rows now), search in the navigation bar, controls as wide as the cards, amounts larger
+  than their labels, Add only on Home and Transactions, one sort icon, shorter transfer
+  lines, "Read in last scan", flat-ended wheel slices, wallets shown as wallets. 657
+  engine tests. Reviewed (`git diff main..design-1`): Places' header went through an
+  `AnyView` a List may not see into (fixed).
+- **Next:** the M15 build and the owner's check. M14 (Apple Pay) starts with a spike on a
+  real iPhone. Spending under Other (no shop found in those messages) is to look at with
+  the owner. The live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
 
@@ -829,16 +838,35 @@ M11, M13 and M14 need notification permission: whichever comes first sets it up.
 ### M15 — Design pass (branch `design-1`, from the owner's iPhone screenshots)
 Owner's choices, 2026-12-17: the + only on Home and Transactions; a neutral sort icon;
 shorter transfer wording. Spending under Other (why no shop is found) is left for now.
-- [ ] Transactions and Analysis get large titles that shrink on scroll, on the same black
-      as the other tabs (no lighter band)
-- [ ] Transactions' header: search in the navigation bar (`.searchable`), the rest
-      tighter so the first record sits higher
-- [ ] Segmented controls (Records/Archived, Overview/Places) line up with the cards
-- [ ] Home's Expense/Income pills and Analysis's summary: the amount larger than its label
-- [ ] The + only on Home and Transactions
-- [ ] The sort button shows a neutral sort icon, not the chosen order's
-- [ ] Transfer rows: a shorter "not linked" wording so the time fits
-- [ ] Settings' status tiles: "Messages read" says it is the last scan's
-- [ ] Analysis's wheel: tiny slices drawn without round dots overlapping their neighbours
-- [ ] Accounts: a wallet isn't shown as "Current"
-- [ ] iPhone check (owner)
+- [x] Transactions and Analysis get large titles that shrink on scroll, on the same black
+      as the other tabs (no lighter band) — 2026-12-17 (their controls were a `.bar`
+      pinned over the list with `safeAreaInset`; now the list's first rows)
+- [x] Transactions' header: search in the navigation bar (`.searchable`), the rest
+      tighter so the first record sits higher — 2026-12-17 (`navigationBarDrawer`,
+      Places too; the controls scroll away with the records)
+- [x] Segmented controls (Records/Archived, Overview/Places) line up with the cards —
+      2026-12-17 (rows with no insets; `PlacesList` takes the control as its header)
+- [x] Home's Expense/Income pills and Analysis's summary: the amount larger than its label
+      — 2026-12-17 (title2/title3 against footnote/caption1)
+- [x] The + only on Home and Transactions — 2026-12-17 (`MainTab.addsRecords`)
+- [x] The sort button shows a neutral sort icon, not the chosen order's — 2026-12-17
+      (`arrow.up.arrow.down`, still coloured when not Newest)
+- [x] Transfer rows: a shorter "not linked" wording so the time fits — 2026-12-17
+      (shorter still: an end outside the user's accounts goes unsaid, "From Wallet ·
+      9:41 PM"; `row_transfer_from`/`_to` in `IOS.xcstrings`)
+- [x] Settings' status tiles: "Messages read" says it is the last scan's — 2026-12-17
+      ("Read in last scan", `set_stat_last_scan_read`)
+- [x] Analysis's wheel: tiny slices drawn without round dots overlapping their neighbours
+      — 2026-12-17 (flat ends, a 3-point gap, at least 4 points of arc)
+- [x] Accounts: a wallet isn't shown as "Current" — 2026-12-17, 657 tests
+      (`Banks.isWallet`, `Account.shownKind`; nothing stored changes)
+- [ ] iPhone check (owner): Transactions and Analysis show their titles, large then
+      small on scroll, with no lighter band; search under the title, tucking away on
+      scroll (Places too); Records/Archived and Overview/Places as wide as the cards;
+      Home's Expense and Income amounts and Analysis's three figures larger than their
+      words (and not shrunk: if they still look small, `MoneyText`'s shrink is the
+      suspect); no + on Analysis, Accounts or Settings; the sort button's arrows
+      (coloured once the order isn't Newest); a transfer to or from an outside account
+      reads "From …"/"To …" with its time; Settings' "Read in last scan"; the wheel's
+      small slices as short flat bars; a Thawani Pay account as Wallet. English and
+      Arabic. Not compiled yet: read over by hand
