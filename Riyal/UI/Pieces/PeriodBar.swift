@@ -68,7 +68,7 @@ struct PeriodBar: View {
                 }
                 .riyalFont(.subheadline, weight: 500)
             }
-            .buttonStyle(.bordered)
+            .glassButton()
             .buttonBorderShape(.capsule)
             .accessibilityHint(Text("period_pick"))
             Spacer(minLength: 4)
