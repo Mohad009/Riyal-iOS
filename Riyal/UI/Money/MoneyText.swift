@@ -19,7 +19,7 @@ struct MoneyText: View {
     var style: UIFont.TextStyle = .body
     var weight: Int = 400
     var roll = false
-    /// Too wide for its room: drawn smaller, down to half (Android's `autoSize`).
+    /// Too wide for its room: drawn smaller, in steps, down to about half.
     var shrink = false
 
     @Environment(\.dynamicTypeSize) private var dynamicType
@@ -31,25 +31,46 @@ struct MoneyText: View {
     var body: some View {
         let font = RiyalFont.uiFont(style, weight: weight, dynamicType: dynamicType, boldText: legibility == .bold)
         let value = roll ? (shown ?? minor) : minor
+        Group {
+            if shrink {
+                // The full size whenever it fits, then smaller steps. Not
+                // `minimumScaleFactor`: on a line with a drawn sign it shrank figures that
+                // had room (H's iPhone check, the demo screenshots).
+                ViewThatFits(in: .horizontal) {
+                    line(value, font)
+                    line(value, font.withSize(font.pointSize * 0.8))
+                    // Last, and allowed to give way a little more, so it never overflows.
+                    line(value, font.withSize(font.pointSize * 0.6), fixed: false)
+                        .minimumScaleFactor(0.8)
+                }
+            } else {
+                line(value, font)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: MoneyWriting.spoken(minor, currency, sign: sign)))
+        .onAppear {
+            guard roll else { return }
+            if Rolls.shared.armed() { rollIn() } else { shown = minor }
+        }
+        .onChange(of: minor) { _, now in
+            guard roll else { return }
+            withAnimation(Rolls.spin) { shown = now }
+        }
+        .onChange(of: rolls.generation) { _, _ in
+            if roll { rollIn() }
+        }
+    }
+
+    /// The amount on one line at `font`, digits rolling when they change.
+    /// `fixed`: at its own width, never squeezed, so `ViewThatFits` sees whether it fits.
+    private func line(_ value: Int64, _ font: UIFont, fixed: Bool = true) -> some View {
         MoneyLine.text(MoneyWriting.amount(value, currency, sign: sign), font: font, scale: scale)
             .font(Font(font as CTFont))
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(shrink ? 0.5 : 1)
+            .fixedSize(horizontal: fixed, vertical: false)
             .contentTransition(.numericText(value: Double(value)))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: MoneyWriting.spoken(minor, currency, sign: sign)))
-            .onAppear {
-                guard roll else { return }
-                if Rolls.shared.armed() { rollIn() } else { shown = minor }
-            }
-            .onChange(of: minor) { _, now in
-                guard roll else { return }
-                withAnimation(Rolls.spin) { shown = now }
-            }
-            .onChange(of: rolls.generation) { _, _ in
-                if roll { rollIn() }
-            }
     }
 
     /// From zero to the figure, as when the app starts or a scan lands.
