@@ -199,8 +199,7 @@ struct AccountEditor: View {
 
                 Section {
                     HStack {
-                        TextField(text: $balance) { Text(isNew ? "acct_balance_now" : "acct_opening_balance") }
-                            .amountEntry($balance)
+                        AmountField(text: $balance, placeholder: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"))
                         CurrencySign(code: currency, style: .body)
                     }
                     CurrencyField(code: currency) { currency = $0 }

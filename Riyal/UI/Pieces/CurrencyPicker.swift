@@ -203,8 +203,7 @@ private struct RateEditor: View {
             Form {
                 Section {
                     HStack {
-                        TextField(text: $text) { Text(verbatim: Words.string("cur_rate_edit_label", info.code)) }
-                            .amountEntry($text)
+                        AmountField(text: $text, placeholder: Words.string("cur_rate_edit_label", info.code))
                         CurrencySign(code: base, style: .body)
                     }
                 } header: {

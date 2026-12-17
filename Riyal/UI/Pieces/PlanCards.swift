@@ -318,10 +318,7 @@ private struct BudgetEditor: View {
                 HStack(spacing: 6) {
                     let cap = Binding(get: { caps.indices.contains(i) ? caps[i].text : "" },
                                       set: { if caps.indices.contains(i) { caps[i].text = $0 } })
-                    TextField(text: cap) {
-                        Text("label_amount")
-                    }
-                    .amountEntry(cap)
+                    AmountField(text: cap, placeholder: Words.string("label_amount"))
                     CurrencySign(code: currency, style: .body)
                         .foregroundStyle(colors.onSurfaceVariant)
                 }
@@ -559,10 +556,9 @@ private struct GoalEditor: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func amountField(_ text: Binding<String>, _ label: LocalizedStringKey, _ currency: String) -> some View {
+    private func amountField(_ text: Binding<String>, _ label: String, _ currency: String) -> some View {
         HStack(spacing: 6) {
-            TextField(text: text) { Text(label) }
-                .amountEntry(text)
+            AmountField(text: text, placeholder: Words.string(label))
             CurrencySign(code: currency, style: .body)
                 .foregroundStyle(colors.onSurfaceVariant)
         }

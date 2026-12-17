@@ -219,8 +219,7 @@ private struct SubscriptionEditor: View {
                 }
                 Section {
                     HStack(spacing: 6) {
-                        TextField(text: $amount) { Text("label_amount") }
-                            .amountEntry($amount)
+                        AmountField(text: $amount, placeholder: Words.string("label_amount"))
                         CurrencySign(code: currency, style: .body)
                             .foregroundStyle(colors.onSurfaceVariant)
                     }
