@@ -65,7 +65,8 @@ importers) instead of the SMS inbox. Nothing else changes.
 
 ### Navigation
 - Five tabs: **Home, Transactions, Analysis, Accounts, Settings**, plus an **Add** button.
-  (Android: floating toolbar + FAB. **iOS:** `TabView` + Add in the toolbar.)
+  (Android: floating toolbar + FAB on every tab. **iOS:** `TabView` + Add in the toolbar of
+  Home and Transactions only, where records are shown.)
 - Pages (setup, review, categories, a category, a place, lists, changelog…) push over the
   tabs with the system transition.
 - One **filter** for the whole app (accounts and categories), the same filter button on
