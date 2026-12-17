@@ -2674,6 +2674,57 @@
           }
         }
       }
+    },
+    "set_rescan_detail_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read every message Riyal has kept again and rebuild your records"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة كل الرسائل التي احتفظ بها ريال من جديد وإعادة بناء سجلاتك"
+          }
+        }
+      }
+    },
+    "scan_querying_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gathering the messages Riyal has kept…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جمع الرسائل التي احتفظ بها ريال…"
+          }
+        }
+      }
+    },
+    "lists_senders_empty_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senders show here once Riyal has read the messages it has kept."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يظهر المرسلون هنا بعد أن يقرأ ريال الرسائل التي احتفظ بها."
+          }
+        }
+      }
     }
   }
 }

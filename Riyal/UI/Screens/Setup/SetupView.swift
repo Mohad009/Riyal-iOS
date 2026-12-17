@@ -71,7 +71,7 @@ private struct SetupReadingStep: View {
                     Text(verbatim: Words.string("scan_progress", done, total, Words.string(noun)))
                     ProgressView(value: Double(done), total: Double(total))
                 } else {
-                    Text("scan_querying")
+                    Text("scan_querying_ios", tableName: "IOS")
                     ProgressView(value: 0).opacity(0)
                 }
             }

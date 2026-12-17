@@ -300,7 +300,7 @@ struct SettingsView: View {
                 NoticePermissionRow(showsAllowed: false)
             }
             Button { model.startScan(full: true) } label: {
-                row("clock.arrow.circlepath", "set_rescan_all", chevron: false) { Text("set_rescan_detail") }
+                row("clock.arrow.circlepath", "set_rescan_all", chevron: false) { Text("set_rescan_detail_ios", tableName: "IOS") }
             }
             .disabled(model.isScanning)
         } header: {
