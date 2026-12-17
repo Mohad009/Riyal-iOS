@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "What to run on the Mac: the iPhone build, the screenshots, or both"
+        description: "What to run on the Mac: the iPhone build, the screenshots, both, or the UI tests"
         type: choice
-        options: [build, screenshots, both]
+        options: [build, screenshots, both, uitests]
         default: build
 
 concurrency:
@@ -41,7 +41,7 @@ jobs:
 
   app:
     name: iPhone build (unsigned .ipa)
-    if: (github.event_name == 'workflow_dispatch' && inputs.run != 'screenshots') || startsWith(github.ref, 'refs/tags/v')
+    if: (github.event_name == 'workflow_dispatch' && (inputs.run == 'build' || inputs.run == 'both')) || startsWith(github.ref, 'refs/tags/v')
     needs: engine
     runs-on: macos-26
     timeout-minutes: 30
@@ -99,7 +99,7 @@ jobs:
   # text (M16). Only when asked for (run: screenshots or both); one artifact per iPhone.
   shots:
     name: Screenshots (${{ matrix.slot }})
-    if: github.event_name == 'workflow_dispatch' && inputs.run != 'build'
+    if: github.event_name == 'workflow_dispatch' && (inputs.run == 'screenshots' || inputs.run == 'both')
     needs: engine
     runs-on: macos-26
     timeout-minutes: 45
@@ -127,4 +127,53 @@ jobs:
         with:
           name: screenshots-${{ matrix.slot }}
           path: shots
+          retention-days: 14
+
+  # Typing into the app on the simulator (RiyalUITests: an amount typed into Add, in Arabic
+  # and English), with each test's screenshots and a log of what the field held. Only
+  # when asked for (run: uitests).
+  uitests:
+    name: UI tests (simulator)
+    if: github.event_name == 'workflow_dispatch' && inputs.run == 'uitests'
+    needs: engine
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: UI tests
+        run: |
+          set -o pipefail
+          # The on-screen keyboard, so the test taps the decimal pad's own keys.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          UDID=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if ".iOS-" in runtime:
+                  for d in devices[runtime]:
+                      if d["name"].startswith("iPhone"):
+                          print(d["udid"]); sys.exit()
+          ')
+          echo "Simulator: $UDID"
+          xcodebuild -project Riyal.xcodeproj -scheme RiyalUITests \
+            -destination "id=$UDID" -derivedDataPath build-ui -resultBundlePath ui.xcresult \
+            test 2>&1 | tee ui.log | tail -n 80
+      - name: What the field held
+        if: always()
+        run: grep "AMOUNT\[" ui.log || true
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p ui-shots
+          xcrun xcresulttool export attachments --path ui.xcresult --output-path ui-shots || true
+          cp ui.log ui-shots/ || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ui-tests
+          path: ui-shots
           retention-days: 14

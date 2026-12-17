@@ -113,3 +113,30 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mohad009.riyal.tests
         GENERATE_INFOPLIST_FILE: YES
+
+  # Typing into the app on the simulator (M17's amount field in Arabic): its own scheme,
+  # run only by hand (ios.yml, run: uitests), so the usual build and tests stay as they are.
+  RiyalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - RiyalUITests
+    dependencies:
+      - target: Riyal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mohad009.riyal.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Riyal
+        TARGETED_DEVICE_FAMILY: "1"
+
+schemes:
+  RiyalUITests:
+    build:
+      targets:
+        Riyal: all
+        RiyalUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - RiyalUITests

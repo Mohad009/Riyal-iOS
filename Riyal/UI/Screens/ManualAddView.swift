@@ -77,6 +77,7 @@ struct ManualAddView: View {
                             .keyboardType(.decimalPad)
                             .riyalFont(.title2, weight: 500)
                             .focused($amountFocused)
+                            .accessibilityIdentifier("amount")
                         CurrencySign(code: code, style: .title2, weight: 500)
                             .foregroundStyle(colors.onSurfaceVariant)
                     }
@@ -155,6 +156,7 @@ struct ManualAddView: View {
                         Text("action_save")
                     }
                     .disabled(!valid)
+                    .accessibilityIdentifier("save")
                 }
             }
             .onChange(of: type) { _, now in categoryId = Categories.defaultFor(now) }
