@@ -17,29 +17,30 @@ extension AppModel {
         let budgetsOn = self.budgetsOn
         let currency = defaultCurrency
         let changed = await Task.detached(priority: .utility) { () -> Bool in
-            WidgetFile.lock.lock()
-            defer { WidgetFile.lock.unlock() }
-            guard ready else {
-                guard FileManager.default.fileExists(atPath: file.path) else { return false }
-                try? FileManager.default.removeItem(at: file)
+            // Scoped: a bare lock()/unlock() pair is not allowed in an async context.
+            WidgetFile.lock.withLock { () -> Bool in
+                guard ready else {
+                    guard FileManager.default.fileExists(atPath: file.path) else { return false }
+                    try? FileManager.default.removeItem(at: file)
+                    return true
+                }
+                let data = WidgetSnapshot.make(counted: store.countedTxns, budgets: store.budgets, budgetsOn: budgetsOn,
+                                               defaultCurrency: currency).encoded()
+                // The time it was made is in the file, so compare the figures, not the bytes.
+                let old = WidgetSnapshot.decode(try? Data(contentsOf: file))
+                let new = WidgetSnapshot.decode(data)
+                if var old, var new {
+                    old.madeAtMillis = 0
+                    new.madeAtMillis = 0
+                    if old == new { return false }
+                }
+                do {
+                    try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                } catch {
+                    return false
+                }
                 return true
             }
-            let data = WidgetSnapshot.make(counted: store.countedTxns, budgets: store.budgets, budgetsOn: budgetsOn,
-                                           defaultCurrency: currency).encoded()
-            // The time it was made is in the file, so compare the figures, not the bytes.
-            let old = WidgetSnapshot.decode(try? Data(contentsOf: file))
-            let new = WidgetSnapshot.decode(data)
-            if var old, var new {
-                old.madeAtMillis = 0
-                new.madeAtMillis = 0
-                if old == new { return false }
-            }
-            do {
-                try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            } catch {
-                return false
-            }
-            return true
         }.value
         if changed {
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetShare.kind)
