@@ -1,0 +1,43 @@
+name: Screenshots
+
+# Every tab on the made-up demo store (-RiyalDemo), on the smallest iPhone, a 6.1" with
+# Dynamic Island and a Pro Max, in light and dark, English and Arabic, at the standard
+# text size and the largest (M16). Started by hand only, so ordinary builds stay as they
+# are. The pictures come back as one artifact per iPhone.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    name: Screenshots (${{ matrix.slot }})
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [se, mid, max]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project Riyal.xcodeproj -scheme Riyal \
+            -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            build | tail -n 80
+      - name: Shoot
+        run: tools/screenshots/shoot.sh ${{ matrix.slot }} build/Build/Products/Debug-iphonesimulator/Riyal.app shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-${{ matrix.slot }}
+          path: shots
+          retention-days: 14

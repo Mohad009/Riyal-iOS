@@ -54,6 +54,8 @@ extension AppModel {
 
     /// Sets the phone's reminders for the subscriptions as they stand now.
     func setSubscriptionReminders() {
+        // A demo's subscription reminds nobody.
+        guard !AppModel.isDemo else { return }
         let reminders = Subscriptions.reminders(subscriptions, countedTxns)
         SubscriptionReminders.shared.update(reminders)
     }
