@@ -24,34 +24,34 @@ struct HelpButton: View {
 
 /// How far through a pile this visit has got (Review's messages, the records waiting for a
 /// category), as a bar that fills as the cards go, and under it what is done and what is
-/// left; green once nothing is (Android's `SiftBar`). Not shown when there was nothing to do.
+/// left; green once nothing is (Android's `SiftBar`). The page's first row: pinned over
+/// the list with its own bar it hid the page's large title (M17). The page keeps what
+/// it has seen (`seen`, every id ever waiting on this visit), so a row that scrolls away
+/// never forgets it.
 struct SiftBar: View {
     /// What is still to answer, by id.
     let waiting: Set<String>
+    /// Everything seen waiting on this visit.
+    let seen: Set<String>
 
     @Environment(\.riyal) private var colors
-    /// Everything seen waiting on this visit.
-    @State private var seen: Set<String> = []
 
     var body: some View {
         let all = seen.union(waiting)
         let done = all.subtracting(waiting).count
         let left = waiting.count
-        VStack(alignment: .leading, spacing: 6) {
-            if !all.isEmpty {
-                ProgressView(value: Double(done), total: Double(all.count))
-                    .tint(left == 0 ? colors.success : colors.primary)
-                    .animation(.easeOut(duration: 0.4), value: done)
-                Text(verbatim: left == 0 ? Words.string("sift_all_done", all.count)
-                     : done == 0 ? Words.string("sift_left", left)
-                     : Words.string("sift_done_left", done, left))
-                    .riyalFont(.caption1, weight: 500)
-                    .foregroundStyle(colors.onSurfaceVariant)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: left == 0 ? Words.string("sift_all_done", all.count)
+                 : done == 0 ? Words.string("sift_left", left)
+                 : Words.string("sift_done_left", done, left))
+                .riyalFont(.subheadline, weight: 500)
+                .foregroundStyle(colors.onSurface)
+                .contentTransition(.numericText())
+                .animation(.easeOut(duration: 0.3), value: left)
+            ProgressView(value: Double(done), total: Double(max(all.count, 1)))
+                .tint(left == 0 ? colors.success : colors.primary)
+                .animation(.easeOut(duration: 0.4), value: done)
         }
-        .padding(.horizontal, all.isEmpty ? 0 : 16)
-        .padding(.vertical, all.isEmpty ? 0 : 8)
-        .onAppear { seen.formUnion(waiting) }
-        .onChange(of: waiting) { _, now in seen.formUnion(now) }
+        .padding(.vertical, 4)
     }
 }

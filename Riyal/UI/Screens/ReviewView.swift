@@ -16,6 +16,8 @@ struct ReviewView: View {
     @Environment(\.riyal) private var colors
     /// The message the manual form is finishing, and whether to remember the answer.
     @State private var resolving: Resolving?
+    /// Every message and pair waiting on this visit, for the progress row.
+    @State private var seen: Set<String> = []
 
     private struct Resolving: Identifiable {
         let item: ReviewItem
@@ -32,6 +34,7 @@ struct ReviewView: View {
         let autoConfirmed = model.autoConfirmedCount
         let autoNote = model.autoConfirmOn && autoConfirmed > 0
             ? Words.string("review_auto_note", Words.counted("count_matching_pairs", autoConfirmed)) : nil
+        let waiting = Set(pending.map(\.id) + transfers.map { "t-" + $0.id })
 
         List {
             if pending.isEmpty && dismissed.isEmpty && transfers.isEmpty {
@@ -42,41 +45,35 @@ struct ReviewView: View {
                 }
                 .listRowBackground(Color.clear)
             } else {
-                if !transfers.isEmpty {
-                    Section {
-                        Text("review_transfers_intro")
-                            .riyalFont(.footnote)
-                            .foregroundStyle(colors.onSurfaceVariant)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
-                    } header: {
-                        Text(verbatim: Words.string("review_transfers_header", transfers.count))
-                            .riyalFont(.headline, weight: 500)
-                            .textCase(nil)
-                    }
-                    ForEach(transfers, id: \.id) { proposal in
-                        Section { TransferCard(proposal: proposal) }
-                            .listRowBackground(colors.tertiaryContainer)
-                    }
-                }
-                if let autoNote {
-                    Section {
-                        Text(verbatim: autoNote)
-                            .riyalFont(.footnote)
-                            .foregroundStyle(colors.onSurfaceVariant)
-                    }
-                    .listRowBackground(Color.clear)
-                }
+                // Where this visit stands, and what the page is for under it.
                 Section {
-                    Text(pending.isEmpty && transfers.isEmpty ? "review_intro_clear"
-                         : pending.isEmpty ? "review_intro_only_transfers" : "review_intro")
-                        .riyalFont(.subheadline)
-                        .foregroundStyle(colors.onSurfaceVariant)
+                    // Only dismissed ones left from the start: there was nothing to sift.
+                    if !seen.union(waiting).isEmpty { SiftBar(waiting: waiting, seen: seen) }
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(pending.isEmpty && transfers.isEmpty ? "review_intro_clear"
+                             : pending.isEmpty ? "review_intro_only_transfers" : "review_intro")
+                        if let autoNote { Text(verbatim: autoNote) }
+                    }
                 }
-                .listRowBackground(Color.clear)
-                ForEach(pending, id: \.id) { item in
+                ForEach(Array(transfers.enumerated()), id: \.element.id) { index, proposal in
+                    Section {
+                        TransferCard(proposal: proposal)
+                    } header: {
+                        if index == 0 {
+                            Text(verbatim: Words.string("review_transfers_header", transfers.count))
+                        }
+                    } footer: {
+                        if index == transfers.count - 1 { Text("review_transfers_intro") }
+                    }
+                }
+                ForEach(Array(pending.enumerated()), id: \.element.id) { index, item in
                     Section {
                         ReviewCard(item: item) { learn in resolving = Resolving(item: item, learnSimilar: learn) }
+                    } header: {
+                        if index == 0 && !transfers.isEmpty {
+                            Text(verbatim: Words.counted("count_messages", pending.count))
+                        }
                     }
                 }
                 if !dismissed.isEmpty {
@@ -93,11 +90,8 @@ struct ReviewView: View {
                 }
             }
         }
-        // Above the list, so what is left stays in sight while the cards go.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            SiftBar(waiting: Set(pending.map(\.id) + transfers.map { "t-" + $0.id }))
-                .background(.bar)
-        }
+        .listSectionSpacing(.compact)
+        .onChange(of: waiting, initial: true) { _, now in seen.formUnion(now) }
         .navigationTitle(Text("review_title"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) { HelpButton(title: "review_title", text: "help_review") }
@@ -166,7 +160,6 @@ private struct TransferCard: View {
             }
             .buttonBorderShape(.capsule)
         }
-        .foregroundStyle(colors.onTertiaryContainer)
         .padding(.vertical, 6)
     }
 
@@ -206,10 +199,6 @@ private struct ReviewCard: View {
     @State private var account: String?
     @State private var newAccount = false
     @State private var reading = false
-
-    /// What a message that only lacked its direction can be, in the order offered: money
-    /// out and in side by side, "not a transaction" on the row under them.
-    private static let KINDS: [MessageKind] = [.OUT, .IN, .NONE]
 
     var body: some View {
         let choices = ReadingChoices(item.body, defaultCurrency: model.defaultCurrency)
@@ -279,13 +268,14 @@ private struct ReviewCard: View {
                 }
             }
             if answerable {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                    ForEach(Self.KINDS, id: \.self) { option in
-                        let tone = colors.tone(option)
-                        Chip(selected: kind == option, fill: tone.fill, ink: tone.ink) { kind = option } label: {
-                            Label { Text(LocalizedStringKey(option.labelKey)) } icon: { Image(systemName: option.symbol) }
-                        }
+                // Money out and in side by side; "not a transaction" as wide as both, so
+                // its longer name is never cut (M17).
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        kindChip(.OUT)
+                        kindChip(.IN)
                     }
+                    kindChip(.NONE)
                 }
             }
             if asksAccount {
@@ -342,6 +332,14 @@ private struct ReviewCard: View {
             .buttonBorderShape(.capsule)
         }
         .padding(.vertical, 6)
+    }
+
+    /// One answer to what the message was, in its kind's colours once picked.
+    private func kindChip(_ option: MessageKind) -> some View {
+        let tone = colors.tone(option)
+        return Chip(selected: kind == option, fill: tone.fill, ink: tone.ink) { kind = option } label: {
+            Label { Text(LocalizedStringKey(option.labelKey)) } icon: { Image(systemName: option.symbol) }
+        }
     }
 
     /// The reading chips, in the card: outside a form, each section is its header over

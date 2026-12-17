@@ -995,6 +995,15 @@ public final class Store: @unchecked Sendable {
 
     // MARK: - Review
 
+    /// Messages put in Review without a scan (iOS only, for the demo store's screenshots).
+    /// An id already there is left as it was.
+    public func addReviews(_ items: [ReviewItem]) {
+        mutate {
+            _reviews = (_reviews + items).kDistinctBy(\.id).kSortedBy { -$0.atMillis }
+            persistLocked()
+        }
+    }
+
     /// Dismisses `item`. With `smart`, similar pending items go with it and the kind is
     /// muted. Returns how many other items were dismissed alongside.
     @discardableResult

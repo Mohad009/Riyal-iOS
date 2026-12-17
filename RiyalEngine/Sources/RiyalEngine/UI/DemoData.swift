@@ -1,7 +1,8 @@
 import Foundation
 
-/// A made-up store for screenshots: two banks, a wallet, three months of records, a budget,
-/// a goal and a subscription, laid out around "now" so the current month always has some.
+/// A made-up store for screenshots: two banks, a wallet, three months of records (a few at
+/// shops with no category yet), two messages for Review, a budget, a goal and a
+/// subscription, laid out around "now" so the current month always has some.
 /// iOS only (no Kotlin file): the app opens it with the `-RiyalDemo` launch argument, in a
 /// store of its own, so CI can photograph every screen without anyone's data.
 ///
@@ -14,6 +15,8 @@ public enum DemoData {
         public let budget: BudgetPlan
         public let goal: Goal
         public let subscription: Subscription
+        /// Messages the reader stopped at, for Review.
+        public let reviews: [ReviewItem]
     }
 
     public static let CURRENCY = "OMR"
@@ -64,6 +67,10 @@ public enum DemoData {
             Line(at: 0.94, baisa: 1_234_560, type: .EXPENSE, merchant: "Example Car Showroom", category: "car",
                  account: SAVINGS_ACCOUNT),
             Line(at: 0.97, baisa: 13_800, type: .EXPENSE, merchant: "Sample Fuel Station", category: "transport"),
+            // No category found: Needs a category, one name long enough to wrap.
+            Line(at: 0.47, baisa: 7_250, type: .EXPENSE, merchant: "Sample Trading", category: "other"),
+            Line(at: 0.91, baisa: 18_400 + bump, type: .EXPENSE,
+                 merchant: "Example General Trading and Contracting Company", category: "other"),
         ].filter { n == 0 || $0.category != "car" } // the big one is this month's only
     }
 
@@ -109,7 +116,18 @@ public enum DemoData {
         let subscription = Subscription(id: Subscription.ID_PREFIX + "demo", name: "Sample Streaming",
                                         amountMinor: 4_990, currency: CURRENCY, every: .MONTH, renewsMillis: renews,
                                         merchant: "Sample Streaming", categoryId: "subscriptions")
-        return Contents(accounts: accounts, txns: txns, budget: budget, goal: goal, subscription: subscription)
+        let reviews = [
+            // The figure read, only its direction unknown.
+            ReviewItem(id: "demo_review_1", atMillis: now - 3 * DAY / 24, sender: "EXAMPLEBNK",
+                       body: "OMR 6.500 a/c XXXX1234 Example Laundry ref 0000. Avl Bal OMR ####.###",
+                       reason: ReviewReason.DIRECTION_UNKNOWN, amountMinor: 6_500, currency: CURRENCY),
+            // No amount the reader could take.
+            ReviewItem(id: "demo_review_2", atMillis: now - DAY, sender: "SAMPLEBANK",
+                       body: "Your card ending 5678 was used at Sample Online Store. Call us if this wasn't you.",
+                       reason: ReviewReason.NO_AMOUNT),
+        ].filter { $0.atMillis >= opening }
+        return Contents(accounts: accounts, txns: txns, budget: budget, goal: goal, subscription: subscription,
+                        reviews: reviews)
     }
 
     private static func txn(_ line: Line, at: Int64, month: Int, index: Int, accounts: [Account]) -> Txn {

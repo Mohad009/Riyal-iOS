@@ -47,6 +47,16 @@ import Testing
         #expect(demo.subscription.renewsMillis > now)
     }
 
+    @Test func somethingForReviewAndNeedsACategory() {
+        let now = at(2026, 12, 17)
+        let demo = DemoData.build(now: now, zone: zone)
+        #expect(demo.reviews.count == 2)
+        #expect(demo.reviews.allSatisfy { $0.state == ReviewItem.STATE_PENDING && $0.atMillis < now })
+        #expect(demo.reviews.contains { $0.directionOnly } && demo.reviews.contains { !$0.directionOnly })
+        let groups = Stats.unfiledByMerchant(demo.txns, DemoData.CURRENCY)
+        #expect(Set(groups.map(\.merchant)) == ["Sample Trading", "Example General Trading and Contracting Company"])
+    }
+
     @Test func aLongHistoryForTiming() {
         let now = at(2026, 12, 17)
         let demo = DemoData.build(now: now, zone: zone, months: 120)

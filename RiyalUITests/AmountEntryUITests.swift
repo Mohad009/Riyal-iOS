@@ -62,6 +62,11 @@ final class AmountEntryUITests: XCTestCase {
         XCTAssertTrue(save.exists && save.isEnabled, "Save stayed off: the amount wasn't taken")
         // The Arabic pad's digits are turned into the app's Latin ones as they are typed.
         XCTAssertEqual(value, "12.5", "The field holds something else")
+
+        // The rest of the form, the categories among it.
+        app.swipeUp()
+        sleep(1)
+        shot(app, "\(language)-3-form")
     }
 
     /// How many of `image`'s pixels are dark and grey (the text colour in light mode),
