@@ -21,6 +21,8 @@ enum Page: Hashable {
     case changelog
     /// Settings › Privacy.
     case privacy
+    /// Settings › Subscriptions (iOS only).
+    case subscriptions
     /// A category's records over a period, for one account or all (nil).
     case category(String, TimeSlice, String?)
     /// A place's records over a period: its key, name and category, then as `category`.
@@ -56,6 +58,8 @@ struct PageScreen: View {
             ChangelogView()
         case .privacy:
             PrivacyView()
+        case .subscriptions:
+            SubscriptionsView()
         case .category(let id, let slice, let accountId):
             CategoryDetailView(categoryId: id, slice: slice, accountId: accountId)
         case .place(let key, let name, let categoryId, let slice, let accountId):

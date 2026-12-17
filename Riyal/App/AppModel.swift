@@ -89,6 +89,10 @@ final class AppModel {
     private(set) var categories: [RiyalEngine.Category] = []
     private(set) var budgets: [BudgetPlan] = []
     private(set) var goals: [Goal] = []
+    /// Charges the user follows, with a reminder before each renews (iOS only).
+    private(set) var subscriptions: [Subscription] = []
+    /// Shops (keys) whose steady charges the user said are not a subscription.
+    private(set) var notSubscriptions: Set<String> = []
     private(set) var archivedIds: Set<String> = []
     /// Payment id to the reversal that took it back: Transactions marks these Reversed.
     private(set) var reversed: [String: Reversal] = [:]
@@ -392,6 +396,8 @@ final class AppModel {
         categories = store.categories
         budgets = store.budgets
         goals = store.goals
+        subscriptions = store.subscriptions
+        notSubscriptions = store.notSubscriptions
         archivedIds = store.archivedIds
         reversed = store.reversed
         moneyBack = Set(reversed.values.compactMap(\.recordId))
@@ -417,6 +423,7 @@ final class AppModel {
         if kept != filter { filter = kept }
         Task { await refreshCaptureHealth() }
         Task { await publishWidget() }
+        setSubscriptionReminders()
     }
 
     // MARK: - Scanning

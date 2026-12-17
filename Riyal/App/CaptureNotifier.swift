@@ -105,8 +105,14 @@ final class CaptureNotifier: NSObject, UNUserNotificationCenterDelegate {
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             didReceive response: UNNotificationResponse) async {
-        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-              let raw = response.notification.request.content.userInfo[Self.OPENS_KEY] as? String,
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+        let info = response.notification.request.content.userInfo
+        // A subscription's reminder (M13) shares this delegate: iOS has one per app.
+        if info[SubscriptionReminders.OPENS_KEY] != nil {
+            await MainActor.run { AppModel.shared.openSubscriptions() }
+            return
+        }
+        guard let raw = info[Self.OPENS_KEY] as? String,
               let opens = CaptureNotice.Opens(rawValue: raw) else { return }
         await MainActor.run { AppModel.shared.open(opens) }
     }

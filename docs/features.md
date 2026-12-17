@@ -133,6 +133,7 @@ importers) instead of the SMS inbox. Nothing else changes.
   (status, last captured, guide) comes in.
 - **Money:** default currency, exchange rates (editable), categories (`CategoriesScreen`:
   built-in + custom, icon and colour), budgets, goals.
+  **iOS:** **Subscriptions** (below) comes in after goals.
 - **Data:** backup (by parts, message text optional), restore, export CSV, deleted records
   (bin, `DeletedScreen`), **Repair** (every message read again into a copy of the store,
   from a clean start with only what the user decided; what that would change is shown,
@@ -149,9 +150,26 @@ importers) instead of the SMS inbox. Nothing else changes.
 - Goals: an amount, what is put by and since when; estimate of the wait in days, months
   and salaries from the average net of recent full months.
 
+### Subscriptions (iOS only, M13: `Subscriptions`, `SubscriptionsView`)
+- A list of charges the user follows, what comes first soonest: name, amount, how often
+  (week, 2 weeks, month, 3 months, year; a month keeps its day), the next renewal, and a
+  free trial's last day to cancel by.
+- Found ones: Analysis's "Looks recurring" (`Stats.recurring`, 3+ charges) in every
+  currency, offered as Follow it / Not a subscription (both with Undo). New and yearly
+  ones are added by hand. Analysis's section links to the page.
+- The next renewal is worked out, not stored: a charge at its shop on or after a few days
+  before the date moves it on a step from that charge; a date gone by rolls forward.
+- A reminder 1, 3 or 7 days before (or none), at 9 in the morning, for the next three
+  renewals and before a trial ends: the phone's own notifications, set again whenever
+  they change, so they come with Riyal closed and nothing goes online. A tap opens the
+  page. Saving one with a reminder asks iOS's notification question if it never was.
+- Stored under `subscriptions` and `notSubscriptions` (written only once there are any);
+  backups carry them in the Budgets part, which Android ignores.
+
 ### Backup (`Backup`)
 - JSON file by parts: records and accounts, categories, learned categories, lists,
   budgets/goals; message text optional. Same format on iOS so an Android backup imports.
+  **iOS:** the Budgets part carries the subscriptions too.
 - CSV export of records.
 
 ---
