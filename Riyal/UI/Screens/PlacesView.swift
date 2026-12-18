@@ -166,6 +166,7 @@ struct PlacesList<Header: View>: View {
             } label: {
                 Label { Text("places_merge") } icon: { Image(systemName: "arrow.triangle.merge") }
             }
+            .labelStyle(.titleAndIcon)
             .buttonStyle(.borderedProminent)
             .disabled(chosen.count < 2)
             .accessibilityIdentifier("places-merge")

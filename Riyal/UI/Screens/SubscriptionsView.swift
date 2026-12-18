@@ -139,6 +139,7 @@ struct SubscriptionsView: View {
                 Button { model.confirmFound(f) } label: {
                     Label { Text("subs_yes", tableName: "IOS") } icon: { Image(systemName: "checkmark") }
                 }
+                .labelStyle(.titleAndIcon)
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("subs-yes")
                 Button { model.turnDownFound(f) } label: {
