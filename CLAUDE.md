@@ -431,11 +431,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   names with a filing sheet). 664 engine tests.
 - **2026-12-18:** M17's second build (run 50180129762) checked on the iPhone and merged
   (PR #10).
-- **Next:** M14 (Apple Pay) starts with a spike on a real iPhone. Spending under Other (no
-  shop found in those messages) is to look at with the owner. The widget needs SideStore
-  or a paid account (M7). The live-capture video waits until the owner says to start it. M14 (Apple Pay) starts with a spike
-  on a real iPhone. Spending under Other (no shop found in those messages) is to look at with
-  the owner. The live-capture video waits until the owner says to start it.
+- **2026-12-18:** M18 (`uitests-1`, from `main`): UI walk-through tests started.
+- **Next:** M18 (UI walk-through tests). Then M14 (Apple Pay), which starts with a spike
+  on a real iPhone. Spending under Other (no shop found in those messages) is to look at
+  with the owner. The widget needs SideStore or a paid account (M7). The live-capture
+  video waits until the owner says to start it.
 
 ## Milestones and tasks
 
@@ -1051,3 +1051,37 @@ and data formats don't change.
       typed in Arabic (Add, budget, goal, balance, subscription, rate); the category
       tiles in Add and the record sheet; Needs review and Needs a category (title,
       progress row, a name's sheet, Save moving to the next name)
+
+### M18 — UI walk-through tests (branch `uitests-1`, from `main`)
+The owner, 2026-12-18: the CI runners can drive the app on the simulator, so a walker
+tests the UI and what it does on every build, catching bugs like M17's stuck arrows and
+invisible Arabic amount before an install. Demo store only (`-RiyalDemo`, made-up data).
+Assert on what is drawn (on screen, inside the window, hittable), not only on values;
+a screenshot at each step.
+- [ ] Shared helpers: launch on the demo store in a language (and appearance, text size),
+      tab switching, a screenshot per step, "is drawn" checks; accessibility identifiers
+      where the walk needs them (no visible change)
+- [ ] Home: the period arrows back and forward several times, the period sheet, filter,
+      the bell's tray
+- [ ] Transactions: search, filter, sort, Records/Archived, open a record, swipe archive
+      and remove with Undo, the long-press menu
+- [ ] The record sheet: change category, account, "this was a transfer"
+- [ ] Add: every kind, amount, currency, accounts, category, save, the record shows up
+- [ ] Analysis: Overview/Places, the wheel's category page, the charts switch, a place's
+      page, merge
+- [ ] Accounts: add, edit, merge, archive
+- [ ] Settings: each row opens its page or sheet; each switch changes what it says (the
+      budgets and goals cards on Home)
+- [ ] Budgets and Goals (add, edit, the cards); Subscriptions (follow, not a
+      subscription, add by hand); Lists; Categories (add a custom one); Deleted (restore)
+- [ ] Review and Needs a category (answer, undo); backup and import with a made-up file;
+      Repair (the sheet, cancel); Setup and onboarding on a fresh install
+- [ ] Both languages (English, Arabic RTL); dark mode at least once; the main tabs once at
+      the largest text size
+- [ ] The UI tests run with every milestone build (not only `run=uitests`), within a time
+      limit; failures upload their screenshots
+- [ ] Bugs the walk finds: small, clearly wrong ones fixed here (each with its test);
+      choices go on the findings list for the owner
+- [ ] iPhone check (owner): a short look, the app changes little; and what the simulator
+      can't check: the Shortcuts automation with real bank messages, notifications with
+      the phone locked, the widget under Sideloadly, haptics, real speed, Apple Pay
