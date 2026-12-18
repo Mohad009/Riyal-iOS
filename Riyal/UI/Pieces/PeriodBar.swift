@@ -52,6 +52,9 @@ struct PeriodBar: View {
 
     @State private var picking = false
     @State private var ranging = false
+    /// The custom tile was chosen: the range sheet opens once the tiles' sheet has gone
+    /// (asked for while it is still closing, iOS may drop it).
+    @State private var rangeNext = false
     @Environment(\.dynamicTypeSize) private var dynamicType
 
     var body: some View {
@@ -98,7 +101,12 @@ struct PeriodBar: View {
             .accessibilityLabel(Text("period_later"))
             .accessibilityIdentifier("period-forward")
         }
-        .sheet(isPresented: $picking) {
+        .sheet(isPresented: $picking, onDismiss: {
+            if rangeNext {
+                rangeNext = false
+                ranging = true
+            }
+        }) {
             PresetSheet(title: Text("period_pick"), presets: presets)
         }
         .sheet(isPresented: $ranging) {
@@ -125,8 +133,8 @@ struct PeriodBar: View {
             }
         } + [Preset(symbol: "square.and.pencil", title: Words.string("period_custom"),
                     detail: custom ? slice.span : Words.string("period_custom_detail"), selected: custom) {
+            rangeNext = true
             picking = false
-            ranging = true
         }]
     }
 }
