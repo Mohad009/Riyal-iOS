@@ -22,7 +22,7 @@ final class HomeWalkUITests: WalkCase {
         scrollTo(seeAll)
         tap(seeAll, "Top spending's See all")
         drawn(title("an_title"), "Analysis's title")
-        XCTAssertTrue(tabButton("analysis").isSelected, "See all didn't open Analysis")
+        XCTAssertTrue(isChosen("analysis"), "See all didn't open Analysis")
         step("see-all-analysis")
     }
 

@@ -166,8 +166,13 @@ class WalkCase: XCTestCase {
             XCTFail("\(what): not there", file: file, line: line)
             return element
         }
-        if !onScreen(element) || (touchable && !element.isHittable) { scrollTo(element) }
-        if !onScreen(element) { scrollTo(element, up: false) }
+        if !onScreen(element) || (touchable && !element.isHittable) {
+            // Towards it: back up when it sits above the middle (under the bars at the
+            // top), on down otherwise; then the other way if that didn't bring it.
+            let above = element.frame.midY < app.windows.firstMatch.frame.midY
+            scrollTo(element, up: !above)
+            if !onScreen(element) || (touchable && !element.isHittable) { scrollTo(element, up: above) }
+        }
         // On a sheet's or the screen's bottom edge a tap can miss: up a little. Not the
         // tab bar's own buttons, which live there (and a scroll would shrink the bar).
         let bar = app.tabBars.firstMatch
@@ -355,6 +360,13 @@ class WalkCase: XCTestCase {
     }
 
     /// Opens a tab and checks it is the chosen one.
+    /// Whether `tab` is the chosen tab. While iOS 26 has the bar shrunk to the chosen tab
+    /// alone, the others aren't in it, so a missing button counts as not chosen.
+    func isChosen(_ tab: String) -> Bool {
+        let button = tabButton(tab)
+        return button.waitForExistence(timeout: 2) && button.isSelected
+    }
+
     func goTo(_ tab: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = tabButton(tab)
         // iOS 26 shrinks the tab bar as a list scrolls to its chosen tab alone: a tap on
@@ -372,7 +384,7 @@ class WalkCase: XCTestCase {
         }
         tap(button, "the \(tab) tab", file: file, line: line)
         settle()
-        XCTAssertTrue(button.isSelected, "the \(tab) tab isn't the chosen one", file: file, line: line)
+        XCTAssertTrue(isChosen(tab), "the \(tab) tab isn't the chosen one", file: file, line: line)
     }
 
     /// Searches the screen's list for `text` (the search field under the title), with the

@@ -31,7 +31,8 @@ final class SettingsWalkUITests: WalkCase {
 
         // Accounts' row moves to the Accounts tab.
         tap(scrolled("setting-accounts"), "Bank accounts")
-        XCTAssertTrue(tabButton("accounts").isSelected, "the accounts row didn't open Accounts")
+        drawn(title("acct_title"), "Accounts' title, from the accounts row")
+        XCTAssertTrue(isChosen("accounts"), "the accounts row didn't open Accounts")
         goTo("settings")
 
         page("setting-categories", title: title("cats_title"))
