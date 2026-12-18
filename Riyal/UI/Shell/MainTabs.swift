@@ -37,7 +37,7 @@ enum MainTab: String, CaseIterable, Identifiable {
 }
 
 /// The app's window: the welcome and the setup on a first run, then the five tabs, with Add in
-/// Home's and Transactions' toolbars (Android's floating toolbar and its Add button), the notices over them,
+/// Home's and Transactions' toolbars (Android's floating toolbar and its Add button), the notices in them,
 /// and the drawn splash over all of it on a fresh start.
 ///
 /// Each tab keeps its own navigation, and the tab view keeps every tab built once shown,
@@ -53,10 +53,12 @@ struct MainTabs: View {
         Group {
             if !model.onboardingDone {
                 OnboardingView { model.finishOnboarding() }
+                    .notices(model.notices)
             } else if !model.setupDone {
                 // Nothing true to show before the user's banks are taught.
                 if let setup = model.setup {
                     SetupView(setup: setup)
+                        .notices(model.notices)
                 } else {
                     Color.clear.onAppear { model.startSetup() }
                 }
@@ -64,7 +66,6 @@ struct MainTabs: View {
                 tabs
             }
         }
-        .notices(model.notices)
         .overlay {
             if splash {
                 LaunchSplash(
@@ -135,6 +136,9 @@ struct MainTabs: View {
                             }
                         }
                 }
+                // Inside the tab, so a notice sits above the tab bar, not over it; every
+                // page pushed in the tab shows it too.
+                .notices(model.notices)
                 .tabItem { Label { t.title } icon: { Image(systemName: t.symbol) } }
                 .tag(t)
             }
