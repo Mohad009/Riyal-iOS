@@ -72,7 +72,8 @@ final class PlansWalkUITests: WalkCase {
     private func addCap(_ category: String, _ amount: String) {
         let chip = el("cap-" + category)
         // The chips are a sideways grid, built only as far as it shows.
-        let row = app.scrollViews.containing(NSPredicate(format: "identifier BEGINSWITH %@", "cap-")).firstMatch
+        let row = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "cap-")).firstMatch
         drawn(row, "the categories to cap")
         scrollSideways(to: chip, in: row)
         drawn(chip, "\(category)'s chip in the editor")

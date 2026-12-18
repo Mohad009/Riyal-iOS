@@ -199,11 +199,12 @@ class WalkCase: XCTestCase {
     }
 
     /// The screen's scrolling list (or the window, if it has none).
+    /// The last one in the tree wins: a sheet's list comes after the screen's under it.
     private var list: XCUIElement {
-        let lists = app.collectionViews.matching(NSPredicate(format: "frame.size.height > 200"))
-        if lists.count > 0 { return lists.element(boundBy: lists.count - 1) }
-        let scrolls = app.scrollViews.matching(NSPredicate(format: "frame.size.height > 200"))
-        if scrolls.count > 0 { return scrolls.element(boundBy: scrolls.count - 1) }
+        for query in [app.collectionViews, app.scrollViews] {
+            let tall = query.allElementsBoundByIndex.filter { $0.exists && $0.frame.height > 200 }
+            if let last = tall.last { return last }
+        }
         return app.windows.firstMatch
     }
 

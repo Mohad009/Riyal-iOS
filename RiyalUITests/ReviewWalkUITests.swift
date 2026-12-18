@@ -27,18 +27,23 @@ final class ReviewWalkUITests: WalkCase {
         tapNoticeAction()
         waitCount(all("review-dismiss"), cards, "Undo didn't bring the message back")
 
-        // Answered: money out, from the bank account, saved; then Undo.
+        // Answered: money out, from the bank account, saved; then Undo. The answer reads
+        // the messages again, so the card goes once that reading is done.
         let out = el("review-kind-OUT")
         if out.waitForExistence(timeout: 3) {
+            let laundry = labelled("Example Laundry")
+            drawn(laundry, "the message whose direction is asked")
             tap(out, "Money out")
             let account = el("review-account-demo_main")
             if account.waitForExistence(timeout: 2) { tap(account, "the bank account") }
             step("review-answer")
             tap(app.buttons[s("action_save")].firstMatch, "Save")
             notice("review_taught")
-            waitCount(all("review-dismiss"), cards - 1, "the answered message is still waiting")
+            gone(laundry, "the answered message", timeout: 20)
+            step("review-answered")
             tapNoticeAction()
-            waitCount(all("review-dismiss"), cards, "Undo didn't bring the answered message back")
+            XCTAssertTrue(laundry.waitForExistence(timeout: 20), "Undo didn't bring the answered message back")
+            waitCount(all("review-dismiss"), cards, "Undo didn't bring every message back", timeout: 10)
         }
 
         // No amount to read: added by hand.
