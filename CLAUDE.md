@@ -429,7 +429,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   strip pinned over them and words cut. Fixed on `fixes-2`: `AmountField` (UIKit),
   category tiles in two columns, both pages redesigned (Needs a category as a list of
   names with a filing sheet). 664 engine tests.
-- **Next:** this build and the owner's iPhone check. M14 (Apple Pay) starts with a spike
+- **2026-12-18:** M17's second build (run 50180129762) checked on the iPhone and merged
+  (PR #10).
+- **Next:** M14 (Apple Pay) starts with a spike on a real iPhone. Spending under Other (no
+  shop found in those messages) is to look at with the owner. The widget needs SideStore
+  or a paid account (M7). The live-capture video waits until the owner says to start it. M14 (Apple Pay) starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at with
   the owner. The live-capture video waits until the owner says to start it.
 
@@ -1036,7 +1040,8 @@ and data formats don't change.
       the first row (no strip pinned over the list), the explanations as its footer, no
       cut words; Needs a category as a list of names, each filed in a sheet that moves on
       to the next — 2026-12-17, 664 engine tests
-- [ ] iPhone check (owner): the arrows back and forward several times on Home, Analysis,
+- [x] iPhone check (owner) — 2026-12-18, on iPhone ✓ (the widget stays "Open Riyal" under
+      Sideloadly: the App Group is dropped by the sideload): the arrows back and forward several times on Home, Analysis,
       Places, Categories and a category's page; Arabic: the splash's sign, category icons
       the same way round as in English (the fuel pump), amounts with the sign on the left
       everywhere (widget, a notification too), typing an amount in Add, a budget, a goal
