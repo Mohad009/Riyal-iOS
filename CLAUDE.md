@@ -128,7 +128,8 @@ Carried over from the Android repo's owner rules, translated to iOS:
    from M8 on, the milestone's branch),
    and review the milestone's code; fix what either turns up first. **Only at a
    milestone's end** (owner, 2026-12-09: no build per task). Inside a milestone, commit
-   locally and run `swift test` here; push only at the milestone's end too. Since the repo
+   locally and run `swift test` here; push only at the milestone's end too. The build runs
+   the UI walk-through (M18) too; a failing walk is fixed like a failing build. Since the repo
    went public (2026-12-17) builds cost no minutes; a full build takes about 30 minutes.
    If a milestone-end build fails, fix and rebuild once per fix batch, not per error.
 7. If a task turns out wrong or too big, split or edit it here rather than working around
@@ -244,12 +245,16 @@ Carried over from the Android repo's owner rules, translated to iOS:
   `WidgetShare.group` is the first group the install was signed with
   (`ALTAppGroups`, then the embedded profile, then the built name) that iOS opens a
   folder for. Settings › Live capture says whether it does.
-- **UI tests (M17):** `RiyalUITests`, its own scheme, run by hand
-  (`gh workflow run ios.yml --ref <branch> -f run=uitests`): an amount typed in Add in
-  Arabic and English (the field's own pixels checked while it is edited, not only its
-  value), Needs a category and its sheet, and Transactions' first open timed on a
-  ten-year demo store. `-RiyalOpen review|needsCategory|add` opens a page or sheet on the
-  demo store, for the screenshots.
+- **UI tests (M17, M18):** `RiyalUITests`, its own scheme. M18's walk goes through every
+  screen on the demo store in English and Arabic (a `*WalkUITests.swift` per screen or
+  area, sharing `Walk.swift`): controls are found by accessibility identifier or by the
+  app's own words read from the string catalogs, and each step is checked as drawn
+  (inside the screen, with a size, touchable) and keeps a screenshot. They run with every
+  iPhone build (`build` or `both`), English and Arabic as two jobs side by side
+  (`tools/uitests/run.sh <en|ar>`), and alone with `-f run=uitests`. Demo launch
+  arguments: `-RiyalOpen review|needsCategory|add|restore` (a page or sheet; `restore`
+  offers a made-up backup as iOS's picker would hand one over), `-RiyalFresh` (a first
+  launch with made-up messages in the inbox), `-RiyalAppearance dark`.
 - **Subscriptions (M13, iOS only):** a subscription stores a renewal day and a step; the
   next renewal is worked out on every read, never stored: the last charge at its shop
   (same currency, name compared trimmed and lowercased) on or after a few days before the
