@@ -128,7 +128,7 @@ final class TransactionsWalkUITests: WalkCase {
         endSearch()
     }
 
-    /// A swipe the other way removes it (back from Settings › Deleted, its own walk).
+    /// A swipe the other way removes it, with Undo (and back from Settings › Deleted, its own walk).
     private func removing() {
         search("Clothing")
         let before = records.count
@@ -137,8 +137,13 @@ final class TransactionsWalkUITests: WalkCase {
         step("swipe-remove")
         tap(button("row_remove"), "Remove")
         notice("row_removed")
-        XCTAssertEqual(records.count, before - 1, "the removed record still listed")
         step("removed")
+        // Undo brings it straight back.
+        tapNoticeAction()
+        waitCount(records, before, "Undo didn't bring the removed record back")
+        swipeOpen(records.firstMatch, archive: false)
+        tap(button("row_remove"), "Remove")
+        waitCount(records, before - 1, "the removed record still listed")
         endSearch()
     }
 
