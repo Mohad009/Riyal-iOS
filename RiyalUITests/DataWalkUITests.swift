@@ -22,12 +22,17 @@ final class DataWalkUITests: WalkCase {
         step("restore-offer")
         tap(app.navigationBars.buttons[s("backup_import_action")].firstMatch, "Restore")
         closeScanSheet()
+        // Its notice waited for the scan sheet to go.
+        notice("history_added", table: "IOS")
         step("restored")
 
-        // The scan that follows reads everything again, and a full read keeps only records
-        // whose message Riyal holds: the demo's own and a backup's without text go (on the
-        // findings list). What is checked is that the restore ran and its sheet closed.
-        drawn(app.tabBars.firstMatch, "the tabs after the restore", touchable: false)
+        // The backup was saved without message text: its records stay through the full
+        // read that followed (the demo's car is this month's; the backup's, three years back).
+        goTo("transactions")
+        search("Car Showroom")
+        drawn(records.firstMatch, "a Car Showroom record after the restore")
+        step("restored-records")
+        endSearch()
         goTo("settings")
     }
 
@@ -43,6 +48,7 @@ final class DataWalkUITests: WalkCase {
         step("paste")
         tap(app.navigationBars.buttons[s("history_add", table: "IOS")].firstMatch, "Add")
         closeScanSheet()
+        notice("history_added", table: "IOS")
         step("pasted")
     }
 

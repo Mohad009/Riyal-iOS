@@ -18,9 +18,30 @@ struct Notice: Identifiable {
 @Observable
 final class Notices {
     private(set) var current: Notice?
+    /// The newest notice raised while a sheet that covers the notices is up (the scan
+    /// sheet), shown once it has gone rather than timing out unseen underneath it.
+    private var waiting: Notice?
+
+    /// Set while such a sheet is up; the notice already showing waits with it.
+    var held = false {
+        didSet {
+            guard held != oldValue else { return }
+            if held {
+                if let c = current { waiting = c; current = nil }
+            } else if let w = waiting {
+                waiting = nil
+                current = w
+            }
+        }
+    }
 
     func show(_ text: String, action: String? = nil, perform: (() -> Void)? = nil) {
-        current = Notice(text: text, action: action, perform: perform)
+        let notice = Notice(text: text, action: action, perform: perform)
+        if held {
+            waiting = notice
+        } else {
+            current = notice
+        }
         AccessibilityNotification.Announcement(text).post()
     }
 
