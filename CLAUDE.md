@@ -252,7 +252,7 @@ Carried over from the Android repo's owner rules, translated to iOS:
   (inside the screen, with a size, touchable) and keeps a screenshot. They run with every
   iPhone build (`build` or `both`), in ten jobs side by side: English and Arabic, each
   in five parts shared out by each class's measured time (`tools/uitests/run.sh <en|ar>
-  <result> <part> 4`; give a new class its time there). A failed test runs once more
+  <result> <part> 5`; give a new class its time there). A failed test runs once more
   and fails only twice. Alone with `-f run=uitests`. Demo launch
   arguments: `-RiyalOpen review|needsCategory|add|restore` (a page or sheet; `restore`
   offers a made-up backup as iOS's picker would hand one over), `-RiyalFresh` (a first
@@ -1099,7 +1099,7 @@ a screenshot at each step.
       the largest text size — 2026-12-18
 - [x] The UI tests run with every milestone build (not only `run=uitests`), within a time
       limit; failures upload their screenshots — 2026-12-18 (ten jobs, a
-      failed test retried once, 50 minutes each)
+      failed test retried once, 75 minutes each)
 - [x] Bugs the walk finds: small, clearly wrong ones fixed here (each with its test);
       choices go on the findings list for the owner — 2026-12-18: Lists empty until
       something was typed (`contains("")`), a notice over the tab bar, the custom period's
