@@ -66,6 +66,7 @@ struct PeriodBar: View {
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text("period_earlier"))
+            .accessibilityIdentifier("period-back")
             Spacer(minLength: 4)
             Button { picking = true } label: {
                 HStack(spacing: 8) {
@@ -85,6 +86,7 @@ struct PeriodBar: View {
             .glassButton()
             .buttonBorderShape(.capsule)
             .accessibilityHint(Text("period_pick"))
+            .accessibilityIdentifier("period-title")
             Spacer(minLength: 4)
             Button { slice = slice.shifted(back: false) } label: {
                 Image(systemName: "chevron.forward")
@@ -94,6 +96,7 @@ struct PeriodBar: View {
             .buttonStyle(.borderless)
             .disabled(!allowFuture && slice.endExclusive > Prefs.nowMillis())
             .accessibilityLabel(Text("period_later"))
+            .accessibilityIdentifier("period-forward")
         }
         .sheet(isPresented: $picking) {
             PresetSheet(title: Text("period_pick"), presets: presets)
@@ -149,7 +152,7 @@ struct PresetGrid: View {
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-            ForEach(presets) { p in
+            ForEach(Array(presets.enumerated()), id: \.element.id) { index, p in
                 Button(action: p.action) {
                     VStack(alignment: .leading, spacing: 0) {
                         Image(systemName: p.symbol)
@@ -175,6 +178,7 @@ struct PresetGrid: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(p.selected ? .isSelected : [])
+                .accessibilityIdentifier("preset-\(index)")
             }
         }
     }

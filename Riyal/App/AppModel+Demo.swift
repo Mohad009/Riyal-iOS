@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import RiyalEngine
 
 /// The made-up store the screenshots are taken on (M16). Opened only with the `-RiyalDemo`
@@ -8,6 +9,26 @@ import RiyalEngine
 extension AppModel {
 
     static let isDemo = ProcessInfo.processInfo.arguments.contains("-RiyalDemo")
+
+    /// `-RiyalFresh` with `-RiyalDemo`: a first launch (the welcome, then the setup) with an
+    /// empty store and the demo's made-up messages in the inbox for the setup to read (M18).
+    static let isFreshDemo = isDemo && ProcessInfo.processInfo.arguments.contains("-RiyalFresh")
+
+    /// `-RiyalAppearance dark` with `-RiyalDemo`: the demo in dark mode whatever the
+    /// simulator's setting, for the UI tests (M18).
+    static var demoScheme: ColorScheme? {
+        guard isDemo else { return nil }
+        switch UserDefaults.standard.string(forKey: "RiyalAppearance") {
+        case "dark": return .dark
+        case "light": return .light
+        default: return nil
+        }
+    }
+
+    /// `-RiyalOpen <page>`: the page or sheet the demo opens on.
+    static var demoOpens: String? {
+        isDemo ? UserDefaults.standard.string(forKey: "RiyalOpen") : nil
+    }
 
     /// A model on `DemoData`, past the welcome and the setup, with budgets and goals on and
     /// no scan on launch (an empty inbox has nothing to read).
@@ -21,9 +42,9 @@ extension AppModel {
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
         let prefs = Prefs(defaults)
-        prefs.onboardingDone = true
-        prefs.setupDone = true
-        prefs.accountsConfirmed = true
+        prefs.onboardingDone = !isFreshDemo
+        prefs.setupDone = !isFreshDemo
+        prefs.accountsConfirmed = !isFreshDemo
         prefs.scanOnLaunch = false
         prefs.budgetsEnabled = true
         prefs.goalsEnabled = true
@@ -32,27 +53,65 @@ extension AppModel {
         // `-RiyalDemoMonths 120`: a long history, to time the screens on (M17).
         let months = UserDefaults.standard.integer(forKey: "RiyalDemoMonths")
         let contents = DemoData.build(now: Prefs.nowMillis(), months: months > 0 ? months : 3)
-        let store = Store(file: file, autoConfirmTransfers: true)
-        store.replaceAccounts(contents.accounts)
-        store.addManual(contents.txns)
-        _ = store.addBudget(contents.budget)
-        store.saveGoal(contents.goal)
-        store.saveSubscription(contents.subscription)
-        store.addReviews(contents.reviews)
+        let inbox = InboxStore(url: folder.appending(path: "Inbox.jsonl"))
+        if isFreshDemo {
+            // Nothing read yet: only the messages, as the Shortcut would have handed them over.
+            try? inbox.append(contentsOf: contents.txns.map {
+                InboxEntry(sender: $0.sender, body: $0.body, atMillis: $0.atMillis, route: .shortcut,
+                           capturedAtMillis: $0.atMillis)
+            })
+        } else {
+            let store = Store(file: file, autoConfirmTransfers: true)
+            store.replaceAccounts(contents.accounts)
+            store.addManual(contents.txns)
+            _ = store.addBudget(contents.budget)
+            store.saveGoal(contents.goal)
+            store.saveSubscription(contents.subscription)
+            store.addReviews(contents.reviews)
+        }
 
-        let model = AppModel(prefs: prefs, inbox: InboxStore(url: folder.appending(path: "Inbox.jsonl")),
-                             storeFile: file)
+        let model = AppModel(prefs: prefs, inbox: inbox, storeFile: file)
         // `-RiyalTab analysis`: the tab to open on, so each tab can be shot from a launch.
         if let name = UserDefaults.standard.string(forKey: "RiyalTab"), let tab = MainTab(rawValue: name) {
             model.tab = tab
         }
         // `-RiyalOpen review`: a page or sheet to open on, for its screenshots (M17).
-        switch UserDefaults.standard.string(forKey: "RiyalOpen") {
+        switch demoOpens {
         case "review": model.homeOpens = .review
         case "needsCategory": model.homeOpens = .needsCategory
         case "add": model.manualAddVisible = true
         default: break
         }
         return model
+    }
+
+    /// A made-up backup file, as Settings › Restore would be handed one, for `-RiyalOpen
+    /// restore` (M18): two months of the demo's records from three years back, under ids of
+    /// their own so they add to the demo rather than match it. iOS's file picker itself
+    /// can't be driven by a test, so the walk starts from what it returns.
+    static func demoBackupFile() -> URL? {
+        let fm = FileManager.default
+        let folder = fm.temporaryDirectory.appending(path: "RiyalDemoBackup", directoryHint: .isDirectory)
+        try? fm.removeItem(at: folder)
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let then = Prefs.nowMillis() - 3 * 365 * 86_400_000
+        let contents = DemoData.build(now: then, months: 2)
+        let store = Store(file: folder.appending(path: "riyal_store.json"), autoConfirmTransfers: true)
+        store.replaceAccounts(contents.accounts)
+        store.addManual(contents.txns.map { txn in
+            var copy = txn
+            copy.id = "backup_" + txn.id
+            return copy
+        })
+        let defaults = UserDefaults(suiteName: "riyal_demo_backup_prefs") ?? .standard
+        guard let json = try? Backup.write(store.fileJson(), BackupImport.settings(Prefs(defaults)),
+                                           Set(Backup.Part.allCases), includeMessages: false) else { return nil }
+        let file = folder.appending(path: "riyal-backup-demo.json")
+        do {
+            try json.write(to: file, atomically: true, encoding: .utf8)
+            return file
+        } catch {
+            return nil
+        }
     }
 }

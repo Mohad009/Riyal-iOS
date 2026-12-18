@@ -121,6 +121,7 @@ struct RecordSheet: View {
                     Button { reading = true } label: { Text("reading_wrong").riyalFont(.footnote, weight: 500) }
                         .buttonStyle(.borderless)
                         .padding(.top, 4)
+                        .accessibilityIdentifier("reading-wrong")
                 }
             }
             .padding(.vertical, 4)
@@ -193,7 +194,7 @@ struct RecordSheet: View {
     private func accounts(_ live: [Account]) -> some View {
         if !txn.isTransfer {
             Section {
-                chips(live, selected: txn.accountId) { id in
+                chips(live, selected: txn.accountId, prefix: "account") { id in
                     model.setTxnAccount(txn, id)
                     dismiss()
                 }
@@ -209,10 +210,11 @@ struct RecordSheet: View {
             Section {
                 if !pickingTransfer {
                     Button { pickingTransfer = true } label: { Text("sheet_was_transfer") }
+                    .accessibilityIdentifier("was-transfer")
                 } else {
                     Text(txn.isExpense ? "sheet_which_arrived" : "sheet_which_left")
                         .riyalFont(.subheadline, weight: 500)
-                    chips(others, selected: nil) { id in
+                    chips(others, selected: nil, prefix: "transfer") { id in
                         if txn.isExpense {
                             model.markAsTransfer(txn, from: txn.accountId, to: id)
                         } else {
@@ -225,12 +227,13 @@ struct RecordSheet: View {
         }
     }
 
-    private func chips(_ accounts: [Account], selected: String?, onSelect: @escaping (String) -> Void) -> some View {
+    private func chips(_ accounts: [Account], selected: String?, prefix: String, onSelect: @escaping (String) -> Void) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(accounts, id: \.id) { a in
                     Chip(selected: a.id == selected) { onSelect(a.id) } label: { Text(verbatim: a.displayName) }
                         .fixedSize()
+                        .accessibilityIdentifier(prefix + "-" + a.id)
                 }
             }
         }

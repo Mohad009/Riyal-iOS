@@ -61,6 +61,7 @@ struct ListsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .background(.bar)
+            .accessibilityIdentifier("lists-tabs")
         }
         // Each list has its own search, so moving to another list empties it.
         .searchable(text: $query, prompt: Text(tab.prompt))
@@ -106,6 +107,7 @@ struct ListsView: View {
                     Button { adding = true } label: {
                         Label { Text("cats_add_keyword") } icon: { Image(systemName: "plus") }
                     }
+                    .accessibilityIdentifier("keyword-add")
                 }
                 ForEach(rules, id: \.self) { rule in
                     entry(rule.pattern, Words.string("cats_filed_as", Categories.byId(rule.categoryId).name)) {
@@ -437,6 +439,7 @@ struct KeywordRuleSheet: View {
                     TextField(text: $text) { Text("cats_keyword_word") }
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .accessibilityIdentifier("keyword-word")
                 }
                 Section {
                     HStack(spacing: 8) {

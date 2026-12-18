@@ -35,6 +35,7 @@ struct AccountsView: View {
                     ForEach(accounts) { account in
                         Button { editing = account } label: { row(account) }
                             .foregroundStyle(colors.onSurface)
+                            .accessibilityIdentifier("acct-" + account.id)
                     }
                 }
                 Section { addButton }
@@ -60,6 +61,7 @@ struct AccountsView: View {
         Button { editing = model.blankAccount() } label: {
             Label { Text("acct_add") } icon: { Image(systemName: "plus") }
         }
+        .accessibilityIdentifier("acct-add")
     }
 
     private func confirmBanner(_ accounts: [Account]) -> some View {
@@ -179,6 +181,7 @@ struct AccountEditor: View {
                     TextField(text: $name, prompt: Text(verbatim: Account.defaultNameOf(bankName, last4.kIsBlank ? nil : last4))) {
                         Text("acct_nickname")
                     }
+                    .accessibilityIdentifier("acct-name")
                 } header: {
                     Text("acct_nickname")
                 } footer: {
@@ -199,7 +202,8 @@ struct AccountEditor: View {
 
                 Section {
                     HStack {
-                        AmountField(text: $balance, placeholder: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"))
+                        AmountField(text: $balance, placeholder: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"),
+                                    identifier: "acct-balance")
                             .separatorFromHere()
                         CurrencySign(code: currency, style: .body)
                     }
@@ -222,6 +226,7 @@ struct AccountEditor: View {
                             let digits = String(Numerals.latin(typed).filter { $0.isASCII && $0.isNumber }.prefix(6))
                             if digits != typed { last4 = digits }
                         }
+                    .accessibilityIdentifier("acct-last4")
                     // A bank can quote other digits where the account usually goes; when
                     // one of those became an account, this is how it is put back.
                     if !isNew && !targets.isEmpty {
@@ -235,6 +240,7 @@ struct AccountEditor: View {
                             Label { Text("acct_same_as") } icon: { Image(systemName: "arrow.triangle.merge") }
                         }
                     }
+                    .accessibilityIdentifier("acct-same-as")
                 } header: {
                     Text("acct_last4")
                 }
@@ -258,6 +264,7 @@ struct AccountEditor: View {
                             Text("acct_archived_detail").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
                         }
                     }
+                    .accessibilityIdentifier("acct-archived")
                 }
 
                 if !isNew {
@@ -310,6 +317,7 @@ struct AccountEditor: View {
             Image(systemName: "building.columns").foregroundStyle(colors.onSurfaceVariant)
             TextField(text: $bankName) { Text("label_bank") }
                 .autocorrectionDisabled()
+                .accessibilityIdentifier("acct-bank")
             if !suggestions.isEmpty {
                 Menu {
                     ForEach(suggestions, id: \.self) { bank in

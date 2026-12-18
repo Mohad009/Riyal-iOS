@@ -54,6 +54,7 @@ struct SetupHistoryStep: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .background(.bar)
+            .accessibilityIdentifier("setup-continue")
         }
         .historyImport(importer) { results.append($0) }
     }
@@ -324,6 +325,7 @@ private struct PasteSheet: View {
                     TextField(text: $sender) { Text("history_sender_hint", tableName: "IOS") }
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .accessibilityIdentifier("paste-sender")
                 } header: {
                     Text("history_sender", tableName: "IOS")
                 }
@@ -346,6 +348,7 @@ private struct PasteSheet: View {
                                     .allowsHitTesting(false)
                             }
                         }
+                    .accessibilityIdentifier("paste-text")
                 } footer: {
                     if found > 0 {
                         Text(verbatim: Words.string("history_found", Words.counted("count_messages", found)))

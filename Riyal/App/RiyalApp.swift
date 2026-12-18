@@ -18,6 +18,8 @@ struct RiyalApp: App {
             MainTabs()
                 .environment(model)
                 .riyalTheme()
+                // The demo in dark mode for the UI tests (`-RiyalAppearance dark`); nil otherwise.
+                .preferredColorScheme(AppModel.demoScheme)
         }
     }
 }

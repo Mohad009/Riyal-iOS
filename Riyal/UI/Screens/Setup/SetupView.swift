@@ -649,6 +649,7 @@ struct CategoryChips: View {
                 .buttonStyle(.borderless)
                 .padding(.horizontal, 4)
                 .padding(.bottom, 4)
+                .accessibilityIdentifier("show-all-categories")
             }
         }
     }
@@ -696,6 +697,7 @@ struct CategoryChips: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(chosen ? .isSelected : [])
+        .accessibilityIdentifier("category-" + c.id)
     }
 }
 

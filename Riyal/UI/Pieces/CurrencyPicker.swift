@@ -92,6 +92,7 @@ struct CurrencyField: View {
             }
         }
         .sheet(isPresented: $open) { CurrencyPickerSheet(selected: code, onPick: onPick) }
+        .accessibilityIdentifier("currency")
     }
 }
 

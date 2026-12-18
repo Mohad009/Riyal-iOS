@@ -90,6 +90,7 @@ struct DeletedView: View {
             Spacer(minLength: 8)
             Button(action: restore) { Text("action_restore") }
                 .buttonStyle(.borderless)
+                .accessibilityIdentifier("restore")
         }
     }
 }

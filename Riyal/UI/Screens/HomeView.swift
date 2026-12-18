@@ -214,6 +214,7 @@ struct HomeView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("top-" + category.id)
     }
 
     /// A section's title, with its one way further in on the other side.
@@ -223,6 +224,7 @@ struct HomeView: View {
             Spacer()
             Button(action: seeAll) { Text("home_see_all") }
                 .font(.body)
+                .accessibilityIdentifier("see-all")
         }
         .textCase(nil)
     }
@@ -259,6 +261,7 @@ private struct AttentionBell: View {
         }
         .disabled(count == 0)
         .accessibilityValue(Text(verbatim: count > 0 ? String(count) : ""))
+        .accessibilityIdentifier("bell")
     }
 }
 
@@ -294,6 +297,7 @@ private struct AttentionTray: View {
                         }
                     }
                     .foregroundStyle(colors.onSurface)
+                    .accessibilityIdentifier("attention-" + a.id)
                 }
             }
             .navigationTitle(Text("home_attention"))

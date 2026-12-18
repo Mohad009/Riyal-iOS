@@ -97,6 +97,7 @@ struct AnalysisView: View {
                         NavigationLink(value: Page.category(s.categoryId, slice, accountId)) {
                             legendRow(s, before: before[s.categoryId] ?? 0, currency)
                         }
+                        .accessibilityIdentifier("legend-" + s.categoryId)
                     }
                     if slices.isEmpty {
                         Text(wheelType == .EXPENSE ? "an_no_spending" : "an_no_income")
@@ -131,6 +132,7 @@ struct AnalysisView: View {
             }
             .pickerStyle(.segmented)
             .listRowInsets(EdgeInsets())
+            .accessibilityIdentifier("analysis-tabs")
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
@@ -342,6 +344,7 @@ struct AnalysisView: View {
                     Chip(selected: wheelType == type, fill: tone.fill, ink: tone.ink) { wheelType = type } label: {
                         Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
                     }
+                    .accessibilityIdentifier("wheel-\(type)")
                 }
             }
             CategoryWheel(slices: slices) {

@@ -64,6 +64,7 @@ struct ManualAddView: View {
                             } label: {
                                 Label { Text(option.labelKey) } icon: { Image(systemName: option.symbol) }
                             }
+                            .accessibilityIdentifier("add-kind-\(option)")
                         }
                     }
                     .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
@@ -85,12 +86,12 @@ struct ManualAddView: View {
                     Section {
                         switch type {
                         case .EXPENSE:
-                            accountPicker("sheet_from_account", live, $from)
+                            accountPicker("sheet_from_account", "from-account", live, $from)
                         case .INCOME:
-                            accountPicker("sheet_to_account", live, $to)
+                            accountPicker("sheet_to_account", "to-account", live, $to)
                         case .TRANSFER:
-                            accountPicker("sheet_from_account", live, $from)
-                            accountPicker("sheet_to_account", live, $to)
+                            accountPicker("sheet_from_account", "from-account", live, $from)
+                            accountPicker("sheet_to_account", "to-account", live, $to)
                         }
                     } footer: {
                         if !transferValid {
@@ -103,6 +104,7 @@ struct ManualAddView: View {
                     Section {
                         TextField(text: $merchant) { Text("sheet_merchant_optional") }
                             .textInputAutocapitalization(.words)
+                            .accessibilityIdentifier("merchant")
                     }
                     Section {
                         CategoryChips(type: type, selected: categoryId, use: use ?? model.categoryUse) { categoryId = $0 }
@@ -185,7 +187,7 @@ struct ManualAddView: View {
         }
     }
 
-    private func accountPicker(_ label: LocalizedStringKey, _ live: [Account], _ selection: Binding<String?>) -> some View {
+    private func accountPicker(_ label: LocalizedStringKey, _ id: String, _ live: [Account], _ selection: Binding<String?>) -> some View {
         Picker(selection: selection) {
             ForEach(live, id: \.id) { a in
                 Label { Text(verbatim: a.displayName) } icon: { Image(systemName: a.kind.symbol) }
@@ -194,5 +196,6 @@ struct ManualAddView: View {
         } label: {
             Text(label)
         }
+        .accessibilityIdentifier(id)
     }
 }

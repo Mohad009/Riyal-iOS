@@ -53,6 +53,7 @@ struct SetupCaptureStep: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
+                    .accessibilityIdentifier("setup-continue")
                 } else {
                     Button(action: onContinue) {
                         Text("setup_continue")
@@ -60,6 +61,7 @@ struct SetupCaptureStep: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("setup-continue")
                 }
             }
             .buttonBorderShape(.capsule)

@@ -186,5 +186,6 @@ struct SortMenu: View {
             }
         }
         .tint(ink)
+        .accessibilityIdentifier("sort")
     }
 }

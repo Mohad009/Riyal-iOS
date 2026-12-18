@@ -19,6 +19,7 @@ struct FilterButton: View {
         }
         .accessibilityValue(count > 0 ? Text(verbatim: String(count)) : Text(verbatim: ""))
         .sheet(isPresented: $open) { FilterSheet() }
+        .accessibilityIdentifier("filter")
     }
 }
 
@@ -39,7 +40,7 @@ struct FilterSheet: View {
                 if !model.accounts.isEmpty {
                     Section {
                         ForEach(model.accounts, id: \.id) { account in
-                            row(selected: filter.accounts.contains(account.id)) {
+                            row(selected: filter.accounts.contains(account.id), id: "filter-account-" + account.id) {
                                 model.toggleFilterAccount(account.id)
                             } label: {
                                 Label {
@@ -56,7 +57,7 @@ struct FilterSheet: View {
                 if !categories.isEmpty {
                     Section {
                         ForEach(categories, id: \.id) { category in
-                            row(selected: filter.categories.contains(category.id)) {
+                            row(selected: filter.categories.contains(category.id), id: "filter-category-" + category.id) {
                                 model.toggleFilterCategory(category.id)
                             } label: {
                                 Label {
@@ -78,6 +79,7 @@ struct FilterSheet: View {
                     // Always there, off while nothing is chosen, so nothing moves under the finger.
                     Button { model.clearFilter() } label: { Text("action_clear") }
                         .disabled(filter.count == 0)
+                        .accessibilityIdentifier("filter-clear")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button { dismiss() } label: { Text("sheet_done", tableName: "IOS") }
@@ -87,7 +89,7 @@ struct FilterSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func row<L: View>(selected: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> L) -> some View {
+    private func row<L: View>(selected: Bool, id: String, action: @escaping () -> Void, @ViewBuilder label: () -> L) -> some View {
         Button(action: action) {
             HStack {
                 label().riyalFont(.body).foregroundStyle(colors.onSurface)
@@ -98,6 +100,7 @@ struct FilterSheet: View {
             }
         }
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(id)
     }
 }
 
@@ -139,5 +142,6 @@ struct ActiveFilters: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: name))
         .accessibilityHint(Text("action_remove"))
+        .accessibilityIdentifier("filter-chip")
     }
 }

@@ -96,6 +96,7 @@ private struct Toast: View {
             try? await Task.sleep(for: .seconds(notice.seconds))
             dismiss()
         }
+        .accessibilityIdentifier("toast")
     }
 }
 

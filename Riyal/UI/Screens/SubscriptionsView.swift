@@ -40,6 +40,7 @@ struct SubscriptionsView: View {
                                     Label { Text("action_delete") } icon: { Image(systemName: "trash") }
                                 }
                             }
+                        .accessibilityIdentifier("subs-row")
                     }
                 } header: {
                     Text("subs_coming_up", tableName: "IOS")
@@ -63,6 +64,7 @@ struct SubscriptionsView: View {
                 Button { editing = fresh } label: {
                     Label { Text("subs_add", tableName: "IOS") } icon: { Image(systemName: "plus") }
                 }
+                .accessibilityIdentifier("subs-add")
             }
         }
         .sheet(item: $editing) { sub in
@@ -138,10 +140,12 @@ struct SubscriptionsView: View {
                     Label { Text("subs_yes", tableName: "IOS") } icon: { Image(systemName: "checkmark") }
                 }
                 .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("subs-yes")
                 Button { model.turnDownFound(f) } label: {
                     Text("subs_no", tableName: "IOS")
                 }
                 .buttonStyle(.bordered)
+                .accessibilityIdentifier("subs-no")
             }
             .riyalFont(.subheadline)
             .tint(colors.primary)
@@ -214,12 +218,13 @@ private struct SubscriptionEditor: View {
                 Section {
                     TextField(text: $name) { Text("subs_name", tableName: "IOS") }
                         .textInputAutocapitalization(.words)
+                        .accessibilityIdentifier("subs-name")
                 } header: {
                     Text("subs_name", tableName: "IOS")
                 }
                 Section {
                     HStack(spacing: 6) {
-                        AmountField(text: $amount, placeholder: Words.string("label_amount"))
+                        AmountField(text: $amount, placeholder: Words.string("label_amount"), identifier: "subs-amount")
                             .separatorFromHere()
                         CurrencySign(code: currency, style: .body)
                             .foregroundStyle(colors.onSurfaceVariant)

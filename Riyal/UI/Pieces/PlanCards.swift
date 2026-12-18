@@ -54,6 +54,7 @@ struct BudgetSection: View {
                     Button { editing = true } label: { Text("action_edit") }
                         .font(.body)
                         .textCase(nil)
+                        .accessibilityIdentifier("budget-edit")
                 }
             }
         }
@@ -91,10 +92,12 @@ struct BudgetSection: View {
                 }
             }
             Button { editing = true } label: { Text("budget_start_fresh") }
+            .accessibilityIdentifier("budget-start")
         } else {
             Button { editing = true } label: {
                 Label { Text("budget_start") } icon: { Image(systemName: "plus") }
             }
+            .accessibilityIdentifier("budget-start")
         }
     }
 
@@ -246,6 +249,7 @@ private struct BudgetEditor: View {
                                     }
                                 }
                                 .fixedSize()
+                                .accessibilityIdentifier("cap-" + c.id)
                             }
                         }
                         .padding(.vertical, 4)
@@ -318,7 +322,7 @@ private struct BudgetEditor: View {
                 HStack(spacing: 6) {
                     let cap = Binding(get: { caps.indices.contains(i) ? caps[i].text : "" },
                                       set: { if caps.indices.contains(i) { caps[i].text = $0 } })
-                    AmountField(text: cap, placeholder: Words.string("label_amount"))
+                    AmountField(text: cap, placeholder: Words.string("label_amount"), identifier: "cap-amount")
                         .separatorFromHere()
                     CurrencySign(code: currency, style: .body)
                         .foregroundStyle(colors.onSurfaceVariant)
@@ -376,11 +380,13 @@ struct GoalsSection: View {
                 Button { editing = fresh } label: {
                     Label { Text("goals_add") } icon: { Image(systemName: "plus") }
                 }
+                .accessibilityIdentifier("goal-add")
             } else {
                 ForEach(goals, id: \.id) { goal in
                     if let estimate = estimates[goal.id] {
                         Button { editing = goal } label: { row(goal, estimate) }
                             .foregroundStyle(colors.onSurface)
+                            .accessibilityIdentifier("goal-row")
                     }
                 }
             }
@@ -392,6 +398,7 @@ struct GoalsSection: View {
                     Button { editing = fresh } label: { Text("goals_add") }
                         .font(.body)
                         .textCase(nil)
+                        .accessibilityIdentifier("goal-add")
                 }
             }
         } footer: {
@@ -499,6 +506,7 @@ private struct GoalEditor: View {
                 Section {
                     TextField(text: $name) { Text("goal_name") }
                         .textInputAutocapitalization(.sentences)
+                        .accessibilityIdentifier("goal-name")
                 } header: {
                     Text("goal_name")
                 }
@@ -559,7 +567,7 @@ private struct GoalEditor: View {
 
     private func amountField(_ text: Binding<String>, _ label: String, _ currency: String) -> some View {
         HStack(spacing: 6) {
-            AmountField(text: text, placeholder: Words.string(label))
+            AmountField(text: text, placeholder: Words.string(label), identifier: label)
                 .separatorFromHere()
             CurrencySign(code: currency, style: .body)
                 .foregroundStyle(colors.onSurfaceVariant)
