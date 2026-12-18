@@ -172,6 +172,7 @@ jobs:
         run: |
           mkdir -p ui-shots
           xcrun xcresulttool export attachments --path ui.xcresult --output-path ui-shots || true
+          python3 tools/uitests/shots.py ui-shots || true
           cp ui.log ui-shots/ || true
       - uses: actions/upload-artifact@v7
         if: always()
