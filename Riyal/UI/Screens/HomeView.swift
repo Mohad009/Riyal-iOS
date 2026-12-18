@@ -84,8 +84,17 @@ struct HomeView: View {
         .listSectionSpacing(.compact)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
-            ToolbarItem(placement: .topBarTrailing) {
-                AttentionBell(count: items.count) { showAttention = true }
+            // iOS 26's bar draws a button's symbol alone, so a count laid over the bell never
+            // showed (the owner's iPhone check of M18): there the bar's own badge says it.
+            if #available(iOS 26, *) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    AttentionBell(count: items.count, drawsCount: false) { showAttention = true }
+                }
+                .badge(items.count)
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    AttentionBell(count: items.count) { showAttention = true }
+                }
             }
         }
         .sheet(isPresented: $showAttention, onDismiss: openPicked) {
@@ -234,6 +243,8 @@ struct HomeView: View {
 /// the way of the figures, and the count in the colour that means "for you to look at".
 private struct AttentionBell: View {
     let count: Int
+    /// Whether the bell draws its own count (before iOS 26; then the bar's badge does).
+    var drawsCount = true
     let action: () -> Void
 
     @Environment(\.riyal) private var colors
@@ -246,7 +257,7 @@ private struct AttentionBell: View {
             Label { Text("home_attention") } icon: {
                 Image(systemName: "bell")
                     .overlay(alignment: .topTrailing) {
-                        if count > 0 {
+                        if drawsCount && count > 0 {
                             Text(verbatim: String(count))
                                 .font(.caption2.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(colors.onError)
@@ -271,6 +282,10 @@ private struct AttentionTray: View {
     let onPick: (HomeView.Attention) -> Void
 
     @Environment(\.riyal) private var colors
+    /// A two-line row's height and the bar above the rows, growing with the text size, so
+    /// the sheet is as tall as its rows (the owner, 2026-12-18: half of it stood empty).
+    @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 66
+    @ScaledMetric(relativeTo: .headline) private var barHeight: CGFloat = 76
 
     var body: some View {
         NavigationStack {
@@ -302,7 +317,10 @@ private struct AttentionTray: View {
             }
             .navigationTitle(Text("home_attention"))
             .navigationBarTitleDisplayMode(.inline)
+            // The rows right under the title, not a section's gap below it.
+            .contentMargins(.top, 4, for: .scrollContent)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(barHeight + rowHeight * CGFloat(max(items.count, 1)) + 28), .large])
+        .presentationDragIndicator(.visible)
     }
 }
