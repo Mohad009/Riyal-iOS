@@ -84,19 +84,8 @@ struct HomeView: View {
         .listSectionSpacing(.compact)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
-            // iOS 26's bar draws a button's symbol alone, so a count laid over the bell never
-            // showed (the owner's iPhone check of M18): there the bar's own badge says it.
-            if #available(iOS 26, *) {
-                ToolbarItem(placement: .topBarTrailing) {
-                    AttentionBell(count: items.count, drawsCount: false) { showAttention = true }
-                }
-                .badge(items.count)
-            } else {
-                ToolbarItem(placement: .topBarTrailing) {
-                    AttentionBell(count: items.count) { showAttention = true }
-                }
-            }
         }
+        .modifier(BellItem(count: items.count) { showAttention = true })
         .sheet(isPresented: $showAttention, onDismiss: openPicked) {
             AttentionTray(items: items) { a in
                 // The tray slides away first, then the row's page opens.
@@ -273,6 +262,31 @@ private struct AttentionBell: View {
         .disabled(count == 0)
         .accessibilityValue(Text(verbatim: count > 0 ? String(count) : ""))
         .accessibilityIdentifier("bell")
+    }
+}
+
+/// The bell in Home's bar. iOS 26's bar draws a button's symbol alone, so a count laid
+/// over the bell never showed (the owner's iPhone check of M18): there the bar's own badge
+/// says it; before 26 the bell draws its count.
+private struct BellItem: ViewModifier {
+    let count: Int
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    AttentionBell(count: count, drawsCount: false, action: action)
+                }
+                .badge(count)
+            }
+        } else {
+            content.toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    AttentionBell(count: count, action: action)
+                }
+            }
+        }
     }
 }
 
