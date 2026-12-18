@@ -277,8 +277,8 @@ private struct BellItem: ViewModifier {
             content.toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     AttentionBell(count: count, drawsCount: false, action: action)
+                        .badge(count)
                 }
-                .badge(count)
             }
         } else {
             content.toolbar {
