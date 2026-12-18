@@ -668,13 +668,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This backup was saved without message text. Its records come in, but a full rescan would drop them. On Android, turn on Settings › Backup › Include the message text, and save it again."
+            "value": "This backup was saved without message text. Its records come in and stay, but Riyal can't read them again (no \"Read wrong?\", no new reading when you teach it). For that, turn on Settings › Backup › Include the message text on Android, and save it again."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حُفظت هذه النسخة دون نص الرسائل. ستُضاف سجلاتها، لكن إعادة القراءة الكاملة ستحذفها. على أندرويد، فعّل الإعدادات › النسخ الاحتياطي › تضمين نص الرسائل، ثم احفظها من جديد."
+            "value": "حُفظت هذه النسخة دون نص الرسائل. ستُضاف سجلاتها وتبقى، لكن ريال لن يستطيع قراءتها من جديد (لا «قُرئت خطأ؟»، ولا قراءة جديدة حين تعلّمه). لذلك فعّل على أندرويد الإعدادات › النسخ الاحتياطي › تضمين نص الرسائل، ثم احفظها من جديد."
           }
         }
       }
