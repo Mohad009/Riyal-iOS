@@ -413,6 +413,7 @@ struct PlaceDetailView: View {
                 } else {
                     ForEach(records, id: \.id) { txn in
                         SwipeableTxnRow(txn: txn, showAccount: accountId == nil) { opened = txn }
+                            .accessibilityIdentifier("record")
                     }
                 }
             } header: {
