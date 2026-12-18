@@ -29,10 +29,10 @@ esac
 mine=$(python3 - "$part" "$parts" RiyalUITests/*.swift <<'PY'
 import re, sys
 part, parts, files = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3:]
-seconds = {"Settings": 650, "Home": 640, "Transactions": 480, "Plans": 380, "Accounts": 370,
-           "Appearance": 370, "Analysis": 340, "Add": 300, "RecordSheet": 300,
-           "SettingsPages": 300, "Data": 200, "Review": 150, "Subscriptions": 110,
-           "AmountEntry": 70, "Setup": 65, "TransactionsTiming": 25, "NeedsCategory": 22}
+seconds = {"Settings": 650, "Add": 650, "Home": 640, "Plans": 500, "Transactions": 480,
+           "RecordSheet": 420, "Accounts": 400, "SettingsPages": 400, "Appearance": 370,
+           "Analysis": 340, "Data": 290, "Subscriptions": 170, "Review": 150,
+           "AmountEntry": 70, "Setup": 70, "TransactionsTiming": 30, "NeedsCategory": 22}
 classes = []
 for f in files:
     m = re.search(r"final class ([A-Za-z]+)UITests", open(f).read())

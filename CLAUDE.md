@@ -250,8 +250,8 @@ Carried over from the Android repo's owner rules, translated to iOS:
   area, sharing `Walk.swift`): controls are found by accessibility identifier or by the
   app's own words read from the string catalogs, and each step is checked as drawn
   (inside the screen, with a size, touchable) and keeps a screenshot. They run with every
-  iPhone build (`build` or `both`), in eight jobs side by side: English and Arabic, each
-  in four parts shared out by each class's measured time (`tools/uitests/run.sh <en|ar>
+  iPhone build (`build` or `both`), in ten jobs side by side: English and Arabic, each
+  in five parts shared out by each class's measured time (`tools/uitests/run.sh <en|ar>
   <result> <part> 4`; give a new class its time there). A failed test runs once more
   and fails only twice. Alone with `-f run=uitests`. Demo launch
   arguments: `-RiyalOpen review|needsCategory|add|restore` (a page or sheet; `restore`
@@ -440,7 +440,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   (PR #10).
 - **2026-12-18:** M18 (`uitests-1`, from `main`): UI walk-through tests started.
 - **2026-12-18:** M18's walk is in: a `*WalkUITests.swift` per screen or area on the demo
-  store, English and Arabic, dark mode and the largest text, eight CI jobs with every
+  store, English and Arabic, dark mode and the largest text, ten CI jobs with every
   build. It found and fixed: Lists showing nothing until something was typed (Foundation's
   `contains("")` is false), a notice drawn over the tab bar, the custom period's range
   sheet dropped, the budget's pace line breaking words and accounts' names a letter a
@@ -1098,7 +1098,7 @@ a screenshot at each step.
 - [x] Both languages (English, Arabic RTL); dark mode at least once; the main tabs once at
       the largest text size — 2026-12-18
 - [x] The UI tests run with every milestone build (not only `run=uitests`), within a time
-      limit; failures upload their screenshots — 2026-12-18 (eight jobs, a
+      limit; failures upload their screenshots — 2026-12-18 (ten jobs, a
       failed test retried once, 50 minutes each)
 - [x] Bugs the walk finds: small, clearly wrong ones fixed here (each with its test);
       choices go on the findings list for the owner — 2026-12-18: Lists empty until
