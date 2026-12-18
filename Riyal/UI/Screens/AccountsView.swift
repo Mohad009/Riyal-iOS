@@ -226,7 +226,7 @@ struct AccountEditor: View {
                             let digits = String(Numerals.latin(typed).filter { $0.isASCII && $0.isNumber }.prefix(6))
                             if digits != typed { last4 = digits }
                         }
-                    .accessibilityIdentifier("acct-last4")
+                        .accessibilityIdentifier("acct-last4")
                     // A bank can quote other digits where the account usually goes; when
                     // one of those became an account, this is how it is put back.
                     if !isNew && !targets.isEmpty {
@@ -239,8 +239,8 @@ struct AccountEditor: View {
                         } label: {
                             Label { Text("acct_same_as") } icon: { Image(systemName: "arrow.triangle.merge") }
                         }
+                        .accessibilityIdentifier("acct-same-as")
                     }
-                    .accessibilityIdentifier("acct-same-as")
                 } header: {
                     Text("acct_last4")
                 }
