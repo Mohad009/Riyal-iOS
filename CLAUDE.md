@@ -439,7 +439,16 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-18:** M17's second build (run 50180129762) checked on the iPhone and merged
   (PR #10).
 - **2026-12-18:** M18 (`uitests-1`, from `main`): UI walk-through tests started.
-- **Next:** M18 (UI walk-through tests). Then M14 (Apple Pay), which starts with a spike
+- **2026-12-18:** M18's walk is in: a `*WalkUITests.swift` per screen or area on the demo
+  store, English and Arabic, dark mode and the largest text, eight CI jobs with every
+  build. It found and fixed: Lists showing nothing until something was typed (Foundation's
+  `contains("")` is false), a notice drawn over the tab bar, the custom period's range
+  sheet dropped, the budget's pace line breaking words and accounts' names a letter a
+  line at the largest text. Five choices went on the findings list (Arabic digits in
+  date pickers, no Undo on remove, a notice under the scan sheet, senders the setup
+  doesn't read, records of a backup without text gone at the next full read). 664
+  engine tests. Reviewed (`git diff origin/main..uitests-1`).
+- **Next:** the owner's iPhone check of M18, then M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
   video waits until the owner says to start it.
@@ -1065,30 +1074,37 @@ tests the UI and what it does on every build, catching bugs like M17's stuck arr
 invisible Arabic amount before an install. Demo store only (`-RiyalDemo`, made-up data).
 Assert on what is drawn (on screen, inside the window, hittable), not only on values;
 a screenshot at each step.
-- [ ] Shared helpers: launch on the demo store in a language (and appearance, text size),
+- [x] Shared helpers: launch on the demo store in a language (and appearance, text size),
       tab switching, a screenshot per step, "is drawn" checks; accessibility identifiers
-      where the walk needs them (no visible change)
-- [ ] Home: the period arrows back and forward several times, the period sheet, filter,
-      the bell's tray
-- [ ] Transactions: search, filter, sort, Records/Archived, open a record, swipe archive
-      and remove with Undo, the long-press menu
-- [ ] The record sheet: change category, account, "this was a transfer"
-- [ ] Add: every kind, amount, currency, accounts, category, save, the record shows up
-- [ ] Analysis: Overview/Places, the wheel's category page, the charts switch, a place's
-      page, merge
-- [ ] Accounts: add, edit, merge, archive
-- [ ] Settings: each row opens its page or sheet; each switch changes what it says (the
-      budgets and goals cards on Home)
-- [ ] Budgets and Goals (add, edit, the cards); Subscriptions (follow, not a
-      subscription, add by hand); Lists; Categories (add a custom one); Deleted (restore)
-- [ ] Review and Needs a category (answer, undo); backup and import with a made-up file;
-      Repair (the sheet, cancel); Setup and onboarding on a fresh install
-- [ ] Both languages (English, Arabic RTL); dark mode at least once; the main tabs once at
-      the largest text size
-- [ ] The UI tests run with every milestone build (not only `run=uitests`), within a time
-      limit; failures upload their screenshots
-- [ ] Bugs the walk finds: small, clearly wrong ones fixed here (each with its test);
-      choices go on the findings list for the owner
+      where the walk needs them (no visible change) — 2026-12-18 (`Walk.swift`:
+      `drawn`, `find`, `openMenu`, `notice`, a screenshot per step, a failure's own screenshot,
+      no step with an empty quote or unfilled placeholder)
+- [x] Home: the period arrows back and forward several times, the period sheet, filter,
+      the bell's tray — 2026-12-18
+- [x] Transactions: search, filter, sort, Records/Archived, open a record, swipe archive
+      and remove with Undo, the long-press menu — 2026-12-18
+- [x] The record sheet: change category, account, "this was a transfer" — 2026-12-18
+- [x] Add: every kind, amount, currency, accounts, category, save, the record shows up — 2026-12-18
+- [x] Analysis: Overview/Places, the wheel's category page, the charts switch, a place's
+      page, merge — 2026-12-18
+- [x] Accounts: add, edit, merge, archive — 2026-12-18
+- [x] Settings: each row opens its page or sheet; each switch changes what it says (the
+      budgets and goals cards on Home) — 2026-12-18
+- [x] Budgets and Goals (add, edit, the cards); Subscriptions (follow, not a
+      subscription, add by hand); Lists; Categories (add a custom one); Deleted (restore) — 2026-12-18
+- [x] Review and Needs a category (answer, undo); backup and import with a made-up file;
+      Repair (the sheet, cancel); Setup and onboarding on a fresh install — 2026-12-18
+      (the restore and Setup from launch arguments, `-RiyalOpen restore`, `-RiyalFresh`)
+- [x] Both languages (English, Arabic RTL); dark mode at least once; the main tabs once at
+      the largest text size — 2026-12-18
+- [x] The UI tests run with every milestone build (not only `run=uitests`), within a time
+      limit; failures upload their screenshots — 2026-12-18 (eight jobs, a
+      failed test retried once, 50 minutes each)
+- [x] Bugs the walk finds: small, clearly wrong ones fixed here (each with its test);
+      choices go on the findings list for the owner — 2026-12-18: Lists empty until
+      something was typed (`contains("")`), a notice over the tab bar, the custom period's
+      sheet dropped, the budget's pace line breaking words and accounts' names a letter a
+      line at the largest text; five choices on the findings list (section K's walk)
 - [ ] iPhone check (owner): a short look, the app changes little; and what the simulator
       can't check: the Shortcuts automation with real bank messages, notifications with
       the phone locked, the widget under Sideloadly, haptics, real speed, Apple Pay
