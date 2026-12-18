@@ -68,6 +68,12 @@ extension AppModel {
             store.saveGoal(contents.goal)
             store.saveSubscription(contents.subscription)
             store.addReviews(contents.reviews)
+            // The messages behind Review's cards, as the Shortcut would have kept them: an
+            // answer reads the messages again, and without them the cards would just go.
+            try? inbox.append(contentsOf: contents.reviews.map {
+                InboxEntry(sender: $0.sender, body: $0.body, atMillis: $0.atMillis, route: .shortcut,
+                           capturedAtMillis: $0.atMillis)
+            })
         }
 
         let model = AppModel(prefs: prefs, inbox: inbox, storeFile: file)
