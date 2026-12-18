@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "What to run on the Mac: the iPhone build, the screenshots, the UI tests, or both (all three)"
+        description: "What to run on the Mac: the iPhone build (with the UI tests), the screenshots, the UI tests alone, or both (all three)"
         type: choice
         options: [build, screenshots, both, uitests]
         default: build
@@ -135,15 +135,21 @@ jobs:
           path: shots
           retention-days: 14
 
-  # The app driven on the simulator (RiyalUITests: an amount typed into Add in Arabic and
-  # English; Transactions' first open timed on a long history), with each test's
-  # screenshots and what it logged. Only when asked for (run: uitests or both).
+  # The app driven on the simulator (RiyalUITests, M18): a walk through every screen on the
+  # made-up demo store, in English and Arabic (a job each, side by side), with dark mode and
+  # the largest text once, plus M17's amount-typing and long-history tests. Runs with every
+  # iPhone build (build or both) and on its own (uitests). Each step keeps a screenshot;
+  # failures come with theirs, in the job's artifact.
   uitests:
-    name: UI tests (simulator)
-    if: github.event_name == 'workflow_dispatch' && (inputs.run == 'uitests' || inputs.run == 'both')
+    name: UI tests (${{ matrix.lang }})
+    if: (github.event_name == 'workflow_dispatch' && inputs.run != 'screenshots') || startsWith(github.ref, 'refs/tags/v')
     needs: engine
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
     steps:
       - uses: actions/checkout@v7
       - name: Install XcodeGen
@@ -152,25 +158,15 @@ jobs:
         run: xcodegen generate
       - name: UI tests
         run: |
-          set -o pipefail
-          # The on-screen keyboard, so the test taps the decimal pad's own keys.
-          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          UDID=$(xcrun simctl list devices available --json | python3 -c '
-          import json, sys
-          devices = json.load(sys.stdin)["devices"]
-          for runtime in sorted(devices, reverse=True):
-              if ".iOS-" in runtime:
-                  for d in devices[runtime]:
-                      if d["name"].startswith("iPhone"):
-                          print(d["udid"]); sys.exit()
-          ')
-          echo "Simulator: $UDID"
-          xcodebuild -project Riyal.xcodeproj -scheme RiyalUITests \
-            -destination "id=$UDID" -derivedDataPath build-ui -resultBundlePath ui.xcresult \
-            test 2>&1 | tee ui.log | tail -n 80
-      - name: What the field held
+          status=0
+          tools/uitests/run.sh ${{ matrix.lang }} ui.xcresult > ui.log 2>&1 || status=$?
+          grep -E "tests in|Simulator:|Test Case .*(passed|failed)|\*\* TEST" ui.log || true
+          exit $status
+      - name: What failed, and what the tests logged
         if: always()
-        run: grep -E "AMOUNT\[|TXNS\[" ui.log || true
+        run: |
+          grep -E "error: -\[|XCTAssert|failed \(" ui.log | head -80 || true
+          grep -E "AMOUNT\[|TXNS\[|SETUP\[|SUBS:" ui.log || true
       - name: Export screenshots
         if: always()
         run: |
@@ -180,6 +176,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ui-tests
+          name: ui-tests-${{ matrix.lang }}
           path: ui-shots
           retention-days: 14
