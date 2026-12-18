@@ -232,9 +232,11 @@ private struct RangeSheet: View {
                 DatePicker(selection: $first, in: ...latest, displayedComponents: .date) {
                     Text("period_first_day", tableName: "IOS")
                 }
+                .latinDigits()
                 DatePicker(selection: $last, in: first...max(first, latest), displayedComponents: .date) {
                     Text("period_last_day", tableName: "IOS")
                 }
+                .latinDigits()
             }
             .navigationTitle(Text("period_custom"))
             .navigationBarTitleDisplayMode(.inline)

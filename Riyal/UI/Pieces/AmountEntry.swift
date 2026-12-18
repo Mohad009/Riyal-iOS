@@ -109,3 +109,19 @@ enum AmountEntry {
         return String(out)
     }
 }
+
+extension View {
+    /// Figures in Latin digits, as everywhere else in Riyal, in a control iOS draws in the
+    /// language's own digits: a date picker in Arabic showed ٢٠٢٦/١٢/١ (M18's walk).
+    func latinDigits() -> some View { modifier(LatinDigits()) }
+}
+
+private struct LatinDigits: ViewModifier {
+    @Environment(\.locale) private var locale
+
+    func body(content: Content) -> some View {
+        var components = Locale.Components(locale: locale)
+        components.numberingSystem = "latn"
+        return content.environment(\.locale, Locale(components: components))
+    }
+}

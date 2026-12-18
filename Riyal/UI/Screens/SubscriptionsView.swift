@@ -244,6 +244,7 @@ private struct SubscriptionEditor: View {
                     DatePicker(selection: $renews, displayedComponents: .date) {
                         Text("subs_next", tableName: "IOS")
                     }
+                    .latinDigits()
                 }
                 Section {
                     Toggle(isOn: $trial) { Text("subs_trial", tableName: "IOS") }
@@ -251,6 +252,7 @@ private struct SubscriptionEditor: View {
                         DatePicker(selection: $trialEnds, displayedComponents: .date) {
                             Text("subs_trial_until", tableName: "IOS")
                         }
+                        .latinDigits()
                     }
                 } footer: {
                     Text("subs_trial_footer", tableName: "IOS")

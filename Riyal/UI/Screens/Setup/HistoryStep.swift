@@ -333,6 +333,7 @@ private struct PasteSheet: View {
                     DatePicker(selection: $date, in: ...Date(), displayedComponents: .date) {
                         Text("history_date", tableName: "IOS")
                     }
+                    .latinDigits()
                 }
                 Section {
                     TextEditor(text: $text)
