@@ -15,6 +15,15 @@ final class SubscriptionsWalkUITests: WalkCase {
         drawn(labelled("Sample Streaming", .button), "the demo's subscription")
         step("subscriptions")
 
+        // The page's own question first (a followed one with a reminder would ask anyway,
+        // over the page): iOS's alert answered, the row goes.
+        let allow = app.buttons[s("notif_allow", table: "IOS")].firstMatch
+        if allow.waitForExistence(timeout: 2) {
+            tap(allow, "Allow notifications")
+            allowSystemAlert(timeout: 5)
+            gone(allow, "the notifications row once allowed")
+        }
+
         // Found in the records: follow, Undo; then turn one down.
         let yes = el("subs-yes")
         if yes.waitForExistence(timeout: 3) {
