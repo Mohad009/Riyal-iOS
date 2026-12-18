@@ -129,25 +129,38 @@ struct BudgetSection: View {
                 }
             }
             PaceBar(fraction: progress.fraction, pace: ended ? 0 : progress.elapsedFraction, tone: tone)
-            HStack(spacing: 6) {
+            let pace = progress.over ? Words.string("budget_status_over")
+                : ended ? Words.string("budget_status_within")
+                : progress.aheadOfPace ? Words.string("budget_status_ahead")
+                : Words.string("budget_status_on_pace")
+            let days = ended ? Words.string("budget_ended")
+                : now < plan.startMillis ? Words.string("budget_not_started")
+                : Words.counted("budget_days_left", Int((plan.endExclusiveMillis - now + Self.dayMs - 1) / Self.dayMs))
+            let status = Label {
+                Text(verbatim: "\(pace) · \(days)")
+                    .riyalFont(.subheadline, weight: 500)
+            } icon: {
                 Image(systemName: progress.over ? "exclamationmark.circle" : progress.aheadOfPace ? "info.circle"
                       : "checkmark.circle")
                     .font(.footnote)
-                    .foregroundStyle(tone)
-                let pace = progress.over ? Words.string("budget_status_over")
-                    : ended ? Words.string("budget_status_within")
-                    : progress.aheadOfPace ? Words.string("budget_status_ahead")
-                    : Words.string("budget_status_on_pace")
-                let days = ended ? Words.string("budget_ended")
-                    : now < plan.startMillis ? Words.string("budget_not_started")
-                    : Words.counted("budget_days_left", Int((plan.endExclusiveMillis - now + Self.dayMs - 1) / Self.dayMs))
-                Text(verbatim: "\(pace) · \(days)")
-                    .riyalFont(.subheadline, weight: 500)
-                    .foregroundStyle(tone)
-                Spacer(minLength: 8)
-                Text(verbatim: Words.string("budget_spent_pct", Int((progress.fraction * 100).rounded())))
-                    .riyalFont(.caption1, weight: 500)
-                    .foregroundStyle(colors.onSurfaceVariant)
+            }
+            .labelStyle(PaceLabelStyle())
+            .foregroundStyle(tone)
+            let spent = Text(verbatim: Words.string("budget_spent_pct", Int((progress.fraction * 100).rounded())))
+                .riyalFont(.caption1, weight: 500)
+                .foregroundStyle(colors.onSurfaceVariant)
+            // Side by side while the line fits whole; at the larger text sizes the share
+            // goes under it, rather than squeezing the line until words break.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    status.fixedSize()
+                    Spacer(minLength: 8)
+                    spent
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    status
+                    spent
+                }
             }
         }
         .padding(.vertical, 4)
@@ -168,6 +181,16 @@ struct BudgetSection: View {
             MoneyAwareText(text: Words.string("budget_outside", Money.format(progress.unbudgetedMinor, currency)),
                            style: .caption1)
                 .foregroundStyle(colors.onSurfaceVariant)
+        }
+    }
+}
+
+/// The pace line's icon beside its first line of words, however many lines they take.
+private struct PaceLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            configuration.icon
+            configuration.title
         }
     }
 }
