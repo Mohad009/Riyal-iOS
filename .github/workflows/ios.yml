@@ -141,7 +141,7 @@ jobs:
   # iPhone build (build or both) and on its own (uitests). Each step keeps a screenshot;
   # failures come with theirs, in the job's artifact.
   uitests:
-    name: UI tests (${{ matrix.lang }} ${{ matrix.part }}/3)
+    name: UI tests (${{ matrix.lang }} ${{ matrix.part }}/4)
     if: (github.event_name == 'workflow_dispatch' && inputs.run != 'screenshots') || startsWith(github.ref, 'refs/tags/v')
     needs: engine
     runs-on: macos-26
@@ -150,7 +150,7 @@ jobs:
       fail-fast: false
       matrix:
         lang: [en, ar]
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - name: Install XcodeGen
@@ -160,7 +160,7 @@ jobs:
       - name: UI tests
         run: |
           status=0
-          tools/uitests/run.sh ${{ matrix.lang }} ui.xcresult ${{ matrix.part }} 3 > ui.log 2>&1 || status=$?
+          tools/uitests/run.sh ${{ matrix.lang }} ui.xcresult ${{ matrix.part }} 4 > ui.log 2>&1 || status=$?
           grep -E "tests in|Simulator:|Test Case .*(passed|failed)|\*\* TEST" ui.log || true
           exit $status
       - name: What failed, and what the tests logged

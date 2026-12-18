@@ -257,6 +257,7 @@ class WalkCase: XCTestCase {
 
     /// One slow swipe of the screen's list: `up` shows what is further down.
     func scrollList(up: Bool) {
+        hideKeyboard()
         if up { list.swipeUp(velocity: .slow) } else { list.swipeDown(velocity: .slow) }
         // A slow swipe still glides: a tap before it stops only stops it.
         settle(0.7)
@@ -267,6 +268,20 @@ class WalkCase: XCTestCase {
         let start = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -140)))
         settle(0.6)
+    }
+
+    /// Puts the keyboard away: a short drag up on the list above it (a scroll dismisses
+    /// it, and a swipe on the list's middle would land on its keys).
+    func hideKeyboard() {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return }
+        let frame = list.frame
+        let top = keyboard.frame.minY
+        guard top > frame.minY + 60 else { return }
+        let y = (frame.minY + (top - frame.minY) * 0.7 - frame.minY) / frame.height
+        let start = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -50)))
+        if !keyboard.waitForNonExistence(timeout: 2) { settle(0.5) }
     }
 
     /// Scrolls the screen's list until `element` can be touched (a few swipes at most).
@@ -414,6 +429,18 @@ class WalkCase: XCTestCase {
     }
 
     /// Closes a sheet by its toolbar button (Cancel, Close or Done, whichever it has).
+    /// Opens a half-height sheet out to full height: its title bar dragged to the top, so
+    /// nothing the walk taps sits on the sheet's bottom edge.
+    func fullSheet() {
+        let bar = app.navigationBars.allElementsBoundByIndex.filter { $0.exists }
+            .max { $0.frame.minY < $1.frame.minY }
+        guard let bar, bar.frame.minY > app.windows.firstMatch.frame.height * 0.25 else { return }
+        let grip = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        grip.press(forDuration: 0.1, thenDragTo: app.windows.firstMatch
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
+        settle(0.8)
+    }
+
     func closeSheet(file: StaticString = #filePath, line: UInt = #line) {
         for (key, table) in [("action_cancel", "Localizable"), ("action_close", "Localizable"),
                              ("sheet_done", "IOS")] {
@@ -501,17 +528,25 @@ class WalkCase: XCTestCase {
     func notice(_ key: String? = nil, table: String = "Localizable", file: StaticString = #filePath,
                 line: UInt = #line) -> XCUIElement {
         let toast = el("toast")
-        // A notice only shows; its Undo is what takes a touch.
-        drawn(toast, "the notice", timeout: 5, touchable: false, search: false, file: file, line: line)
-        XCTAssertFalse(toast.label.isEmpty, "the notice says nothing", file: file, line: line)
+        // A notice only shows (its Undo is what takes a touch), for a few seconds: it is read
+        // once, in one snapshot, so it can't go between two questions put to it.
+        guard toast.waitForExistence(timeout: 5), let shot = try? toast.snapshot() else {
+            XCTFail("the notice: not there", file: file, line: line)
+            return toast
+        }
+        let window = app.windows.firstMatch.frame
+        XCTAssertFalse(shot.frame.isEmpty, "the notice: drawn with no size", file: file, line: line)
+        XCTAssertTrue(window.contains(shot.frame), "the notice: drawn outside the screen (\(shot.frame))",
+                      file: file, line: line)
+        XCTAssertFalse(shot.label.isEmpty, "the notice says nothing", file: file, line: line)
         let bar = app.tabBars.firstMatch
         if bar.exists && !bar.frame.isEmpty {
-            XCTAssertLessThanOrEqual(toast.frame.maxY, bar.frame.minY + 1,
-                                     "the notice covers the tab bar (\(toast.frame) over \(bar.frame))", file: file, line: line)
+            XCTAssertLessThanOrEqual(shot.frame.maxY, bar.frame.minY + 1,
+                                     "the notice covers the tab bar (\(shot.frame) over \(bar.frame))", file: file, line: line)
         }
         if let key {
-            XCTAssertTrue(toast.label.contains(stem(key, table: table)),
-                          "the notice says \"\(toast.label)\", not \(key)", file: file, line: line)
+            XCTAssertTrue(shot.label.contains(stem(key, table: table)),
+                          "the notice says \"\(shot.label)\", not \(key)", file: file, line: line)
         }
         return toast
     }

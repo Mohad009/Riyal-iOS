@@ -28,11 +28,13 @@ final class RecordSheetWalkUITests: WalkCase {
         XCTAssertTrue(drawn(el("account-demo_savings"), "the savings account's chip").isSelected,
                       "the record didn't move to the savings account")
 
-        // A transfer to the wallet, then back to spending.
+        // A transfer to the wallet, then back to spending, on the sheet at full height
+        // (at half height the question comes up on its bottom edge).
+        fullSheet()
         tap(el("was-transfer"), "This was a transfer")
         step("sheet-transfer-to")
         tap(el("transfer-demo_wallet"), "the wallet as where it went")
-        gone(el("transfer-demo_wallet"), "the sheet after making it a transfer")
+        gone(app.navigationBars.buttons[s("action_close")].firstMatch, "the sheet after making it a transfer")
         open("Pharmacy")
         step("sheet-reopened-transfer")
         drawn(app.navigationBars.staticTexts[s("label_transfer")].firstMatch, "the sheet's title as a transfer")

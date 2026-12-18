@@ -250,8 +250,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
   area, sharing `Walk.swift`): controls are found by accessibility identifier or by the
   app's own words read from the string catalogs, and each step is checked as drawn
   (inside the screen, with a size, touchable) and keeps a screenshot. They run with every
-  iPhone build (`build` or `both`), English and Arabic as two jobs side by side
-  (`tools/uitests/run.sh <en|ar>`), and alone with `-f run=uitests`. Demo launch
+  iPhone build (`build` or `both`), in eight jobs side by side: English and Arabic, each
+  in four parts shared out by each class's measured time (`tools/uitests/run.sh <en|ar>
+  <result> <part> 4`; give a new class its time there). A failed test runs once more
+  and fails only twice. Alone with `-f run=uitests`. Demo launch
   arguments: `-RiyalOpen review|needsCategory|add|restore` (a page or sheet; `restore`
   offers a made-up backup as iOS's picker would hand one over), `-RiyalFresh` (a first
   launch with made-up messages in the inbox), `-RiyalAppearance dark`.
