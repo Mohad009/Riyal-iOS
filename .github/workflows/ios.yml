@@ -136,7 +136,7 @@ jobs:
           retention-days: 14
 
   # The app driven on the simulator (RiyalUITests, M18): a walk through every screen on the
-  # made-up demo store, in English and Arabic (a job each, side by side), with dark mode and
+  # made-up demo store, in English and Arabic (four jobs each, side by side), with dark mode and
   # the largest text once, plus M17's amount-typing and long-history tests. Runs with every
   # iPhone build (build or both) and on its own (uitests). Each step keeps a screenshot;
   # failures come with theirs, in the job's artifact.

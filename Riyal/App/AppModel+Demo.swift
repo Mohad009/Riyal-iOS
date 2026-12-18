@@ -97,8 +97,8 @@ extension AppModel {
 
     /// A made-up backup file, as Settings › Restore would be handed one, for `-RiyalOpen
     /// restore` (M18): two months of the demo's records from three years back, under ids of
-    /// their own so they add to the demo rather than match it. iOS's file picker itself
-    /// can't be driven by a test, so the walk starts from what it returns.
+    /// their own, saved without message text (so the restore shows its warning). iOS's file
+    /// picker itself can't be driven by a test, so the walk starts from what it returns.
     static func demoBackupFile() -> URL? {
         let fm = FileManager.default
         let folder = fm.temporaryDirectory.appending(path: "RiyalDemoBackup", directoryHint: .isDirectory)
