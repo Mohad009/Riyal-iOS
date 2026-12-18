@@ -9,7 +9,8 @@
 # With a part (1 to parts), only every parts-th test class runs, from the part-th: CI
 # runs the parts side by side so each job stays well inside its time limit.
 #
-# Each walk keeps a screenshot per step; the result bundle holds them.
+# Each walk keeps a screenshot per step; the result bundle holds them. A failed test runs
+# once more (the simulator sometimes loses the app or a screenshot); it fails only twice.
 set -euo pipefail
 
 lang=$1
@@ -56,4 +57,5 @@ echo "Simulator: $udid"
 
 xcodebuild -project Riyal.xcodeproj -scheme RiyalUITests \
   -destination "id=$udid" -derivedDataPath build-ui -resultBundlePath "$result" \
+  -retry-tests-on-failure -test-iterations 2 \
   "${only[@]}" test

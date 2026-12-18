@@ -157,20 +157,30 @@ class WalkCase: XCTestCase {
     /// false, for what only shows, like a notice). Returns it, for a tap.
     @discardableResult
     func drawn(_ element: XCUIElement, _ what: String, timeout: Double = 10, touchable: Bool = true,
-               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        if !element.waitForExistence(timeout: min(timeout, 4)) {
+               search: Bool = true, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        if !element.waitForExistence(timeout: search ? min(timeout, 4) : timeout) && search {
             find(element)
             if !element.exists { _ = element.waitForExistence(timeout: max(timeout - 4, 1)) }
         }
-        XCTAssertTrue(element.exists, "\(what): not there", file: file, line: line)
+        guard element.exists else {
+            XCTFail("\(what): not there", file: file, line: line)
+            return element
+        }
         if !onScreen(element) || (touchable && !element.isHittable) { scrollTo(element) }
         if !onScreen(element) { scrollTo(element, up: false) }
-        // On a sheet's or the screen's bottom edge a tap can miss: up a little.
+        // On a sheet's or the screen's bottom edge a tap can miss: up a little. Not the
+        // tab bar's own buttons, which live there (and a scroll would shrink the bar).
+        let bar = app.tabBars.firstMatch
         var lift = 2
         while touchable && lift > 0 && element.exists
+                && !(bar.exists && bar.frame.intersects(element.frame))
                 && element.frame.maxY > app.windows.firstMatch.frame.maxY - 40 {
-            scrollList(up: true)
+            nudgeUp()
             lift -= 1
+        }
+        guard element.exists else {
+            XCTFail("\(what): went away while being looked at", file: file, line: line)
+            return element
         }
         let frame = element.frame
         let window = app.windows.firstMatch.frame
@@ -190,8 +200,9 @@ class WalkCase: XCTestCase {
 
     /// Looks for a missing element down the screen's list, then back up.
     func find(_ element: XCUIElement, tries: Int = 5) {
+        // Down first, then back up past where it started.
         for up in [true, false] {
-            var left = tries
+            var left = up ? tries : tries * 2 + 2
             while left > 0 && !element.exists {
                 scrollList(up: up)
                 left -= 1
@@ -234,13 +245,14 @@ class WalkCase: XCTestCase {
     }
 
     /// The screen's scrolling list (or the window, if it has none).
-    /// The last one in the tree wins: a sheet's list comes after the screen's under it.
+    /// The frontmost: a sheet's list starts lower on the screen than the page under it, so
+    /// the one starting lowest wins (the last in the tree on a tie).
     private var list: XCUIElement {
-        for query in [app.collectionViews, app.scrollViews] {
-            let tall = query.allElementsBoundByIndex.filter { $0.exists && $0.frame.height > 200 }
-            if let last = tall.last { return last }
-        }
-        return app.windows.firstMatch
+        let tall = (app.collectionViews.allElementsBoundByIndex + app.scrollViews.allElementsBoundByIndex)
+            .filter { $0.exists && $0.frame.height > 200 && $0.frame.width > 200 }
+        var best: XCUIElement?
+        for e in tall where best == nil || e.frame.minY >= best!.frame.minY - 1 { best = e }
+        return best ?? app.windows.firstMatch
     }
 
     /// One slow swipe of the screen's list: `up` shows what is further down.
@@ -248,6 +260,13 @@ class WalkCase: XCTestCase {
         if up { list.swipeUp(velocity: .slow) } else { list.swipeDown(velocity: .slow) }
         // A slow swipe still glides: a tap before it stops only stops it.
         settle(0.7)
+    }
+
+    /// A short drag up of the screen's list (a swipe would glide past what it lifts).
+    func nudgeUp() {
+        let start = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -140)))
+        settle(0.6)
     }
 
     /// Scrolls the screen's list until `element` can be touched (a few swipes at most).
@@ -323,10 +342,17 @@ class WalkCase: XCTestCase {
     /// Opens a tab and checks it is the chosen one.
     func goTo(_ tab: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = tabButton(tab)
-        // iOS 26 shrinks the tab bar as a list scrolls: back to the top brings it back.
-        var left = 6
+        // iOS 26 shrinks the tab bar as a list scrolls to its chosen tab alone: a tap on
+        // the bar opens it out again, as does going back up the list.
+        var left = 4
         while left > 0 && !(button.exists && button.isHittable) {
-            scrollList(up: false)
+            let bar = app.tabBars.firstMatch
+            if bar.exists && left % 2 == 0 {
+                bar.buttons.element(boundBy: 0).tap()
+                settle(0.8)
+            } else {
+                scrollList(up: false)
+            }
             left -= 1
         }
         tap(button, "the \(tab) tab", file: file, line: line)
@@ -476,7 +502,7 @@ class WalkCase: XCTestCase {
                 line: UInt = #line) -> XCUIElement {
         let toast = el("toast")
         // A notice only shows; its Undo is what takes a touch.
-        drawn(toast, "the notice", touchable: false, file: file, line: line)
+        drawn(toast, "the notice", timeout: 5, touchable: false, search: false, file: file, line: line)
         XCTAssertFalse(toast.label.isEmpty, "the notice says nothing", file: file, line: line)
         let bar = app.tabBars.firstMatch
         if bar.exists && !bar.frame.isEmpty {
@@ -492,7 +518,7 @@ class WalkCase: XCTestCase {
 
     /// Taps the notice's button (Undo): it sits at the notice's trailing end.
     func tapNoticeAction(file: StaticString = #filePath, line: UInt = #line) {
-        let toast = drawn(el("toast"), "the notice", touchable: false, file: file, line: line)
+        let toast = drawn(el("toast"), "the notice", timeout: 5, touchable: false, search: false, file: file, line: line)
         toast.coordinate(withNormalizedOffset: CGVector(dx: lang == .ar ? 0.08 : 0.92, dy: 0.5)).tap()
         settle()
     }

@@ -21,7 +21,7 @@ final class DataWalkUITests: WalkCase {
         drawn(app.switches.firstMatch, "the parts to bring in")
         step("restore-offer")
         tap(app.navigationBars.buttons[s("backup_import_action")].firstMatch, "Restore")
-        notice("history_added", table: "IOS")
+        closeScanSheet()
         step("restored")
 
         // The demo has one car bought; the backup, from three years back, another.
@@ -45,10 +45,17 @@ final class DataWalkUITests: WalkCase {
         drawn(text("history_found", table: "IOS"), "how many messages were found")
         step("paste")
         tap(app.navigationBars.buttons[s("history_add", table: "IOS")].firstMatch, "Add")
-        // The new message is read at once, in the scan sheet, over the notice.
+        closeScanSheet()
+        step("pasted")
+    }
+
+    /// What was brought in is read at once, in the scan sheet (over the notice): its
+    /// summary, then Close.
+    private func closeScanSheet() {
         let close = app.buttons[s("action_close")].firstMatch
         drawn(close, "the scan sheet's Close, once the reading is done", timeout: 30)
-        step("pasted")
+        drawn(text("scan_done"), "the scan's summary")
+        step("scan-sheet")
         close.tap()
         gone(close, "the scan sheet")
     }
