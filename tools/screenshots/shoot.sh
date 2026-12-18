@@ -5,7 +5,8 @@
 #   tools/screenshots/shoot.sh <slot> <Riyal.app> <out-dir>
 #
 # <slot> is se, mid or max: the smallest iPhone, a 6.1" with Dynamic Island, a Pro Max.
-# The first device type the runtime has from the slot's list is used. Each tab is shot in
+# The first device type the runtime has from the slot's list is used. Each tab, and the
+# pages and sheets -RiyalOpen names, is shot in
 # light and dark, English and Arabic, at the standard text size and the largest. The app
 # opens with -RiyalDemo, its own throwaway store: no real data can reach a screenshot.
 set -euo pipefail
@@ -68,6 +69,14 @@ for appearance in light dark; do
         # The splash, the figures rolling in, the tab drawing.
         sleep 8
         xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$tab.png" > /dev/null
+      done
+      # Pages and sheets opened from Home (M17): Review, Needs a category, Add.
+      for page in review needsCategory add; do
+        xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
+        xcrun simctl launch "$udid" "$bundle" -RiyalDemo -RiyalTab home -RiyalOpen "$page" \
+          -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
+        sleep 9
+        xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$page.png" > /dev/null
       done
     done
   done

@@ -53,7 +53,7 @@ struct ScanSheet: View {
                             .riyalFont(.title2, weight: 500)
                         Text(verbatim: total > 0
                              ? Words.string("scan_progress", processed, total, Words.string(noun))
-                             : Words.string("scan_querying"))
+                             : Words.string("scan_querying_ios"))
                             .riyalFont(.subheadline)
                             .foregroundStyle(colors.onSurfaceVariant)
                     }

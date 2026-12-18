@@ -3,7 +3,7 @@ import SwiftUI
 import TipKit
 
 /// Transactions' two pages: the records that count, and the ones archived.
-enum TxnPage: Hashable {
+enum TxnPage: Hashable, Sendable {
     case records, archived
 }
 
@@ -19,6 +19,13 @@ struct TransactionsView: View {
     @State private var sort = TxnSort.NEWEST
     @State private var query = ""
     @State private var opened: Txn?
+    /// How much of the list the List is given: the newest first, more on a tap at its end
+    /// (M17: a long history made the first open slow, the List laying out every day's
+    /// section at once; 14.3 s on a ten-year demo store, 9 s in parts).
+    @State private var reach = TransactionsView.STEP
+
+    /// Days (or ranked records) handed to the List at a time.
+    static let STEP = 60
 
     private let swipeTip = SwipeTip()
 
@@ -26,10 +33,9 @@ struct TransactionsView: View {
         let filter = model.filter
         let trimmed = query.kTrim
         let archivedIds = model.archivedIds
-        let matching = model.recordIndex.find(trimmed).filter { t in
-            filter.admits(t) && (kind == nil || t.type == kind)
-        }
-        let records = matching.filter { page == .archived ? archivedIds.contains($0.id) : !archivedIds.contains($0.id) }
+        // Kept on the model, worked out once per change (M17: slow on the first open).
+        let shown = model.recordList(RecordListKey(page: page, kind: kind, sort: sort, query: trimmed, filter: filter))
+        let records = shown.records
 
         List {
             // The pages, the kinds and the filter scroll with the records: pinned over the
@@ -49,7 +55,7 @@ struct TransactionsView: View {
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                         .listRowSeparator(.hidden)
                 }
-                list(records, archived: page == .archived, oneAccount: filter.accounts.count == 1)
+                list(shown, archived: page == .archived, oneAccount: filter.accounts.count == 1)
             }
         }
         // A new order starts at its top. Left alone, the list keeps whichever row was first
@@ -67,6 +73,10 @@ struct TransactionsView: View {
             ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }
         }
         .recordSheet($opened)
+        // Another list starts from its newest part again.
+        .onChange(of: RecordListKey(page: page, kind: kind, sort: sort, query: trimmed, filter: filter)) {
+            reach = Self.STEP
+        }
         // A tap felt as a record is archived, brought back or removed, however it was done.
         .sensoryFeedback(.success, trigger: archivedIds)
         .sensoryFeedback(.impact(weight: .medium), trigger: model.bin.count)
@@ -128,11 +138,11 @@ struct TransactionsView: View {
     // MARK: - The records
 
     @ViewBuilder
-    private func list(_ records: [Txn], archived: Bool, oneAccount: Bool) -> some View {
+    private func list(_ shown: RecordList, archived: Bool, oneAccount: Bool) -> some View {
         // Sorted by date the list reads as days; sorted by size it reads as one ranking,
         // and day headers would just chop the ranking into meaningless pieces.
         if sort.byDate {
-            ForEach(Days.grouped(sort.applyTo(records)), id: \.day) { group in
+            ForEach(shown.days.prefix(reach), id: \.day) { group in
                 Section {
                     ForEach(group.txns, id: \.id) { txn in
                         row(txn, archived: archived, showDate: false, showAccount: !oneAccount)
@@ -141,17 +151,33 @@ struct TransactionsView: View {
                     dayHeader(group.day, group.txns)
                 }
             }
+            if shown.days.count > reach { more }
         } else {
             Section {
-                ForEach(sort.applyTo(records), id: \.id) { txn in
+                ForEach(shown.records.prefix(reach * 5), id: \.id) { txn in
                     row(txn, archived: archived, showDate: true, showAccount: !oneAccount)
                 }
+                if shown.records.count > reach * 5 { more }
             }
         }
     }
 
+    /// The end of what the List holds so far: a tap brings the next part. A button, not
+    /// a row that loads as it appears: walking the whole list (VoiceOver, the UI test) made
+    /// that one load part after part until the app stopped answering.
+    private var more: some View {
+        Button { reach += Self.STEP } label: {
+            Label { Text("txn_show_earlier", tableName: "IOS") } icon: { Image(systemName: "clock.arrow.circlepath") }
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderless)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
+
     private func row(_ txn: Txn, archived: Bool, showDate: Bool, showAccount: Bool) -> some View {
         SwipeableTxnRow(txn: txn, archived: archived, showDate: showDate, showAccount: showAccount) { opened = txn }
+            .accessibilityIdentifier("record")
     }
 
     /// A day's name, and what went out that day in each currency it was spent in.

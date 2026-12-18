@@ -2572,6 +2572,210 @@
           }
         }
       }
+    },
+    "widget_reach_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen widget"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أداة الشاشة الرئيسية"
+          }
+        }
+      }
+    },
+    "widget_reach_ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal can pass this month's figures to the widget."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستطيع ريال تمرير أرقام هذا الشهر إلى الأداة."
+          }
+        }
+      }
+    },
+    "widget_reach_renamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal can pass this month's figures to the widget, through the shared folder this install renamed."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستطيع ريال تمرير أرقام هذا الشهر إلى الأداة، عبر المجلد المشترك الذي غيّر هذا التثبيت اسمه."
+          }
+        }
+      }
+    },
+    "widget_reach_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The widget can't get Riyal's figures: this install came without the folder Riyal shares with it (its App Group), so the widget asks for Riyal to be opened. Installing with SideStore, or with a paid developer account, keeps that folder."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تصل أرقام ريال إلى الأداة: جاء هذا التثبيت دون المجلد الذي يشاركه ريال معها (مجموعة التطبيق)، لذا تطلب الأداة فتح ريال. التثبيت عبر SideStore أو بحساب مطوّر مدفوع يُبقي هذا المجلد."
+          }
+        }
+      }
+    },
+    "log_widget_reach_ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget: shared folder found (%@)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأداة: وُجد المجلد المشترك (%@)"
+          }
+        }
+      }
+    },
+    "log_widget_reach_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget: no shared folder; groups tried: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأداة: لا مجلد مشترك؛ المجموعات التي جُرّبت: %@"
+          }
+        }
+      }
+    },
+    "set_rescan_detail_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read every message Riyal has kept again and rebuild your records"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة كل الرسائل التي احتفظ بها ريال من جديد وإعادة بناء سجلاتك"
+          }
+        }
+      }
+    },
+    "scan_querying_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gathering the messages Riyal has kept…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جمع الرسائل التي احتفظ بها ريال…"
+          }
+        }
+      }
+    },
+    "lists_senders_empty_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senders show here once Riyal has read the messages it has kept."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يظهر المرسلون هنا بعد أن يقرأ ريال الرسائل التي احتفظ بها."
+          }
+        }
+      }
+    },
+    "txn_show_earlier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show earlier records"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض السجلات الأقدم"
+          }
+        }
+      }
+    },
+    "cats_show_all_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all categories"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض كل الفئات"
+          }
+        }
+      }
+    },
+    "cats_show_fewer_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show fewer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض أقل"
+          }
+        }
+      }
     }
   }
 }

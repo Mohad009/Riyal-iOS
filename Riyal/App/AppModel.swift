@@ -105,6 +105,8 @@ final class AppModel {
     private(set) var askEachTime: Set<String> = []
     /// What each record can be searched by, worked out once per change, not at every letter.
     private(set) var recordIndex = Stats.RecordIndex([])
+    /// Transactions' list as last worked out (`AppModel+RecordList`).
+    @ObservationIgnored let recordListCache = RecordListCache()
     /// Records left under Other for now. They come back on the next scan.
     private(set) var deferredIds: Set<String> = []
     private(set) var lastSummary: ScanSummary?
@@ -425,6 +427,7 @@ final class AppModel {
         Task { await refreshCaptureHealth() }
         Task { await publishWidget() }
         setSubscriptionReminders()
+        prepareRecordList()
     }
 
     // MARK: - Scanning

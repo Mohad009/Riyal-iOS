@@ -62,6 +62,8 @@ struct LaunchSplash: View {
                 }
                 .padding(Self.LINE)
                 .frame(width: 150, height: 80)
+                // The sign never turns round, in Arabic either.
+                .drawnAsIs()
                 Text("app_name")
                     .riyalFont(.title1, weight: 700)
                     .foregroundStyle(teal)

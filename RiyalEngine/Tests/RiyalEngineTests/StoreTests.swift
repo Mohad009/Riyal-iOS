@@ -36,6 +36,29 @@ extension SharedState {
             categorySource: "auto", confidence: 90, manual: manual)
     }
 
+    @Test func severalAddedAtOnceAreAsAddedOneByOne() {
+        let records = [txn("m1", 1_000, at: 2), txn("m2", 2_000, at: 5), txn("m3", 3_000, at: 2)]
+        let one = open()
+        for t in records { one.addManual(t) }
+        let ids = one.txns.map(\.id)
+        try? FileManager.default.removeItem(at: file)
+        let all = open()
+        all.addManual(records)
+        #expect(all.txns.map(\.id) == ids)
+        #expect(ids == ["m2", "m1", "m3"])
+        #expect(open().txns.map(\.id) == ids)
+    }
+
+    @Test func reviewsAddedWithoutAScanAreKeptOnceNewestFirst() {
+        let store = open()
+        let older = ReviewItem(id: "r1", atMillis: base, sender: "Bank", body: "a", reason: ReviewReason.NO_AMOUNT)
+        let newer = ReviewItem(id: "r2", atMillis: base + 1_000, sender: "Bank", body: "b", reason: ReviewReason.NO_AMOUNT)
+        store.addReviews([older, newer])
+        store.addReviews([older])
+        #expect(store.reviews.map(\.id) == ["r2", "r1"])
+        #expect(open().reviews.map(\.id) == ["r2", "r1"])
+    }
+
     func summary(_ scanned: Int = 1) -> ScanSummary {
         ScanSummary(at: base, tookMs: 5, scanned: scanned, matched: scanned, parsed: scanned, review: 0, skipped: 0)
     }

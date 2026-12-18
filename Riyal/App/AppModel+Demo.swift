@@ -29,19 +29,29 @@ extension AppModel {
         prefs.goalsEnabled = true
 
         let file = folder.appending(path: "riyal_store.json")
-        let contents = DemoData.build(now: Prefs.nowMillis())
+        // `-RiyalDemoMonths 120`: a long history, to time the screens on (M17).
+        let months = UserDefaults.standard.integer(forKey: "RiyalDemoMonths")
+        let contents = DemoData.build(now: Prefs.nowMillis(), months: months > 0 ? months : 3)
         let store = Store(file: file, autoConfirmTransfers: true)
         store.replaceAccounts(contents.accounts)
-        for txn in contents.txns { store.addManual(txn) }
+        store.addManual(contents.txns)
         _ = store.addBudget(contents.budget)
         store.saveGoal(contents.goal)
         store.saveSubscription(contents.subscription)
+        store.addReviews(contents.reviews)
 
         let model = AppModel(prefs: prefs, inbox: InboxStore(url: folder.appending(path: "Inbox.jsonl")),
                              storeFile: file)
         // `-RiyalTab analysis`: the tab to open on, so each tab can be shot from a launch.
         if let name = UserDefaults.standard.string(forKey: "RiyalTab"), let tab = MainTab(rawValue: name) {
             model.tab = tab
+        }
+        // `-RiyalOpen review`: a page or sheet to open on, for its screenshots (M17).
+        switch UserDefaults.standard.string(forKey: "RiyalOpen") {
+        case "review": model.homeOpens = .review
+        case "needsCategory": model.homeOpens = .needsCategory
+        case "add": model.manualAddVisible = true
+        default: break
         }
         return model
     }

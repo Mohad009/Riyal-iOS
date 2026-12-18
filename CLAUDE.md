@@ -232,6 +232,24 @@ Carried over from the Android repo's owner rules, translated to iOS:
   and `MoneyLine.swift` (its own file now) to draw the rial sign; its strings are its own
   `RiyalWidget/Localizable.xcstrings`. CI signs the widget and the app ad hoc with their
   entitlements, since an unsigned build carries none for Sideloadly to keep.
+- **Drawn art and direction (M17):** SwiftUI mirrors a `Shape`'s path in a right-to-left
+  layout, so drawn art goes through `drawnAsIs()` (pinned left to right) and is turned
+  round by hand only where meant (Android's `autoMirrored` icons, the goal bar). An
+  amount alone has no letter to set its direction, so `MoneyLine` starts it with a
+  mark in the screen's direction: in Arabic the rial sign then sits left of the figure.
+  Amount fields are UIKit's own field (`AmountField`), set left to right with Latin
+  digits as typed: SwiftUI's field in a right-to-left screen, either way round, edited
+  the figure out of sight until the focus left it.
+- **The widget's group (M17):** a sideload may sign the app with a renamed App Group, so
+  `WidgetShare.group` is the first group the install was signed with
+  (`ALTAppGroups`, then the embedded profile, then the built name) that iOS opens a
+  folder for. Settings › Live capture says whether it does.
+- **UI tests (M17):** `RiyalUITests`, its own scheme, run by hand
+  (`gh workflow run ios.yml --ref <branch> -f run=uitests`): an amount typed in Add in
+  Arabic and English (the field's own pixels checked while it is edited, not only its
+  value), Needs a category and its sheet, and Transactions' first open timed on a
+  ten-year demo store. `-RiyalOpen review|needsCategory|add` opens a page or sheet on the
+  demo store, for the screenshots.
 - **Subscriptions (M13, iOS only):** a subscription stores a renewal day and a step; the
   next renewal is worked out on every read, never stored: the last charge at its shop
   (same currency, name compared trimmed and lowercased) on or after a few days before the
@@ -394,9 +412,29 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   warnings); its screenshots showed a warning's orange wash turning brown on black
   (fixed: neutral fill, orange icon). Green again on run 50130226294, the build the
   owner checks. PR #9 into `design-1` (after #8).
-- **Next:** the owner's iPhone check of M16 (and M15). Then retarget #9 to `main`, merge #8
-  and #9 with merge commits. M14 (Apple Pay) starts with a spike on a
-  real iPhone. Spending under Other (no shop found in those messages) is to look at with
+- **2026-12-17:** M15 and M16 checked on the iPhone and merged (main b3c8b0b).
+- **2026-12-17:** M17 (`fixes-2`): the owner's findings from that check. The period's
+  arrows (List row buttons), drawn art mirrored in Arabic (the splash's sign, category
+  icons, the wheel), the rial sign left of the figure in Arabic, an amount typed in
+  Arabic drawn out of sight (reproduced by a new UI test, then fixed in all six amount
+  fields), the widget's group looked up as the install was signed, Transactions' list
+  kept on the model and given in parts (14.3 s first open on a ten-year demo before),
+  "the messages Riyal has kept" for "inbox". 662 engine tests. Reviewed
+  (`git diff origin/main..fixes-2`).
+- **2026-12-17:** M17 built (run 50161032145) and checked on the iPhone: the arrows, the
+  splash, the icons and the sign's side good; an amount typed in Arabic still showed
+  only once the focus left the field (the UI test had checked its value alone); the
+  widget said the install came without the App Group (the sideload). From the owner's
+  screenshots: Add's categories scattered, Review and Needs a category with no title, a
+  strip pinned over them and words cut. Fixed on `fixes-2`: `AmountField` (UIKit),
+  category tiles in two columns, both pages redesigned (Needs a category as a list of
+  names with a filing sheet). 664 engine tests.
+- **2026-12-18:** M17's second build (run 50180129762) checked on the iPhone and merged
+  (PR #10).
+- **Next:** M14 (Apple Pay) starts with a spike on a real iPhone. Spending under Other (no
+  shop found in those messages) is to look at with the owner. The widget needs SideStore
+  or a paid account (M7). The live-capture video waits until the owner says to start it. M14 (Apple Pay) starts with a spike
+  on a real iPhone. Spending under Other (no shop found in those messages) is to look at with
   the owner. The live-capture video waits until the owner says to start it.
 
 ## Milestones and tasks
@@ -963,3 +1001,53 @@ simulator screenshots before the other screens.
       tap felt on archive and remove; the tab bar shrinking as a list scrolls; the widget
       on system colours. Build: run 50130226294
 
+
+### M17 — Fixes from the iPhone check of M15/M16 (branch `fixes-2`, from `main`)
+The owner's findings from their iPhone, 2026-12-17. Design the iPhone way; the engine
+and data formats don't change.
+- [x] The period's arrows stick after one step back: the bar is a List row, and a row
+      fires every plain-styled button in it on a tap, so back and forward cancelled out.
+      Borderless chevrons; every other List row with several buttons checked —
+      2026-12-17 (the others already had a style of their own)
+- [x] The rial sign never mirrored, the launch screen's included — 2026-12-17 (SwiftUI
+      mirrors a shape's path in Arabic: the splash's sign, every category icon, the wheel
+      and the setup's tick; `drawnAsIs()`, icons turned only where Android's are
+      `autoMirrored`)
+- [x] The rial sign to the left of the figure in Arabic (`﷼ 12.500`, a minus next to the
+      figure): rows, cards, the widget, notifications, charts, amount fields — 2026-12-17
+      (a direction mark in `MoneyLine`; English unchanged; notifications already right,
+      charts have no sign)
+- [x] An amount typed in Arabic shows in Add's amount field (reproduced on the simulator
+      first), and in every other amount field (budget, goal, balance, Review's add) —
+      2026-12-17 (UI test run 50149645010: the field held "١٢٫٥", Save on, nothing drawn;
+      `amountEntry()`: left to right, Latin digits as typed, on all six fields)
+- [x] The widget's "Open Riyal": make the cause visible (whether the App Group is
+      reachable), fix what is in the app's hands, tell the owner if it is the sideload —
+      2026-12-17 (the group the install was signed with is looked up; Settings › Live
+      capture and the log say whether the folder opens)
+- [x] Transactions shows at once on its first open: measured on a larger demo store; the
+      sorted, grouped records kept on the model, worked out once per change — 2026-12-17,
+      662 engine tests (ten-year demo, `-RiyalDemoMonths 120`: 14.3 s first open, 3.6 s
+      again, before; `RecordList` on the model, made ahead after each change; the List
+      given 60 days at a time)
+- [x] "Inbox" in Settings says "the messages Riyal has kept" (iOS strings, English and
+      Arabic) — 2026-12-17 (Rescan everything, the scan sheet and Setup's, Lists' senders)
+- [x] From the owner's check of the first M17 build: an amount typed in Arabic shows as
+      it is typed (UIKit's field, `AmountField`, on all six) — 2026-12-17
+- [x] Add's categories in order: tiles of one width in two columns, the six used most
+      first, Show all categories for the rest (every category picker) — 2026-12-17
+- [x] Needs review and Needs a category redesigned: their large titles, the progress as
+      the first row (no strip pinned over the list), the explanations as its footer, no
+      cut words; Needs a category as a list of names, each filed in a sheet that moves on
+      to the next — 2026-12-17, 664 engine tests
+- [x] iPhone check (owner) — 2026-12-18, on iPhone ✓ (the widget stays "Open Riyal" under
+      Sideloadly: the App Group is dropped by the sideload): the arrows back and forward several times on Home, Analysis,
+      Places, Categories and a category's page; Arabic: the splash's sign, category icons
+      the same way round as in English (the fuel pump), amounts with the sign on the left
+      everywhere (widget, a notification too), typing an amount in Add, a budget, a goal
+      and an account's balance; what Settings › Live capture says about the widget, and
+      whether the widget now shows figures; Transactions' first open and scrolling far
+      back; the new wording in Settings. Second build: the figure showing while it is
+      typed in Arabic (Add, budget, goal, balance, subscription, rate); the category
+      tiles in Add and the record sheet; Needs review and Needs a category (title,
+      progress row, a name's sheet, Save moving to the next name)

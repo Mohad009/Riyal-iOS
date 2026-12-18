@@ -13,7 +13,9 @@ extension AppModel {
     /// file goes, and the widget asks for Riyal to be opened.
     func publishWidget() async {
         // A demo's figures never reach the user's widget.
-        guard !AppModel.isDemo, let store, let file = WidgetShare.snapshotFile else { return }
+        guard !AppModel.isDemo else { return }
+        WidgetFile.logReachOnce()
+        guard let store, let file = WidgetShare.snapshotFile else { return }
         let ready = onboardingDone && setupDone
         let budgetsOn = self.budgetsOn
         let currency = defaultCurrency
@@ -53,4 +55,19 @@ extension AppModel {
 /// finish at once.
 private enum WidgetFile {
     static let lock = NSLock()
+
+    /// The log says once a launch whether the shared folder was found, and which groups
+    /// were tried when it wasn't: what to look at when the widget only says to open Riyal.
+    /// A static's first use runs once, whichever thread asks.
+    private static let reachLogged: Void = {
+        if WidgetShare.folder != nil {
+            Verbose.shared.info(key: "log_widget_reach_ok", WidgetShare.group)
+        } else {
+            Verbose.shared.fail(key: "log_widget_reach_none", WidgetShare.candidates.joined(separator: ", "))
+        }
+    }()
+
+    static func logReachOnce() {
+        _ = reachLogged
+    }
 }

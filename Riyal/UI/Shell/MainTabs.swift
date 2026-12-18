@@ -130,6 +130,7 @@ struct MainTabs: View {
                                             Image(systemName: "plus")
                                         }
                                     }
+                                    .accessibilityIdentifier("add")
                                 }
                             }
                         }

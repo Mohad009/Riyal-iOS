@@ -196,6 +196,36 @@ import Testing
         #expect(m.captureHealth == .quiet(days: 8))
     }
 
+    @Test func transactionsListIsKeptUntilSomethingChanges() {
+        let day: Int64 = 24 * hour
+        let now = LocalDate.now().atStartOfDay() + 12 * hour
+        func txn(_ id: String, _ at: Int64, _ type: TxnType = .EXPENSE, merchant: String = "Example Cafe") -> Txn {
+            Txn(id: id, atMillis: at, amountMinor: 1000, currency: "OMR", type: type,
+                merchant: merchant, sender: "BankMuscat", body: "", categoryId: "food",
+                categorySource: "auto", confidence: 100)
+        }
+        let index = Stats.RecordIndex([txn("a", now), txn("b", now - day, .INCOME), txn("c", now - hour, merchant: "Sample Shop"),
+                                       txn("d", now - 2 * day)])
+        func key(_ page: TxnPage = .records, kind: TxnType? = nil, sort: TxnSort = .NEWEST, query: String = "") -> RecordListKey {
+            RecordListKey(page: page, kind: kind, sort: sort, query: query, filter: RecordFilter())
+        }
+        let all = RecordList.make(key(), index: index, archivedIds: ["d"])
+        #expect(all.records.map(\.id) == ["a", "c", "b"])
+        #expect(all.days.map { $0.txns.map(\.id) } == [["a", "c"], ["b"]])
+        #expect(RecordList.make(key(.archived), index: index, archivedIds: ["d"]).records.map(\.id) == ["d"])
+        #expect(RecordList.make(key(kind: .INCOME), index: index, archivedIds: []).records.map(\.id) == ["b"])
+        #expect(RecordList.make(key(query: "sample"), index: index, archivedIds: []).records.map(\.id) == ["c"])
+        #expect(RecordList.make(key(sort: .OLDEST), index: index, archivedIds: ["d"]).records.map(\.id) == ["b", "c", "a"])
+        #expect(RecordList.make(key(sort: .BIGGEST_OUT), index: index, archivedIds: []).days.isEmpty)
+
+        let cache = RecordListCache()
+        cache.put(all, key(), index: index, archived: ["d"])
+        #expect(cache.get(key(), index: index, archived: ["d"])?.records.map(\.id) == ["a", "c", "b"])
+        #expect(cache.get(key(), index: index, archived: []) == nil)
+        #expect(cache.get(key(kind: .EXPENSE), index: index, archived: ["d"]) == nil)
+        #expect(cache.get(key(), index: Stats.RecordIndex([]), archived: ["d"]) == nil)
+    }
+
     @Test func recordsGroupByDayNewestFirst() {
         let day: Int64 = 24 * hour
         let now = LocalDate.now().atStartOfDay() + 12 * hour

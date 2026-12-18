@@ -25,6 +25,7 @@ struct MoneyText: View {
     @Environment(\.dynamicTypeSize) private var dynamicType
     @Environment(\.legibilityWeight) private var legibility
     @Environment(\.displayScale) private var scale
+    @Environment(\.layoutDirection) private var direction
     @State private var shown: Int64?
     @State private var rolls = Rolls.shared
 
@@ -65,7 +66,8 @@ struct MoneyText: View {
     /// The amount on one line at `font`, digits rolling when they change.
     /// `fixed`: at its own width, never squeezed, so `ViewThatFits` sees whether it fits.
     private func line(_ value: Int64, _ font: UIFont, fixed: Bool = true) -> some View {
-        MoneyLine.text(MoneyWriting.amount(value, currency, sign: sign), font: font, scale: scale)
+        MoneyLine.text(MoneyWriting.amount(value, currency, sign: sign), font: font, scale: scale,
+                       direction: direction)
             .font(Font(font as CTFont))
             .monospacedDigit()
             .lineLimit(1)
@@ -161,10 +163,13 @@ struct MoneyAwareText: View {
     @Environment(\.dynamicTypeSize) private var dynamicType
     @Environment(\.legibilityWeight) private var legibility
     @Environment(\.displayScale) private var scale
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         let font = RiyalFont.uiFont(style, weight: weight, dynamicType: dynamicType, boldText: legibility == .bold)
-        MoneyLine.text(MoneyWriting.sentence(text), font: font, scale: scale)
+        // In the screen's direction: a line of amounts alone ("− 12.500 · − 3.000", a day's
+        // spending) has no word to set it by.
+        MoneyLine.text(MoneyWriting.sentence(text), font: font, scale: scale, direction: direction)
             .font(Font(font as CTFont))
             .accessibilityLabel(Text(verbatim: text))
     }
@@ -180,11 +185,12 @@ struct CurrencySign: View {
     @Environment(\.dynamicTypeSize) private var dynamicType
     @Environment(\.legibilityWeight) private var legibility
     @Environment(\.displayScale) private var scale
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         let font = RiyalFont.uiFont(style, weight: weight, dynamicType: dynamicType, boldText: legibility == .bold)
         MoneyLine.text([Currencies.of(code)?.symbol != nil ? .sign(code) : .text(Currencies.of(code)?.glyph ?? code)],
-                       font: font, scale: scale)
+                       font: font, scale: scale, direction: direction)
             .font(Font(font as CTFont))
             .accessibilityLabel(Text(verbatim: code))
     }

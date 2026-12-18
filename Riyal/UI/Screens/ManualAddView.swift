@@ -42,7 +42,6 @@ struct ManualAddView: View {
     /// Frozen for this sheet, so the chips don't move between two taps.
     @State private var use: [String: Int]?
     @State private var when = Prefs.nowMillis()
-    @FocusState private var amountFocused: Bool
 
     var body: some View {
         let live = model.accounts.filter { !$0.archived }
@@ -73,10 +72,9 @@ struct ManualAddView: View {
                 Section {
                     // The amount is what the form is for, so it is written large.
                     HStack(spacing: 8) {
-                        TextField(text: $amount) { Text("label_amount") }
-                            .keyboardType(.decimalPad)
-                            .riyalFont(.title2, weight: 500)
-                            .focused($amountFocused)
+                        AmountField(text: $amount, placeholder: Words.string("label_amount"),
+                                    style: .title2, weight: .medium, focusOnAppear: true, identifier: "amount")
+                            .separatorFromHere()
                         CurrencySign(code: code, style: .title2, weight: 500)
                             .foregroundStyle(colors.onSurfaceVariant)
                     }
@@ -155,6 +153,7 @@ struct ManualAddView: View {
                         Text("action_save")
                     }
                     .disabled(!valid)
+                    .accessibilityIdentifier("save")
                 }
             }
             .onChange(of: type) { _, now in categoryId = Categories.defaultFor(now) }
@@ -173,7 +172,6 @@ struct ManualAddView: View {
                 }
                 from = live.first?.id
                 to = (live.count > 1 ? live[1] : live.first)?.id
-                amountFocused = true
             }
         }
     }

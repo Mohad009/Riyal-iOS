@@ -188,7 +188,12 @@ struct ListsView: View {
             }
         } footer: {
             if q.isEmpty {
-                Text(LocalizedStringKey(rows.isEmpty ? "lists_senders_empty" : "lists_senders_intro"))
+                // iPhone has no inbox of its own for Riyal to read: only the messages it kept.
+                if rows.isEmpty {
+                    Text("lists_senders_empty_ios", tableName: "IOS")
+                } else {
+                    Text("lists_senders_intro")
+                }
             }
         }
     }
