@@ -579,5 +579,12 @@ class WalkCase: XCTestCase {
                                  stepNumber, name)
         attachment.lifetime = .keepAlways
         add(attachment)
+        // No sentence on screen with a hole in it: a name left empty between quotes, or a
+        // placeholder never filled in.
+        let marks = ["\"\"", "«»", "“”", "%@", "%lld", "(null)"]
+        let holes = NSPredicate(format: marks.map { _ in "label CONTAINS %@" }.joined(separator: " OR "),
+                                argumentArray: marks)
+        let hole = app.staticTexts.matching(holes).firstMatch
+        if hole.exists { XCTFail("\(name): a text with a hole in it: \(hole.label)") }
     }
 }

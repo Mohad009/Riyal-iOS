@@ -64,7 +64,11 @@ extension AppModel {
             let store = Store(file: file, autoConfirmTransfers: true)
             store.replaceAccounts(contents.accounts)
             store.addManual(contents.txns)
-            _ = store.addBudget(contents.budget)
+            // Named as the app names a plan, after its period ("December 2026"), in the
+            // app's language: the engine's demo can't word it.
+            var budget = contents.budget
+            budget.label = TimeSlice.thisMonth().title
+            _ = store.addBudget(budget)
             store.saveGoal(contents.goal)
             store.saveSubscription(contents.subscription)
             store.addReviews(contents.reviews)
