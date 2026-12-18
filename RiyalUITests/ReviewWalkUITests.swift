@@ -63,7 +63,10 @@ final class ReviewWalkUITests: WalkCase {
         back()
     }
 
+    /// From a launch of its own: the answer above read every message again, and the demo's
+    /// records have none behind them (made up straight into the store), so they went.
     private func needsCategory() {
+        launch(lang, tab: "home")
         tap(el("bell"), "the bell")
         tap(el("attention-needs"), "Needs a category in the tray")
         drawn(title("needs_title"), "Needs a category's title")

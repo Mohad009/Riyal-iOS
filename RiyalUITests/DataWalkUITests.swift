@@ -45,8 +45,12 @@ final class DataWalkUITests: WalkCase {
         drawn(text("history_found", table: "IOS"), "how many messages were found")
         step("paste")
         tap(app.navigationBars.buttons[s("history_add", table: "IOS")].firstMatch, "Add")
-        notice("history_added", table: "IOS")
+        // The new message is read at once, in the scan sheet, over the notice.
+        let close = app.buttons[s("action_close")].firstMatch
+        drawn(close, "the scan sheet's Close, once the reading is done", timeout: 30)
         step("pasted")
+        close.tap()
+        gone(close, "the scan sheet")
     }
 
     /// The parts to back up, then iOS's own save sheet, cancelled.

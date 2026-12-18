@@ -165,6 +165,13 @@ class WalkCase: XCTestCase {
         XCTAssertTrue(element.exists, "\(what): not there", file: file, line: line)
         if !onScreen(element) || (touchable && !element.isHittable) { scrollTo(element) }
         if !onScreen(element) { scrollTo(element, up: false) }
+        // On a sheet's or the screen's bottom edge a tap can miss: up a little.
+        var lift = 2
+        while touchable && lift > 0 && element.exists
+                && element.frame.maxY > app.windows.firstMatch.frame.maxY - 40 {
+            scrollList(up: true)
+            lift -= 1
+        }
         let frame = element.frame
         let window = app.windows.firstMatch.frame
         XCTAssertFalse(frame.isEmpty, "\(what): drawn with no size", file: file, line: line)
@@ -204,6 +211,23 @@ class WalkCase: XCTestCase {
         return query.firstMatch
     }
 
+    /// Opens `menu` and returns its item among `items` that can be touched; a tap that
+    /// doesn't open it (still settling, or its label on the far side in Arabic) is tried
+    /// again on the label.
+    func openMenu(_ menu: XCUIElement, _ what: String, item items: XCUIElementQuery,
+                  file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        drawn(menu, what, file: file, line: line)
+        for attempt in 0..<3 {
+            if attempt == 0 { menu.tap() } else {
+                menu.coordinate(withNormalizedOffset: CGVector(dx: lang == .ar ? 0.85 : 0.15, dy: 0.5)).tap()
+            }
+            let item = touchable(items, timeout: 3)
+            if item.exists && item.isHittable { return item }
+        }
+        XCTFail("\(what): its menu never opened", file: file, line: line)
+        return items.firstMatch
+    }
+
     /// Waits for `element` and taps it, once it is drawn.
     func tap(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
         drawn(element, what, file: file, line: line).tap()
@@ -222,7 +246,8 @@ class WalkCase: XCTestCase {
     /// One slow swipe of the screen's list: `up` shows what is further down.
     func scrollList(up: Bool) {
         if up { list.swipeUp(velocity: .slow) } else { list.swipeDown(velocity: .slow) }
-        settle(0.3)
+        // A slow swipe still glides: a tap before it stops only stops it.
+        settle(0.7)
     }
 
     /// Scrolls the screen's list until `element` can be touched (a few swipes at most).

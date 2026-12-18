@@ -52,7 +52,7 @@ final class AnalysisWalkUITests: WalkCase {
         drawn(el("period-title"), "the page's period")
         step("category-page")
         back()
-        drawn(el("analysis-tabs"), "Analysis again")
+        drawn(title("an_title"), "Analysis again")
     }
 
     /// Cash flow and the running total, one at a time.

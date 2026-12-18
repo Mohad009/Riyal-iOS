@@ -42,9 +42,8 @@ final class AccountsWalkUITests: WalkCase {
         renamed.tap()
         let sameAs = el("acct-same-as")
         scrollTo(sameAs)
-        tap(sameAs, "Same account as")
-        tap(touchable(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Example Bank"))),
-            "Example Bank in the menu")
+        openMenu(sameAs, "Same account as",
+                 item: app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Example Bank"))).tap()
         drawn(app.alerts.firstMatch, "the merge question")
         step("merge-ask")
         tap(app.alerts.buttons[s("acct_merge")].firstMatch, "Merge")

@@ -101,18 +101,19 @@ final class TransactionsWalkUITests: WalkCase {
         swipeOpen(records.firstMatch, archive: true)
         step("swipe-archive")
         tap(button("row_archive"), "Archive")
+        // Undo first, while the notice is up.
         notice("row_archived")
-        let pages = el("txn-pages")
-        XCTAssertEqual(records.count, before - 1, "the archived record still listed")
-        drawn(pages.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", stem("txn_archived_count"))).firstMatch,
-              "Archived with its count")
-        step("archived")
+        step("archived-notice")
         tapNoticeAction()
-        XCTAssertEqual(records.count, before, "Undo didn't bring the record back")
+        waitCount(records, before, "Undo didn't bring the record back")
 
         swipeOpen(records.firstMatch, archive: true)
         tap(button("row_archive"), "Archive")
-        settle()
+        let pages = el("txn-pages")
+        waitCount(records, before - 1, "the archived record still listed")
+        drawn(pages.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", stem("txn_archived_count"))).firstMatch,
+              "Archived with its count")
+        step("archived")
         let archivedPage = pages.buttons.matching(NSPredicate(format: "label BEGINSWITH %@",
                                                               stem("txn_archived_count"))).firstMatch
         tap(archivedPage, "the Archived page")

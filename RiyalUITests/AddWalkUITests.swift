@@ -88,8 +88,8 @@ final class AddWalkUITests: WalkCase {
     private func pick(_ id: String, _ name: String) {
         let picker = el(id)
         scrollTo(picker)
-        tap(picker, "the account picker \(id)")
-        tap(touchable(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name))), "\(name) in the menu")
+        openMenu(picker, "the account picker \(id)",
+                 item: app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name))).tap()
         settle()
         // iOS 26 labels the menu by its title and shows the choice beside it.
         let picker2 = el(id)
