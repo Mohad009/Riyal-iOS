@@ -71,6 +71,10 @@ final class PlansWalkUITests: WalkCase {
     /// Caps a category in the open budget editor.
     private func addCap(_ category: String, _ amount: String) {
         let chip = el("cap-" + category)
+        // The chips are a sideways grid, built only as far as it shows.
+        let row = app.scrollViews.containing(NSPredicate(format: "identifier BEGINSWITH %@", "cap-")).firstMatch
+        drawn(row, "the categories to cap")
+        scrollSideways(to: chip, in: row)
         drawn(chip, "\(category)'s chip in the editor")
         chip.tap()
         let fields = app.textFields.matching(identifier: "cap-amount")

@@ -82,11 +82,7 @@ final class SettingsPagesWalkUITests: WalkCase {
     private func deleted() {
         // A record removed in Transactions…
         goTo("transactions")
-        let field = app.searchFields.firstMatch
-        if !field.exists { app.swipeDown() }
-        tap(field, "the search field")
-        field.typeText("Clothing")
-        settle()
+        search("Clothing")
         let before = records.count
         swipeOpen(drawn(records.firstMatch, "a clothing record"), archive: false)
         tap(button("row_remove"), "Remove")

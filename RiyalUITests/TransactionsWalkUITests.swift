@@ -25,28 +25,6 @@ final class TransactionsWalkUITests: WalkCase {
 
     // MARK: - Search
 
-    /// Searches the list for `text`.
-    private func search(_ text: String) {
-        let field = app.searchFields.firstMatch
-        if !field.exists { app.swipeDown() }
-        tap(field, "the search field")
-        clear(field)
-        field.typeText(text)
-        settle()
-    }
-
-    /// Leaves the search, the list whole again.
-    private func endSearch() {
-        let cancel = app.navigationBars.buttons[s("action_cancel")].firstMatch
-        if cancel.exists && cancel.isHittable {
-            cancel.tap()
-        } else {
-            clear(app.searchFields.firstMatch)
-            app.keyboards.buttons.element(boundBy: app.keyboards.buttons.count - 1).tap()
-        }
-        settle()
-    }
-
     private func searching() {
         search("Cafe")
         drawn(records.firstMatch, "a record found by its shop")

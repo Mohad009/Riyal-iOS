@@ -151,23 +151,46 @@ class WalkCase: XCTestCase {
 
     // MARK: - Is it drawn?
 
-    /// Waits for `element`, then checks it is on screen: inside the window, with a size,
-    /// and touchable. Returns it, for a tap.
+    /// Waits for `element`, looking for it down and up the screen's list if it isn't
+    /// there (iOS 26 leaves a lazy list's rows offscreen out of the tree), then checks it
+    /// is on screen: inside the window, with a size, and touchable (unless `touchable` is
+    /// false, for what only shows, like a notice). Returns it, for a tap.
     @discardableResult
-    func drawn(_ element: XCUIElement, _ what: String, timeout: Double = 10,
+    func drawn(_ element: XCUIElement, _ what: String, timeout: Double = 10, touchable: Bool = true,
                file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(what): not there", file: file, line: line)
+        if !element.waitForExistence(timeout: min(timeout, 4)) {
+            find(element)
+            if !element.exists { _ = element.waitForExistence(timeout: max(timeout - 4, 1)) }
+        }
+        XCTAssertTrue(element.exists, "\(what): not there", file: file, line: line)
+        if !onScreen(element) || (touchable && !element.isHittable) { scrollTo(element) }
+        if !onScreen(element) { scrollTo(element, up: false) }
         let frame = element.frame
         let window = app.windows.firstMatch.frame
         XCTAssertFalse(frame.isEmpty, "\(what): drawn with no size", file: file, line: line)
         XCTAssertTrue(window.intersects(frame), "\(what): drawn outside the screen (\(frame) in \(window))",
                       file: file, line: line)
-        if !element.isHittable {
-            // Below the fold, or under the keyboard: one scroll, then it has to be there.
-            scrollTo(element)
+        if touchable {
+            XCTAssertTrue(element.isHittable, "\(what): on screen but can't be touched", file: file, line: line)
         }
-        XCTAssertTrue(element.isHittable, "\(what): on screen but can't be touched", file: file, line: line)
         return element
+    }
+
+    /// Whether `element` is inside the window.
+    func onScreen(_ element: XCUIElement) -> Bool {
+        element.exists && !element.frame.isEmpty && app.windows.firstMatch.frame.intersects(element.frame)
+    }
+
+    /// Looks for a missing element down the screen's list, then back up.
+    func find(_ element: XCUIElement, tries: Int = 8) {
+        for up in [true, false] {
+            var left = tries
+            while left > 0 && !element.exists {
+                scrollList(up: up)
+                left -= 1
+            }
+            if element.exists { return }
+        }
     }
 
     /// Waits for `element` and taps it, once it is drawn.
@@ -175,14 +198,41 @@ class WalkCase: XCTestCase {
         drawn(element, what, file: file, line: line).tap()
     }
 
+    /// The screen's scrolling list (or the window, if it has none).
+    private var list: XCUIElement {
+        let lists = app.collectionViews.matching(NSPredicate(format: "frame.size.height > 200"))
+        if lists.count > 0 { return lists.element(boundBy: lists.count - 1) }
+        let scrolls = app.scrollViews.matching(NSPredicate(format: "frame.size.height > 200"))
+        if scrolls.count > 0 { return scrolls.element(boundBy: scrolls.count - 1) }
+        return app.windows.firstMatch
+    }
+
+    /// One slow swipe of the screen's list: `up` shows what is further down.
+    func scrollList(up: Bool) {
+        if up { list.swipeUp(velocity: .slow) } else { list.swipeDown(velocity: .slow) }
+        settle(0.3)
+    }
+
     /// Scrolls the screen's list until `element` can be touched (a few swipes at most).
     func scrollTo(_ element: XCUIElement, up: Bool = true, tries: Int = 6) {
         var left = tries
         while left > 0 && !(element.exists && element.isHittable) {
-            let list = app.collectionViews.firstMatch.exists ? app.collectionViews.firstMatch
-                : app.scrollViews.firstMatch.exists ? app.scrollViews.firstMatch : app.windows.firstMatch
-            if up { list.swipeUp(velocity: .slow) } else { list.swipeDown(velocity: .slow) }
+            scrollList(up: up)
             left -= 1
+        }
+    }
+
+    /// Swipes a sideways row of chips until `element` can be touched, both ways.
+    func scrollSideways(to element: XCUIElement, in row: XCUIElement, tries: Int = 6) {
+        for forward in [true, false] {
+            var left = tries
+            while left > 0 && !(element.exists && element.isHittable) {
+                // Forward is the reading direction: leftwards in English, rightwards in Arabic.
+                if forward == (lang == .en) { row.swipeLeft(velocity: .slow) } else { row.swipeRight(velocity: .slow) }
+                settle(0.3)
+                left -= 1
+            }
+            if element.exists && element.isHittable { return }
         }
     }
 
@@ -193,6 +243,17 @@ class WalkCase: XCTestCase {
         let wait = XCTNSPredicateExpectation(predicate: predicate, object: element)
         XCTAssertEqual(XCTWaiter().wait(for: [wait], timeout: timeout), .completed, "\(what): still there",
                        file: file, line: line)
+    }
+
+    /// Waits until `query` holds `count` elements (a list animating a row in or out).
+    func waitCount(_ query: XCUIElementQuery, _ count: Int, _ what: String, timeout: Double = 5,
+                   file: StaticString = #filePath, line: UInt = #line) {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if query.count == count { return }
+            settle(0.25)
+        }
+        XCTAssertEqual(query.count, count, what, file: file, line: line)
     }
 
     /// Waits until `element`'s label is no longer `old`, and returns the new one.
@@ -225,9 +286,56 @@ class WalkCase: XCTestCase {
     /// Opens a tab and checks it is the chosen one.
     func goTo(_ tab: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = tabButton(tab)
+        // iOS 26 shrinks the tab bar as a list scrolls: back to the top brings it back.
+        var left = 6
+        while left > 0 && !(button.exists && button.isHittable) {
+            scrollList(up: false)
+            left -= 1
+        }
         tap(button, "the \(tab) tab", file: file, line: line)
         settle()
         XCTAssertTrue(button.isSelected, "the \(tab) tab isn't the chosen one", file: file, line: line)
+    }
+
+    /// Searches the screen's list for `text` (the search field under the title), with the
+    /// keyboard put away after, so the whole list can be seen and touched.
+    func search(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let field = app.searchFields.firstMatch
+        var left = 4
+        while left > 0 && !(field.exists && field.isHittable) {
+            scrollList(up: false)
+            left -= 1
+        }
+        tap(field, "the search field", file: file, line: line)
+        clear(field)
+        // Return searches and puts the keyboard away.
+        field.typeText(text + "\n")
+        settle()
+    }
+
+    /// Leaves the search, the list whole again. iOS 26 closes it with a round X beside the
+    /// field (no Cancel); older ones with Cancel.
+    func endSearch() {
+        let field = app.searchFields.firstMatch
+        guard field.exists else { return }
+        let cancel = app.buttons[s("action_cancel")].firstMatch
+        if cancel.exists && cancel.isHittable {
+            cancel.tap()
+            settle()
+            return
+        }
+        let f = field.frame
+        let beside = app.buttons.allElementsBoundByIndex.first { b in
+            guard b.exists, b.isHittable else { return false }
+            let g = b.frame
+            let sameRow = abs(g.midY - f.midY) < f.height
+            return sameRow && (lang == .en ? g.minX >= f.maxX - 2 : g.maxX <= f.minX + 2)
+        }
+        if let beside { beside.tap() } else {
+            clear(field)
+            field.typeText("\n")
+        }
+        settle()
     }
 
     /// Back from a pushed page: the navigation bar's first button.
@@ -288,7 +396,22 @@ class WalkCase: XCTestCase {
     func enter(_ text: String, into element: XCUIElement, _ what: String,
                file: StaticString = #filePath, line: UInt = #line) {
         tap(element, what, file: file, line: line)
+        // The keyboard can come up a moment after the tap, or the first tap only scroll.
+        var left = 3
+        while left > 0 && !hasFocus(element) {
+            settle(0.5)
+            if !hasFocus(element) { element.tap() }
+            left -= 1
+        }
         element.typeText(text)
+    }
+
+    /// Whether `element` (or a field inside it) holds the keyboard's focus.
+    func hasFocus(_ element: XCUIElement) -> Bool {
+        if (element.value(forKey: "hasKeyboardFocus") as? Bool) == true { return true }
+        let inner = element.descendants(matching: .any)
+            .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        return inner.exists
     }
 
     /// Empties a text field.
@@ -315,7 +438,8 @@ class WalkCase: XCTestCase {
     func notice(_ key: String? = nil, table: String = "Localizable", file: StaticString = #filePath,
                 line: UInt = #line) -> XCUIElement {
         let toast = el("toast")
-        drawn(toast, "the notice", file: file, line: line)
+        // A notice only shows; its Undo is what takes a touch.
+        drawn(toast, "the notice", touchable: false, file: file, line: line)
         XCTAssertFalse(toast.label.isEmpty, "the notice says nothing", file: file, line: line)
         if let key {
             XCTAssertTrue(toast.label.contains(stem(key, table: table)),
@@ -326,12 +450,23 @@ class WalkCase: XCTestCase {
 
     /// Taps the notice's button (Undo): it sits at the notice's trailing end.
     func tapNoticeAction(file: StaticString = #filePath, line: UInt = #line) {
-        let toast = drawn(el("toast"), "the notice", file: file, line: line)
+        let toast = drawn(el("toast"), "the notice", touchable: false, file: file, line: line)
         toast.coordinate(withNormalizedOffset: CGVector(dx: lang == .ar ? 0.08 : 0.92, dy: 0.5)).tap()
         settle()
     }
 
     // MARK: - Screenshots
+
+    /// A failure keeps a screenshot of the screen as it was.
+    override func record(_ issue: XCTIssue) {
+        if let app, app.state == .runningForeground {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = String(format: "%@-%@-FAILED", String(describing: type(of: self)), lang.rawValue)
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        super.record(issue)
+    }
 
     /// A screenshot of this step, kept with the run, named for the walk and the language.
     func step(_ name: String) {

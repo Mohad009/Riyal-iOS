@@ -22,10 +22,10 @@ final class ReviewWalkUITests: WalkCase {
         // Dismissed, then Undo.
         dismiss.tap()
         notice()
-        XCTAssertEqual(all("review-dismiss").count, cards - 1, "the dismissed message is still waiting")
+        waitCount(all("review-dismiss"), cards - 1, "the dismissed message is still waiting")
         step("review-dismissed")
         tapNoticeAction()
-        XCTAssertEqual(all("review-dismiss").count, cards, "Undo didn't bring the message back")
+        waitCount(all("review-dismiss"), cards, "Undo didn't bring the message back")
 
         // Answered: money out, from the bank account, saved; then Undo.
         let out = el("review-kind-OUT")
@@ -36,9 +36,9 @@ final class ReviewWalkUITests: WalkCase {
             step("review-answer")
             tap(app.buttons[s("action_save")].firstMatch, "Save")
             notice("review_taught")
-            XCTAssertEqual(all("review-dismiss").count, cards - 1, "the answered message is still waiting")
+            waitCount(all("review-dismiss"), cards - 1, "the answered message is still waiting")
             tapNoticeAction()
-            XCTAssertEqual(all("review-dismiss").count, cards, "Undo didn't bring the answered message back")
+            waitCount(all("review-dismiss"), cards, "Undo didn't bring the answered message back")
         }
 
         // No amount to read: added by hand.
@@ -53,7 +53,7 @@ final class ReviewWalkUITests: WalkCase {
             step("review-by-hand")
             tap(el("save"), "Save")
             notice("review_recorded")
-            XCTAssertEqual(all("review-dismiss").count, left - 1, "the message added by hand is still waiting")
+            waitCount(all("review-dismiss"), left - 1, "the message added by hand is still waiting")
             step("review-recorded")
         }
         back()

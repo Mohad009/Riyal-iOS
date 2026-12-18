@@ -18,12 +18,16 @@ final class SetupWalkUITests: WalkCase {
         start.tap()
 
         // 1: history, nothing brought in.
-        drawn(text("history_title", table: "IOS"), "the history step")
+        let history = text("history_title", table: "IOS")
+        drawn(history, "the history step")
         step("setup-history")
         tap(el("setup-continue"), "Continue")
 
-        // 2: live capture; the demo's messages count as already arriving.
-        drawn(text("setup_capture_test_title", table: "IOS"), "the capture step")
+        // 2: live capture; the demo's messages count as already arriving. Its test line
+        // is under the guide (a list header iOS may write in capitals), so the step is
+        // known by the history's title going and its own Continue.
+        gone(history, "the history step")
+        drawn(el("setup-continue"), "the capture step's Continue")
         step("setup-capture")
         tap(el("setup-continue"), "Continue")
         allowSystemAlert()
@@ -52,10 +56,12 @@ final class SetupWalkUITests: WalkCase {
         }
         print("SETUP[\(lang.rawValue)] questions answered: \(answered)")
 
-        // 5: done, then Home by itself.
-        drawn(done, "the setup's end", timeout: 30)
-        step("setup-done")
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "Home never came after the setup")
+        // 5: done (shown two seconds), then Home by itself.
+        let tabs = app.tabBars.firstMatch
+        let end2 = Date().addingTimeInterval(30)
+        while Date() < end2 && !done.exists && !tabs.exists { settle(0.3) }
+        if done.exists { step("setup-done") }
+        XCTAssertTrue(tabs.waitForExistence(timeout: 15), "Home never came after the setup")
         drawn(el("period-title"), "Home's period")
         drawn(el("add"), "Add")
         step("home-after-setup")

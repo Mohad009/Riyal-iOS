@@ -42,8 +42,8 @@ final class AddWalkUITests: WalkCase {
         tap(el("save"), "Save")
         gone(el("save"), "Add after saving")
 
-        find("Walk Test Shop")
-        find("Walk Test Pay")
+        listed("Walk Test Shop")
+        listed("Walk Test Pay")
 
         // A transfer: refused between one account and itself, then saved.
         tap(el("kind-TRANSFER"), "the transfers chip")
@@ -88,8 +88,12 @@ final class AddWalkUITests: WalkCase {
         tap(picker, "the account picker \(id)")
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch, "\(name) in the menu")
         settle()
-        XCTAssertTrue(el(id).label.contains(name) || (el(id).value as? String)?.contains(name) == true,
-                      "\(id) doesn't say \(name): \(el(id).label)")
+        // iOS 26 labels the menu by its title and shows the choice beside it.
+        let picker2 = el(id)
+        let says = picker2.label.contains(name) || (picker2.value as? String)?.contains(name) == true
+            || picker2.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", name)).count > 0
+            || app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).count > 0
+        XCTAssertTrue(says, "\(id) doesn't show \(name) after picking it: \(picker2.label)")
     }
 
     /// Chooses a category tile, from the full list if need be.
@@ -102,17 +106,10 @@ final class AddWalkUITests: WalkCase {
     }
 
     /// The record at `shop` is listed.
-    private func find(_ shop: String) {
-        let field = app.searchFields.firstMatch
-        if !field.exists { app.swipeDown() }
-        tap(field, "the search field")
-        clear(field)
-        field.typeText(shop)
-        settle()
+    private func listed(_ shop: String) {
+        search(shop)
         drawn(records(mentioning: shop).firstMatch, "the new record at \(shop)")
         step("found-\(shop.replacingOccurrences(of: " ", with: "-"))")
-        let cancel = app.navigationBars.buttons[s("action_cancel")].firstMatch
-        if cancel.exists { cancel.tap() } else { clear(field) }
-        settle()
+        endSearch()
     }
 }

@@ -26,15 +26,11 @@ final class DataWalkUITests: WalkCase {
 
         // The demo has one car bought; the backup, from three years back, another.
         goTo("transactions")
-        let field = app.searchFields.firstMatch
-        if !field.exists { app.swipeDown() }
-        tap(field, "the search field")
-        field.typeText("Car Showroom")
-        settle()
+        search("Car Showroom")
+        drawn(records.firstMatch, "a Car Showroom record")
         XCTAssertEqual(records.count, 2, "the backup's records didn't come in")
         step("restored-records")
-        let cancel = app.navigationBars.buttons[s("action_cancel")].firstMatch
-        if cancel.exists { cancel.tap() } else { clear(field) }
+        endSearch()
         goTo("settings")
     }
 

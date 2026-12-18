@@ -46,14 +46,7 @@ final class RecordSheetWalkUITests: WalkCase {
 
     /// Opens the newest record at `shop`.
     private func open(_ shop: String) {
-        let field = app.searchFields.firstMatch
-        if !field.exists { app.swipeDown() }
-        if (field.value as? String) != shop {
-            tap(field, "the search field")
-            clear(field)
-            field.typeText(shop)
-            settle()
-        }
+        if (app.searchFields.firstMatch.value as? String) != shop { search(shop) }
         tap(records(mentioning: shop).firstMatch, "the record at \(shop)")
         settle()
     }
