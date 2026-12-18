@@ -448,6 +448,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   date pickers, no Undo on remove, a notice under the scan sheet, senders the setup
   doesn't read, records of a backup without text gone at the next full read). 664
   engine tests. Reviewed (`git diff origin/main..uitests-1`).
+- **2026-12-18:** M18 built: run 50359605210 green (664 engine tests, the `.ipa`, all 22
+  walks in both languages; no compiler warnings). Four passed only on their retry (a tap
+  landing mid-animation: Analysis's forward arrow once, the record sheet's category,
+  Settings' accounts row). PR #11 into `main`, waiting for the owner's iPhone check.
 - **Next:** the owner's iPhone check of M18, then M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
