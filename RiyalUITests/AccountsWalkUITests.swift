@@ -43,13 +43,12 @@ final class AccountsWalkUITests: WalkCase {
         let sameAs = el("acct-same-as")
         scrollTo(sameAs)
         tap(sameAs, "Same account as")
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Example Bank")).firstMatch,
+        tap(touchable(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Example Bank"))),
             "Example Bank in the menu")
         drawn(app.alerts.firstMatch, "the merge question")
         step("merge-ask")
         tap(app.alerts.buttons[s("acct_merge")].firstMatch, "Merge")
-        settle(1.5)
-        XCTAssertFalse(labelled("Walk Bank Two", .button).exists, "the merged account is still listed")
+        gone(labelled("Walk Bank Two", .button), "the merged account")
         drawn(el("acct-demo_main"), "the bank account it was merged into")
         step("merged")
 

@@ -70,6 +70,7 @@ final class PlansWalkUITests: WalkCase {
 
     /// Caps a category in the open budget editor.
     private func addCap(_ category: String, _ amount: String) {
+        step("budget-editor-open")
         let chip = el("cap-" + category)
         // The chips are a sideways grid, built only as far as it shows.
         let row = app.descendants(matching: .any)

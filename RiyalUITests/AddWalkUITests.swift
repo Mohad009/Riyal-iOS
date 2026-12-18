@@ -54,10 +54,13 @@ final class AddWalkUITests: WalkCase {
         typeAmount("3", into: drawn(app.textFields["amount"], "the amount"))
         pick("to-account", "Example Bank")
         drawn(text("sheet_two_accounts"), "why one account twice can't be saved")
-        XCTAssertFalse(el("save").isEnabled, "a transfer from an account to itself can be saved")
         step("add-transfer-refused")
+        // iOS 26's bar may report its button as on whatever it is; a tap must do nothing.
+        el("save").tap()
+        settle()
+        XCTAssertTrue(el("save").exists && text("sheet_two_accounts").exists,
+                      "a transfer from an account to itself was saved")
         pick("to-account", "Sample Bank")
-        XCTAssertTrue(el("save").isEnabled, "a transfer between two accounts can't be saved")
         tap(el("save"), "Save")
         gone(el("save"), "Add after saving")
         tap(el("kind-TRANSFER"), "the transfers chip")
@@ -86,7 +89,7 @@ final class AddWalkUITests: WalkCase {
         let picker = el(id)
         scrollTo(picker)
         tap(picker, "the account picker \(id)")
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch, "\(name) in the menu")
+        tap(touchable(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name))), "\(name) in the menu")
         settle()
         // iOS 26 labels the menu by its title and shows the choice beside it.
         let picker2 = el(id)

@@ -182,7 +182,7 @@ class WalkCase: XCTestCase {
     }
 
     /// Looks for a missing element down the screen's list, then back up.
-    func find(_ element: XCUIElement, tries: Int = 8) {
+    func find(_ element: XCUIElement, tries: Int = 5) {
         for up in [true, false] {
             var left = tries
             while left > 0 && !element.exists {
@@ -191,6 +191,17 @@ class WalkCase: XCTestCase {
             }
             if element.exists { return }
         }
+    }
+
+    /// The first of `query`'s elements that can be touched (a menu's item, not the row
+    /// behind the sheet that says the same), waiting up to `timeout` for one.
+    func touchable(_ query: XCUIElementQuery, timeout: Double = 5) -> XCUIElement {
+        let end = Date().addingTimeInterval(timeout)
+        repeat {
+            if let hit = query.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) { return hit }
+            settle(0.3)
+        } while Date() < end
+        return query.firstMatch
     }
 
     /// Waits for `element` and taps it, once it is drawn.
@@ -442,6 +453,11 @@ class WalkCase: XCTestCase {
         // A notice only shows; its Undo is what takes a touch.
         drawn(toast, "the notice", touchable: false, file: file, line: line)
         XCTAssertFalse(toast.label.isEmpty, "the notice says nothing", file: file, line: line)
+        let bar = app.tabBars.firstMatch
+        if bar.exists && !bar.frame.isEmpty {
+            XCTAssertLessThanOrEqual(toast.frame.maxY, bar.frame.minY + 1,
+                                     "the notice covers the tab bar (\(toast.frame) over \(bar.frame))", file: file, line: line)
+        }
         if let key {
             XCTAssertTrue(toast.label.contains(stem(key, table: table)),
                           "the notice says \"\(toast.label)\", not \(key)", file: file, line: line)

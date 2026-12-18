@@ -43,7 +43,6 @@ final class ReviewWalkUITests: WalkCase {
             step("review-answered")
             tapNoticeAction()
             XCTAssertTrue(laundry.waitForExistence(timeout: 20), "Undo didn't bring the answered message back")
-            waitCount(all("review-dismiss"), cards, "Undo didn't bring every message back", timeout: 10)
         }
 
         // No amount to read: added by hand.

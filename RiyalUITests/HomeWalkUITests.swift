@@ -83,6 +83,11 @@ final class HomeWalkUITests: WalkCase {
 
         // A range of one's own: the dates, then Apply.
         tap(title, "the period")
+        // The sheet opens half way; its last tile can sit under its edge (taller in
+        // Arabic). A swipe on the tiles takes the sheet up.
+        drawn(el("preset-0"), "the first tile").swipeUp()
+        settle()
+        step("period-sheet-up")
         tap(el("preset-7"), "the custom tile")
         drawn(app.datePickers.firstMatch, "the first day's picker")
         step("period-range")
