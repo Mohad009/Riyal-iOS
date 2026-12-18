@@ -23,6 +23,9 @@ final class AppearanceWalkUITests: WalkCase {
         drawn(records.firstMatch, "a record")
         tab("analysis", title: "an_title", main: ["analysis-tabs", "period-title"], tag)
         tab("accounts", title: "acct_title", main: ["acct-demo_main"], tag)
+        // A row wider than tall: its name isn't squeezed to a letter a line by the balance.
+        let row = el("acct-demo_main").frame
+        XCTAssertLessThan(row.height, row.width, "an account's row is squeezed (\(row))")
         tab("settings", title: "tab_settings", main: ["setting-currency"], tag)
     }
 
