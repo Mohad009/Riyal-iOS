@@ -37,7 +37,8 @@ enum MainTab: String, CaseIterable, Identifiable {
 }
 
 /// The app's window: the welcome and the setup on a first run, then the five tabs, with Add in
-/// Home's and Transactions' toolbars (Android's floating toolbar and its Add button), the notices over them,
+/// Home's and Transactions' toolbars (Android's floating toolbar and its Add button), the
+/// notices over them (lifted above the tab bar),
 /// and the drawn splash over all of it on a fresh start.
 ///
 /// Each tab keeps its own navigation, and the tab view keeps every tab built once shown,
@@ -48,15 +49,21 @@ struct MainTabs: View {
     @State private var splash = true
     /// Whether the app has been in the background since it was last on screen.
     @State private var wasAway = false
+    /// The bottom safe area inside a tab (the tab bar and below) and outside the tabs (below
+    /// only): their difference lifts the notices above the tab bar.
+    @State private var tabInset: CGFloat = 0
+    @State private var outerInset: CGFloat = 0
 
     var body: some View {
         Group {
             if !model.onboardingDone {
                 OnboardingView { model.finishOnboarding() }
+                    .notices(model.notices)
             } else if !model.setupDone {
                 // Nothing true to show before the user's banks are taught.
                 if let setup = model.setup {
                     SetupView(setup: setup)
+                        .notices(model.notices)
                 } else {
                     Color.clear.onAppear { model.startSetup() }
                 }
@@ -64,7 +71,6 @@ struct MainTabs: View {
                 tabs
             }
         }
-        .notices(model.notices)
         .overlay {
             if splash {
                 LaunchSplash(
@@ -135,11 +141,18 @@ struct MainTabs: View {
                             }
                         }
                 }
+                // How far up the tab bar reaches, for the notices over the tabs.
+                .bottomInset { tabInset = $0 }
                 .tabItem { Label { t.title } icon: { Image(systemName: t.symbol) } }
                 .tag(t)
             }
         }
         .tabBarShrinksOnScroll()
+        // Notices over every tab and page, raised above the tab bar. Shown inside each tab
+        // instead (M18's first build), they never appeared on the iPhone, only on the
+        // simulator (the owner, 2026-12-19); over the tabs they always did.
+        .bottomInset { outerInset = $0 }
+        .notices(model.notices, lift: max(0, tabInset - outerInset))
         // The launch scan's indicator, at the top where a pull's would be: iOS starts no
         // pull from code, and the launch scan opens no sheet.
         .overlay(alignment: .top) {

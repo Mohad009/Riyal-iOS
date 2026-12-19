@@ -24,8 +24,12 @@ public enum BackupImport {
         /// Of those, the ones whose message text came with them.
         public let recordsWithText: Int
 
-        /// Saved without message text: its records come in, but a full rescan cannot make
-        /// them again and drops them. The screen says so before the user chooses.
+        /// The records whose message came with them; the others come in kept as if typed.
+        let withTextIds: Set<String>
+
+        /// Saved without message text: its records come in, but nothing can read them
+        /// again (no "Read wrong?", no new reading after a rule changes). The screen says so
+        /// before the user chooses.
         public var textMissing: Bool { recordsWithText < records }
     }
 
@@ -60,7 +64,8 @@ public enum BackupImport {
             return Offer(json: json, contents: contents,
                          messages: messages.map { InboxEntry(sender: $0.sender, body: $0.body, atMillis: $0.atMillis,
                                                              route: .androidBackup, capturedAtMillis: now) },
-                         records: txns.count, recordsWithText: txns.filter { withText.contains($0.optString("id")) }.count)
+                         records: txns.count, recordsWithText: txns.filter { withText.contains($0.optString("id")) }.count,
+                         withTextIds: withText)
         } catch {
             log.fail(key: "log_restore_unreadable", "\(error)")
             return nil
@@ -83,7 +88,7 @@ public enum BackupImport {
             // iOS only: needs its string in IOS.xcstrings.
             log.ok(key: "log_import_messages", log.count("count_messages", offer.messages.count))
         }
-        guard let after = store.importFrom(offer.json, parts, settings(prefs)) else { return false }
+        guard let after = store.importFrom(keptWithoutText(offer, parts), parts, settings(prefs)) else { return false }
         func strings(_ key: String) -> Set<String>? {
             after.optJSONArray(key).map { a in Set((0..<a.length).map { a.optString($0) }.filter { !$0.kIsBlank }) }
         }
@@ -93,6 +98,18 @@ public enum BackupImport {
         if after.has(Backup.GOALS_ON) { prefs.goalsEnabled = after.optBoolean(Backup.GOALS_ON) }
         log.ok(key: "log_import_done", Backup.Part.allCases.filter(parts.contains).map { log.str($0.label) }.joined(separator: ", "))
         return true
+    }
+
+    /// iOS only: a record whose message didn't come with the backup is brought in as one
+    /// typed by hand, so a full read (after an update, Teach Riyal, Rescan everything)
+    /// keeps it. A full read keeps only records whose message is in Riyal's inbox, and on
+    /// iPhone that inbox never held these; on Android the phone's inbox still would.
+    static func keptWithoutText(_ offer: Offer, _ parts: Set<Backup.Part>) -> String {
+        guard parts.contains(.RECORDS), offer.textMissing, let root = try? JSONObject(offer.json) else { return offer.json }
+        for t in root.optJSONArray("txns")?.objects ?? [] where !offer.withTextIds.contains(t.optString("id")) {
+            t.put("man", true)
+        }
+        return root.description
     }
 
     /// The messages a backup holds, as the inbox would have had them: every record, Review

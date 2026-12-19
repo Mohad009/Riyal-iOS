@@ -105,12 +105,14 @@ struct TransactionsView: View {
             }
             .pickerStyle(.segmented)
             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
+            .accessibilityIdentifier("txn-pages")
 
             // One row, four chips: the answers to "what kind of thing am I looking at?".
             // Categories and accounts have dozens of options each and live in the sheet.
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     Chip(selected: kind == nil) { kind = nil } label: { Text("label_all") }
+                    .accessibilityIdentifier("kind-all")
                     ForEach(TxnType.allCases, id: \.self) { type in
                         let tone = colors.tone(type)
                         Chip(selected: kind == type, fill: tone.fill, ink: tone.ink) {
@@ -119,6 +121,7 @@ struct TransactionsView: View {
                             Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
                                 .labelStyle(.titleAndIcon)
                         }
+                        .accessibilityIdentifier("kind-\(type)")
                     }
                 }
             }
@@ -173,6 +176,7 @@ struct TransactionsView: View {
         .buttonStyle(.borderless)
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .accessibilityIdentifier("show-earlier")
     }
 
     private func row(_ txn: Txn, archived: Bool, showDate: Bool, showAccount: Bool) -> some View {

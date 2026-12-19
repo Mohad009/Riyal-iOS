@@ -69,6 +69,7 @@ struct CategoriesView: View {
                     } label: {
                         Text(verbatim: Words.string("cats_empty_header", empty.count)).riyalFont(.subheadline, weight: 500)
                     }
+                    .accessibilityIdentifier("cats-empty")
                 }
             }
 
@@ -78,6 +79,7 @@ struct CategoriesView: View {
                 } label: {
                     Label { Text("cats_add") } icon: { Image(systemName: "plus") }
                 }
+                .accessibilityIdentifier("cats-add")
             }
 
             // What the app has been taught lives in Settings › Lists, with the senders and
@@ -197,6 +199,7 @@ struct CategoryEditor: View {
                             .background(Color(argb: circle), in: .circle)
                         TextField(text: $name) { Text("label_name") }
                             .riyalFont(.body)
+                            .accessibilityIdentifier("cats-name")
                     }
                 }
                 if isNew {

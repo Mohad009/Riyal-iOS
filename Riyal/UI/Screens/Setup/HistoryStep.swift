@@ -54,6 +54,7 @@ struct SetupHistoryStep: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .background(.bar)
+            .accessibilityIdentifier("setup-continue")
         }
         .historyImport(importer) { results.append($0) }
     }
@@ -75,6 +76,9 @@ final class HistoryImporter {
     var offer: BackupImport.Offer?
     var exportFile: URL?
     var pasting = false
+    /// What a paste brought in, said once its sheet has gone: said while it closes, the scan
+    /// sheet Settings opens next clashed with its closing and the notice was lost.
+    var pasted: String?
     var problem: String?
 }
 
@@ -179,14 +183,19 @@ private struct HistoryImport: ViewModifier {
                     }
                 }
             }
-            .sheet(isPresented: $importer.pasting) {
+            .sheet(isPresented: $importer.pasting, onDismiss: {
+                if let line = importer.pasted {
+                    importer.pasted = nil
+                    onAdded(line)
+                }
+            }) {
                 PasteSheet { added in
-                    importer.pasting = false
                     var line = Words.string("history_added", Words.counted("count_messages", added.added))
                     if added.skipped > 0 {
                         line += " · " + Words.string("history_skipped", Words.counted("count_messages", added.skipped))
                     }
-                    onAdded(line)
+                    importer.pasted = line
+                    importer.pasting = false
                 }
             }
             .alert(Text(verbatim: importer.problem ?? ""),
@@ -324,6 +333,7 @@ private struct PasteSheet: View {
                     TextField(text: $sender) { Text("history_sender_hint", tableName: "IOS") }
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .accessibilityIdentifier("paste-sender")
                 } header: {
                     Text("history_sender", tableName: "IOS")
                 }
@@ -331,6 +341,7 @@ private struct PasteSheet: View {
                     DatePicker(selection: $date, in: ...Date(), displayedComponents: .date) {
                         Text("history_date", tableName: "IOS")
                     }
+                    .latinDigits()
                 }
                 Section {
                     TextEditor(text: $text)
@@ -346,6 +357,7 @@ private struct PasteSheet: View {
                                     .allowsHitTesting(false)
                             }
                         }
+                    .accessibilityIdentifier("paste-text")
                 } footer: {
                     if found > 0 {
                         Text(verbatim: Words.string("history_found", Words.counted("count_messages", found)))

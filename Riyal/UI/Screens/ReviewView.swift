@@ -125,6 +125,7 @@ struct ReviewView: View {
             Spacer(minLength: 8)
             Button { model.restoreReview(item) } label: { Text("action_restore") }
                 .buttonStyle(.borderless)
+                .accessibilityIdentifier("restore")
         }
     }
 }
@@ -298,6 +299,7 @@ private struct ReviewCard: View {
                                     Label { Text(verbatim: a.displayName) } icon: { Image(systemName: a.kind.symbol) }
                                 }
                                 .fixedSize()
+                                .accessibilityIdentifier("review-account-" + a.id)
                             }
                             Chip(selected: newAccount) {
                                 newAccount = true
@@ -315,6 +317,7 @@ private struct ReviewCard: View {
                 Spacer()
                 Button { model.dismissReview(item, alsoSimilar: remember) } label: { Text("action_dismiss") }
                     .buttonStyle(.bordered)
+                    .accessibilityIdentifier("review-dismiss")
                 if answerable {
                     Button {
                         guard let kind else { return }
@@ -329,7 +332,10 @@ private struct ReviewCard: View {
                     Button { onResolve(remember) } label: {
                         Label { Text("review_add_manually") } icon: { Image(systemName: "plus") }
                     }
+                    // A list row keeps only a button's words unless told otherwise.
+                    .labelStyle(.titleAndIcon)
                     .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("review-add")
                 }
             }
             .buttonBorderShape(.capsule)
@@ -358,6 +364,7 @@ private struct ReviewCard: View {
         return Chip(selected: kind == option, fill: tone.fill, ink: tone.ink) { kind = option } label: {
             Label { Text(LocalizedStringKey(option.labelKey)) } icon: { Image(systemName: option.symbol) }
         }
+        .accessibilityIdentifier("review-kind-\(option)")
     }
 
     /// The reading chips, in the card: outside a form, each section is its header over

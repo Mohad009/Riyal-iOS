@@ -148,6 +148,10 @@ public enum DemoData {
                    fromAccountId: line.type == .INCOME ? nil : line.account,
                    toAccountId: line.type == .INCOME ? line.account : line.to,
                    merchant: line.merchant, sender: account.senderIds.first!, body: body,
-                   categoryId: line.category, categorySource: "auto", confidence: 90)
+                   // Filed as if by the user: a made-up shop's category isn't one the categorizer
+                   // would find, so an auto one would fall back to Other whenever the rules are
+                   // applied again (a name filed in Needs a category). Other stays auto, to ask.
+                   categoryId: line.category, categorySource: line.category == "other" ? "auto" : "user",
+                   confidence: 90)
     }
 }

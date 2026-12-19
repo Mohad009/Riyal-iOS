@@ -59,9 +59,11 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .accessibilityIdentifier("setting-currency")
                 Button { sheet = .rates } label: {
                     row("arrow.left.arrow.right.circle", "cur_rates_title") { Text("cur_rates_short") }
                 }
+                .accessibilityIdentifier("setting-rates")
             } header: {
                 Text("set_section_general")
             }
@@ -74,13 +76,16 @@ struct SettingsView: View {
                 Button { exporting = true } label: {
                     row("square.and.arrow.up", "set_export_txns", chevron: false) { Text("set_export_detail") }
                 }
+                .accessibilityIdentifier("setting-export")
                 Button { sheet = .backup } label: {
                     row("externaldrive", "set_backup", chevron: false) { Text("set_backup_detail") }
                 }
+                .accessibilityIdentifier("setting-backup")
                 // Nothing changes on picking a file: what is in it is offered first.
                 Button { importer.picking = .backup } label: {
                     row("arrow.counterclockwise", "set_restore", chevron: false) { Text("set_restore_detail") }
                 }
+                .accessibilityIdentifier("setting-restore")
                 // iPhone's other ways in for old messages, beside the backup (Setup's
                 // history step offers the same three).
                 Button { importer.picking = .export } label: {
@@ -88,11 +93,13 @@ struct SettingsView: View {
                         Text("history_export_detail", tableName: "IOS")
                     }
                 }
+                .accessibilityIdentifier("setting-history-export")
                 Button { importer.pasting = true } label: {
                     row("doc.on.clipboard", "history_paste_title", table: "IOS", chevron: false) {
                         Text("history_paste_detail", tableName: "IOS")
                     }
                 }
+                .accessibilityIdentifier("setting-paste")
                 // Riyal's inbox read again the way this version reads it, from a clean start;
                 // what that changes is asked first.
                 Button {
@@ -102,9 +109,11 @@ struct SettingsView: View {
                     row("wrench.and.screwdriver", "set_repair", chevron: false) { Text("set_repair_detail") }
                 }
                 .disabled(model.isScanning || model.repairReading)
+                .accessibilityIdentifier("setting-repair")
                 NavigationLink(value: Page.log) {
                     row("text.alignleft", "set_verbose_log", chevron: false) { Text("set_log_detail") }
                 }
+                .accessibilityIdentifier("setting-log")
             } header: {
                 Text("set_card_data")
             } footer: {
@@ -121,11 +130,13 @@ struct SettingsView: View {
                 NavigationLink(value: Page.changelog) {
                     row("doc.text.magnifyingglass", "upd_changelog", chevron: false) { Text("upd_changelog_detail") }
                 }
+                .accessibilityIdentifier("setting-changelog")
                 NavigationLink(value: Page.privacy) {
                     row("hand.raised", "privacy_title", table: "IOS", chevron: false) {
                         Text("privacy_detail", tableName: "IOS")
                     }
                 }
+                .accessibilityIdentifier("setting-privacy")
             } header: {
                 Text("set_card_about")
             }
@@ -145,6 +156,7 @@ struct SettingsView: View {
                     }
                 }
                 .foregroundStyle(colors.error)
+                .accessibilityIdentifier("setting-wipe")
             } header: {
                 Text("set_danger_title")
             }
@@ -156,14 +168,16 @@ struct SettingsView: View {
             await model.scanFinished()
         }
         .task { await readLastCapture() }
+        .task { await offerDemoBackup() }
         // iOS's answer about notifications can change in the iPhone's Settings meanwhile.
         .task(id: scenePhase) {
             if scenePhase == .active { await model.refreshNoticeStatus() }
         }
         .historyImport(importer) { line in
-            model.notices.show(line)
             // Read straight away: history added behind the scan's mark makes the next scan
-            // read everything (`ScanWindow.noteAdded`).
+            // read everything (`ScanWindow.noteAdded`). What came in is said at the top of the
+            // scan sheet that reads it.
+            model.scanSheetNote = line
             Task {
                 await model.scanFinished()
                 model.startScan()
@@ -267,6 +281,7 @@ struct SettingsView: View {
             }
         }
         .accessibilityHint(Text("set_language_ios", tableName: "IOS"))
+        .accessibilityIdentifier("setting-language")
     }
 
     // MARK: - Scanning
@@ -286,16 +301,20 @@ struct SettingsView: View {
                     }
                 }
             }
+            .accessibilityIdentifier("setting-capture")
             Button { model.startSetup() } label: {
                 row("graduationcap", "set_teach") { Text("set_teach_short") }
             }
             .disabled(model.isScanning)
+            .accessibilityIdentifier("setting-teach")
             Toggle(isOn: Binding(get: { model.scanOnLaunch }, set: { model.setScanOnLaunch($0) })) {
                 switchLabel("arrow.triangle.2.circlepath", "set_scan_on_open", "set_scan_on_open_detail")
             }
+            .accessibilityIdentifier("switch-scan-on-open")
             Toggle(isOn: Binding(get: { model.captureNotices }, set: { model.setCaptureNotices($0) })) {
                 switchLabel("bell", "set_notices", detail: Words.string("set_notices_detail"), table: "IOS")
             }
+            .accessibilityIdentifier("switch-notices")
             if model.captureNotices {
                 NoticePermissionRow(showsAllowed: false)
             }
@@ -303,6 +322,7 @@ struct SettingsView: View {
                 row("clock.arrow.circlepath", "set_rescan_all", chevron: false) { Text("set_rescan_detail_ios", tableName: "IOS") }
             }
             .disabled(model.isScanning)
+            .accessibilityIdentifier("setting-rescan")
         } header: {
             Text("set_card_scanning")
         }
@@ -318,40 +338,49 @@ struct SettingsView: View {
                          : Words.counted("count_accounts", model.accounts.count))
                 }
             }
+            .accessibilityIdentifier("setting-accounts")
             NavigationLink(value: Page.categories) {
                 row("square.grid.2x2", "cats_title", chevron: false) {
                     Text(verbatim: model.rules.isEmpty ? Words.string("set_categories_detail")
                          : Words.counted("count_learned", model.rules.count))
                 }
             }
+            .accessibilityIdentifier("setting-categories")
             NavigationLink(value: Page.lists) {
                 row("line.3.horizontal.decrease.circle", "set_lists", chevron: false) { Text("set_lists_detail") }
             }
+            .accessibilityIdentifier("setting-lists")
             NavigationLink(value: Page.deleted) {
                 row("trash", "set_deleted", chevron: false) { Text("set_deleted_detail") }
             }
+            .accessibilityIdentifier("setting-deleted")
             Toggle(isOn: Binding(get: { model.budgetsOn }, set: { model.setBudgetsOn($0) })) {
                 switchLabel("chart.bar.doc.horizontal", "budget_title",
                             model.budgetsOn && !model.budgets.isEmpty
                                 ? Words.counted("count_plans", model.budgets.count) : Words.string("set_budget_detail"))
             }
+            .accessibilityIdentifier("switch-budgets")
             Toggle(isOn: Binding(get: { model.goalsOn }, set: { model.setGoalsOn($0) })) {
                 switchLabel("flag", "goals_title",
                             model.goalsOn && !model.goals.isEmpty
                                 ? Words.counted("count_goals", model.goals.count) : Words.string("set_goals_detail"))
             }
+            .accessibilityIdentifier("switch-goals")
             NavigationLink(value: Page.subscriptions) {
                 row("repeat", "subs_title", table: "IOS", chevron: false) {
                     Text(verbatim: model.subscriptions.isEmpty ? Words.string("subs_detail")
                          : Words.counted("count_subscriptions", model.subscriptions.count))
                 }
             }
+            .accessibilityIdentifier("setting-subscriptions")
             Toggle(isOn: Binding(get: { model.autoConfirmOn }, set: { model.setAutoConfirm($0) })) {
                 switchLabel("arrow.left.arrow.right", "set_confirm_transfers", "set_confirm_transfers_detail")
             }
+            .accessibilityIdentifier("switch-confirm-transfers")
             Toggle(isOn: Binding(get: { model.smartRules }, set: { model.setSmartRules($0) })) {
                 switchLabel("sparkles", "set_learn_corrections", "set_learn_detail")
             }
+            .accessibilityIdentifier("switch-smart-rules")
         } header: {
             Text("set_card_money")
         }
@@ -401,6 +430,18 @@ struct SettingsView: View {
             Image(systemName: symbol).foregroundStyle(colors.primary)
         }
     }
+
+    /// The demo's restore (`-RiyalOpen restore`, M18): a made-up backup offered as if it had
+    /// been picked, once per launch.
+    @MainActor private func offerDemoBackup() async {
+        guard AppModel.demoOpens == "restore", !Self.demoBackupOffered else { return }
+        Self.demoBackupOffered = true
+        while !model.storeReady { try? await Task.sleep(for: .milliseconds(50)) }
+        guard let file = AppModel.demoBackupFile() else { return }
+        importer.offer = await model.openBackup(file)
+    }
+
+    @MainActor private static var demoBackupOffered = false
 
     private func readLastCapture() async {
         lastCapture = await model.lastShortcutMessage()?.capturedAtMillis

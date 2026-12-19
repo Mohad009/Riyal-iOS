@@ -40,6 +40,7 @@ struct SubscriptionsView: View {
                                     Label { Text("action_delete") } icon: { Image(systemName: "trash") }
                                 }
                             }
+                        .accessibilityIdentifier("subs-row")
                     }
                 } header: {
                     Text("subs_coming_up", tableName: "IOS")
@@ -63,6 +64,7 @@ struct SubscriptionsView: View {
                 Button { editing = fresh } label: {
                     Label { Text("subs_add", tableName: "IOS") } icon: { Image(systemName: "plus") }
                 }
+                .accessibilityIdentifier("subs-add")
             }
         }
         .sheet(item: $editing) { sub in
@@ -137,11 +139,14 @@ struct SubscriptionsView: View {
                 Button { model.confirmFound(f) } label: {
                     Label { Text("subs_yes", tableName: "IOS") } icon: { Image(systemName: "checkmark") }
                 }
+                .labelStyle(.titleAndIcon)
                 .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("subs-yes")
                 Button { model.turnDownFound(f) } label: {
                     Text("subs_no", tableName: "IOS")
                 }
                 .buttonStyle(.bordered)
+                .accessibilityIdentifier("subs-no")
             }
             .riyalFont(.subheadline)
             .tint(colors.primary)
@@ -214,12 +219,13 @@ private struct SubscriptionEditor: View {
                 Section {
                     TextField(text: $name) { Text("subs_name", tableName: "IOS") }
                         .textInputAutocapitalization(.words)
+                        .accessibilityIdentifier("subs-name")
                 } header: {
                     Text("subs_name", tableName: "IOS")
                 }
                 Section {
                     HStack(spacing: 6) {
-                        AmountField(text: $amount, placeholder: Words.string("label_amount"))
+                        AmountField(text: $amount, placeholder: Words.string("label_amount"), identifier: "subs-amount")
                             .separatorFromHere()
                         CurrencySign(code: currency, style: .body)
                             .foregroundStyle(colors.onSurfaceVariant)
@@ -239,6 +245,7 @@ private struct SubscriptionEditor: View {
                     DatePicker(selection: $renews, displayedComponents: .date) {
                         Text("subs_next", tableName: "IOS")
                     }
+                    .latinDigits()
                 }
                 Section {
                     Toggle(isOn: $trial) { Text("subs_trial", tableName: "IOS") }
@@ -246,6 +253,7 @@ private struct SubscriptionEditor: View {
                         DatePicker(selection: $trialEnds, displayedComponents: .date) {
                             Text("subs_trial_until", tableName: "IOS")
                         }
+                        .latinDigits()
                     }
                 } footer: {
                     Text("subs_trial_footer", tableName: "IOS")

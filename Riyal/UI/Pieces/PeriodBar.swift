@@ -52,6 +52,9 @@ struct PeriodBar: View {
 
     @State private var picking = false
     @State private var ranging = false
+    /// The custom tile was chosen: the range sheet opens once the tiles' sheet has gone
+    /// (asked for while it is still closing, iOS may drop it).
+    @State private var rangeNext = false
     @Environment(\.dynamicTypeSize) private var dynamicType
 
     var body: some View {
@@ -66,6 +69,7 @@ struct PeriodBar: View {
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text("period_earlier"))
+            .accessibilityIdentifier("period-back")
             Spacer(minLength: 4)
             Button { picking = true } label: {
                 HStack(spacing: 8) {
@@ -85,6 +89,7 @@ struct PeriodBar: View {
             .glassButton()
             .buttonBorderShape(.capsule)
             .accessibilityHint(Text("period_pick"))
+            .accessibilityIdentifier("period-title")
             Spacer(minLength: 4)
             Button { slice = slice.shifted(back: false) } label: {
                 Image(systemName: "chevron.forward")
@@ -94,8 +99,14 @@ struct PeriodBar: View {
             .buttonStyle(.borderless)
             .disabled(!allowFuture && slice.endExclusive > Prefs.nowMillis())
             .accessibilityLabel(Text("period_later"))
+            .accessibilityIdentifier("period-forward")
         }
-        .sheet(isPresented: $picking) {
+        .sheet(isPresented: $picking, onDismiss: {
+            if rangeNext {
+                rangeNext = false
+                ranging = true
+            }
+        }) {
             PresetSheet(title: Text("period_pick"), presets: presets)
         }
         .sheet(isPresented: $ranging) {
@@ -122,8 +133,8 @@ struct PeriodBar: View {
             }
         } + [Preset(symbol: "square.and.pencil", title: Words.string("period_custom"),
                     detail: custom ? slice.span : Words.string("period_custom_detail"), selected: custom) {
+            rangeNext = true
             picking = false
-            ranging = true
         }]
     }
 }
@@ -149,7 +160,7 @@ struct PresetGrid: View {
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-            ForEach(presets) { p in
+            ForEach(Array(presets.enumerated()), id: \.element.id) { index, p in
                 Button(action: p.action) {
                     VStack(alignment: .leading, spacing: 0) {
                         Image(systemName: p.symbol)
@@ -175,6 +186,7 @@ struct PresetGrid: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(p.selected ? .isSelected : [])
+                .accessibilityIdentifier("preset-\(index)")
             }
         }
     }
@@ -220,9 +232,11 @@ private struct RangeSheet: View {
                 DatePicker(selection: $first, in: ...latest, displayedComponents: .date) {
                     Text("period_first_day", tableName: "IOS")
                 }
+                .latinDigits()
                 DatePicker(selection: $last, in: first...max(first, latest), displayedComponents: .date) {
                     Text("period_last_day", tableName: "IOS")
                 }
+                .latinDigits()
             }
             .navigationTitle(Text("period_custom"))
             .navigationBarTitleDisplayMode(.inline)

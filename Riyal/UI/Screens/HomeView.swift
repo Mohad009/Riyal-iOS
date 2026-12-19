@@ -84,10 +84,8 @@ struct HomeView: View {
         .listSectionSpacing(.compact)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { FilterButton() }
-            ToolbarItem(placement: .topBarTrailing) {
-                AttentionBell(count: items.count) { showAttention = true }
-            }
         }
+        .modifier(BellItem(count: items.count) { showAttention = true })
         .sheet(isPresented: $showAttention, onDismiss: openPicked) {
             AttentionTray(items: items) { a in
                 // The tray slides away first, then the row's page opens.
@@ -214,6 +212,7 @@ struct HomeView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("top-" + category.id)
     }
 
     /// A section's title, with its one way further in on the other side.
@@ -223,6 +222,7 @@ struct HomeView: View {
             Spacer()
             Button(action: seeAll) { Text("home_see_all") }
                 .font(.body)
+                .accessibilityIdentifier("see-all")
         }
         .textCase(nil)
     }
@@ -232,6 +232,8 @@ struct HomeView: View {
 /// the way of the figures, and the count in the colour that means "for you to look at".
 private struct AttentionBell: View {
     let count: Int
+    /// Whether the bell draws its own count (before iOS 26; then the bar's badge does).
+    var drawsCount = true
     let action: () -> Void
 
     @Environment(\.riyal) private var colors
@@ -244,7 +246,7 @@ private struct AttentionBell: View {
             Label { Text("home_attention") } icon: {
                 Image(systemName: "bell")
                     .overlay(alignment: .topTrailing) {
-                        if count > 0 {
+                        if drawsCount && count > 0 {
                             Text(verbatim: String(count))
                                 .font(.caption2.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(colors.onError)
@@ -259,6 +261,34 @@ private struct AttentionBell: View {
         }
         .disabled(count == 0)
         .accessibilityValue(Text(verbatim: count > 0 ? String(count) : ""))
+        .accessibilityIdentifier("bell")
+    }
+}
+
+/// The bell in Home's bar. iOS 26's bar draws a button's symbol alone, so a count laid
+/// over the bell never showed (the owner's iPhone check of M18): there the bar's own badge
+/// says it; before 26 the bell draws its count.
+private struct BellItem: ViewModifier {
+    let count: Int
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    // Its figure as text, in Latin digits like every other (a plain count
+                    // is written in the language's digits: ٢ in Arabic).
+                    AttentionBell(count: count, drawsCount: false, action: action)
+                        .badge(count > 0 ? Text(verbatim: String(count)) : nil)
+                }
+            }
+        } else {
+            content.toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    AttentionBell(count: count, action: action)
+                }
+            }
+        }
     }
 }
 
@@ -268,6 +298,10 @@ private struct AttentionTray: View {
     let onPick: (HomeView.Attention) -> Void
 
     @Environment(\.riyal) private var colors
+    /// A two-line row's height and the bar above the rows, growing with the text size, so
+    /// the sheet is as tall as its rows (the owner, 2026-12-18: half of it stood empty).
+    @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 66
+    @ScaledMetric(relativeTo: .headline) private var barHeight: CGFloat = 76
 
     var body: some View {
         NavigationStack {
@@ -294,11 +328,15 @@ private struct AttentionTray: View {
                         }
                     }
                     .foregroundStyle(colors.onSurface)
+                    .accessibilityIdentifier("attention-" + a.id)
                 }
             }
             .navigationTitle(Text("home_attention"))
             .navigationBarTitleDisplayMode(.inline)
+            // The rows right under the title, not a section's gap below it.
+            .contentMargins(.top, 4, for: .scrollContent)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(barHeight + rowHeight * CGFloat(max(items.count, 1)) + 28), .large])
+        .presentationDragIndicator(.visible)
     }
 }

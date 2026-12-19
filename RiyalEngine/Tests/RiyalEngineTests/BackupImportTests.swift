@@ -114,6 +114,23 @@ extension SharedState {
         #expect(offer.messages.isEmpty)
     }
 
+    /// iPhone's inbox never held a text-less backup's messages, so a full read would find
+    /// none of its records: they come in kept as typed, and stay through one.
+    @Test func aBackupWithoutMessageTextKeepsItsRecordsThroughAFullRead() throws {
+        let a = android()
+        let iphone = phone("iphone")
+        let offer = try #require(BackupImport.open(try backup(a, messages: false), store: iphone.store, log: VerboseLog(), now: base))
+        let ok = BackupImport.apply(offer, Set(Backup.Part.allCases), store: iphone.store, prefs: iphone.prefs,
+                                    log: VerboseLog()) { iphone.inbox += $0 }
+        #expect(ok)
+        #expect(Set(iphone.store.txns.map(\.id)) == Set(a.store.txns.map(\.id)))
+        #expect(iphone.store.txns.allSatisfy { $0.manual })
+        scan(iphone, full: true)
+        #expect(Set(iphone.store.txns.map(\.id)) == Set(a.store.txns.map(\.id)))
+        let cafe = try #require(iphone.store.txns.first { $0.merchant?.contains("EXAMPLE CAFE") == true })
+        #expect(cafe.categoryId == "shopping")
+    }
+
     @Test func withoutTheRecordsNoMessagesGoIntoTheInbox() throws {
         let a = android()
         let iphone = phone("iphone")

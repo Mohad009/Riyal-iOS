@@ -92,6 +92,7 @@ struct CategoryDetailView: View {
                 } else {
                     ForEach(inCategory, id: \.id) { txn in
                         SwipeableTxnRow(txn: txn, showAccount: accountId == nil) { opened = txn }
+                            .accessibilityIdentifier("record")
                     }
                 }
             } header: {
@@ -186,5 +187,6 @@ struct SortMenu: View {
             }
         }
         .tint(ink)
+        .accessibilityIdentifier("sort")
     }
 }

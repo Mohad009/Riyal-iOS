@@ -23,16 +23,20 @@ extension AppModel {
         }
     }
 
-    /// Removes a record for good: it goes to Deleted, and a scanned one's message stays out
-    /// of every later scan. No Undo, and deliberately no offer of one: the notice says what
-    /// happened, which a button that could not deliver would not.
+    /// Removes a record: it goes to Deleted, and a scanned one's message stays out of every
+    /// later scan. Undo brings it back from Deleted at once, as Restore there would (the
+    /// owner, 2026-12-18: archiving had Undo, removing didn't).
     func remove(_ txn: Txn) {
         write { store in
             store.ignoreTxn(txn)
             let line = Verbose.shared.str("log_removed", Money.format(txn.amountMinor, txn.currency), txn.sender)
             Verbose.shared.info(line + (txn.manual ? "" : Verbose.shared.str("log_removed_ignored")))
         }
-        notices.show(Words.string(txn.manual ? "row_deleted" : "row_removed"))
+        notices.show(Words.string(txn.manual ? "row_deleted" : "row_removed"),
+                     action: Words.string("action_undo")) { [weak self] in
+            guard let self, let entry = self.store?.bin.first(where: { $0.shown.id == txn.id }) else { return }
+            self.restoreRecord(entry)
+        }
     }
 
     /// What removing a record is called: one the user added is deleted; a transfer goes

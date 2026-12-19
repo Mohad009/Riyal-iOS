@@ -61,6 +61,7 @@ struct ListsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .background(.bar)
+            .accessibilityIdentifier("lists-tabs")
         }
         // Each list has its own search, so moving to another list empties it.
         .searchable(text: $query, prompt: Text(tab.prompt))
@@ -88,12 +89,12 @@ struct ListsView: View {
         let samples = Dictionary(model.templates.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
         // A keyword by its words or its category; a taught kind by its message or its sender.
         let rules = model.rules.sorted { $0.pattern < $1.pattern }.filter {
-            Stats.searchKey($0.pattern).contains(q) || Stats.searchKey(Categories.byId($0.categoryId).name).contains(q)
+            matches($0.pattern, q) || matches(Categories.byId($0.categoryId).name, q)
         }
-        let asked = model.askEachTime.sorted().filter { Stats.searchKey($0).contains(q) }
+        let asked = model.askEachTime.sorted().filter { matches($0, q) }
         let taught = model.labels.sorted { $0.value.atMillis > $1.value.atMillis }.filter { key, _ in
             let sample = samples[key]
-            return [key, sample?.sampleBody, sample?.sender].compactMap { $0 }.contains { Stats.searchKey($0).contains(q) }
+            return [key, sample?.sampleBody, sample?.sender].compactMap { $0 }.contains { matches($0, q) }
         }
 
         // A search shows only what it found, under the titles of the lists it was found in.
@@ -106,6 +107,7 @@ struct ListsView: View {
                     Button { adding = true } label: {
                         Label { Text("cats_add_keyword") } icon: { Image(systemName: "plus") }
                     }
+                    .accessibilityIdentifier("keyword-add")
                 }
                 ForEach(rules, id: \.self) { rule in
                     entry(rule.pattern, Words.string("cats_filed_as", Categories.byId(rule.categoryId).name)) {
@@ -287,10 +289,10 @@ struct ListsView: View {
     private func ignored(_ q: String) -> some View {
         let searching = !q.isEmpty
         let senders = model.ignoredSenders.sorted { $0.lowercased() < $1.lowercased() }
-            .filter { Stats.searchKey($0).contains(q) }
+            .filter { matches($0, q) }
         // A dismissed kind by its message or its sender.
         let kinds = model.muted.sorted { $0.at > $1.at }.filter { kind in
-            [kind.sample, kind.template, kind.sender].contains { Stats.searchKey($0).contains(q) }
+            [kind.sample, kind.template, kind.sender].contains { matches($0, q) }
         }
         if searching && senders.isEmpty && kinds.isEmpty {
             noMatch
@@ -381,6 +383,13 @@ struct ListsView: View {
     }
 }
 
+/// Whether `text` holds the search `q` (already a search key). An empty search holds
+/// everything, as Kotlin's `in` does; Foundation's `contains("")` is false, which left
+/// every list empty until something was typed.
+private func matches(_ text: String, _ q: String) -> Bool {
+    q.isEmpty || Stats.searchKey(text).contains(q)
+}
+
 private extension View {
     /// An entry's one action, uncovered by a swipe to the left of the screen in either
     /// language, so the tip's words hold in Arabic too (as Transactions' rows).
@@ -437,6 +446,7 @@ struct KeywordRuleSheet: View {
                     TextField(text: $text) { Text("cats_keyword_word") }
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .accessibilityIdentifier("keyword-word")
                 }
                 Section {
                     HStack(spacing: 8) {

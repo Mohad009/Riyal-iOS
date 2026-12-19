@@ -89,6 +89,7 @@ struct PlacesList<Header: View>: View {
                     } label: {
                         Text(choosing ? "action_cancel" : "places_select")
                     }
+                    .accessibilityIdentifier("places-select")
                 }
             }
         }
@@ -124,6 +125,7 @@ struct PlacesList<Header: View>: View {
             }
             .foregroundStyle(colors.onSurface)
             .accessibilityAddTraits(on ? .isSelected : [])
+            .accessibilityIdentifier("place")
         } else {
             NavigationLink(value: Page.place(place.key, place.name, place.categoryId, slice, accountId)) {
                 PlaceRowLabel(place: place, currency: currency, chosen: nil)
@@ -136,6 +138,7 @@ struct PlacesList<Header: View>: View {
                     Label { Text("places_select") } icon: { Image(systemName: "checkmark.circle") }
                 }
             }
+            .accessibilityIdentifier("place")
         }
     }
 
@@ -163,8 +166,10 @@ struct PlacesList<Header: View>: View {
             } label: {
                 Label { Text("places_merge") } icon: { Image(systemName: "arrow.triangle.merge") }
             }
+            .labelStyle(.titleAndIcon)
             .buttonStyle(.borderedProminent)
             .disabled(chosen.count < 2)
+            .accessibilityIdentifier("places-merge")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -409,6 +414,7 @@ struct PlaceDetailView: View {
                 } else {
                     ForEach(records, id: \.id) { txn in
                         SwipeableTxnRow(txn: txn, showAccount: accountId == nil) { opened = txn }
+                            .accessibilityIdentifier("record")
                     }
                 }
             } header: {

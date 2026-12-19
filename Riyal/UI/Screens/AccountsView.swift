@@ -10,6 +10,7 @@ extension Account: @retroactive Identifiable {}
 struct AccountsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editing: Account?
     /// The kind's icon column grows with the text beside it.
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
@@ -35,6 +36,7 @@ struct AccountsView: View {
                     ForEach(accounts) { account in
                         Button { editing = account } label: { row(account) }
                             .foregroundStyle(colors.onSurface)
+                            .accessibilityIdentifier("acct-" + account.id)
                     }
                 }
                 Section { addButton }
@@ -60,6 +62,7 @@ struct AccountsView: View {
         Button { editing = model.blankAccount() } label: {
             Label { Text("acct_add") } icon: { Image(systemName: "plus") }
         }
+        .accessibilityIdentifier("acct-add")
     }
 
     private func confirmBanner(_ accounts: [Account]) -> some View {
@@ -114,20 +117,31 @@ struct AccountsView: View {
     private func row(_ account: Account) -> some View {
         let balance = model.balances[account.id] ?? account.openingBalanceMinor
         let tint = account.color != 0 ? account.color : Categories.colorFor("other")
-        return HStack(spacing: 12) {
+        let amount = MoneyText(minor: balance, currency: account.currency, role: .row, roll: true)
+            .foregroundStyle(balance < 0 ? colors.error : colors.onSurface)
+        let names = VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: account.displayName).riyalFont(.body, weight: 500)
+            Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.shownKind.labelKey))
+                .riyalFont(.footnote)
+                .foregroundStyle(account.needsBalance ? colors.tertiary : colors.onSurfaceVariant)
+        }
+        // At the largest text sizes the balance goes under the name, as iOS's own rows do,
+        // so the name is never squeezed to a letter a line.
+        return HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
             Image(systemName: account.shownKind.symbol)
                 .foregroundStyle(colors.legible(argb: tint))
                 .frame(width: iconWidth)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: account.displayName).riyalFont(.body, weight: 500)
-                Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.shownKind.labelKey))
-                    .riyalFont(.footnote)
-                    .foregroundStyle(account.needsBalance ? colors.tertiary : colors.onSurfaceVariant)
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    names
+                    amount
+                }
+                Spacer(minLength: 0)
+            } else {
+                names
+                Spacer(minLength: 8)
+                amount.layoutPriority(1)
             }
-            Spacer(minLength: 8)
-            MoneyText(minor: balance, currency: account.currency, role: .row, roll: true)
-                .foregroundStyle(balance < 0 ? colors.error : colors.onSurface)
-                .layoutPriority(1)
         }
         .opacity(account.archived ? 0.6 : 1)
         .accessibilityElement(children: .combine)
@@ -179,6 +193,7 @@ struct AccountEditor: View {
                     TextField(text: $name, prompt: Text(verbatim: Account.defaultNameOf(bankName, last4.kIsBlank ? nil : last4))) {
                         Text("acct_nickname")
                     }
+                    .accessibilityIdentifier("acct-name")
                 } header: {
                     Text("acct_nickname")
                 } footer: {
@@ -199,7 +214,8 @@ struct AccountEditor: View {
 
                 Section {
                     HStack {
-                        AmountField(text: $balance, placeholder: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"))
+                        AmountField(text: $balance, placeholder: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"),
+                                    identifier: "acct-balance")
                             .separatorFromHere()
                         CurrencySign(code: currency, style: .body)
                     }
@@ -222,6 +238,7 @@ struct AccountEditor: View {
                             let digits = String(Numerals.latin(typed).filter { $0.isASCII && $0.isNumber }.prefix(6))
                             if digits != typed { last4 = digits }
                         }
+                        .accessibilityIdentifier("acct-last4")
                     // A bank can quote other digits where the account usually goes; when
                     // one of those became an account, this is how it is put back.
                     if !isNew && !targets.isEmpty {
@@ -234,6 +251,7 @@ struct AccountEditor: View {
                         } label: {
                             Label { Text("acct_same_as") } icon: { Image(systemName: "arrow.triangle.merge") }
                         }
+                        .accessibilityIdentifier("acct-same-as")
                     }
                 } header: {
                     Text("acct_last4")
@@ -258,6 +276,7 @@ struct AccountEditor: View {
                             Text("acct_archived_detail").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
                         }
                     }
+                    .accessibilityIdentifier("acct-archived")
                 }
 
                 if !isNew {
@@ -310,6 +329,7 @@ struct AccountEditor: View {
             Image(systemName: "building.columns").foregroundStyle(colors.onSurfaceVariant)
             TextField(text: $bankName) { Text("label_bank") }
                 .autocorrectionDisabled()
+                .accessibilityIdentifier("acct-bank")
             if !suggestions.isEmpty {
                 Menu {
                     ForEach(suggestions, id: \.self) { bank in

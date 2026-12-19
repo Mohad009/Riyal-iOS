@@ -169,7 +169,8 @@ Riyal-iOS/
     UI/Components/       MoneyText, SignGlyph, PeriodBar, Presets, FilterSheet, CategoryVisuals…
     Resources/           Localizable.xcstrings (en+ar), fonts, asset catalog
   tools/                 strings.xml → xcstrings converter, vector drawable → SVG converter
-  .github/workflows/     ios.yml (engine tests on Linux; app build + simulator tests on macOS)
+  .github/workflows/     ios.yml (engine tests on Linux; app build + simulator tests on macOS;
+                         the UI walk-through in English and Arabic only when asked)
 ```
 
 Minimum **iOS 17**: Message automations with Run Immediately, the Observation framework,

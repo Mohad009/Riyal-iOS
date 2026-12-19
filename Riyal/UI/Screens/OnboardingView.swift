@@ -62,6 +62,7 @@ struct OnboardingView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: 560)
             .background(colors.background)
+            .accessibilityIdentifier("onboarding-start")
         }
     }
 }

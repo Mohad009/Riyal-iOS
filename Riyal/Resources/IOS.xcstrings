@@ -379,13 +379,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ added to Riyal's inbox"
+            "value": "%@ added to the messages Riyal keeps"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُضيف إلى صندوق رسائل ريال: %@"
+            "value": "أُضيفت إلى الرسائل التي يحتفظ بها ريال: %@"
           }
         }
       }
@@ -668,13 +668,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This backup was saved without message text. Its records come in, but a full rescan would drop them. On Android, turn on Settings › Backup › Include the message text, and save it again."
+            "value": "This backup was saved without message text. Its records come in and stay, but Riyal can't read them again (no \"Read wrong?\", no new reading when you teach it). For that, turn on Settings › Backup › Include the message text on Android, and save it again."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حُفظت هذه النسخة دون نص الرسائل. ستُضاف سجلاتها، لكن إعادة القراءة الكاملة ستحذفها. على أندرويد، فعّل الإعدادات › النسخ الاحتياطي › تضمين نص الرسائل، ثم احفظها من جديد."
+            "value": "حُفظت هذه النسخة دون نص الرسائل. ستُضاف سجلاتها وتبقى، لكن ريال لن يستطيع قراءتها من جديد (لا «قُرئت خطأ؟»، ولا قراءة جديدة حين تعلّمه). لذلك فعّل على أندرويد الإعدادات › النسخ الاحتياطي › تضمين نص الرسائل، ثم احفظها من جديد."
           }
         }
       }
@@ -800,13 +800,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "put %1$@ from the backup into Riyal's inbox, so a rescan can make the same records again"
+            "value": "kept %1$@ from the backup with Riyal's messages, so a rescan can make the same records again"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُضيفت %1$@ من النسخة الاحتياطية إلى صندوق رسائل ريال، ليُعيد الفحص بناء السجلات نفسها"
+            "value": "أُضيفت %1$@ من النسخة الاحتياطية إلى الرسائل التي يحتفظ بها ريال، ليُعيد الفحص بناء السجلات نفسها"
           }
         }
       }
@@ -1549,13 +1549,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "reading everything: older messages were added to Riyal's inbox (a backup, a paste or an export file)"
+            "value": "reading everything: older messages were added to the ones Riyal keeps (a backup, a paste or an export file)"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قراءة كل شيء: أُضيفت رسائل أقدم إلى صندوق رسائل ريال (من نسخة احتياطية أو لصق أو ملف تصدير)"
+            "value": "قراءة كل شيء: أُضيفت رسائل أقدم إلى الرسائل التي يحتفظ بها ريال (من نسخة احتياطية أو لصق أو ملف تصدير)"
           }
         }
       }
@@ -1600,13 +1600,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riyal's inbox is the only copy of the messages your Shortcut handed over. Save a backup with the message text now and then, somewhere off this iPhone."
+            "value": "The messages Riyal has kept are the only copy of what your Shortcut handed over. Save a backup with the message text now and then, somewhere off this iPhone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صندوق ريال هو النسخة الوحيدة من الرسائل التي مرّرها اختصارك. احفظ نسخة احتياطية بنص الرسائل بين حين وآخر، في مكان خارج هذا الآيفون."
+            "value": "الرسائل التي احتفظ بها ريال هي النسخة الوحيدة مما مرّره اختصارك. احفظ نسخة احتياطية بنص الرسائل بين حين وآخر، في مكان خارج هذا الآيفون."
           }
         }
       }

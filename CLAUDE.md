@@ -128,7 +128,9 @@ Carried over from the Android repo's owner rules, translated to iOS:
    from M8 on, the milestone's branch),
    and review the milestone's code; fix what either turns up first. **Only at a
    milestone's end** (owner, 2026-12-09: no build per task). Inside a milestone, commit
-   locally and run `swift test` here; push only at the milestone's end too. Since the repo
+   locally and run `swift test` here; push only at the milestone's end too. The UI
+   walk-through (M18) is not part of the build (owner, 2026-12-19: it took over an hour);
+   run it only when the owner asks (`-f run=uitests`). Since the repo
    went public (2026-12-17) builds cost no minutes; a full build takes about 30 minutes.
    If a milestone-end build fails, fix and rebuild once per fix batch, not per error.
 7. If a task turns out wrong or too big, split or edit it here rather than working around
@@ -244,12 +246,19 @@ Carried over from the Android repo's owner rules, translated to iOS:
   `WidgetShare.group` is the first group the install was signed with
   (`ALTAppGroups`, then the embedded profile, then the built name) that iOS opens a
   folder for. Settings › Live capture says whether it does.
-- **UI tests (M17):** `RiyalUITests`, its own scheme, run by hand
-  (`gh workflow run ios.yml --ref <branch> -f run=uitests`): an amount typed in Add in
-  Arabic and English (the field's own pixels checked while it is edited, not only its
-  value), Needs a category and its sheet, and Transactions' first open timed on a
-  ten-year demo store. `-RiyalOpen review|needsCategory|add` opens a page or sheet on the
-  demo store, for the screenshots.
+- **UI tests (M17, M18):** `RiyalUITests`, its own scheme. M18's walk goes through every
+  screen on the demo store in English and Arabic (a `*WalkUITests.swift` per screen or
+  area, sharing `Walk.swift`): controls are found by accessibility identifier or by the
+  app's own words read from the string catalogs, and each step is checked as drawn
+  (inside the screen, with a size, touchable) and keeps a screenshot. They run only when
+  asked (`-f run=uitests`; the owner took them out of the builds on 2026-12-19, as they
+  took over an hour), in ten jobs side by side: English and Arabic, each
+  in five parts shared out by each class's measured time (`tools/uitests/run.sh <en|ar>
+  <result> <part> 5`; give a new class its time there). A failed test runs once more
+  and fails only twice. Demo launch
+  arguments: `-RiyalOpen review|needsCategory|add|restore` (a page or sheet; `restore`
+  offers a made-up backup as iOS's picker would hand one over), `-RiyalFresh` (a first
+  launch with made-up messages in the inbox), `-RiyalAppearance dark`.
 - **Subscriptions (M13, iOS only):** a subscription stores a renewal day and a step; the
   next renewal is worked out on every read, never stored: the last charge at its shop
   (same currency, name compared trimmed and lowercased) on or after a few days before the
@@ -431,11 +440,40 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   names with a filing sheet). 664 engine tests.
 - **2026-12-18:** M17's second build (run 50180129762) checked on the iPhone and merged
   (PR #10).
-- **Next:** M14 (Apple Pay) starts with a spike on a real iPhone. Spending under Other (no
-  shop found in those messages) is to look at with the owner. The widget needs SideStore
-  or a paid account (M7). The live-capture video waits until the owner says to start it. M14 (Apple Pay) starts with a spike
-  on a real iPhone. Spending under Other (no shop found in those messages) is to look at with
-  the owner. The live-capture video waits until the owner says to start it.
+- **2026-12-18:** M18 (`uitests-1`, from `main`): UI walk-through tests started.
+- **2026-12-18:** M18's walk is in: a `*WalkUITests.swift` per screen or area on the demo
+  store, English and Arabic, dark mode and the largest text, ten CI jobs with every
+  build. It found and fixed: Lists showing nothing until something was typed (Foundation's
+  `contains("")` is false), a notice drawn over the tab bar, the custom period's range
+  sheet dropped, the budget's pace line breaking words and accounts' names a letter a
+  line at the largest text. Five choices went on the findings list (Arabic digits in
+  date pickers, no Undo on remove, a notice under the scan sheet, senders the setup
+  doesn't read, records of a backup without text gone at the next full read). 664
+  engine tests. Reviewed (`git diff origin/main..uitests-1`).
+- **2026-12-18:** M18 built: run 50359605210 green (664 engine tests, the `.ipa`, all 22
+  walks in both languages; no compiler warnings). Four passed only on their retry (a tap
+  landing mid-animation: Analysis's forward arrow once, the record sheet's category,
+  Settings' accounts row). PR #11 into `main`, waiting for the owner's iPhone check.
+- **2026-12-18:** the owner's check of that build: the notices and the custom range good.
+  Fixed on `uitests-1`: Add manually's missing +, the bell's count on iOS 26, the tray's
+  height; and, on the owner's word, the findings list's choices (Latin digits in date
+  pickers, Undo on remove, the scan sheet saying what came in, text-less backups kept
+  through a full read). 665 engine tests.
+- **2026-12-19:** built green on run 50467688173 (665 engine tests, the `.ipa`, all 22 walks
+  in both languages, no compiler warnings; the record sheet passed on its retry after a UI
+  query timed out). On the way: the bell's count goes through the view's own badge (not
+  the toolbar item's) in Latin digits; a paste's line said at the top of the scan sheet
+  (a notice for after the sheet never came after a paste); the walk waits for iOS's save
+  sheet and clears a tile from under a sheet's title bar. PR #11, for the owner's check.
+- **2026-12-19:** the owner's check: all good but the notices (archive, remove), which
+  never showed on the iPhone once they were inside each tab: back over all the tabs,
+  lifted above the tab bar by its measured height. The UI walk-through is out of the
+  builds (the owner: too slow; `-f run=uitests` only).
+- **2026-12-19:** M18 checked on the iPhone (run 50501749987) and merged (PR #11).
+- **Next:** M14 (Apple Pay), which starts with a spike
+  on a real iPhone. Spending under Other (no shop found in those messages) is to look at
+  with the owner. The widget needs SideStore or a paid account (M7). The live-capture
+  video waits until the owner says to start it.
 
 ## Milestones and tasks
 
@@ -1051,3 +1089,55 @@ and data formats don't change.
       typed in Arabic (Add, budget, goal, balance, subscription, rate); the category
       tiles in Add and the record sheet; Needs review and Needs a category (title,
       progress row, a name's sheet, Save moving to the next name)
+
+### M18 — UI walk-through tests (branch `uitests-1`, from `main`)
+The owner, 2026-12-18: the CI runners can drive the app on the simulator, so a walker
+tests the UI and what it does on every build, catching bugs like M17's stuck arrows and
+invisible Arabic amount before an install. Demo store only (`-RiyalDemo`, made-up data).
+Assert on what is drawn (on screen, inside the window, hittable), not only on values;
+a screenshot at each step.
+- [x] Shared helpers: launch on the demo store in a language (and appearance, text size),
+      tab switching, a screenshot per step, "is drawn" checks; accessibility identifiers
+      where the walk needs them (no visible change) — 2026-12-18 (`Walk.swift`:
+      `drawn`, `find`, `openMenu`, `notice`, a screenshot per step, a failure's own screenshot,
+      no step with an empty quote or unfilled placeholder)
+- [x] Home: the period arrows back and forward several times, the period sheet, filter,
+      the bell's tray — 2026-12-18
+- [x] Transactions: search, filter, sort, Records/Archived, open a record, swipe archive
+      and remove with Undo, the long-press menu — 2026-12-18
+- [x] The record sheet: change category, account, "this was a transfer" — 2026-12-18
+- [x] Add: every kind, amount, currency, accounts, category, save, the record shows up — 2026-12-18
+- [x] Analysis: Overview/Places, the wheel's category page, the charts switch, a place's
+      page, merge — 2026-12-18
+- [x] Accounts: add, edit, merge, archive — 2026-12-18
+- [x] Settings: each row opens its page or sheet; each switch changes what it says (the
+      budgets and goals cards on Home) — 2026-12-18
+- [x] Budgets and Goals (add, edit, the cards); Subscriptions (follow, not a
+      subscription, add by hand); Lists; Categories (add a custom one); Deleted (restore) — 2026-12-18
+- [x] Review and Needs a category (answer, undo); backup and import with a made-up file;
+      Repair (the sheet, cancel); Setup and onboarding on a fresh install — 2026-12-18
+      (the restore and Setup from launch arguments, `-RiyalOpen restore`, `-RiyalFresh`)
+- [x] Both languages (English, Arabic RTL); dark mode at least once; the main tabs once at
+      the largest text size — 2026-12-18
+- [x] The UI tests run with every milestone build (not only `run=uitests`), within a time
+      limit; failures upload their screenshots — 2026-12-18 (ten jobs, a
+      failed test retried once, 75 minutes each). **Changed 2026-12-19 (owner):** dropped
+      from the builds, too slow; only `-f run=uitests` runs them
+- [x] Bugs the walk finds: small, clearly wrong ones fixed here (each with its test);
+      choices go on the findings list for the owner — 2026-12-18: Lists empty until
+      something was typed (`contains("")`), a notice over the tab bar, the custom period's
+      sheet dropped, the budget's pace line breaking words and accounts' names a letter a
+      line at the largest text; five choices on the findings list (section K's walk)
+- [x] The owner's choices on the findings list (2026-12-18, "fix them"): date pickers in
+      Latin digits; Undo on a removed record; what a paste or a restore brought in said at
+      the top of the scan sheet that reads it (a notice sat unseen under the sheet); a backup's records without their message kept through a full read
+      (brought in as kept by hand; the restore screen's warning reworded). The setup's
+      skipped senders: no change (on a phone the money-senders question asks about them;
+      the walk's demo senders quote no balance) — 2026-12-18, 665 engine tests
+- [x] From the owner's iPhone check of the first M18 build: Add manually, Follow it and
+      Merge lost their icons in list rows; the bell's count never showed on iOS 26 (the
+      bar's badge now); the tray opens to its rows' height — 2026-12-18
+- [x] iPhone check (owner): a short look, the app changes little; and what the simulator
+      can't check: the Shortcuts automation with real bank messages, notifications with
+      the phone locked, the widget under Sideloadly, haptics, real speed, Apple Pay —
+      2026-12-19, on iPhone ✓ (build run 50501749987; the notices over the tabs again)

@@ -454,6 +454,9 @@ final class AppModel {
     /// A launch scan is reading: its indicator shows at the top, where a pull's would.
     private(set) var launchScanRunning = false
     var scanSheetVisible = false
+    /// What was just brought in (a paste, a restore), said at the top of the scan sheet that
+    /// reads it: a notice would sit under the sheet, unseen.
+    var scanSheetNote: String?
 
     /// The Add button is on every tab, so its request lives here.
     var manualAddVisible = false
@@ -554,6 +557,7 @@ final class AppModel {
     func closeScanSheet() {
         scanSheetVisible = false
         if !isScanning { scanState = .idle }
+        scanSheetNote = nil
     }
 
     /// Messages in Riyal's inbox, from senders the scan reads, that came in after the last

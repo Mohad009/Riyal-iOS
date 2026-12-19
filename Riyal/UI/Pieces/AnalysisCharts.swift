@@ -25,6 +25,7 @@ struct AnalysisCharts: View {
                 EmptyView()
             }
             .pickerStyle(.segmented)
+            .accessibilityIdentifier("charts-switch")
             Text(showTrend ? "an_running_total_note" : "an_cashflow_note")
                 .riyalFont(.footnote)
                 .foregroundStyle(colors.onSurfaceVariant)
