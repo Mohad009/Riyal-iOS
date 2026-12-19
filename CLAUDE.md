@@ -496,6 +496,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   (`tools/release/source.py`, 8 Python tests in CI's Linux job), the build number worked
   out in CI; version 1.0.1 (build 5), the app itself unchanged; README: install, update
   and renew with SideStore. 665 engine tests.
+- **2026-12-19:** v1.0.1 tagged on `sidestore-source` and published by its tag build, run
+  50505278196, green first time (665 engine, 68 app tests, no compiler warnings): the
+  Release is the latest, its `source.json` lists 1.0.1 (5) over 0.1.0 (4), every address
+  in it answers, the `.ipa` reads 1.0.1 (5) and matches its sha256. PR #12, waiting for
+  the owner's check in SideStore.
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
