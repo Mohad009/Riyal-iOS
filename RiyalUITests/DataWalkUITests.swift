@@ -73,12 +73,22 @@ final class DataWalkUITests: WalkCase {
         drawn(app.switches.firstMatch, "the parts to back up")
         step("backup-parts")
         tap(app.navigationBars.buttons[s("action_save")].firstMatch, "Save")
-        settle(3)
+        // iOS's save sheet, known by the file name it offers (it can take a few seconds).
+        let name = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "value BEGINSWITH %@ OR label BEGINSWITH %@", "riyal-backup", "riyal-backup"))
+            .firstMatch
+        drawn(name, "iOS's save sheet with the backup's name", timeout: 20, touchable: false)
         step("backup-save-sheet")
-        // iOS's sheet, in its own words: its Cancel, or a swipe down.
+        // iOS 26's has no Cancel (older ones do): a swipe down from its top closes it unsaved.
         let cancel = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", s("action_cancel")])).firstMatch
-        if cancel.exists && cancel.isHittable { cancel.tap() } else { app.swipeDown(velocity: .fast) }
-        settle(1.5)
+        if cancel.exists && cancel.isHittable {
+            cancel.tap()
+        } else {
+            let window = app.windows.firstMatch
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+                .press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        }
+        gone(name, "iOS's save sheet")
         drawn(el("setting-backup"), "Settings after the save sheet")
     }
 
