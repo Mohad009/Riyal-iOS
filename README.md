@@ -85,6 +85,11 @@ off unless you turn it on.
    IP** empty (or `10.7.0.1`). **Reachable** should read **Yes**.
    Still *No*: turn the tunnel off and on after SideStore has restarted.
 
+Error *Remote endpoint IP is not configured or reachable (DeviceEndpointNotInitialized)*
+means **Use Local VPN** got switched off (a reset can do it): switch it back on in
+**Connection Configuration** (step 5), check **EMProxy (WireGuard) Server** is still on,
+then turn the tunnel off and on.
+
 ### 2. Signing in to Apple
 Error this fixes: *Failed to Sign In — Invalid server response: unparseable format …
 503 Service Temporarily Unavailable … Apple* (also *error 28*, which means not signed in).

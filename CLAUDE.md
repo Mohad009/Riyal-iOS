@@ -510,6 +510,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-19:** v1.0.2 published by run 50545823086, green (665 engine, 68 app tests, no
   warnings); the source lists 1.0.2 (6), 1.0.1 (5), 0.1.0 (4), every address answering.
   Waiting for the owner's Update in SideStore; then merge PR #12.
+- **2026-12-19:** M19 checked on the iPhone (the Update came through SideStore) and merged
+  (PR #12). From now on every build the owner checks is a `vX.Y.Z` release.
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
@@ -1204,6 +1206,8 @@ with no artifact to download and unzip. Every build they are asked to check is p
       stops if the tag, the version and the Changelog disagree)
 - [x] README: install with SideStore, click by click (add the source, install, update,
       renew) — 2026-12-19
-- [ ] iPhone check (owner): add the source in SideStore, install or update from it, the
+- [x] iPhone check (owner): add the source in SideStore, install or update from it, the
       app reads the new version (Settings: 1.0.1), and a later release shows as an Update;
-      the widget, now that SideStore signs the App Group
+      the widget, now that SideStore signs the App Group — 2026-12-19, on iPhone ✓ (1.0.1
+      installed from the source, 1.0.2 as an Update; the owner said merge. The widget not
+      reported yet)
