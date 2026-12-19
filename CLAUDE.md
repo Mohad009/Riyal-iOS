@@ -507,6 +507,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   App ID. All of it written into the README. At the owner's word: Settings shows the
   version alone (the Changelog's installed mark, which compares that text, works now);
   version 1.0.2 (build 6), the first Update through the source.
+- **2026-12-19:** v1.0.2 published by run 50545823086, green (665 engine, 68 app tests, no
+  warnings); the source lists 1.0.2 (6), 1.0.1 (5), 0.1.0 (4), every address answering.
+  Waiting for the owner's Update in SideStore; then merge PR #12.
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
