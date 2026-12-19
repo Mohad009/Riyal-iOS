@@ -469,7 +469,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   never showed on the iPhone once they were inside each tab: back over all the tabs,
   lifted above the tab bar by its measured height. The UI walk-through is out of the
   builds (the owner: too slow; `-f run=uitests` only).
-- **Next:** the owner's iPhone check of M18, then M14 (Apple Pay), which starts with a spike
+- **2026-12-19:** M18 checked on the iPhone (run 50501749987) and merged (PR #11).
+- **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
   video waits until the owner says to start it.
@@ -1136,6 +1137,7 @@ a screenshot at each step.
 - [x] From the owner's iPhone check of the first M18 build: Add manually, Follow it and
       Merge lost their icons in list rows; the bell's count never showed on iOS 26 (the
       bar's badge now); the tray opens to its rows' height — 2026-12-18
-- [ ] iPhone check (owner): a short look, the app changes little; and what the simulator
+- [x] iPhone check (owner): a short look, the app changes little; and what the simulator
       can't check: the Shortcuts automation with real bank messages, notifications with
-      the phone locked, the widget under Sideloadly, haptics, real speed, Apple Pay
+      the phone locked, the widget under Sideloadly, haptics, real speed, Apple Pay —
+      2026-12-19, on iPhone ✓ (build run 50501749987; the notices over the tabs again)
