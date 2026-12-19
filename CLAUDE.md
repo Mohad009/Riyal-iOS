@@ -37,10 +37,13 @@ iOS gives apps no access to SMS. So:
 - **App:** never built locally. GitHub Actions (`.github/workflows/ios.yml`): engine tests
   on Linux on every push; the app on `macos-26` (Xcode 26.6, XcodeGen from `project.yml`)
   **only on manual "Run workflow" or a `v*` tag**. The repo is public, so standard runners
-  (macOS included) cost no minutes. Output: unsigned `Riyal.ipa` artifact.
-- **Install:** owner downloads the artifact on Windows → Sideloadly (free Apple ID, 7-day
-  signature) → iPhone (Developer Mode on). Give the owner click-by-click steps with where
-  each button is, and what to do if it isn't there.
+  (macOS included) cost no minutes. Output: unsigned `Riyal.ipa` artifact; on a `vX.Y.Z`
+  tag also a GitHub Release with `Riyal.ipa` and the SideStore `source.json` (M19).
+- **Install:** SideStore on the iPhone (free Apple ID, 7-day signature, renewed on the
+  phone with its tunnel on), from the source
+  `https://github.com/Mohad009/Riyal-iOS/releases/latest/download/source.json` (README).
+  Before M19: the artifact through Sideloadly on Windows. Give the owner click-by-click
+  steps with where each button is, and what to do if it isn't there.
 - Bundle id `com.mohad009.riyal`, iOS 17+, **iPhone only** (owner, 2026-12-10).
 - The owner's real Android backup (with message text) was checked here on 2026-12-10, counts
   only, and never copied: every record has its text; it imports, and a full rescan keeps
@@ -273,6 +276,21 @@ Carried over from the Android repo's owner rules, translated to iOS:
   `notSubscriptions` only once there are any; backups carry them in the Budgets part,
   whose Android label doesn't name them (`Localizable` is generated, so not changed).
   The tap shares `CaptureNotifier`'s delegate (one per app).
+- **Releases (M19):** a release is a `vX.Y.Z` tag, pushed on the commit the owner is to
+  check (an annotated tag: its message, the milestone and what to check, heads the notes).
+  The existing tag build is the publish, so nothing builds twice: build, test, package,
+  then `gh release create` (full, `--latest`) with `Riyal.ipa` and `source.json`, and a
+  check that every address in the published source answers. The tag must be
+  `v` + `MARKETING_VERSION`, and the Changelog must have that version (both stop the
+  build otherwise); raise both in the milestone. The build number is worked out in CI:
+  one past the last release's (read from its `source.json`, or its `.ipa` the first time),
+  or `CURRENT_PROJECT_VERSION` if higher; manual runs keep `project.yml`'s. So a build
+  given out can't repeat a number, SideStore offers the Update, and the scan fingerprint
+  re-reads once. A fix after the owner's check is a new patch version, never a re-used
+  tag. `tools/release/source.py` writes the source from the `.ipa` itself (SideStore
+  reads AltStore's format; keys checked against SideStore's decoder), carrying earlier
+  releases newest first; v1.0.0 (its app reads 0.1.0, build 4) was published by hand
+  before there was a source and is listed from its own `.ipa`.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -473,6 +491,11 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   lifted above the tab bar by its measured height. The UI walk-through is out of the
   builds (the owner: too slow; `-f run=uitests` only).
 - **2026-12-19:** M18 checked on the iPhone (run 50501749987) and merged (PR #11).
+- **2026-12-19:** M19 (`sidestore-source`, from `main`): a `vX.Y.Z` tag publishes its
+  build as a GitHub Release with `Riyal.ipa` and a SideStore `source.json`
+  (`tools/release/source.py`, 9 Python tests in CI's Linux job), the build number worked
+  out in CI; version 1.0.1 (build 5), the app itself unchanged; README: install, update
+  and renew with SideStore. 665 engine tests.
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
@@ -1148,17 +1171,25 @@ a screenshot at each step.
 ### M19 — Builds straight into SideStore (branch `sidestore-source`, from `main`)
 The owner, 2026-12-18: they install with SideStore now and want each build to arrive there,
 with no artifact to download and unzip. Every build they are asked to check is published.
-- [ ] Each published build is a GitHub Release (full, not a pre-release, so
+- [x] Each published build is a GitHub Release (full, not a pre-release, so
       `releases/latest` finds it) with `Riyal.ipa` and notes: the milestone, what to check
-- [ ] A SideStore source, `source.json`, attached to every Release, so its address
+      — 2026-12-19 (the annotated tag's message, then the Changelog's entry)
+- [x] A SideStore source, `source.json`, attached to every Release, so its address
       (`…/releases/latest/download/source.json`) never changes: bundle id, version, build,
       date, download URL, size, min iOS, icon, description, the App Group entitlement;
-      earlier releases kept in it; written by a script in `tools/`, checked in CI
-- [ ] The build number goes up on every published build (SideStore offers the Update)
-- [ ] How it starts: only for the build the owner checks, never on ordinary pushes
-- [ ] Versions: the app's version matches its `vX.Y.Z` release, with a Changelog entry
-      (English and Arabic) each time; L's own release is the next one after v1.0.0
-- [ ] README: install with SideStore, click by click (add the source, install, update,
-      renew)
+      earlier releases kept in it; written by a script in `tools/`, checked in CI —
+      2026-12-19 (`tools/release/source.py`, its tests in the Linux job; every address in
+      the published source checked after the release)
+- [x] The build number goes up on every published build (SideStore offers the Update) —
+      2026-12-19 (worked out in CI: one past the last release's, or project.yml's if higher)
+- [x] How it starts: only for the build the owner checks, never on ordinary pushes —
+      2026-12-19 (the `vX.Y.Z` tag build is the publish, so a release is built once)
+- [x] Versions: the app's version matches its `vX.Y.Z` release, with a Changelog entry
+      (English and Arabic) each time; L's own release is the next one after v1.0.0 —
+      2026-12-19 (1.0.1, build 5: the app doesn't change, only how it arrives; the build
+      stops if the tag, the version and the Changelog disagree)
+- [x] README: install with SideStore, click by click (add the source, install, update,
+      renew) — 2026-12-19
 - [ ] iPhone check (owner): add the source in SideStore, install or update from it, the
-      app reads the new version, and a later release shows as an Update
+      app reads the new version (Settings: 1.0.1), and a later release shows as an Update;
+      the widget, now that SideStore signs the App Group
