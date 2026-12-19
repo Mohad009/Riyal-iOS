@@ -130,7 +130,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
    milestone's end** (owner, 2026-12-09: no build per task). Inside a milestone, commit
    locally and run `swift test` here; push only at the milestone's end too. The UI
    walk-through (M18) is not part of the build (owner, 2026-12-19: it took over an hour);
-   run it only when the owner asks (`-f run=uitests`). Since the repo
+   run it only when the owner asks (`-f run=uitests`). **Every build the owner is asked to
+   check is published** (M19): a `vX.Y.Z` tag on the checked commit builds it and makes a
+   GitHub Release with `Riyal.ipa` and the SideStore `source.json`, so the owner updates
+   in SideStore. Since the repo
    went public (2026-12-17) builds cost no minutes; a full build takes about 30 minutes.
    If a milestone-end build fails, fix and rebuild once per fix batch, not per error.
 7. If a task turns out wrong or too big, split or edit it here rather than working around
@@ -1141,3 +1144,21 @@ a screenshot at each step.
       can't check: the Shortcuts automation with real bank messages, notifications with
       the phone locked, the widget under Sideloadly, haptics, real speed, Apple Pay —
       2026-12-19, on iPhone ✓ (build run 50501749987; the notices over the tabs again)
+
+### M19 — Builds straight into SideStore (branch `sidestore-source`, from `main`)
+The owner, 2026-12-18: they install with SideStore now and want each build to arrive there,
+with no artifact to download and unzip. Every build they are asked to check is published.
+- [ ] Each published build is a GitHub Release (full, not a pre-release, so
+      `releases/latest` finds it) with `Riyal.ipa` and notes: the milestone, what to check
+- [ ] A SideStore source, `source.json`, attached to every Release, so its address
+      (`…/releases/latest/download/source.json`) never changes: bundle id, version, build,
+      date, download URL, size, min iOS, icon, description, the App Group entitlement;
+      earlier releases kept in it; written by a script in `tools/`, checked in CI
+- [ ] The build number goes up on every published build (SideStore offers the Update)
+- [ ] How it starts: only for the build the owner checks, never on ordinary pushes
+- [ ] Versions: the app's version matches its `vX.Y.Z` release, with a Changelog entry
+      (English and Arabic) each time; L's own release is the next one after v1.0.0
+- [ ] README: install with SideStore, click by click (add the source, install, update,
+      renew)
+- [ ] iPhone check (owner): add the source in SideStore, install or update from it, the
+      app reads the new version, and a later release shows as an Update
