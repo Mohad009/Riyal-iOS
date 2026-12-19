@@ -457,6 +457,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   height; and, on the owner's word, the findings list's choices (Latin digits in date
   pickers, Undo on remove, the scan sheet saying what came in, text-less backups kept
   through a full read). 665 engine tests.
+- **2026-12-19:** built green on run 50467688173 (665 engine tests, the `.ipa`, all 22 walks
+  in both languages, no compiler warnings; the record sheet passed on its retry after a UI
+  query timed out). On the way: the bell's count goes through the view's own badge (not
+  the toolbar item's) in Latin digits; a paste's line said at the top of the scan sheet
+  (a notice for after the sheet never came after a paste); the walk waits for iOS's save
+  sheet and clears a tile from under a sheet's title bar. PR #11, for the owner's check.
 - **Next:** the owner's iPhone check of M18, then M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
