@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "What to run on the Mac: the iPhone build (with the UI tests), the screenshots, the UI tests alone, or both (all three)"
+        description: "What to run on the Mac: the iPhone build, the screenshots, both, or the UI walk-through (only when asked: it takes over an hour)"
         type: choice
         options: [build, screenshots, both, uitests]
         default: build
@@ -137,12 +137,12 @@ jobs:
 
   # The app driven on the simulator (RiyalUITests, M18): a walk through every screen on the
   # made-up demo store, in English and Arabic (five jobs each, side by side), with dark mode and
-  # the largest text once, plus M17's amount-typing and long-history tests. Runs with every
-  # iPhone build (build or both) and on its own (uitests). Each step keeps a screenshot;
-  # failures come with theirs, in the job's artifact.
+  # the largest text once, plus M17's amount-typing and long-history tests. Runs only when
+  # asked (uitests): the owner dropped it from the builds (2026-12-19), it took over an hour.
+  # Each step keeps a screenshot; failures come with theirs, in the job's artifact.
   uitests:
     name: UI tests (${{ matrix.lang }} ${{ matrix.part }}/5)
-    if: (github.event_name == 'workflow_dispatch' && inputs.run != 'screenshots') || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && inputs.run == 'uitests'
     needs: engine
     runs-on: macos-26
     timeout-minutes: 75

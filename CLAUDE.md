@@ -128,8 +128,9 @@ Carried over from the Android repo's owner rules, translated to iOS:
    from M8 on, the milestone's branch),
    and review the milestone's code; fix what either turns up first. **Only at a
    milestone's end** (owner, 2026-12-09: no build per task). Inside a milestone, commit
-   locally and run `swift test` here; push only at the milestone's end too. The build runs
-   the UI walk-through (M18) too; a failing walk is fixed like a failing build. Since the repo
+   locally and run `swift test` here; push only at the milestone's end too. The UI
+   walk-through (M18) is not part of the build (owner, 2026-12-19: it took over an hour);
+   run it only when the owner asks (`-f run=uitests`). Since the repo
    went public (2026-12-17) builds cost no minutes; a full build takes about 30 minutes.
    If a milestone-end build fails, fix and rebuild once per fix batch, not per error.
 7. If a task turns out wrong or too big, split or edit it here rather than working around
@@ -249,11 +250,12 @@ Carried over from the Android repo's owner rules, translated to iOS:
   screen on the demo store in English and Arabic (a `*WalkUITests.swift` per screen or
   area, sharing `Walk.swift`): controls are found by accessibility identifier or by the
   app's own words read from the string catalogs, and each step is checked as drawn
-  (inside the screen, with a size, touchable) and keeps a screenshot. They run with every
-  iPhone build (`build` or `both`), in ten jobs side by side: English and Arabic, each
+  (inside the screen, with a size, touchable) and keeps a screenshot. They run only when
+  asked (`-f run=uitests`; the owner took them out of the builds on 2026-12-19, as they
+  took over an hour), in ten jobs side by side: English and Arabic, each
   in five parts shared out by each class's measured time (`tools/uitests/run.sh <en|ar>
   <result> <part> 5`; give a new class its time there). A failed test runs once more
-  and fails only twice. Alone with `-f run=uitests`. Demo launch
+  and fails only twice. Demo launch
   arguments: `-RiyalOpen review|needsCategory|add|restore` (a page or sheet; `restore`
   offers a made-up backup as iOS's picker would hand one over), `-RiyalFresh` (a first
   launch with made-up messages in the inbox), `-RiyalAppearance dark`.
@@ -1114,7 +1116,8 @@ a screenshot at each step.
       the largest text size — 2026-12-18
 - [x] The UI tests run with every milestone build (not only `run=uitests`), within a time
       limit; failures upload their screenshots — 2026-12-18 (ten jobs, a
-      failed test retried once, 75 minutes each)
+      failed test retried once, 75 minutes each). **Changed 2026-12-19 (owner):** dropped
+      from the builds, too slow; only `-f run=uitests` runs them
 - [x] Bugs the walk finds: small, clearly wrong ones fixed here (each with its test);
       choices go on the findings list for the owner — 2026-12-18: Lists empty until
       something was typed (`contains("")`), a notice over the tab bar, the custom period's
