@@ -2,6 +2,20 @@ Riyal for iPhone: what changed in each release, newest first. Settings › Chang
 it in the app's language. Each release starts with a `release:` mark; its Arabic follows
 a `lang:ar` mark.
 
+<!-- release: 1.0.2 2026-12-19 -->
+# What's Changed
+
+## Other stuff
+- Settings shows the version alone, without the build number beside it
+- The changelog now marks the version you have installed
+
+<!-- lang:ar -->
+# ما الجديد
+
+## أمور أخرى
+- تعرض الإعدادات رقم الإصدار وحده، دون رقم البناء بجانبه
+- يميّز سجل التغييرات الآن الإصدار المثبّت لديك
+
 <!-- release: 1.0.1 2026-12-19 -->
 # What's Changed
 
