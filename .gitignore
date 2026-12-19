@@ -28,3 +28,6 @@ Riyal/Info.plist
 Riyal/Riyal.entitlements
 RiyalWidget/Info.plist
 RiyalWidget/RiyalWidget.entitlements
+
+# Python
+__pycache__/

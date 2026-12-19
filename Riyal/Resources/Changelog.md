@@ -2,6 +2,26 @@ Riyal for iPhone: what changed in each release, newest first. Settings › Chang
 it in the app's language. Each release starts with a `release:` mark; its Arabic follows
 a `lang:ar` mark.
 
+<!-- release: 1.0.1 2026-12-19 -->
+# What's Changed
+
+## Updates through SideStore
+Riyal now comes as a SideStore source. Add it once, and each new version shows up as an
+Update in SideStore, with nothing to download or unzip on a computer.
+
+## Other stuff
+- The version in Settings now matches the release (1.0.0 still read 0.1.0)
+
+<!-- lang:ar -->
+# ما الجديد
+
+## التحديثات عبر SideStore
+أصبح ريال متاحًا كمصدر في SideStore. أضفه مرة واحدة، وسيظهر كل إصدار جديد كتحديث في
+SideStore، دون تنزيل أي ملف أو فك ضغطه على الحاسوب.
+
+## أمور أخرى
+- رقم الإصدار في الإعدادات يطابق الإصدار المنشور الآن (كان 1.0.0 يظهر 0.1.0)
+
 <!-- release: 0.1.0 2026-12-10 -->
 # What's Changed
 
