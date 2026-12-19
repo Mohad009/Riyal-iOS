@@ -97,12 +97,11 @@ extension AppModel {
         noteSetting(on ? "log_note_smart_on" : "log_note_smart_off")
     }
 
-    /// The app's version as Settings' About shows it ("1.0 (12)").
+    /// The app's version as Settings' About shows it ("1.0.1"), the release's own number
+    /// (owner, 2026-12-19: no build number beside it). The Changelog marks the release
+    /// with this name as installed, so it must stay the bare version.
     nonisolated static var version: String {
-        let info = Bundle.main.infoDictionary ?? [:]
-        let short = info["CFBundleShortVersionString"] as? String ?? "?"
-        guard let build = info["CFBundleVersion"] as? String, build != short else { return short }
-        return "\(short) (\(build))"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
     }
 
     /// The build number alone (`CFBundleVersion`), which the scan's fingerprint holds so
