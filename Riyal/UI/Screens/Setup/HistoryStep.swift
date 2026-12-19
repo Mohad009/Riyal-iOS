@@ -76,6 +76,9 @@ final class HistoryImporter {
     var offer: BackupImport.Offer?
     var exportFile: URL?
     var pasting = false
+    /// What a paste brought in, said once its sheet has gone: said while it closes, the scan
+    /// sheet Settings opens next clashed with its closing and the notice was lost.
+    var pasted: String?
     var problem: String?
 }
 
@@ -180,14 +183,19 @@ private struct HistoryImport: ViewModifier {
                     }
                 }
             }
-            .sheet(isPresented: $importer.pasting) {
+            .sheet(isPresented: $importer.pasting, onDismiss: {
+                if let line = importer.pasted {
+                    importer.pasted = nil
+                    onAdded(line)
+                }
+            }) {
                 PasteSheet { added in
-                    importer.pasting = false
                     var line = Words.string("history_added", Words.counted("count_messages", added.added))
                     if added.skipped > 0 {
                         line += " · " + Words.string("history_skipped", Words.counted("count_messages", added.skipped))
                     }
-                    onAdded(line)
+                    importer.pasted = line
+                    importer.pasting = false
                 }
             }
             .alert(Text(verbatim: importer.problem ?? ""),
