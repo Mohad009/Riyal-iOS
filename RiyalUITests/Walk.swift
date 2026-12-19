@@ -312,6 +312,20 @@ class WalkCase: XCTestCase {
         }
     }
 
+    /// Taps `element` and waits for `goes` to leave (a sheet a choice closes); a tap lost
+    /// while the sheet still moved is tried once more, so a choice that never closes it
+    /// still fails.
+    func tap(_ element: XCUIElement, _ what: String, until goes: XCUIElement, _ gone: String,
+             file: StaticString = #filePath, line: UInt = #line) {
+        tap(element, what, file: file, line: line)
+        let wait = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: goes)
+        if XCTWaiter().wait(for: [wait], timeout: 5) != .completed, element.exists, element.isHittable {
+            print("WALK: \(what): the first tap didn't close it; tapped again")
+            element.tap()
+        }
+        self.gone(goes, gone, file: file, line: line)
+    }
+
     /// Waits for `element` to go.
     func gone(_ element: XCUIElement, _ what: String, timeout: Double = 10,
               file: StaticString = #filePath, line: UInt = #line) {

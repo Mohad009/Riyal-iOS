@@ -15,10 +15,11 @@ struct ScanSheet: View {
             if let note = model.scanSheetNote {
                 Label {
                     Text(verbatim: note).riyalFont(.subheadline, weight: 500)
+                        .accessibilityIdentifier("scan-note")
                 } icon: {
                     Image(systemName: "tray.and.arrow.down").foregroundStyle(colors.primary)
+                        .accessibilityHidden(true)
                 }
-                .accessibilityIdentifier("scan-note")
             }
             head
             HStack {
