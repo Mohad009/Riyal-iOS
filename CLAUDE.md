@@ -511,10 +511,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   warnings); the source lists 1.0.2 (6), 1.0.1 (5), 0.1.0 (4), every address answering.
   Waiting for the owner's Update in SideStore; then merge PR #12.
 - **2026-12-19:** M19 checked on the iPhone (the Update came through SideStore) and merged
-  (PR #12). From now on every build the owner checks is a `vX.Y.Z` release.
+  (PR #12). From now on every build the owner checks is a `vX.Y.Z` release. The widget
+  works on the iPhone under SideStore (the App Group kept), as it never did under
+  Sideloadly.
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
-  with the owner. The widget needs SideStore or a paid account (M7). The live-capture
+  with the owner. The live-capture
   video waits until the owner says to start it.
 
 ## Milestones and tasks
@@ -834,7 +836,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
       the M6 build
 
 ### M7 — Distribution
-- [ ] SideStore (on-device re-signing) instead of weekly Sideloadly
+- [x] SideStore (on-device re-signing) instead of weekly Sideloadly — 2026-12-19 (M19:
+      installs and updates from the release source; setup in the README)
 - [ ] iPhone test: automation on the owner's iPhone with the bank SIM
 - [ ] Apple Developer Program → TestFlight from CI (App Store Connect API key)
 - [ ] App Store submission (review notes: no network collection; Shortcut is user-made)
@@ -1209,5 +1212,5 @@ with no artifact to download and unzip. Every build they are asked to check is p
 - [x] iPhone check (owner): add the source in SideStore, install or update from it, the
       app reads the new version (Settings: 1.0.1), and a later release shows as an Update;
       the widget, now that SideStore signs the App Group — 2026-12-19, on iPhone ✓ (1.0.1
-      installed from the source, 1.0.2 as an Update; the owner said merge. The widget not
-      reported yet)
+      installed from the source, 1.0.2 as an Update; the widget shows its figures under
+      SideStore, which keeps the App Group)
