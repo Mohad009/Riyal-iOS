@@ -173,6 +173,13 @@ class WalkCase: XCTestCase {
             scrollTo(element, up: !above)
             if !onScreen(element) || (touchable && !element.isHittable) { scrollTo(element, up: above) }
         }
+        // Under a navigation bar (glass, so counted as touchable) a tap lands on the bar:
+        // back down the list until it is clear of every bar.
+        var clear = 3
+        while touchable && clear > 0 && element.exists && underBar(element) {
+            scrollList(up: false)
+            clear -= 1
+        }
         // On a sheet's or the screen's bottom edge a tap can miss: up a little. Not the
         // tab bar's own buttons, which live there (and a scroll would shrink the bar).
         let bar = app.tabBars.firstMatch
@@ -196,6 +203,18 @@ class WalkCase: XCTestCase {
             XCTAssertTrue(element.isHittable, "\(what): on screen but can't be touched", file: file, line: line)
         }
         return element
+    }
+
+    /// Whether `element`'s middle sits under a navigation bar, for an element known by its
+    /// identifier that isn't one of the bar's own (by its words, it may be the bar's title).
+    func underBar(_ element: XCUIElement) -> Bool {
+        guard !element.identifier.isEmpty else { return false }
+        let f = element.frame
+        let middle = CGPoint(x: f.midX, y: f.midY)
+        return app.navigationBars.allElementsBoundByIndex.contains { bar in
+            bar.exists && bar.frame.contains(middle) && !bar.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier == %@", element.identifier)).firstMatch.exists
+        }
     }
 
     /// Whether `element` is inside the window.
