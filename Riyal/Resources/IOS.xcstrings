@@ -1600,13 +1600,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riyal's inbox is the only copy of the messages your Shortcut handed over. Save a backup with the message text now and then, somewhere off this iPhone."
+            "value": "The messages Riyal has kept are the only copy of what your Shortcut handed over. Save a backup with the message text now and then, somewhere off this iPhone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صندوق ريال هو النسخة الوحيدة من الرسائل التي مرّرها اختصارك. احفظ نسخة احتياطية بنص الرسائل بين حين وآخر، في مكان خارج هذا الآيفون."
+            "value": "الرسائل التي احتفظ بها ريال هي النسخة الوحيدة مما مرّره اختصارك. احفظ نسخة احتياطية بنص الرسائل بين حين وآخر، في مكان خارج هذا الآيفون."
           }
         }
       }

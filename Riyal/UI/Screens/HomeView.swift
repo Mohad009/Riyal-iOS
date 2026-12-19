@@ -276,8 +276,10 @@ private struct BellItem: ViewModifier {
         if #available(iOS 26, *) {
             content.toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    // Its figure as text, in Latin digits like every other (a plain count
+                    // is written in the language's digits: ٢ in Arabic).
                     AttentionBell(count: count, drawsCount: false, action: action)
-                        .badge(count)
+                        .badge(count > 0 ? Text(verbatim: String(count)) : nil)
                 }
             }
         } else {

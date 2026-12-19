@@ -453,7 +453,10 @@ final class AppModel {
 
     /// A launch scan is reading: its indicator shows at the top, where a pull's would.
     private(set) var launchScanRunning = false
-    var scanSheetVisible = false
+    /// While it is up, notices wait for it to go: it covers them (a paste's "added").
+    var scanSheetVisible = false {
+        didSet { notices.held = scanSheetVisible }
+    }
 
     /// The Add button is on every tab, so its request lives here.
     var manualAddVisible = false

@@ -330,7 +330,16 @@ import Testing
         try? await Task.sleep(for: .milliseconds(200))
         #expect(m.txns.count == 2)
         #expect(m.notices.current?.text == Words.string("row_removed"))
-        #expect(m.notices.current?.action == nil)
+        // Undo brings it back from Deleted (the owner, 2026-12-18), and removing it again
+        // keeps it out.
+        #expect(m.notices.current?.action == Words.string("action_undo"))
+        m.notices.current?.perform?()
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.txns.contains { $0.id == txn.id })
+        #expect(!m.bin.contains { $0.shown.id == txn.id })
+        m.remove(txn)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(m.txns.count == 2)
         // Its message stays out of every later scan.
         m.startScan(showSheet: false, full: true)
         await settle(m)
