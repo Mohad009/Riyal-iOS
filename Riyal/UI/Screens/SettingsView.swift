@@ -175,12 +175,12 @@ struct SettingsView: View {
         }
         .historyImport(importer) { line in
             // Read straight away: history added behind the scan's mark makes the next scan
-            // read everything (`ScanWindow.noteAdded`). What came in is said once the scan
-            // sheet that reads it has gone.
+            // read everything (`ScanWindow.noteAdded`). What came in is said at the top of the
+            // scan sheet that reads it.
+            model.scanSheetNote = line
             Task {
                 await model.scanFinished()
                 model.startScan()
-                model.showAfterScanSheet(line)
             }
         }
         .sheet(item: $sheet, onDismiss: sheetClosed) { which in

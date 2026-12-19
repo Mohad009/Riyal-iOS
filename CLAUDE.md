@@ -455,7 +455,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-18:** the owner's check of that build: the notices and the custom range good.
   Fixed on `uitests-1`: Add manually's missing +, the bell's count on iOS 26, the tray's
   height; and, on the owner's word, the findings list's choices (Latin digits in date
-  pickers, Undo on remove, notices waiting for the scan sheet, text-less backups kept
+  pickers, Undo on remove, the scan sheet saying what came in, text-less backups kept
   through a full read). 665 engine tests.
 - **Next:** the owner's iPhone check of M18, then M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
@@ -1115,8 +1115,8 @@ a screenshot at each step.
       sheet dropped, the budget's pace line breaking words and accounts' names a letter a
       line at the largest text; five choices on the findings list (section K's walk)
 - [x] The owner's choices on the findings list (2026-12-18, "fix them"): date pickers in
-      Latin digits; Undo on a removed record; a notice raised under the scan sheet shown
-      once it has gone; a backup's records without their message kept through a full read
+      Latin digits; Undo on a removed record; what a paste or a restore brought in said at
+      the top of the scan sheet that reads it (a notice sat unseen under the sheet); a backup's records without their message kept through a full read
       (brought in as kept by hand; the restore screen's warning reworded). The setup's
       skipped senders: no change (on a phone the money-senders question asks about them;
       the walk's demo senders quote no balance) — 2026-12-18, 665 engine tests

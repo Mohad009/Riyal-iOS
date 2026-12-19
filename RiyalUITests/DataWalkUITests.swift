@@ -22,8 +22,6 @@ final class DataWalkUITests: WalkCase {
         step("restore-offer")
         tap(app.navigationBars.buttons[s("backup_import_action")].firstMatch, "Restore")
         closeScanSheet()
-        // Its notice waited for the scan sheet to go.
-        notice("history_added", table: "IOS")
         step("restored")
 
         // The backup was saved without message text: its records stay through the full
@@ -48,23 +46,19 @@ final class DataWalkUITests: WalkCase {
         step("paste")
         tap(app.navigationBars.buttons[s("history_add", table: "IOS")].firstMatch, "Add")
         closeScanSheet()
-        // Diagnosis (the paste's notice went missing in four runs): what is on screen
-        // while it should show.
-        let toast = el("toast")
-        if !toast.waitForExistence(timeout: 6) {
-            step("paste-no-notice")
-            print("WALK-TREE-BEGIN\n\(app.debugDescription)\nWALK-TREE-END")
-        }
-        notice("history_added", table: "IOS")
         step("pasted")
     }
 
-    /// What was brought in is read at once, in the scan sheet (over the notice): its
+    /// What was brought in is read at once, in the scan sheet: what came in at its top, its
     /// summary, then Close.
     private func closeScanSheet() {
         let close = app.buttons[s("action_close")].firstMatch
         drawn(close, "the scan sheet's Close, once the reading is done", timeout: 30)
         drawn(text("scan_done"), "the scan's summary")
+        // What came in is said at the sheet's top (a notice would sit under it, unseen).
+        let note = drawn(el("scan-note"), "what came in, at the scan sheet's top", touchable: false)
+        XCTAssertTrue(note.label.contains(stem("history_added", table: "IOS")),
+                      "the scan sheet's note says \"\(note.label)\"")
         step("scan-sheet")
         close.tap()
         gone(close, "the scan sheet")

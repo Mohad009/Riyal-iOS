@@ -12,6 +12,14 @@ struct ScanSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if let note = model.scanSheetNote {
+                Label {
+                    Text(verbatim: note).riyalFont(.subheadline, weight: 500)
+                } icon: {
+                    Image(systemName: "tray.and.arrow.down").foregroundStyle(colors.primary)
+                }
+                .accessibilityIdentifier("scan-note")
+            }
             head
             HStack {
                 Text("scan_log_title").riyalFont(.subheadline, weight: 500)
@@ -143,7 +151,6 @@ struct SummaryPill: View {
 extension View {
     /// The scan sheet, wherever a scan can be asked for with it (`startScan(showSheet:)`).
     func scanSheet(_ model: AppModel) -> some View {
-        // A notice raised for it waits for it to go (`AppModel.showAfterScanSheet`).
         sheet(isPresented: Binding(get: { model.scanSheetVisible },
                                    set: { if !$0 { model.closeScanSheet() } })) {
             ScanSheet()
