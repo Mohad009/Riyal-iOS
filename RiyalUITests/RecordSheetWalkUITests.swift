@@ -15,6 +15,8 @@ final class RecordSheetWalkUITests: WalkCase {
         let education = el("category-education")
         if !education.exists { tap(el("show-all-categories"), "Show all categories") }
         step("sheet-all-categories")
+        drawn(education, "Education")
+        clearOfBars(education)
         tap(education, "Education", until: el("category-health"), "the sheet after filing")
         open("Pharmacy")
         XCTAssertTrue(drawn(el("category-education"), "Education").isSelected, "the new category didn't stick")
