@@ -91,8 +91,13 @@ final class HomeWalkUITests: WalkCase {
         tap(el("preset-7"), "the custom tile")
         drawn(app.datePickers.firstMatch, "the first day's picker")
         // Latin digits, as everywhere else in the app (iOS would write ٢٠٢٦ in Arabic).
-        let indic = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", ".*[٠-٩].*"))
-        XCTAssertEqual(indic.count, 0, "the range's dates are in Arabic-Indic digits: \(indic.firstMatch.label)")
+        // What is drawn: text and buttons (iOS's spoken name for a scroll bar counts its
+        // pages in the language's digits, unseen).
+        let digits = NSPredicate(format: "label MATCHES %@", ".*[٠-٩].*")
+        for kind in [app.staticTexts, app.buttons] {
+            let indic = kind.matching(digits)
+            XCTAssertEqual(indic.count, 0, "the range's dates are in Arabic-Indic digits: \(indic.firstMatch.label)")
+        }
         step("period-range")
         tap(app.navigationBars.buttons[s("action_apply")].firstMatch, "Apply")
         settle()

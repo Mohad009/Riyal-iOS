@@ -143,7 +143,7 @@ struct SummaryPill: View {
 extension View {
     /// The scan sheet, wherever a scan can be asked for with it (`startScan(showSheet:)`).
     func scanSheet(_ model: AppModel) -> some View {
-        // Notices raised under it wait for it to go (`AppModel.scanSheetVisible`).
+        // A notice raised for it waits for it to go (`AppModel.showAfterScanSheet`).
         sheet(isPresented: Binding(get: { model.scanSheetVisible },
                                    set: { if !$0 { model.closeScanSheet() } })) {
             ScanSheet()

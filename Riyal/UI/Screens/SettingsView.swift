@@ -174,12 +174,13 @@ struct SettingsView: View {
             if scenePhase == .active { await model.refreshNoticeStatus() }
         }
         .historyImport(importer) { line in
-            model.notices.show(line)
             // Read straight away: history added behind the scan's mark makes the next scan
-            // read everything (`ScanWindow.noteAdded`).
+            // read everything (`ScanWindow.noteAdded`). What came in is said once the scan
+            // sheet that reads it has gone.
             Task {
                 await model.scanFinished()
                 model.startScan()
+                model.showAfterScanSheet(line)
             }
         }
         .sheet(item: $sheet, onDismiss: sheetClosed) { which in

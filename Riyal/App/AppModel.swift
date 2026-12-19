@@ -453,10 +453,10 @@ final class AppModel {
 
     /// A launch scan is reading: its indicator shows at the top, where a pull's would.
     private(set) var launchScanRunning = false
-    /// While it is up, notices wait for it to go: it covers them (a paste's "added").
-    var scanSheetVisible = false {
-        didSet { notices.held = scanSheetVisible }
-    }
+    var scanSheetVisible = false
+    /// A notice for when the scan sheet has gone: it covers the notices (what a paste or a
+    /// restore brought in, read at once in the sheet).
+    @ObservationIgnored private var afterScanSheet: String?
 
     /// The Add button is on every tab, so its request lives here.
     var manualAddVisible = false
@@ -557,6 +557,15 @@ final class AppModel {
     func closeScanSheet() {
         scanSheetVisible = false
         if !isScanning { scanState = .idle }
+        if let line = afterScanSheet {
+            afterScanSheet = nil
+            notices.show(line)
+        }
+    }
+
+    /// Says `line` now, or once the scan sheet has gone if it is up.
+    func showAfterScanSheet(_ line: String) {
+        if scanSheetVisible { afterScanSheet = line } else { notices.show(line) }
     }
 
     /// Messages in Riyal's inbox, from senders the scan reads, that came in after the last

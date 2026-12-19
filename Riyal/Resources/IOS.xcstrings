@@ -379,13 +379,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ added to Riyal's inbox"
+            "value": "%@ added to the messages Riyal keeps"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُضيف إلى صندوق رسائل ريال: %@"
+            "value": "أُضيفت إلى الرسائل التي يحتفظ بها ريال: %@"
           }
         }
       }
@@ -800,13 +800,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "put %1$@ from the backup into Riyal's inbox, so a rescan can make the same records again"
+            "value": "kept %1$@ from the backup with Riyal's messages, so a rescan can make the same records again"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُضيفت %1$@ من النسخة الاحتياطية إلى صندوق رسائل ريال، ليُعيد الفحص بناء السجلات نفسها"
+            "value": "أُضيفت %1$@ من النسخة الاحتياطية إلى الرسائل التي يحتفظ بها ريال، ليُعيد الفحص بناء السجلات نفسها"
           }
         }
       }
@@ -1549,13 +1549,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "reading everything: older messages were added to Riyal's inbox (a backup, a paste or an export file)"
+            "value": "reading everything: older messages were added to the ones Riyal keeps (a backup, a paste or an export file)"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قراءة كل شيء: أُضيفت رسائل أقدم إلى صندوق رسائل ريال (من نسخة احتياطية أو لصق أو ملف تصدير)"
+            "value": "قراءة كل شيء: أُضيفت رسائل أقدم إلى الرسائل التي يحتفظ بها ريال (من نسخة احتياطية أو لصق أو ملف تصدير)"
           }
         }
       }
