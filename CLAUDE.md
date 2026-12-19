@@ -493,7 +493,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-19:** M18 checked on the iPhone (run 50501749987) and merged (PR #11).
 - **2026-12-19:** M19 (`sidestore-source`, from `main`): a `vX.Y.Z` tag publishes its
   build as a GitHub Release with `Riyal.ipa` and a SideStore `source.json`
-  (`tools/release/source.py`, 9 Python tests in CI's Linux job), the build number worked
+  (`tools/release/source.py`, 8 Python tests in CI's Linux job), the build number worked
   out in CI; version 1.0.1 (build 5), the app itself unchanged; README: install, update
   and renew with SideStore. 665 engine tests.
 - **Next:** M14 (Apple Pay), which starts with a spike
