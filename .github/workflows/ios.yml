@@ -167,7 +167,8 @@ jobs:
         if: always()
         run: |
           grep -E "error: -\[|XCTAssert|failed \(" ui.log | head -80 || true
-          grep -E "AMOUNT\[|TXNS\[|SETUP\[|SUBS:" ui.log || true
+          grep -E "AMOUNT\[|TXNS\[|SETUP\[|SUBS:|WALK:" ui.log || true
+          sed -n '/WALK-TREE-BEGIN/,/WALK-TREE-END/p' ui.log | head -400 || true
       - name: Export screenshots
         if: always()
         run: |

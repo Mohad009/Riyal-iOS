@@ -48,6 +48,13 @@ final class DataWalkUITests: WalkCase {
         step("paste")
         tap(app.navigationBars.buttons[s("history_add", table: "IOS")].firstMatch, "Add")
         closeScanSheet()
+        // Diagnosis (the paste's notice went missing in four runs): what is on screen
+        // while it should show.
+        let toast = el("toast")
+        if !toast.waitForExistence(timeout: 6) {
+            step("paste-no-notice")
+            print("WALK-TREE-BEGIN\n\(app.debugDescription)\nWALK-TREE-END")
+        }
         notice("history_added", table: "IOS")
         step("pasted")
     }

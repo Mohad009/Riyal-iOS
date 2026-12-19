@@ -38,7 +38,7 @@ final class HomeWalkUITests: WalkCase {
 
         var seen = [start]
         for i in 1...3 {
-            backArrow.tap()
+            if i == 1 { firstTap(backArrow, changes: title, "Home's earlier arrow") } else { backArrow.tap() }
             let now = labelChanges(title, from: seen.last!, "the period after \(i) step(s) back")
             XCTAssertFalse(seen.contains(now), "stepping back came round to \(now) again")
             seen.append(now)

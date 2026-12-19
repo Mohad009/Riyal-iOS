@@ -332,6 +332,21 @@ class WalkCase: XCTestCase {
         XCTAssertEqual(query.count, count, what, file: file, line: line)
     }
 
+    /// The first tap after a launch can land while the figures still roll in and be lost:
+    /// tapped once more then (logged). Not for later taps: M17's stuck arrows did nothing on
+    /// every tap, which this still catches.
+    func firstTap(_ element: XCUIElement, changes label: XCUIElement, _ what: String) {
+        let before = label.label
+        element.tap()
+        let end = Date().addingTimeInterval(3)
+        while Date() < end {
+            if label.label != before { return }
+            settle(0.2)
+        }
+        print("WALK: \(what): the first tap after the launch did nothing; tapped again")
+        element.tap()
+    }
+
     /// Waits until `element`'s label is no longer `old`, and returns the new one.
     @discardableResult
     func labelChanges(_ element: XCUIElement, from old: String, _ what: String, timeout: Double = 5,

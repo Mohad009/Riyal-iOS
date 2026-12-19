@@ -22,7 +22,7 @@ final class AnalysisWalkUITests: WalkCase {
     private func arrows() {
         let title = drawn(el("period-title"), "the period")
         let start = title.label
-        el("period-back").tap()
+        firstTap(el("period-back"), changes: title, "Analysis's earlier arrow")
         let one = labelChanges(title, from: start, "one period back")
         el("period-back").tap()
         let two = labelChanges(title, from: one, "two periods back")
