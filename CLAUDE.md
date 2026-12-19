@@ -465,6 +465,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   the toolbar item's) in Latin digits; a paste's line said at the top of the scan sheet
   (a notice for after the sheet never came after a paste); the walk waits for iOS's save
   sheet and clears a tile from under a sheet's title bar. PR #11, for the owner's check.
+- **2026-12-19:** the owner's check: all good but the notices (archive, remove), which
+  never showed on the iPhone once they were inside each tab: back over all the tabs,
+  lifted above the tab bar by its measured height. The UI walk-through is out of the
+  builds (the owner: too slow; `-f run=uitests` only).
 - **Next:** the owner's iPhone check of M18, then M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture

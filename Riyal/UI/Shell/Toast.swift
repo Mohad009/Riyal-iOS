@@ -35,6 +35,8 @@ final class Notices {
 /// by itself after its time, or sooner with a swipe sideways or down.
 struct ToastHost: ViewModifier {
     let notices: Notices
+    /// Raised this much more, past a bar this view's own safe area doesn't know (the tab bar).
+    var lift: CGFloat = 0
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
@@ -42,7 +44,7 @@ struct ToastHost: ViewModifier {
                 Toast(notice: notice) { notices.dismiss(notice.id) }
                     .id(notice.id)
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 8 + lift)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -101,8 +103,17 @@ private struct Toast: View {
 }
 
 extension View {
-    /// Shows `notices` over the foot of this view.
-    func notices(_ notices: Notices) -> some View {
-        modifier(ToastHost(notices: notices))
+    /// Shows `notices` over the foot of this view, `lift` points higher.
+    func notices(_ notices: Notices, lift: CGFloat = 0) -> some View {
+        modifier(ToastHost(notices: notices, lift: lift))
+    }
+
+    /// Reports this view's bottom safe area as it changes (the tab bar's height, inside a tab).
+    func bottomInset(_ report: @escaping (CGFloat) -> Void) -> some View {
+        background(GeometryReader { g in
+            Color.clear
+                .onAppear { report(g.safeAreaInsets.bottom) }
+                .onChange(of: g.safeAreaInsets.bottom) { _, inset in report(inset) }
+        })
     }
 }
