@@ -501,6 +501,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   Release is the latest, its `source.json` lists 1.0.1 (5) over 0.1.0 (4), every address
   in it answers, the `.ipa` reads 1.0.1 (5) and matches its sha256. PR #12, waiting for
   the owner's check in SideStore.
+- **2026-12-19:** the owner installed 1.0.1 through the source, once SideStore itself
+  worked: its WireGuard relay (EMProxy) on, Apple's sign-in header set by hand on the
+  jkcoxson anisette server (Apple's 503 since 2026-11-20), the widget kept with its own
+  App ID. All of it written into the README. At the owner's word: Settings shows the
+  version alone (the Changelog's installed mark, which compares that text, works now);
+  version 1.0.2 (build 6), the first Update through the source.
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The widget needs SideStore or a paid account (M7). The live-capture
