@@ -158,14 +158,29 @@ def changelog_entry(path, version):
 
 
 def plain(markdown):
-    """Markdown headings as plain lines; SideStore shows the description as text."""
-    lines = []
+    """Markdown as plain text for SideStore, which shows it as it is: headings as their
+    own lines, a list item a line each, and lines wrapped in the file joined again."""
+    out = []
+    joining = False
     for line in markdown.splitlines():
-        line = re.sub(r"^#+\s*", "", line)
-        if line.strip() == "What's Changed":
-            continue
-        lines.append(line)
-    return "\n".join(lines).strip()
+        line = line.strip()
+        heading = re.match(r"^#+\s*(.*)$", line)
+        if heading:
+            if heading.group(1) != "What's Changed":
+                if out and out[-1] != "":
+                    out.append("")
+                out.append(heading.group(1))
+            joining = False
+        elif not line:
+            if out and out[-1] != "":
+                out.append("")
+            joining = False
+        elif line.startswith("- ") or not joining:
+            out.append(line)
+            joining = True
+        else:
+            out[-1] += " " + line
+    return "\n".join(out).strip()
 
 
 # --- the source --------------------------------------------------------------------------

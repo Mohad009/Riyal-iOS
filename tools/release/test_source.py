@@ -104,6 +104,8 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(len(newest["sha256"]), 64)
         self.assertIn("Updates through SideStore", newest["localizedDescription"])
         self.assertNotIn("#", newest["localizedDescription"])
+        self.assertEqual(source.plain("# What's Changed\n\n## Title\nOne line\nwrapped.\n\n## More\n- a\n  b\n- c\n"),
+                         "Title\nOne line wrapped.\n\nMore\n- a b\n- c")
         self.assertNotIn("نص", newest["localizedDescription"])
         self.assertEqual(app["appPermissions"]["entitlements"], ["com.apple.security.application-groups"])
         self.assertEqual(app["appPermissions"]["privacy"], {"NSWidgetUsageDescription": "From the widget."})
