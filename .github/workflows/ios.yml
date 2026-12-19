@@ -1,7 +1,10 @@
 name: iOS
 
 # Public repo: standard runners cost no minutes. Engine tests (Linux) run on every push;
-# the iPhone build (macOS) runs only when started by hand or on a v* tag.
+# the iPhone build (macOS) runs only when started by hand or on a v* tag. A vX.Y.Z tag is a
+# release (M19): pushed on the commit the owner is to check, it builds that commit and
+# publishes it as a GitHub Release with Riyal.ipa and the SideStore source.json, at
+# https://github.com/Mohad009/Riyal-iOS/releases/latest/download/source.json.
 on:
   push:
     branches: [main]
@@ -38,6 +41,8 @@ jobs:
         run: |
           apt-get update -qq && apt-get install -y -qq python3 > /dev/null
           python3 -m unittest discover -s tools/strings -v
+      - name: Release source tests
+        run: python3 -m unittest discover -s tools/release -v
 
   app:
     name: iPhone build (unsigned .ipa)
@@ -45,8 +50,45 @@ jobs:
     needs: engine
     runs-on: macos-26
     timeout-minutes: 30
+    permissions:
+      contents: write # the release, on a tag
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - uses: actions/checkout@v7
+      # A release's build number is one past the last published one (or project.yml's, if
+      # that is higher), worked out here so it can't be forgotten: SideStore offers an
+      # Update only for a new build, and the scan fingerprint re-reads once on it.
+      - name: Release's version and build number
+        if: env.RELEASE == 'true'
+        run: |
+          set -euo pipefail # macOS's bash 3.2: empty arrays expand as ${A[@]+"${A[@]}"}
+          TAG="$GITHUB_REF_NAME"
+          VERSION=$(python3 -c 'import sys; sys.path.insert(0, "tools/release"); import source; print(source.project_version("project.yml"))')
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::tag $TAG but project.yml's MARKETING_VERSION is $VERSION: raise it and tag v<it>"; exit 1
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::$TAG is published already: a new build needs a new version"; exit 1
+          fi
+          mkdir -p previous
+          LAST=$(gh release view --json tagName --jq .tagName 2> /dev/null || true)
+          ARGS=()
+          if [ -n "$LAST" ]; then
+            echo "Last release: $LAST"
+            if gh release download "$LAST" --pattern source.json --dir previous 2> /dev/null; then
+              ARGS+=(--previous previous/source.json)
+            elif gh release download "$LAST" --pattern Riyal.ipa --dir previous 2> /dev/null; then
+              gh release view "$LAST" --json tagName,name,publishedAt,createdAt,assets > previous/release.json
+              ARGS+=(--previous-ipa previous/Riyal.ipa)
+            fi
+          fi
+          BUILD=$(python3 tools/release/source.py next-build --project project.yml ${ARGS[@]+"${ARGS[@]}"})
+          echo "Releasing $VERSION ($BUILD)"
+          echo "BUILD_NUMBER=$BUILD" >> "$GITHUB_ENV"
+          echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -81,6 +123,7 @@ jobs:
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ${BUILD_NUMBER:+CURRENT_PROJECT_VERSION=$BUILD_NUMBER} \
             build | tail -n 200
       - name: Package .ipa
         run: |
@@ -99,6 +142,47 @@ jobs:
           name: Riyal-ipa
           path: Riyal.ipa
           retention-days: 14
+      # The release, only after everything above is green: Riyal.ipa and a source.json
+      # written from it (tools/release/source.py), the tag's message and the Changelog's
+      # entry as its notes. A full release, so releases/latest (the source's address) is it.
+      - name: Publish the release
+        if: env.RELEASE == 'true'
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          codesign -d --entitlements - --xml Payload/Riyal.app > entitlements-app.plist
+          codesign -d --entitlements - --xml Payload/Riyal.app/PlugIns/RiyalWidget.appex > entitlements-widget.plist
+          ARGS=()
+          if [ -f previous/source.json ]; then ARGS+=(--previous previous/source.json); fi
+          if [ -f previous/Riyal.ipa ]; then ARGS+=(--previous-ipa previous/Riyal.ipa --previous-release previous/release.json); fi
+          python3 tools/release/source.py write --ipa Riyal.ipa --tag "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --changelog Riyal/Resources/Changelog.md \
+            --entitlements entitlements-app.plist entitlements-widget.plist ${ARGS[@]+"${ARGS[@]}"} --out source.json
+          python3 tools/release/source.py check source.json
+          # An annotated tag's message (the milestone, what to check) heads the notes.
+          OBJECT=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha')
+          : > tag-message.txt
+          if [ "${OBJECT%% *}" = tag ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/tags/${OBJECT#* }" --jq .message > tag-message.txt
+          fi
+          python3 tools/release/source.py notes --tag "$TAG" --changelog Riyal/Resources/Changelog.md \
+            --message tag-message.txt > notes.md
+          gh release create "$TAG" Riyal.ipa source.json --verify-tag --latest \
+            --title "Riyal for iPhone $RELEASE_VERSION" --notes-file notes.md
+      - name: Check every address in the source answers
+        if: env.RELEASE == 'true'
+        run: |
+          set -euo pipefail
+          SOURCE="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/source.json"
+          for attempt in 1 2 3 4 5; do
+            curl -fsSL "$SOURCE" -o published.json && cmp -s published.json source.json && break
+            echo "releases/latest not serving the new source yet ($attempt)"; sleep 15
+          done
+          cmp source.json published.json
+          python3 tools/release/source.py check published.json --urls | while read -r url; do
+            curl -fsSIL -o /dev/null "$url" || { echo "::error::no answer from $url"; exit 1; }
+            echo "ok $url"
+          done
 
   # Every tab on the made-up demo store (-RiyalDemo), on the smallest iPhone, a 6.1" with
   # Dynamic Island and a Pro Max, light and dark, English and Arabic, standard and largest
