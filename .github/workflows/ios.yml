@@ -4,7 +4,9 @@ name: iOS
 # the iPhone build (macOS) runs only when started by hand or on a v* tag. A vX.Y.Z tag is a
 # release (M19): pushed on the commit the owner is to check, it builds that commit and
 # publishes it as a GitHub Release with Riyal.ipa and the SideStore source.json, at
-# https://github.com/Mohad009/Riyal-iOS/releases/latest/download/source.json.
+# https://github.com/Mohad009/Riyal-iOS/releases/latest/download/source.json. Since M20 the
+# same archive is also signed and uploaded to TestFlight first, with the App Store Connect
+# key in the repo's secrets: only tag builds read them, never pull requests or pushes.
 on:
   push:
     branches: [main]
@@ -43,19 +45,22 @@ jobs:
           python3 -m unittest discover -s tools/strings -v
       - name: Release source tests
         run: python3 -m unittest discover -s tools/release -v
+      - name: TestFlight script tests
+        run: python3 -m unittest discover -s tools/testflight -v
 
   app:
-    name: iPhone build (unsigned .ipa)
+    name: iPhone build (.ipa; TestFlight on a tag)
     if: (github.event_name == 'workflow_dispatch' && (inputs.run == 'build' || inputs.run == 'both')) || startsWith(github.ref, 'refs/tags/v')
     needs: engine
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 100 # a tag build waits for App Store Connect's processing (up to 45)
     permissions:
       contents: write # the release, on a tag
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      BUNDLE_ID: com.mohad009.riyal
     steps:
       - uses: actions/checkout@v7
       # A release's build number is one past the last published one (or project.yml's, if
@@ -89,6 +94,30 @@ jobs:
           echo "Releasing $VERSION ($BUILD)"
           echo "BUILD_NUMBER=$BUILD" >> "$GITHUB_ENV"
           echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
+      # The App Store Connect key (M20), tag builds only: written to a file only this user
+      # can read, removed by the last step whatever happens, never printed. First, before the
+      # long tests, a look that the key works and the app record exists, and whether this
+      # build was uploaded by an earlier run of the same tag (then it isn't sent again).
+      - name: App Store Connect key
+        if: env.RELEASE == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          for name in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID; do
+            if [ -z "${!name}" ]; then echo "::error::the repo secret $name is empty or missing"; exit 1; fi
+          done
+          KEY_DIR="$RUNNER_TEMP/asc"
+          ( umask 077; mkdir -p "$KEY_DIR"; printf '%s\n' "$ASC_KEY_P8" > "$KEY_DIR/AuthKey_$ASC_KEY_ID.p8" )
+          chmod 600 "$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
+          echo "ASC_KEY_PATH=$KEY_DIR/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+          export ASC_KEY_PATH="$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
+          python3 tools/testflight/asc.py app --bundle-id "$BUNDLE_ID" > /dev/null
+          STATE=$(python3 tools/testflight/asc.py state --bundle-id "$BUNDLE_ID" --version "$RELEASE_VERSION" --build "$BUILD_NUMBER")
+          echo "In App Store Connect, $RELEASE_VERSION ($BUILD_NUMBER): $STATE"
+          if [ "$STATE" != NONE ]; then echo "TESTFLIGHT_UPLOADED=true" >> "$GITHUB_ENV"; fi
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -116,32 +145,83 @@ jobs:
           grep -E "✘|recorded an issue|Expectation failed|error:" test.log | head -60 || true
           grep -E "Test run with [0-9]+ tests" test.log
           exit $status
-      - name: Build
+      # One archive serves both: SideStore's Riyal.ipa is made from it below, and on a tag
+      # Xcode exports the same archive signed for App Store Connect, so the two carry the
+      # same code, version and build number. Archived unsigned: the signing is the export's.
+      - name: Archive
         run: |
           set -o pipefail
           xcodebuild -project Riyal.xcodeproj -scheme Riyal \
-            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build -archivePath build/Riyal.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             ${BUILD_NUMBER:+CURRENT_PROJECT_VERSION=$BUILD_NUMBER} \
-            build | tail -n 200
+            archive | tail -n 200
       - name: Package .ipa
         run: |
-          mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/Riyal.app Payload/
-          # Ad-hoc signatures carry the entitlements (the widget's App Group) into the .ipa,
-          # where an unsigned build has none for Sideloadly to keep. The widget first: the
-          # app's signature covers what it holds.
+          set -euo pipefail
+          APP=build/Riyal.xcarchive/Products/Applications/Riyal.app
+          # Ad-hoc signatures carry the entitlements (the widget's App Group) into the .ipa
+          # for SideStore to keep, and into the archive, where the TestFlight export reads
+          # them. The widget first: the app's signature covers what it holds.
           codesign --force --sign - --entitlements RiyalWidget/RiyalWidget.entitlements \
-            Payload/Riyal.app/PlugIns/RiyalWidget.appex
-          codesign --force --sign - --entitlements Riyal/Riyal.entitlements Payload/Riyal.app
-          codesign -d --entitlements - Payload/Riyal.app/PlugIns/RiyalWidget.appex
+            "$APP/PlugIns/RiyalWidget.appex"
+          codesign --force --sign - --entitlements Riyal/Riyal.entitlements "$APP"
+          codesign -d --entitlements - "$APP/PlugIns/RiyalWidget.appex"
+          # No encryption question in TestFlight (M20): the key must be in the built app.
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$APP/Info.plist")" = false ] \
+            || { echo "::error::ITSAppUsesNonExemptEncryption is not NO in the app's Info.plist"; exit 1; }
+          mkdir Payload
+          cp -R "$APP" Payload/
           zip -qry Riyal.ipa Payload
       - uses: actions/upload-artifact@v7
         with:
           name: Riyal-ipa
           path: Riyal.ipa
           retention-days: 14
+      # TestFlight (M20), tag builds only: Xcode signs the archive with the team's
+      # cloud-managed distribution certificate (the key must be an Admin key), makes the
+      # App Store profiles itself, and uploads; then App Store Connect is asked until the
+      # build is processed and ready to test. The GitHub Release waits for this, so a
+      # version is published to SideStore only once TestFlight has it too.
+      # xcodebuild's flags: `man xcodebuild` (-allowProvisioningUpdates,
+      # -authenticationKeyPath/ID/IssuerID); export options: `xcodebuild -help`.
+      - name: Upload to TestFlight
+        if: env.RELEASE == 'true' && env.TESTFLIGHT_UPLOADED != 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TEAM_ID" ]; then echo "::error::the repo secret TEAM_ID is empty or missing"; exit 1; fi
+          OPTIONS="$RUNNER_TEMP/ExportOptions.plist"
+          cp tools/testflight/ExportOptions.plist "$OPTIONS"
+          plutil -insert teamID -string "$TEAM_ID" "$OPTIONS"
+          status=0
+          xcodebuild -exportArchive -archivePath build/Riyal.xcarchive \
+            -exportOptionsPlist "$OPTIONS" -exportPath build/testflight \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" > export.log 2>&1 || status=$?
+          tail -n 80 export.log
+          if [ $status -ne 0 ]; then
+            echo "--- what stopped it ---"
+            grep -E "error|Error|cloud|certificate|profile|No Accounts|permission" export.log | head -40 || true
+            echo "::error::the TestFlight export or upload failed (see above); a refused cloud signature means the key isn't an Admin key"
+            exit $status
+          fi
+      - name: Wait for App Store Connect's processing
+        if: env.RELEASE == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          python3 tools/testflight/asc.py wait --bundle-id "$BUNDLE_ID" \
+            --version "$RELEASE_VERSION" --build "$BUILD_NUMBER" --minutes 45 | tee testflight.txt
+          echo "TestFlight: $RELEASE_VERSION ($BUILD_NUMBER) ready to test, $(tail -n 1 testflight.txt)" >> "$GITHUB_STEP_SUMMARY"
       # The release, only after everything above is green: Riyal.ipa and a source.json
       # written from it (tools/release/source.py), the tag's message and the Changelog's
       # entry as its notes. A full release, so releases/latest (the source's address) is it.
@@ -183,6 +263,9 @@ jobs:
             curl -fsSIL -o /dev/null "$url" || { echo "::error::no answer from $url"; exit 1; }
             echo "ok $url"
           done
+      - name: Remove the App Store Connect key
+        if: always() && env.RELEASE == 'true'
+        run: rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/ExportOptions.plist"
 
   # Every tab on the made-up demo store (-RiyalDemo), on the smallest iPhone, a 6.1" with
   # Dynamic Island and a Pro Max, light and dark, English and Arabic, standard and largest
