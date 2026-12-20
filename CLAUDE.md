@@ -839,8 +839,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] SideStore (on-device re-signing) instead of weekly Sideloadly — 2026-12-19 (M19:
       installs and updates from the release source; setup in the README)
 - [ ] iPhone test: automation on the owner's iPhone with the bank SIM
-- [ ] Apple Developer Program → TestFlight from CI (App Store Connect API key)
-- [ ] App Store submission (review notes: no network collection; Shortcut is user-made)
+- [ ] Apple Developer Program → TestFlight from CI (App Store Connect API key) — M20
+      (branch `testflight`); SideStore replaced Sideloadly (M19) and stays alongside it
+- [ ] App Store submission (review notes: no network collection; Shortcut is user-made) —
+      open: only after the Android authors agree (see the README's credit)
 
 M8–M14 came from the owner's check of the M6 build (2026-12-10 on). One branch each,
 stacked in this order; none merges before the owner checks its build.
@@ -1214,3 +1216,22 @@ with no artifact to download and unzip. Every build they are asked to check is p
       the widget, now that SideStore signs the App Group — 2026-12-19, on iPhone ✓ (1.0.1
       installed from the source, 1.0.2 as an Update; the widget shows its figures under
       SideStore, which keeps the App Group)
+
+### M20 — Signed builds into TestFlight (branch `testflight`, from `main`)
+The owner, 2026-12-20: they have App Store Connect access (paid team) and added the repo
+secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the .p8's text) and `TEAM_ID`. They
+want each release built, signed and put in TestFlight by CI.
+- [ ] Signed on every release tag (`vX.Y.Z`) with the API key: automatic signing,
+      `-allowProvisioningUpdates` and the key, the team from `TEAM_ID`, both targets
+- [ ] Uploaded to App Store Connect, with a check that it was accepted and that
+      processing finished (the API, same key), failing loudly otherwise
+- [ ] No encryption question: `ITSAppUsesNonExemptEncryption` NO, so builds don't wait as
+      "Missing Compliance"
+- [ ] SideStore keeps working: the `Riyal.ipa` and `source.json` release go on as before,
+      same version and build number as the TestFlight build
+- [ ] Secrets only on release tags, never echoed, the key file removed after; pull
+      requests and ordinary pushes never touch them
+- [ ] README: install with TestFlight, click by click; what changes from SideStore (a
+      second copy or a replacement, the backup to move, the Shortcut's action)
+- [ ] iPhone check (owner): the release's build shows in TestFlight and installs; the
+      backup moved into it; the Shortcut saves into it; the widget shows its figures
