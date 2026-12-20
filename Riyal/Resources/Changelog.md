@@ -2,6 +2,22 @@ Riyal for iPhone: what changed in each release, newest first. Settings › Chang
 it in the app's language. Each release starts with a `release:` mark; its Arabic follows
 a `lang:ar` mark.
 
+<!-- release: 1.0.3 2026-12-20 -->
+# What's Changed
+
+## Riyal in TestFlight
+Each release now also comes through TestFlight, signed by the developer's team: no
+weekly renewal, and updates install by themselves. It installs as a second copy beside
+the SideStore one, so move your records with a backup first (the README shows how).
+
+<!-- lang:ar -->
+# ما الجديد
+
+## ريال في TestFlight
+أصبح كل إصدار متاحًا أيضًا عبر TestFlight، موقّعًا بحساب المطوّر: لا تجديد أسبوعي، والتحديثات
+تُثبَّت تلقائيًا. يُثبَّت كنسخة ثانية بجانب نسخة SideStore، فانقل سجلاتك بنسخة احتياطية أولًا
+(يشرح ملف README الطريقة).
+
 <!-- release: 1.0.2 2026-12-19 -->
 # What's Changed
 

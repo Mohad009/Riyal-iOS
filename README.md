@@ -15,9 +15,64 @@ automation that runs its *Save Bank Message* action, and history through an impo
 - `Riyal/` — the SwiftUI app; built on GitHub Actions (`.github/workflows/ios.yml`).
 - `docs/` — the features and the port plan.
 
+## Install with TestFlight
+
+From version 1.0.3, each release is also in **TestFlight**, signed by the developer's
+paid team: no tunnel, no 7-day renewal, and updates arrive by themselves. TestFlight is
+for testers the developer has added; ask to be added, then follow the steps.
+
+### Before you install: move your records over
+TestFlight's Riyal is a **second copy** beside the SideStore one, not an update of it:
+SideStore installs Riyal under its own name (it adds your Apple ID's team to the bundle
+id), so the two copies don't share their records, their widget or their Shortcut action.
+Move your records first:
+1. In the **SideStore** copy of Riyal, open **Settings** and tap **Backup** (in the Data
+   part of the list).
+2. Turn on **Include the message text** (so every record can be rebuilt), then tap
+   **Save** at the top right.
+3. In the file sheet, choose **iCloud Drive** or **On My iPhone**, a folder you will find
+   again, and tap **Save**. Keeping a copy off the phone too (iCloud Drive, or send the
+   file to yourself) is safest.
+
+### Install
+1. Open the e-mail from TestFlight (*"… has invited you to test Riyal"*) on the iPhone
+   and tap **View in TestFlight**. No e-mail? An internal tester sees the app in the
+   TestFlight app itself, under **Apps**, once a build is ready.
+2. If **TestFlight** isn't on the iPhone, the link offers it in the App Store: tap **Get**,
+   then go back to the e-mail and tap the link again.
+3. In TestFlight, tap **Accept** if asked, then **Install** beside Riyal. The new copy
+   shows on the Home Screen with an orange dot beside its name.
+4. Open the new Riyal, finish the first screens, then **Settings › Import from a
+   backup** and choose the file you saved. On **What to bring in**, leave every part
+   ticked and tap **Import** at the top right.
+
+### Point the Shortcut at the new copy
+The automation still runs the SideStore copy's action, so new messages would keep going
+there. Once the TestFlight copy has your records:
+1. Delete the **SideStore** copy: hold its icon on the Home Screen, **Remove App ›
+   Delete App**. (Tell it apart: the TestFlight one has the orange dot.) Only one Riyal
+   is left, so its action is the only one Shortcuts offers.
+2. Open **Shortcuts**, tap **Automation** at the bottom, and tap your *Message* automation
+   (the one with OMR).
+3. Remove the old **Save Bank Message** action (swipe it to the left, or tap ⊗ on it).
+4. Tap the search field at the bottom, type **Riyal**, and tap **Save Bank Message**.
+5. Set **Text** to the message's **Content** and **Sender** to its **Sender**, then tap
+   **Done** (top right). Do the same for a second automation, if you made one for ر.ع.
+6. The Home Screen widget, if you had it: remove the old one (hold it, **Remove
+   Widget**) and add Riyal's again.
+
+To keep the SideStore copy instead for a while, leave both installed: Shortcuts then
+lists two *Riyal* apps when you search, and the TestFlight copy is the one whose action
+was added most recently. Deleting one first is less confusing.
+
+### Updates
+TestFlight installs each new build by itself (TestFlight › Riyal › **Automatic Updates**
+on), or shows **Update** beside Riyal. A TestFlight build works for 90 days; each release
+brings a new one. Your records stay through updates.
+
 ## Install with SideStore
 
-Every build is published as a [release](https://github.com/Mohad009/Riyal-iOS/releases)
+The way without a paid developer account. Every build is published as a [release](https://github.com/Mohad009/Riyal-iOS/releases)
 with `Riyal.ipa` and a SideStore source. The source's address never changes:
 
 ```
