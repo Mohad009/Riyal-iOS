@@ -553,6 +553,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-21:** the tag build's cloud signing refused (Developer key, then the App Group
   401 with an Admin key); signing made manual with the Account Holder's certificate and
   profiles (see Decisions, TestFlight). Tag v1.0.3 moved (never published).
+- **2026-12-21:** v1.0.3 (build 7) published by run 50866219850, green (665 engine, 68 app
+  tests, no warnings): signed with codesign, uploaded with altool, processed VALID and in
+  TestFlight (IN_BETA_TESTING) about two minutes after the upload; the Release and the
+  SideStore source list 1.0.3 (7), every address answering. Apple warned (90725): from
+  April 2027 uploads need the iOS 27 SDK (Xcode 27), so the `macos-26` runner's Xcode must
+  move up before then. PR #15 waits for the owner's install from TestFlight.
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The live-capture
@@ -1262,10 +1268,11 @@ secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the .p8's text) and `TEAM_I
 want each release built, signed and put in TestFlight by CI.
 - [x] Signed on every release tag (`vX.Y.Z`) with the API key: automatic signing,
       `-allowProvisioningUpdates` and the key, the team from `TEAM_ID`, both targets —
-      2026-12-20 (the export signs the one archive; written, waits for the tag build)
+      2026-12-21, changed: cloud signing can't work on this Individual team, so codesign
+      with the Account Holder's certificate and profiles (Decisions); v1.0.3 (7) signed
 - [x] Uploaded to App Store Connect, with a check that it was accepted and that
       processing finished (the API, same key), failing loudly otherwise — 2026-12-20
-      (`tools/testflight/asc.py`, 8 tests)
+      (`tools/testflight/asc.py`, 8 tests; altool since 2026-12-21; v1.0.3 VALID, in TestFlight)
 - [x] No encryption question: `ITSAppUsesNonExemptEncryption` NO, so builds don't wait as
       "Missing Compliance" — 2026-12-20 (already in `project.yml`; the build now checks
       the built Info.plist, and the wait fails on Missing Compliance)
