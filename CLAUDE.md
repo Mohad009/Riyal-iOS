@@ -38,7 +38,8 @@ iOS gives apps no access to SMS. So:
   on Linux on every push; the app on `macos-26` (Xcode 26.6, XcodeGen from `project.yml`)
   **only on manual "Run workflow" or a `v*` tag**. The repo is public, so standard runners
   (macOS included) cost no minutes. Output: unsigned `Riyal.ipa` artifact; on a `vX.Y.Z`
-  tag also a GitHub Release with `Riyal.ipa` and the SideStore `source.json` (M19).
+  tag also a GitHub Release with `Riyal.ipa` and the SideStore `source.json` (M19), and
+  the same archive signed and uploaded to TestFlight first (M20).
 - **Install:** SideStore on the iPhone (free Apple ID, 7-day signature, renewed on the
   phone with its tunnel on), from the source
   `https://github.com/Mohad009/Riyal-iOS/releases/latest/download/source.json` (README).
@@ -291,6 +292,36 @@ Carried over from the Android repo's owner rules, translated to iOS:
   reads AltStore's format; keys checked against SideStore's decoder), carrying earlier
   releases newest first; v1.0.0 (its app reads 0.1.0, build 4) was published by hand
   before there was a source and is listed from its own `.ipa`.
+- **TestFlight (M20):** the tag build's one archive (unsigned, then ad-hoc signed with
+  the entitlements, as the SideStore `.ipa` always was) is both SideStore's `Riyal.ipa`
+  and, signed in CI with `codesign` (each part: its App Store profile embedded, the
+  entitlements it was built with plus what the profile grants; frameworks, widget, app)
+  and uploaded with `xcrun altool --upload-app` and the API key, the TestFlight build, with
+  the same version and build number. `xcodebuild -exportArchive` was tried first and
+  refused three ways (below, and with manual profiles: "requires a provisioning profile
+  with the App Groups feature" although both carry it), so CI no longer uses it. The team is an **Individual** team (the owner's friend is the
+  Account Holder; the owner is an Admin user, who can't open Certificates, IDs & Profiles or
+  make keys). Cloud signing with an API key failed twice: a Developer key isn't allowed to
+  cloud-sign, and with an Admin key Xcode's request for the team's App Groups answers 401, so
+  it can't make profiles for the App Group. So signing is manual: the Account Holder made an
+  Apple Distribution certificate from a request made on the owner's server (private key and
+  files in `/home/mohad/riyal-signing`, outside the repo) and two App Store profiles with the
+  App Group; they are the secrets `DIST_CERT_P12`, `DIST_CERT_PASSWORD`, `PROFILE_APP`,
+  `PROFILE_WIDGET`, set with `gh secret set` from that folder. **All expire 2027-12-21**: the
+  Account Holder makes a new certificate (new request) and regenerates both profiles before
+  then. The build checks each profile (right bundle id, no devices, the App Group) before
+  signing. The API key (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, Admin) uploads, and
+  `tools/testflight/asc.py` (stdlib + openssl for the ES256 JWT, tests in the Linux job)
+  checks the key and the app record before the tests, skips the upload when a re-run finds
+  the build already there, and waits (45 minutes at most) for processing VALID and
+  TestFlight READY, failing on INVALID, FAILED or Missing Compliance. The GitHub Release is
+  published only after that. Secrets are read only in tag-build steps; the key, the
+  keychain and the profiles are removed by an `always()` step. The repo is public and the
+  certificate carries a person's name, so Xcode's output is filtered (only errors and
+  progress, never identities); a log that showed it was deleted (2026-12-21).
+  SideStore installs Riyal as `com.mohad009.riyal.<its team id>` (its `appendTeamID`,
+  default on), so the TestFlight copy is a second app beside it: records move by backup,
+  the Shortcut's action is re-added (README, "Install with TestFlight").
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -514,6 +545,21 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   (PR #12). From now on every build the owner checks is a `vX.Y.Z` release. The widget
   works on the iPhone under SideStore (the App Group kept), as it never did under
   Sideloadly.
+- **2026-12-20:** M20 (`testflight`, from `main`): each release tag's archive is also
+  signed through the App Store Connect key and uploaded to TestFlight, with a wait for
+  App Store Connect's processing (`tools/testflight/asc.py`, 8 Python tests); README:
+  install with TestFlight, moving the records and the Shortcut over; version 1.0.3, the
+  app itself unchanged. 665 engine tests.
+- **2026-12-21:** the tag build's cloud signing refused (Developer key, then the App Group
+  401 with an Admin key); signing made manual with the Account Holder's certificate and
+  profiles (see Decisions, TestFlight). Tag v1.0.3 moved (never published).
+- **2026-12-21:** v1.0.3 (build 7) published by run 50866219850, green (665 engine, 68 app
+  tests, no warnings): signed with codesign, uploaded with altool, processed VALID and in
+  TestFlight (IN_BETA_TESTING) about two minutes after the upload; the Release and the
+  SideStore source list 1.0.3 (7), every address answering. Apple warned (90725): from
+  April 2027 uploads need the iOS 27 SDK (Xcode 27), so the `macos-26` runner's Xcode must
+  move up before then. The
+  owner's OK, then merged (PR #15).
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The live-capture
@@ -839,8 +885,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] SideStore (on-device re-signing) instead of weekly Sideloadly — 2026-12-19 (M19:
       installs and updates from the release source; setup in the README)
 - [ ] iPhone test: automation on the owner's iPhone with the bank SIM
-- [ ] Apple Developer Program → TestFlight from CI (App Store Connect API key)
-- [ ] App Store submission (review notes: no network collection; Shortcut is user-made)
+- [x] Apple Developer Program → TestFlight from CI — 2026-12-21 (M20: every release tag);
+      SideStore replaced Sideloadly (M19) and stays alongside it
+- [ ] App Store submission (review notes: no network collection; Shortcut is user-made) —
+      open: only after the Android authors agree (see the README's credit)
 
 M8–M14 came from the owner's check of the M6 build (2026-12-10 on). One branch each,
 stacked in this order; none merges before the owner checks its build.
@@ -1214,3 +1262,29 @@ with no artifact to download and unzip. Every build they are asked to check is p
       the widget, now that SideStore signs the App Group — 2026-12-19, on iPhone ✓ (1.0.1
       installed from the source, 1.0.2 as an Update; the widget shows its figures under
       SideStore, which keeps the App Group)
+
+### M20 — Signed builds into TestFlight (branch `testflight`, from `main`)
+The owner, 2026-12-20: they have App Store Connect access (paid team) and added the repo
+secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the .p8's text) and `TEAM_ID`. They
+want each release built, signed and put in TestFlight by CI.
+- [x] Signed on every release tag (`vX.Y.Z`) with the API key: automatic signing,
+      `-allowProvisioningUpdates` and the key, the team from `TEAM_ID`, both targets —
+      2026-12-21, changed: cloud signing can't work on this Individual team, so codesign
+      with the Account Holder's certificate and profiles (Decisions); v1.0.3 (7) signed
+- [x] Uploaded to App Store Connect, with a check that it was accepted and that
+      processing finished (the API, same key), failing loudly otherwise — 2026-12-20
+      (`tools/testflight/asc.py`, 8 tests; altool since 2026-12-21; v1.0.3 VALID, in TestFlight)
+- [x] No encryption question: `ITSAppUsesNonExemptEncryption` NO, so builds don't wait as
+      "Missing Compliance" — 2026-12-20 (already in `project.yml`; the build now checks
+      the built Info.plist, and the wait fails on Missing Compliance)
+- [x] SideStore keeps working: the `Riyal.ipa` and `source.json` release go on as before,
+      same version and build number as the TestFlight build — 2026-12-20 (one archive for
+      both; the Release only after TestFlight has the build)
+- [x] Secrets only on release tags, never echoed, the key file removed after; pull
+      requests and ordinary pushes never touch them — 2026-12-20
+- [x] README: install with TestFlight, click by click; what changes from SideStore (a
+      second copy or a replacement, the backup to move, the Shortcut's action) —
+      2026-12-20 (a second copy: SideStore adds its team id to the bundle id)
+- [x] iPhone check (owner): the release's build shows in TestFlight and installs; the
+      backup moved into it; the Shortcut saves into it; the widget shows its figures — 2026-12-21: the owner
+      said merge after v1.0.3 reached TestFlight; anything found later goes to the findings

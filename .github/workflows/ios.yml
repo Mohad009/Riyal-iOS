@@ -4,7 +4,9 @@ name: iOS
 # the iPhone build (macOS) runs only when started by hand or on a v* tag. A vX.Y.Z tag is a
 # release (M19): pushed on the commit the owner is to check, it builds that commit and
 # publishes it as a GitHub Release with Riyal.ipa and the SideStore source.json, at
-# https://github.com/Mohad009/Riyal-iOS/releases/latest/download/source.json.
+# https://github.com/Mohad009/Riyal-iOS/releases/latest/download/source.json. Since M20 the
+# same archive is also signed and uploaded to TestFlight first, with the App Store Connect
+# key in the repo's secrets: only tag builds read them, never pull requests or pushes.
 on:
   push:
     branches: [main]
@@ -43,19 +45,22 @@ jobs:
           python3 -m unittest discover -s tools/strings -v
       - name: Release source tests
         run: python3 -m unittest discover -s tools/release -v
+      - name: TestFlight script tests
+        run: python3 -m unittest discover -s tools/testflight -v
 
   app:
-    name: iPhone build (unsigned .ipa)
+    name: iPhone build (.ipa; TestFlight on a tag)
     if: (github.event_name == 'workflow_dispatch' && (inputs.run == 'build' || inputs.run == 'both')) || startsWith(github.ref, 'refs/tags/v')
     needs: engine
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 100 # a tag build waits for App Store Connect's processing (up to 45)
     permissions:
       contents: write # the release, on a tag
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      BUNDLE_ID: com.mohad009.riyal
     steps:
       - uses: actions/checkout@v7
       # A release's build number is one past the last published one (or project.yml's, if
@@ -89,6 +94,44 @@ jobs:
           echo "Releasing $VERSION ($BUILD)"
           echo "BUILD_NUMBER=$BUILD" >> "$GITHUB_ENV"
           echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
+      # The App Store Connect key (M20), tag builds only: written to a file only this user
+      # can read, removed by the last step whatever happens, never printed. First, before the
+      # long tests, a look that the key works and the app record exists, and whether this
+      # build was uploaded by an earlier run of the same tag (then it isn't sent again).
+      - name: App Store Connect key
+        if: env.RELEASE == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          for name in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID; do
+            if [ -z "${!name}" ]; then echo "::error::the repo secret $name is empty or missing"; exit 1; fi
+          done
+          KEY_DIR="$RUNNER_TEMP/asc"
+          # Pasted from Notepad, the text can carry Windows line ends, spaces round the lines
+          # or blank lines; openssl reads past them, Xcode's sign-in doesn't. Cleaned here,
+          # then only its shape is shown (never its text).
+          ( umask 077; mkdir -p "$KEY_DIR"
+            printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+              | grep -v '^$' > "$KEY_DIR/AuthKey_$ASC_KEY_ID.p8" )
+          chmod 600 "$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
+          KEY="$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
+          CR=no; case "$ASC_KEY_P8" in *$'\r'*) CR=yes;; esac
+          HEAD=no; [ "$(head -n 1 "$KEY")" = "-----BEGIN PRIVATE KEY-----" ] && HEAD=yes
+          TAIL=no; [ "$(tail -n 1 "$KEY")" = "-----END PRIVATE KEY-----" ] && TAIL=yes
+          echo "Key file: $(wc -l < "$KEY" | tr -d ' ') lines; Windows line ends in the secret: $CR;" \
+            "BEGIN line first: $HEAD; END line last: $TAIL"
+          if ! openssl pkey -in "$KEY" -noout 2> /dev/null; then
+            echo "::error::ASC_KEY_P8 is not a readable private key: paste the whole .p8 again"; exit 1
+          fi
+          echo "ASC_KEY_PATH=$KEY_DIR/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+          export ASC_KEY_PATH="$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
+          python3 tools/testflight/asc.py app --bundle-id "$BUNDLE_ID" > /dev/null
+          STATE=$(python3 tools/testflight/asc.py state --bundle-id "$BUNDLE_ID" --version "$RELEASE_VERSION" --build "$BUILD_NUMBER")
+          echo "In App Store Connect, $RELEASE_VERSION ($BUILD_NUMBER): $STATE"
+          if [ "$STATE" != NONE ]; then echo "TESTFLIGHT_UPLOADED=true" >> "$GITHUB_ENV"; fi
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -116,32 +159,183 @@ jobs:
           grep -E "✘|recorded an issue|Expectation failed|error:" test.log | head -60 || true
           grep -E "Test run with [0-9]+ tests" test.log
           exit $status
-      - name: Build
+      # One archive serves both: SideStore's Riyal.ipa is made from it below, and on a tag
+      # Xcode exports the same archive signed for App Store Connect, so the two carry the
+      # same code, version and build number. Archived unsigned: the signing is the export's.
+      - name: Archive
         run: |
           set -o pipefail
           xcodebuild -project Riyal.xcodeproj -scheme Riyal \
-            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build -archivePath build/Riyal.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             ${BUILD_NUMBER:+CURRENT_PROJECT_VERSION=$BUILD_NUMBER} \
-            build | tail -n 200
+            archive | tail -n 200
       - name: Package .ipa
         run: |
-          mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/Riyal.app Payload/
-          # Ad-hoc signatures carry the entitlements (the widget's App Group) into the .ipa,
-          # where an unsigned build has none for Sideloadly to keep. The widget first: the
-          # app's signature covers what it holds.
+          set -euo pipefail
+          APP=build/Riyal.xcarchive/Products/Applications/Riyal.app
+          # Ad-hoc signatures carry the entitlements (the widget's App Group) into the .ipa
+          # for SideStore to keep, and into the archive, where the TestFlight export reads
+          # them. The widget first: the app's signature covers what it holds.
           codesign --force --sign - --entitlements RiyalWidget/RiyalWidget.entitlements \
-            Payload/Riyal.app/PlugIns/RiyalWidget.appex
-          codesign --force --sign - --entitlements Riyal/Riyal.entitlements Payload/Riyal.app
-          codesign -d --entitlements - Payload/Riyal.app/PlugIns/RiyalWidget.appex
+            "$APP/PlugIns/RiyalWidget.appex"
+          codesign --force --sign - --entitlements Riyal/Riyal.entitlements "$APP"
+          codesign -d --entitlements - "$APP/PlugIns/RiyalWidget.appex"
+          # No encryption question in TestFlight (M20): the key must be in the built app.
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$APP/Info.plist")" = false ] \
+            || { echo "::error::ITSAppUsesNonExemptEncryption is not NO in the app's Info.plist"; exit 1; }
+          mkdir Payload
+          cp -R "$APP" Payload/
           zip -qry Riyal.ipa Payload
       - uses: actions/upload-artifact@v7
         with:
           name: Riyal-ipa
           path: Riyal.ipa
           retention-days: 14
+      # TestFlight (M20), tag builds only. The team is an Individual team: an API key can't
+      # make App Store profiles for an App Group (Xcode's request for the team's App Groups
+      # answers 401), so the Account Holder made the Apple Distribution certificate (from a
+      # request made on the owner's server, whose private key is in DIST_CERT_P12) and both
+      # App Store profiles on developer.apple.com, App Group included. Export signs with
+      # those (manual signing); the API key only uploads. Both expire 2027-12-21.
+      # The repo is public: nothing printed here may carry the certificate's name (a
+      # person's), so Xcode's output is filtered and identities are only counted.
+      - name: Signing certificate and profiles
+        if: env.RELEASE == 'true' && env.TESTFLIGHT_UPLOADED != 'true'
+        env:
+          DIST_CERT_P12: ${{ secrets.DIST_CERT_P12 }}
+          DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
+          PROFILE_APP: ${{ secrets.PROFILE_APP }}
+          PROFILE_WIDGET: ${{ secrets.PROFILE_WIDGET }}
+        run: |
+          set -euo pipefail
+          # Any failing command names itself (its text, never what it expanded to).
+          trap 'echo "::error::line $LINENO failed: $BASH_COMMAND"' ERR
+          for name in DIST_CERT_P12 DIST_CERT_PASSWORD PROFILE_APP PROFILE_WIDGET; do
+            if [ -z "${!name}" ]; then echo "::error::the repo secret $name is empty or missing"; exit 1; fi
+          done
+          SIGN_DIR="$RUNNER_TEMP/signing"
+          ( umask 077; mkdir -p "$SIGN_DIR" )
+          printf '%s' "$DIST_CERT_P12" | base64 --decode > "$SIGN_DIR/dist.p12"
+          # A keychain of its own, with a random password, removed by the last step.
+          KC="$SIGN_DIR/signing.keychain-db"
+          KC_PW=$(openssl rand -hex 24)
+          security create-keychain -p "$KC_PW" "$KC"
+          security set-keychain-settings -lut 7200 "$KC"
+          security unlock-keychain -p "$KC_PW" "$KC"
+          security import "$SIGN_DIR/dist.p12" -k "$KC" -P "$DIST_CERT_PASSWORD" -f pkcs12 \
+            -T /usr/bin/codesign -T /usr/bin/security -T /usr/bin/xcodebuild > /dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PW" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm -f "$SIGN_DIR/dist.p12"
+          # The identity by its hash only: its name is a person's (never put it in GITHUB_ENV,
+          # whose values head every later step's log).
+          # Through a file, not a pipe: awk leaving early would fail the pipe (pipefail).
+          security find-identity -v -p codesigning "$KC" > "$SIGN_DIR/identities.txt"
+          IDENTITY=$(awk '/Apple Distribution/ {print $2; exit}' "$SIGN_DIR/identities.txt")
+          rm -f "$SIGN_DIR/identities.txt"
+          [ -n "$IDENTITY" ] || { echo "::error::DIST_CERT_P12 holds no usable Apple Distribution identity"; exit 1; }
+          echo "Apple Distribution identity in the build keychain: found"
+          echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "SIGN_KEYCHAIN=$KC" >> "$GITHUB_ENV"
+          # Each profile checked: App Store (no devices), the right app, the App Group.
+          for pair in "com.mohad009.riyal:PROFILE_APP" "com.mohad009.riyal.widget:PROFILE_WIDGET"; do
+            BUNDLE="${pair%%:*}"; VAR="${pair#*:}"
+            printf '%s' "${!VAR}" | base64 --decode > "$SIGN_DIR/$VAR.mobileprovision"
+            security cms -D -i "$SIGN_DIR/$VAR.mobileprovision" > "$SIGN_DIR/$VAR.plist"
+            UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$SIGN_DIR/$VAR.plist")
+            APP_ID=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$SIGN_DIR/$VAR.plist")
+            APP_GROUPS=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.security.application-groups' "$SIGN_DIR/$VAR.plist" 2> /dev/null || true)
+            EXPIRES=$(/usr/libexec/PlistBuddy -c 'Print :ExpirationDate' "$SIGN_DIR/$VAR.plist")
+            echo "$VAR: $BUNDLE, expires $EXPIRES"
+            [ "${APP_ID#*.}" = "$BUNDLE" ] || { echo "::error::$VAR is not the profile for $BUNDLE"; exit 1; }
+            if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$SIGN_DIR/$VAR.plist" > /dev/null 2>&1; then
+              echo "::error::$VAR lists devices: it must be an App Store profile"; exit 1
+            fi
+            case "$APP_GROUPS" in
+              *group.com.mohad009.riyal*) ;;
+              *) echo "::error::$VAR has no App Group: tick group.com.mohad009.riyal on $BUNDLE (developer.apple.com, Identifiers), regenerate the profile, update the secret"; exit 1;;
+            esac
+            echo "  ($UUID)"
+          done
+      # Signed here with codesign rather than by `xcodebuild -exportArchive`: with this
+      # team's manual certificate and profiles, Xcode's export refused both profiles ("requires
+      # a provisioning profile with the App Groups feature") although both carry the group.
+      # Each part gets its profile as embedded.mobileprovision and the entitlements it was
+      # built with (the App Group), plus what the profile grants for App Store builds
+      # (application-identifier, team-identifier, beta-reports-active, get-task-allow NO);
+      # a built entitlement the profile doesn't grant stops the build. Inside out: frameworks,
+      # the widget, then the app. Uploaded with altool and the API key
+      # (https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds).
+      - name: Upload to TestFlight
+        if: env.RELEASE == 'true' && env.TESTFLIGHT_UPLOADED != 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          trap 'echo "::error::line $LINENO failed: $BASH_COMMAND"' ERR
+          SIGN_DIR="$RUNNER_TEMP/signing"
+          rm -rf AppStore && mkdir -p AppStore/Payload
+          cp -R build/Riyal.xcarchive/Products/Applications/Riyal.app AppStore/Payload/
+          APP=AppStore/Payload/Riyal.app
+          sign() { # part, profile var (or empty for a framework)
+            local part="$1" var="$2"
+            if [ -z "$var" ]; then
+              codesign --force --sign "$SIGN_IDENTITY" --keychain "$SIGN_KEYCHAIN" "$part" > /dev/null
+              return
+            fi
+            cp "$SIGN_DIR/$var.mobileprovision" "$part/embedded.mobileprovision"
+            codesign -d --entitlements - --xml "$part" > "$SIGN_DIR/built.plist" 2> /dev/null || : > "$SIGN_DIR/built.plist"
+            python3 - "$SIGN_DIR/built.plist" "$SIGN_DIR/$var.plist" "$SIGN_DIR/$var.entitlements" <<'PY'
+          import plistlib, sys
+          raw = open(sys.argv[1], "rb").read()
+          built = plistlib.loads(raw) if raw.strip() else {}
+          granted = plistlib.load(open(sys.argv[2], "rb"))["Entitlements"]
+          out = {}
+          for key, value in built.items():
+              if key in ("get-task-allow", "application-identifier", "com.apple.developer.team-identifier"):
+                  continue
+              have = granted.get(key)
+              if have is None or (isinstance(value, list) and not set(value) <= set(have)):
+                  sys.exit(f"::error::the profile doesn't grant {key} = {value}")
+              out[key] = value
+          for key in ("application-identifier", "com.apple.developer.team-identifier", "beta-reports-active"):
+              if key in granted:
+                  out[key] = granted[key]
+          out["get-task-allow"] = False
+          plistlib.dump(out, open(sys.argv[3], "wb"))
+          print("  entitlements:", ", ".join(sorted(k for k in out if k not in ("application-identifier", "com.apple.developer.team-identifier"))))
+          PY
+            codesign --force --sign "$SIGN_IDENTITY" --keychain "$SIGN_KEYCHAIN" \
+              --entitlements "$SIGN_DIR/$var.entitlements" --generate-entitlement-der "$part" > /dev/null
+          }
+          find "$APP" -depth \( -name '*.framework' -o -name '*.dylib' \) -print | while read -r lib; do
+            echo "framework: ${lib#AppStore/Payload/}"; sign "$lib" ""
+          done
+          echo "RiyalWidget.appex:"; sign "$APP/PlugIns/RiyalWidget.appex" PROFILE_WIDGET
+          echo "Riyal.app:"; sign "$APP" PROFILE_APP
+          codesign --verify --deep --strict "$APP"
+          ( cd AppStore && zip -qry ../Riyal-AppStore.ipa Payload )
+          echo "Signed: Riyal-AppStore.ipa, $(du -h Riyal-AppStore.ipa | cut -f1)"
+          # altool finds AuthKey_<id>.p8 in API_PRIVATE_KEYS_DIR. Its output is shown without
+          # any line that names the team's people.
+          status=0
+          API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/asc" xcrun altool --upload-app -f Riyal-AppStore.ipa -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > upload.log 2>&1 || status=$?
+          grep -vE "Apple Distribution:|DVTPortal|Team Name|teamName" upload.log | grep -v '^\s*$' | tail -n 40 || true
+          if [ $status -ne 0 ]; then echo "::error::the upload to App Store Connect failed (see above)"; exit $status; fi
+      - name: Wait for App Store Connect's processing
+        if: env.RELEASE == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          python3 tools/testflight/asc.py wait --bundle-id "$BUNDLE_ID" \
+            --version "$RELEASE_VERSION" --build "$BUILD_NUMBER" --minutes 45 | tee testflight.txt
+          echo "TestFlight: $RELEASE_VERSION ($BUILD_NUMBER) ready to test, $(tail -n 1 testflight.txt)" >> "$GITHUB_STEP_SUMMARY"
       # The release, only after everything above is green: Riyal.ipa and a source.json
       # written from it (tools/release/source.py), the tag's message and the Changelog's
       # entry as its notes. A full release, so releases/latest (the source's address) is it.
@@ -183,6 +377,13 @@ jobs:
             curl -fsSIL -o /dev/null "$url" || { echo "::error::no answer from $url"; exit 1; }
             echo "ok $url"
           done
+      - name: Remove the App Store Connect key, the certificate and the profiles
+        if: always() && env.RELEASE == 'true'
+        run: |
+          if [ -f "$RUNNER_TEMP/signing/signing.keychain-db" ]; then
+            security delete-keychain "$RUNNER_TEMP/signing/signing.keychain-db" || true
+          fi
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/signing" AppStore Riyal-AppStore.ipa
 
   # Every tab on the made-up demo store (-RiyalDemo), on the smallest iPhone, a 6.1" with
   # Dynamic Island and a Pro Max, light and dark, English and Arabic, standard and largest
