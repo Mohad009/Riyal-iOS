@@ -110,8 +110,22 @@ jobs:
             if [ -z "${!name}" ]; then echo "::error::the repo secret $name is empty or missing"; exit 1; fi
           done
           KEY_DIR="$RUNNER_TEMP/asc"
-          ( umask 077; mkdir -p "$KEY_DIR"; printf '%s\n' "$ASC_KEY_P8" > "$KEY_DIR/AuthKey_$ASC_KEY_ID.p8" )
+          # Pasted from Notepad, the text can carry Windows line ends, spaces round the lines
+          # or blank lines; openssl reads past them, Xcode's sign-in doesn't. Cleaned here,
+          # then only its shape is shown (never its text).
+          ( umask 077; mkdir -p "$KEY_DIR"
+            printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+              | grep -v '^$' > "$KEY_DIR/AuthKey_$ASC_KEY_ID.p8" )
           chmod 600 "$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
+          KEY="$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
+          CR=no; case "$ASC_KEY_P8" in *$'\r'*) CR=yes;; esac
+          HEAD=no; [ "$(head -n 1 "$KEY")" = "-----BEGIN PRIVATE KEY-----" ] && HEAD=yes
+          TAIL=no; [ "$(tail -n 1 "$KEY")" = "-----END PRIVATE KEY-----" ] && TAIL=yes
+          echo "Key file: $(wc -l < "$KEY" | tr -d ' ') lines; Windows line ends in the secret: $CR;" \
+            "BEGIN line first: $HEAD; END line last: $TAIL"
+          if ! openssl pkey -in "$KEY" -noout 2> /dev/null; then
+            echo "::error::ASC_KEY_P8 is not a readable private key: paste the whole .p8 again"; exit 1
+          fi
           echo "ASC_KEY_PATH=$KEY_DIR/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
           export ASC_KEY_PATH="$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
           python3 tools/testflight/asc.py app --bundle-id "$BUNDLE_ID" > /dev/null
@@ -209,6 +223,13 @@ jobs:
           if [ $status -ne 0 ]; then
             echo "--- what stopped it ---"
             grep -E "error|Error|cloud|certificate|profile|No Accounts|permission" export.log | head -40 || true
+            # Xcode's own account of it, without anything that could be a token.
+            for f in "$TMPDIR"/Riyal_*.xcdistributionlogs/IDEDistribution*.log; do
+              [ -f "$f" ] || continue
+              echo "--- $(basename "$f") ---"
+              grep -iE "error|fail|status|denied|unauthori|forbidden|agreement|team" "$f" \
+                | grep -viE "bearer|authorization|eyJ|BEGIN|private" | cut -c1-300 | tail -n 40 || true
+            done
             echo "::error::the TestFlight export or upload failed (see above); a refused cloud signature means the key isn't an Admin key"
             exit $status
           fi
