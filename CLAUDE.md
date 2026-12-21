@@ -558,7 +558,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   TestFlight (IN_BETA_TESTING) about two minutes after the upload; the Release and the
   SideStore source list 1.0.3 (7), every address answering. Apple warned (90725): from
   April 2027 uploads need the iOS 27 SDK (Xcode 27), so the `macos-26` runner's Xcode must
-  move up before then. PR #15 waits for the owner's install from TestFlight.
+  move up before then. The
+  owner's OK, then merged (PR #15).
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The live-capture
@@ -1284,5 +1285,6 @@ want each release built, signed and put in TestFlight by CI.
 - [x] README: install with TestFlight, click by click; what changes from SideStore (a
       second copy or a replacement, the backup to move, the Shortcut's action) —
       2026-12-20 (a second copy: SideStore adds its team id to the bundle id)
-- [ ] iPhone check (owner): the release's build shows in TestFlight and installs; the
-      backup moved into it; the Shortcut saves into it; the widget shows its figures
+- [x] iPhone check (owner): the release's build shows in TestFlight and installs; the
+      backup moved into it; the Shortcut saves into it; the widget shows its figures — 2026-12-21: the owner
+      said merge after v1.0.3 reached TestFlight; anything found later goes to the findings
