@@ -885,8 +885,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - [x] SideStore (on-device re-signing) instead of weekly Sideloadly — 2026-12-19 (M19:
       installs and updates from the release source; setup in the README)
 - [ ] iPhone test: automation on the owner's iPhone with the bank SIM
-- [ ] Apple Developer Program → TestFlight from CI (App Store Connect API key) — M20
-      (branch `testflight`); SideStore replaced Sideloadly (M19) and stays alongside it
+- [x] Apple Developer Program → TestFlight from CI — 2026-12-21 (M20: every release tag);
+      SideStore replaced Sideloadly (M19) and stays alongside it
 - [ ] App Store submission (review notes: no network collection; Shortcut is user-made) —
       open: only after the Android authors agree (see the README's credit)
 
