@@ -223,12 +223,15 @@ jobs:
           if [ $status -ne 0 ]; then
             echo "--- what stopped it ---"
             grep -E "error|Error|cloud|certificate|profile|No Accounts|permission" export.log | head -40 || true
-            # Xcode's own account of it, without anything that could be a token.
+            # Xcode's own account of it: only Apple's error answers and the failed steps. The
+            # logs also name the team's people (its certificates) and the repo is public, so
+            # nothing else from them is shown.
             for f in "$TMPDIR"/Riyal_*.xcdistributionlogs/IDEDistribution*.log; do
               [ -f "$f" ] || continue
-              echo "--- $(basename "$f") ---"
-              grep -iE "error|fail|status|denied|unauthori|forbidden|agreement|team" "$f" \
-                | grep -viE "bearer|authorization|eyJ|BEGIN|private" | cut -c1-300 | tail -n 40 || true
+              grep -hE '^ *"(status|title|detail|code)" *:|Step failed|xcbuild/v1/[A-Za-z]+' "$f" \
+                | sed -E 's/.*(Sending request [^ ]+ to <[^>]*>).*/\1/' \
+                | sed -E 's/Step failed: <[^>]*>: (Error Domain=[^ ]+ Code=[0-9-]+ "[^"]*").*/Step failed: \1/' \
+                | grep -vE 'name|team|Team|DVTPortal|Certificate|bearer|eyJ' | cut -c1-200 | tail -n 30 || true
             done
             echo "::error::the TestFlight export or upload failed (see above); a refused cloud signature means the key isn't an Admin key"
             exit $status
