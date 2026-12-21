@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """App Store Connect checks for a Riyal release's TestFlight build (M20).
 
-The tag build uploads the archive (`xcodebuild -exportArchive`, destination `upload`); this
-script then asks App Store Connect, with the same API key, whether the build arrived and
+The tag build signs the archive's app with the team's certificate and profiles and uploads
+it (`xcrun altool --upload-app`, ios.yml); this script then asks App Store Connect, with the same API key, whether the build arrived and
 finished processing. It never prints the key, the token, or anything read from either.
 
 Apple's documentation (read 2026-12-20):

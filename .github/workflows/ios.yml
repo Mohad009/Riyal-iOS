@@ -227,12 +227,14 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PW" "$KC" > /dev/null
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
           rm -f "$SIGN_DIR/dist.p12"
-          COUNT=$(security find-identity -v -p codesigning "$KC" | grep -c "Apple Distribution" || true)
-          echo "Apple Distribution identities in the build keychain: $COUNT"
-          [ "$COUNT" -ge 1 ] || { echo "::error::DIST_CERT_P12 holds no usable Apple Distribution identity"; exit 1; }
-          # The profiles where Xcode looks for them (both folders: Xcode 16 moved them), each
-          # checked: App Store (no devices), the right app, the App Group.
-          PROFILES='{}'
+          # The identity by its hash only: its name is a person's (never put it in GITHUB_ENV,
+          # whose values head every later step's log).
+          IDENTITY=$(security find-identity -v -p codesigning "$KC" | awk '/Apple Distribution/ {print $2; exit}')
+          [ -n "$IDENTITY" ] || { echo "::error::DIST_CERT_P12 holds no usable Apple Distribution identity"; exit 1; }
+          echo "Apple Distribution identity in the build keychain: found"
+          echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "SIGN_KEYCHAIN=$KC" >> "$GITHUB_ENV"
+          # Each profile checked: App Store (no devices), the right app, the App Group.
           for pair in "com.mohad009.riyal:PROFILE_APP" "com.mohad009.riyal.widget:PROFILE_WIDGET"; do
             BUNDLE="${pair%%:*}"; VAR="${pair#*:}"
             printf '%s' "${!VAR}" | base64 --decode > "$SIGN_DIR/$VAR.mobileprovision"
@@ -250,48 +252,74 @@ jobs:
               *group.com.mohad009.riyal*) ;;
               *) echo "::error::$VAR has no App Group: tick group.com.mohad009.riyal on $BUNDLE (developer.apple.com, Identifiers), regenerate the profile, update the secret"; exit 1;;
             esac
-            for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
-              mkdir -p "$dir"; cp "$SIGN_DIR/$VAR.mobileprovision" "$dir/$UUID.mobileprovision"
-            done
-            PROFILES=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); d[sys.argv[2]]=sys.argv[3]; print(json.dumps(d))' "$PROFILES" "$BUNDLE" "$UUID")
+            echo "  ($UUID)"
           done
-          echo "SIGNING_PROFILES=$PROFILES" >> "$GITHUB_ENV"
-      # xcodebuild's flags: `man xcodebuild` (-authenticationKeyPath/ID/IssuerID, which the
-      # upload uses); export options: `xcodebuild -help`.
+      # Signed here with codesign rather than by `xcodebuild -exportArchive`: with this
+      # team's manual certificate and profiles, Xcode's export refused both profiles ("requires
+      # a provisioning profile with the App Groups feature") although both carry the group.
+      # Each part gets its profile as embedded.mobileprovision and the entitlements it was
+      # built with (the App Group), plus what the profile grants for App Store builds
+      # (application-identifier, team-identifier, beta-reports-active, get-task-allow NO);
+      # a built entitlement the profile doesn't grant stops the build. Inside out: frameworks,
+      # the widget, then the app. Uploaded with altool and the API key
+      # (https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds).
       - name: Upload to TestFlight
         if: env.RELEASE == 'true' && env.TESTFLIGHT_UPLOADED != 'true'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          TEAM_ID: ${{ secrets.TEAM_ID }}
         run: |
           set -euo pipefail
-          if [ -z "$TEAM_ID" ]; then echo "::error::the repo secret TEAM_ID is empty or missing"; exit 1; fi
-          OPTIONS="$RUNNER_TEMP/ExportOptions.plist"
-          cp tools/testflight/ExportOptions.plist "$OPTIONS"
-          plutil -insert teamID -string "$TEAM_ID" "$OPTIONS"
-          plutil -insert provisioningProfiles -json "$SIGNING_PROFILES" "$OPTIONS"
+          SIGN_DIR="$RUNNER_TEMP/signing"
+          rm -rf AppStore && mkdir -p AppStore/Payload
+          cp -R build/Riyal.xcarchive/Products/Applications/Riyal.app AppStore/Payload/
+          APP=AppStore/Payload/Riyal.app
+          sign() { # part, profile var (or empty for a framework)
+            local part="$1" var="$2"
+            if [ -z "$var" ]; then
+              codesign --force --sign "$SIGN_IDENTITY" --keychain "$SIGN_KEYCHAIN" "$part" > /dev/null
+              return
+            fi
+            cp "$SIGN_DIR/$var.mobileprovision" "$part/embedded.mobileprovision"
+            codesign -d --entitlements - --xml "$part" > "$SIGN_DIR/built.plist" 2> /dev/null || : > "$SIGN_DIR/built.plist"
+            python3 - "$SIGN_DIR/built.plist" "$SIGN_DIR/$var.plist" "$SIGN_DIR/$var.entitlements" <<'PY'
+          import plistlib, sys
+          raw = open(sys.argv[1], "rb").read()
+          built = plistlib.loads(raw) if raw.strip() else {}
+          granted = plistlib.load(open(sys.argv[2], "rb"))["Entitlements"]
+          out = {}
+          for key, value in built.items():
+              if key in ("get-task-allow", "application-identifier", "com.apple.developer.team-identifier"):
+                  continue
+              have = granted.get(key)
+              if have is None or (isinstance(value, list) and not set(value) <= set(have)):
+                  sys.exit(f"::error::the profile doesn't grant {key} = {value}")
+              out[key] = value
+          for key in ("application-identifier", "com.apple.developer.team-identifier", "beta-reports-active"):
+              if key in granted:
+                  out[key] = granted[key]
+          out["get-task-allow"] = False
+          plistlib.dump(out, open(sys.argv[3], "wb"))
+          print("  entitlements:", ", ".join(sorted(k for k in out if k not in ("application-identifier", "com.apple.developer.team-identifier"))))
+          PY
+            codesign --force --sign "$SIGN_IDENTITY" --keychain "$SIGN_KEYCHAIN" \
+              --entitlements "$SIGN_DIR/$var.entitlements" --generate-entitlement-der "$part" > /dev/null
+          }
+          find "$APP" -depth \( -name '*.framework' -o -name '*.dylib' \) -print | while read -r lib; do
+            echo "framework: ${lib#AppStore/Payload/}"; sign "$lib" ""
+          done
+          echo "RiyalWidget.appex:"; sign "$APP/PlugIns/RiyalWidget.appex" PROFILE_WIDGET
+          echo "Riyal.app:"; sign "$APP" PROFILE_APP
+          codesign --verify --deep --strict "$APP"
+          ( cd AppStore && zip -qry ../Riyal-AppStore.ipa Payload )
+          echo "Signed: Riyal-AppStore.ipa, $(du -h Riyal-AppStore.ipa | cut -f1)"
+          # altool finds AuthKey_<id>.p8 in API_PRIVATE_KEYS_DIR. Its output is shown without
+          # any line that names the team's people.
           status=0
-          xcodebuild -exportArchive -archivePath build/Riyal.xcarchive \
-            -exportOptionsPlist "$OPTIONS" -exportPath build/testflight \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" > export.log 2>&1 || status=$?
-          # Only what went wrong or how far it got: the signing lines name a person.
-          grep -E "error|warning|EXPORT|UPLOAD|Upload|Progress|succeeded|failed" export.log \
-            | grep -vE "Apple Distribution:|Signing Identity|Team Name|DVTPortal|Certificate" | tail -n 60 || true
-          if [ $status -ne 0 ]; then
-            # Xcode's own account of it: only Apple's error answers and the failed steps.
-            for f in "$TMPDIR"/Riyal_*.xcdistributionlogs/IDEDistribution*.log; do
-              [ -f "$f" ] || continue
-              grep -hE '^ *"(status|title|detail|code)" *:|Step failed|xcbuild/v1/[A-Za-z]+' "$f" \
-                | sed -E 's/.*(Sending request [^ ]+ to <[^>]*>).*/\1/' \
-                | sed -E 's/Step failed: <[^>]*>: (Error Domain=[^ ]+ Code=[0-9-]+ "[^"]*").*/Step failed: \1/' \
-                | grep -vE 'name|team|Team|DVTPortal|Certificate|bearer|eyJ' | cut -c1-200 | tail -n 30 || true
-            done
-            echo "::error::the TestFlight export or upload failed (see above)"
-            exit $status
-          fi
+          API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/asc" xcrun altool --upload-app -f Riyal-AppStore.ipa -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > upload.log 2>&1 || status=$?
+          grep -vE "Apple Distribution:|DVTPortal|Team Name|teamName" upload.log | grep -v '^\s*$' | tail -n 40 || true
+          if [ $status -ne 0 ]; then echo "::error::the upload to App Store Connect failed (see above)"; exit $status; fi
       - name: Wait for App Store Connect's processing
         if: env.RELEASE == 'true'
         env:
@@ -349,9 +377,7 @@ jobs:
           if [ -f "$RUNNER_TEMP/signing/signing.keychain-db" ]; then
             security delete-keychain "$RUNNER_TEMP/signing/signing.keychain-db" || true
           fi
-          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/signing" "$RUNNER_TEMP/ExportOptions.plist" \
-            "$HOME/Library/MobileDevice/Provisioning Profiles" \
-            "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/signing" AppStore Riyal-AppStore.ipa
 
   # Every tab on the made-up demo store (-RiyalDemo), on the smallest iPhone, a 6.1" with
   # Dynamic Island and a Pro Max, light and dark, English and Arabic, standard and largest
