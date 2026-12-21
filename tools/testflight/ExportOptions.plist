@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The tag build's TestFlight export (M20, ios.yml): signed by Xcode with the team's
-     cloud-managed distribution certificate and uploaded to App Store Connect. CI adds
-     teamID (the TEAM_ID secret). The build number stays the one CI worked out, so the
-     TestFlight build and the SideStore Riyal.ipa carry the same one. -->
+<!-- The tag build's TestFlight export (M20, ios.yml): signed with the team's Apple
+     Distribution certificate and the two App Store profiles from the repo's secrets
+     (manual signing: an API key can't make profiles for the App Group on this team), then
+     uploaded to App Store Connect. CI adds teamID and provisioningProfiles (bundle id to
+     profile UUID). The build number stays the one CI worked out, so the TestFlight build
+     and the SideStore Riyal.ipa carry the same one. -->
 <plist version="1.0">
 <dict>
 	<key>method</key>
@@ -11,7 +13,9 @@
 	<key>destination</key>
 	<string>upload</string>
 	<key>signingStyle</key>
-	<string>automatic</string>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
 	<key>manageAppVersionAndBuildNumber</key>
 	<false/>
 	<key>uploadSymbols</key>

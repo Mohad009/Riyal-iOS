@@ -295,17 +295,27 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **TestFlight (M20):** the tag build's one archive (unsigned, then ad-hoc signed with
   the entitlements, as the SideStore `.ipa` always was) is both SideStore's `Riyal.ipa`
   and, through `xcodebuild -exportArchive` (`tools/testflight/ExportOptions.plist`:
-  `app-store-connect`, destination `upload`, `manageAppVersionAndBuildNumber` NO), the
-  TestFlight upload, signed by Xcode with the team's cloud-managed distribution
-  certificate through the App Store Connect key (`-allowProvisioningUpdates` and the
-  `-authenticationKey…` flags). Cloud signing needs an **Admin** key (Apple's roles table:
-  App Manager and Developer only by a grant). `tools/testflight/asc.py` (stdlib + openssl
-  for the ES256 JWT, tests in the Linux job) checks the key and the app record before the
-  tests, skips the upload when a re-run finds the build already there, and waits (45
-  minutes at most) for processing VALID and TestFlight READY, failing on INVALID, FAILED
-  or Missing Compliance. The GitHub Release is published only after that. Secrets
-  (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `TEAM_ID`) are read only in tag-build steps;
-  the key file is 600 under the runner's temp folder, removed by an `always()` step.
+  `app-store-connect`, destination `upload`, manual signing, `manageAppVersionAndBuildNumber`
+  NO), the TestFlight upload. The team is an **Individual** team (the owner's friend is the
+  Account Holder; the owner is an Admin user, who can't open Certificates, IDs & Profiles or
+  make keys). Cloud signing with an API key failed twice: a Developer key isn't allowed to
+  cloud-sign, and with an Admin key Xcode's request for the team's App Groups answers 401, so
+  it can't make profiles for the App Group. So signing is manual: the Account Holder made an
+  Apple Distribution certificate from a request made on the owner's server (private key and
+  files in `/home/mohad/riyal-signing`, outside the repo) and two App Store profiles with the
+  App Group; they are the secrets `DIST_CERT_P12`, `DIST_CERT_PASSWORD`, `PROFILE_APP`,
+  `PROFILE_WIDGET`, set with `gh secret set` from that folder. **All expire 2027-12-21**: the
+  Account Holder makes a new certificate (new request) and regenerates both profiles before
+  then. The build checks each profile (right bundle id, no devices, the App Group) before
+  the export. The API key (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, Admin) uploads, and
+  `tools/testflight/asc.py` (stdlib + openssl for the ES256 JWT, tests in the Linux job)
+  checks the key and the app record before the tests, skips the upload when a re-run finds
+  the build already there, and waits (45 minutes at most) for processing VALID and
+  TestFlight READY, failing on INVALID, FAILED or Missing Compliance. The GitHub Release is
+  published only after that. Secrets are read only in tag-build steps; the key, the
+  keychain and the profiles are removed by an `always()` step. The repo is public and the
+  certificate carries a person's name, so Xcode's output is filtered (only errors and
+  progress, never identities); a log that showed it was deleted (2026-12-21).
   SideStore installs Riyal as `com.mohad009.riyal.<its team id>` (its `appendTeamID`,
   default on), so the TestFlight copy is a second app beside it: records move by backup,
   the Shortcut's action is re-added (README, "Install with TestFlight").
@@ -537,6 +547,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   App Store Connect's processing (`tools/testflight/asc.py`, 8 Python tests); README:
   install with TestFlight, moving the records and the Shortcut over; version 1.0.3, the
   app itself unchanged. 665 engine tests.
+- **2026-12-21:** the tag build's cloud signing refused (Developer key, then the App Group
+  401 with an Admin key); signing made manual with the Account Holder's certificate and
+  profiles (see Decisions, TestFlight). Tag v1.0.3 moved (never published).
 - **Next:** M14 (Apple Pay), which starts with a spike
   on a real iPhone. Spending under Other (no shop found in those messages) is to look at
   with the owner. The live-capture
