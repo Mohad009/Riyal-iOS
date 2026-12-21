@@ -210,6 +210,8 @@ jobs:
           PROFILE_WIDGET: ${{ secrets.PROFILE_WIDGET }}
         run: |
           set -euo pipefail
+          # Any failing command names itself (its text, never what it expanded to).
+          trap 'echo "::error::line $LINENO failed: $BASH_COMMAND"' ERR
           for name in DIST_CERT_P12 DIST_CERT_PASSWORD PROFILE_APP PROFILE_WIDGET; do
             if [ -z "${!name}" ]; then echo "::error::the repo secret $name is empty or missing"; exit 1; fi
           done
@@ -229,7 +231,10 @@ jobs:
           rm -f "$SIGN_DIR/dist.p12"
           # The identity by its hash only: its name is a person's (never put it in GITHUB_ENV,
           # whose values head every later step's log).
-          IDENTITY=$(security find-identity -v -p codesigning "$KC" | awk '/Apple Distribution/ {print $2; exit}')
+          # Through a file, not a pipe: awk leaving early would fail the pipe (pipefail).
+          security find-identity -v -p codesigning "$KC" > "$SIGN_DIR/identities.txt"
+          IDENTITY=$(awk '/Apple Distribution/ {print $2; exit}' "$SIGN_DIR/identities.txt")
+          rm -f "$SIGN_DIR/identities.txt"
           [ -n "$IDENTITY" ] || { echo "::error::DIST_CERT_P12 holds no usable Apple Distribution identity"; exit 1; }
           echo "Apple Distribution identity in the build keychain: found"
           echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
@@ -241,14 +246,14 @@ jobs:
             security cms -D -i "$SIGN_DIR/$VAR.mobileprovision" > "$SIGN_DIR/$VAR.plist"
             UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$SIGN_DIR/$VAR.plist")
             APP_ID=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$SIGN_DIR/$VAR.plist")
-            GROUPS=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.security.application-groups' "$SIGN_DIR/$VAR.plist" 2> /dev/null || true)
+            APP_GROUPS=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.security.application-groups' "$SIGN_DIR/$VAR.plist" 2> /dev/null || true)
             EXPIRES=$(/usr/libexec/PlistBuddy -c 'Print :ExpirationDate' "$SIGN_DIR/$VAR.plist")
             echo "$VAR: $BUNDLE, expires $EXPIRES"
             [ "${APP_ID#*.}" = "$BUNDLE" ] || { echo "::error::$VAR is not the profile for $BUNDLE"; exit 1; }
             if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$SIGN_DIR/$VAR.plist" > /dev/null 2>&1; then
               echo "::error::$VAR lists devices: it must be an App Store profile"; exit 1
             fi
-            case "$GROUPS" in
+            case "$APP_GROUPS" in
               *group.com.mohad009.riyal*) ;;
               *) echo "::error::$VAR has no App Group: tick group.com.mohad009.riyal on $BUNDLE (developer.apple.com, Identifiers), regenerate the profile, update the secret"; exit 1;;
             esac
@@ -270,6 +275,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
+          trap 'echo "::error::line $LINENO failed: $BASH_COMMAND"' ERR
           SIGN_DIR="$RUNNER_TEMP/signing"
           rm -rf AppStore && mkdir -p AppStore/Payload
           cp -R build/Riyal.xcarchive/Products/Applications/Riyal.app AppStore/Payload/
