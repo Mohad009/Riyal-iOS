@@ -311,6 +311,9 @@ private struct BellItem: ViewModifier {
                     // is written in the language's digits: ٢ in Arabic).
                     AttentionBell(count: count, drawsCount: false, action: action)
                         .badge(count > 0 ? Text(verbatim: String(count)) : nil)
+                        // iOS 27 grows the badge with the text and not the bell under it: at
+                        // the largest sizes it hid the bell (M21).
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
             }
         } else {

@@ -126,7 +126,9 @@ struct SubscriptionsView: View {
         return HStack(alignment: large ? .top : .center, spacing: 12) {
             icon(categoryId)
             VStack(alignment: .leading, spacing: 2) {
+                // A long word at the largest text is wider than the smallest iPhone's row.
                 Text(verbatim: name).riyalFont(.body).lineLimit(large ? 2 : 1)
+                    .minimumScaleFactor(large ? 0.8 : 1)
                 about()
                 if large { amount.padding(.top, 4) }
             }
