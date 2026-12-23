@@ -50,6 +50,17 @@ extension AppModel {
         isDemo ? UserDefaults.standard.string(forKey: "RiyalOpen") : nil
     }
 
+    /// `-RiyalOpen addExpense`, `addIncome` or `addTransfer`: Add as it stands once that kind and
+    /// an amount are in it, for the colours each takes (M22).
+    static var demoAdd: (amount: Int64, type: TxnType)? {
+        switch demoOpens {
+        case "addExpense": (12_500, .EXPENSE)
+        case "addIncome": (480_000, .INCOME)
+        case "addTransfer": (50_000, .TRANSFER)
+        default: nil
+        }
+    }
+
     /// A model on `DemoData`, past the welcome and the setup, with budgets and goals on and
     /// no scan on launch (an empty inbox has nothing to read).
     static func demo() -> AppModel {
@@ -111,6 +122,12 @@ extension AppModel {
             ])
         }
 
+        // Someone Riyal doesn't know, asked about on Home, under Live capture and, with
+        // `-RiyalSetup accounts`, in the setup.
+        if ["newSender", "captured"].contains(demoOpens) {
+            try? inbox.append(DemoData.newSender(now: Prefs.nowMillis()))
+        }
+
         let model = AppModel(prefs: prefs, inbox: inbox, storeFile: file)
         // `-RiyalTab analysis`: the tab to open on, so each tab can be shot from a launch.
         if let name = UserDefaults.standard.string(forKey: "RiyalTab"), let tab = MainTab(rawValue: name) {
@@ -120,7 +137,7 @@ extension AppModel {
         switch demoOpens {
         case "review": model.homeOpens = .review
         case "needsCategory": model.homeOpens = .needsCategory
-        case "add": model.manualAddVisible = true
+        case "add", "addExpense", "addIncome", "addTransfer": model.manualAddVisible = true
         case "liveCapture": model.homeOpens = .liveCapture
         case "captured": model.homeOpens = .captured
         case "subscriptions": model.homeOpens = .subscriptions

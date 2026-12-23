@@ -110,6 +110,12 @@ for appearance in light dark; do
       for page in review needsCategory add subscriptions; do
         shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
       done
+      # A sender Riyal doesn't know, asked about on Home; Add in its kinds' colours, and a
+      # record's sheet, where the category picker opens on the chosen one (M22).
+      for page in newSender addExpense addIncome; do
+        shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
+      done
+      shoot record 10 -RiyalTab transactions -RiyalOpen record
       # Past Analysis's first screen, and the setup's first question on the made-up messages.
       shoot insights 11 -RiyalTab analysis -RiyalOpen insights
       shoot question 12 -RiyalFresh -RiyalSetup questions
@@ -124,6 +130,9 @@ for appearance in light dark; do
         for step in history capture done; do
           shoot "empty-setup-$step" 7 -RiyalEmpty -RiyalSetup "$step"
         done
+        shoot setup-newSender 8 -RiyalEmpty -RiyalSetup accounts -RiyalOpen newSender
+        shoot empty-newSender 8 -RiyalEmpty -RiyalTab home -RiyalOpen newSender
+        shoot addTransfer 9 -RiyalTab home -RiyalOpen addTransfer
         # The plans' sheets, live capture's guide and what it handed over; the pages under
         # Settings and a category's; the filter on, and a notice over the tabs.
         for page in budget goal liveCapture captured lists categories deleted category filtered; do

@@ -262,8 +262,26 @@ Carried over from the Android repo's owner rules, translated to iOS:
   drawn as a tall empty column: give the action a row of its own. And
   `containerRelativeFrame` in a row takes the row as its container, not the screen (the
   guide's video came out 40 points tall).
-- **One category picker (M21):** `CategoryTiles`, for one or several, takes the row's own
-  insets, and a tile is the same size chosen or not.
+- **One category picker (M21, M22):** `CategoryTiles`, for one or several: three rows that
+  swipe sideways together in lined-up columns, the most used first, no Show all and no tick (the
+  owner, 2026-12-23; ragged rows cut at both edges were turned down in M17, so a swipe rests on
+  a whole column). The chosen one is filled with the accent and keeps its size; it opens on the
+  chosen one, and takes the row's own insets.
+- **A sender Riyal doesn't know (M22, iOS only):** the Shortcut picks messages by a word banks
+  write, so the first one that says money moved (`NewSenders`) is reason to ask, where Android
+  leaves it out in silence. `AppModel.newSenders` are those not yet answered, shown by one
+  card (`NewSenderCard`) on Home, on the setup's accounts page and under Live capture, with a
+  notification as the message arrives. A yes goes through `Prefs.addSender`, which also marks
+  the scan's one-time clean-up of added senders done: it would drop a yes given before the
+  first scan.
+- **Kinds in colour (M22):** the chosen Expense is red and Income green, a transfer iOS's grey:
+  `KindSwitch` is UIKit's segmented control, since SwiftUI's takes no colour, on the red and
+  green iOS keeps for Increase Contrast, as its words are white. Add's amount is in the same.
+- **The guide's video leads (M22):** a picture of the finished Shortcut as wide as its card,
+  played in the system's player over the screen, which may float over Shortcuts (Picture in
+  Picture, hence `UIBackgroundModes: audio`; the simulator can't show it). The written steps
+  wait behind a tap, but where there is no video (before iOS 27) they are on the page. The one
+  step the video leaves out, Allow Running When Locked, is said beside it.
 - **Drawn art and direction (M17):** SwiftUI mirrors a `Shape`'s path in a right-to-left
   layout, so drawn art goes through `drawnAsIs()` (pinned left to right) and is turned
   round by hand only where meant (Android's `autoMirrored` icons). An
@@ -638,6 +656,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   v1.0.5 (build 9) by run 51316738121, green first time: VALID and in TestFlight, the latest
   Release, first in the SideStore source, every address answering. PR #17, waiting for the
   owner's iPhone check.
+- **2026-12-23:** the owner's check of 1.0.5: a message from a sender Riyal didn't know sat
+  unread under Live capture; the setup's live-capture page crowded (a narrow video, then its
+  steps again); kinds without colour; the category tiles disliked. Fixed on `design-3` at
+  their word, version 1.0.6. 683 engine tests.
 - **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
@@ -1449,6 +1471,16 @@ list has each one). Nothing in the engine or the data changes.
       answer (P18, P19, P21, P23) — 2026-12-23
 - [x] Names that stay the same on the way in, Settings' symbols (P20, P22) — 2026-12-23
 - [x] Orange words readable on white; Arabic quotes and percent signs (P6, P25) — 2026-12-23
+- [x] From the owner's check of 1.0.5: a new sender is asked about, on Home, in a notification, in
+      the setup and under Live capture, and added there — 2026-12-23, 683 engine tests
+- [x] The setup's live-capture page: the video first and as wide as its card, the written steps
+      behind a tap, the switch the video doesn't show — 2026-12-23
+- [x] Expense in red and Income in green where the kind is chosen and on Add's amount —
+      2026-12-23
+- [x] The category picker sideways in lined-up columns, no tick, no Show all — 2026-12-23
+- [ ] iPhone check (owner), of 1.0.6: a bank message from a sender Riyal doesn't know (the
+      notification, the card on Home, Add, then its record); the setup's step 2 and its video,
+      also floating over Shortcuts; Add's kinds and categories
 - [ ] iPhone check (owner), in both languages, light and dark: the top buttons (black, the
       filter blue once something is chosen); Home's budget card (today's mark, the orange)
       and the goal's bar; a record's time always whole; Analysis from top to bottom;

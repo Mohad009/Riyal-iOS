@@ -2,6 +2,42 @@ Riyal for iPhone: what changed in each release, newest first. Settings › Chang
 it in the app's language. Each release starts with a `release:` mark; its Arabic follows
 a `lang:ar` mark.
 
+<!-- release: 1.0.6 2026-12-23 -->
+# What's Changed
+
+## New senders
+- When a message about money comes from a sender Riyal doesn't know, it asks: a notification
+  as it arrives, a card with the message at the top of Home, and Add or Not my bank
+- Add reads the sender's messages at once, and a no can be undone
+- The setup and Settings › Live capture ask the same way
+
+## Choosing
+- Categories swipe sideways in three rows, the ones you use most first; the chosen one is
+  filled in blue
+- Expense is red and Income is green where you choose the kind, and so is the amount you type
+
+## Turning on live capture
+- The video leads, as wide as its card, and plays over the whole screen; the written steps are
+  a tap away
+- The one switch the video doesn't show is said beside it
+
+<!-- lang:ar -->
+# ما الجديد
+
+## مرسلون جدد
+- حين تصل رسالة عن مبلغ من مرسل لا يعرفه ريال، يسألك عنه: إشعار فور وصولها، وبطاقة فيها الرسالة
+  أعلى الرئيسية، مع «إضافة» أو «ليس بنكي»
+- «إضافة» تقرأ رسائل المرسل في الحال، ويمكن التراجع عن الرفض
+- ويسألك الإعداد والإعدادات › الالتقاط المباشر بالطريقة نفسها
+
+## الاختيار
+- التصنيفات في ثلاثة صفوف تُسحب جانبيًا، والأكثر استخدامًا أولها، والمختار ملوّن بالأزرق
+- المصروف أحمر والدخل أخضر حيث تختار النوع، وكذلك المبلغ الذي تكتبه
+
+## تفعيل الالتقاط المباشر
+- الفيديو أولًا، بعرض بطاقته، ويعمل على الشاشة كلها، والخطوات المكتوبة على بعد ضغطة
+- المفتاح الوحيد الذي لا يظهر في الفيديو مذكور بجانبه
+
 <!-- release: 1.0.5 2026-12-23 -->
 # What's Changed
 

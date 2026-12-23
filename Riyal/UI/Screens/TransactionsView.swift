@@ -19,6 +19,7 @@ struct TransactionsView: View {
     @State private var sort = TxnSort.NEWEST
     @State private var query = ""
     @State private var opened: Txn?
+    @MainActor private static var demoRecordShown = false
     /// How much of the list the List is given: the newest first, more on a tap at its end
     /// (M17: a long history made the first open slow, the List laying out every day's
     /// section at once; 14.3 s on a ten-year demo store, 9 s in parts).
@@ -75,6 +76,15 @@ struct TransactionsView: View {
             ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }
         }
         .recordSheet($opened)
+        // `-RiyalOpen record`: one record's sheet, for its screenshots (M22), its category one
+        // the picker has to be swiped to.
+        .task {
+            guard AppModel.demoOpens == "record", !Self.demoRecordShown else { return }
+            Self.demoRecordShown = true
+            while !model.storeReady { try? await Task.sleep(for: .milliseconds(50)) }
+            try? await Task.sleep(for: .seconds(1))
+            opened = model.txns.first { $0.categoryId == "entertainment" }
+        }
         // Another list starts from its newest part again.
         .onChange(of: RecordListKey(page: page, kind: kind, sort: sort, query: trimmed, filter: filter)) {
             reach = Self.STEP
