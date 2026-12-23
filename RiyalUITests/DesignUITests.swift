@@ -94,12 +94,10 @@ final class DesignUITests: WalkCase {
 
         enter("4", into: app.textFields["amount"], "the amount")
         hideKeyboard()
-        let shop = el("merchant")
-        scrollTo(shop)
-        enter("Walk Yesterday", into: shop, "the shop")
-        hideKeyboard()
+        // The date before the shop: scrolled to the shop, the date's row is under the sheet's
+        // title bar, which takes the tap.
         let date = app.datePickers["add-date"].firstMatch
-        scrollTo(date, up: false)
+        scrollTo(date)
         tap(drawn(date, "the date").buttons.firstMatch, "the date")
         settle()
         step("add-calendar")
@@ -112,6 +110,10 @@ final class DesignUITests: WalkCase {
         // A tap outside closes the calendar.
         app.navigationBars.firstMatch.tap()
         settle()
+        let shop = el("merchant")
+        scrollTo(shop)
+        enter("Walk Yesterday", into: shop, "the shop")
+        hideKeyboard()
         step("add-yesterday")
         tap(el("save"), "Save")
         gone(el("save"), "Add after saving")
@@ -246,7 +248,7 @@ final class DesignUITests: WalkCase {
         step("guide-steps")
         tap(el("capture-made"), "I've made it")
         settle()
-        drawn(text("capture_waiting", table: "IOS"), "waiting for the first message")
         step("captured-waiting")
+        drawn(text("capture_waiting", table: "IOS"), "waiting for the first message")
     }
 }
