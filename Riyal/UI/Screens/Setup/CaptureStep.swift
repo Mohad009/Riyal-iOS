@@ -87,7 +87,7 @@ struct SetupCaptureStep: View {
             }
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .scenePadding(.horizontal)
+            .padding(.horizontal, .cardMargin)
             .padding(.vertical, 12)
             .background(.bar)
         }

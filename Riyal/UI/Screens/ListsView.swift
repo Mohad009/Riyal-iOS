@@ -63,7 +63,7 @@ struct ListsView: View {
                 Text("set_lists")
             }
             .pickerStyle(.segmented)
-            .scenePadding(.horizontal)
+            .padding(.horizontal, .cardMargin)
             .padding(.vertical, 8)
             .background(.bar)
             .accessibilityIdentifier("lists-tabs")

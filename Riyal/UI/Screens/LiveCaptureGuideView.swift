@@ -40,7 +40,7 @@ struct LiveCaptureGuideView: View {
                 .controlSize(.large)
                 // On the button itself: named after its background, its middle was the tab bar.
                 .accessibilityIdentifier("capture-made")
-                .scenePadding(.horizontal)
+                .padding(.horizontal, .cardMargin)
                 .padding(.vertical, 12)
                 .background(.bar)
             }

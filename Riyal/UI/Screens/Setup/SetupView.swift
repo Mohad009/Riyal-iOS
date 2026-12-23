@@ -201,7 +201,7 @@ private struct SetupAccountsStep: View {
             onward
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .scenePadding(.horizontal)
+            .padding(.horizontal, .cardMargin)
             .padding(.vertical, 12)
             .background(.bar)
         }
@@ -373,8 +373,11 @@ private struct SetupQuestionsStep: View {
                     Text(verbatim: Words.string("setup_question_count", flow.asked + 1, max(flow.questionsLeft, 1)))
                         .riyalFont(.subheadline, weight: 500)
                         .foregroundStyle(colors.onSurfaceVariant)
+                        // In from the card's edge by as much as the other steps' titles.
+                        .padding(.horizontal, 4)
                     Text("setup_question_title")
                         .riyalFont(.title2, weight: 700)
+                        .padding(.horizontal, 4)
                     QuestionCard(question: q)
                     if let answer = flow.previous {
                         Label {
@@ -396,7 +399,7 @@ private struct SetupQuestionsStep: View {
                         }
                     }
                 }
-                .scenePadding(.horizontal)
+                .padding(.horizontal, .cardMargin)
                 .padding(.vertical, 16)
                 .frame(maxWidth: 640)
                 .frame(maxWidth: .infinity)
@@ -438,7 +441,7 @@ private struct SetupQuestionsStep: View {
         }
         .riyalFont(.headline, weight: 500)
         .controlSize(.large)
-        .scenePadding(.horizontal)
+        .padding(.horizontal, .cardMargin)
         .padding(.vertical, 12)
         .background(.bar)
     }

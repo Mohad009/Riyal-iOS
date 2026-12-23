@@ -384,8 +384,9 @@ Carried over from the Android repo's owner rules, translated to iOS:
   the line's direction: never a direction mark (U+200E) inside a string, which then becomes
   the line's first letter and turns it round; and an amount in a sentence says its own
   direction (`MoneyWriting.sentence(rightToLeft:)`), or its sign lands right of the figure.
-- **Margins outside a List (M22):** `.scenePadding(.horizontal)`, never a number: a List's cards
-  stand 16 points in on most iPhones and 20 on the largest.
+- **Margins outside a List (M22):** `.padding(.horizontal, .cardMargin)`, never a number: a List's
+  cards stand 16 points in on most iPhones and 20 on the largest, and `scenePadding` is 16 on
+  those too (measured on the Pro Max's pictures).
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
