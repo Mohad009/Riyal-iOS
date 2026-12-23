@@ -64,14 +64,24 @@ struct KindPicker: View {
     @Binding var kind: TxnType
 
     var body: some View {
+        KindSwitch(kinds: kinds, kind: $kind)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .accessibilityIdentifier("record-kind")
+    }
+}
+
+/// The kinds as a segmented control, inside a card with other things (Analysis's wheel).
+struct KindSwitch: View {
+    let kinds: [TxnType]
+    @Binding var kind: TxnType
+
+    var body: some View {
         Picker(selection: $kind) {
             ForEach(kinds, id: \.self) { Text($0.labelKey).tag($0) }
         } label: {
             EmptyView()
         }
         .pickerStyle(.segmented)
-        .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.clear)
-        .accessibilityIdentifier("record-kind")
     }
 }

@@ -349,15 +349,8 @@ struct AnalysisView: View {
 
     private func wheel(_ slices: [Stats.Slice], totals: Stats.MonthTotals, _ currency: String) -> some View {
         VStack(spacing: 14) {
-            HStack(spacing: 8) {
-                ForEach([TxnType.EXPENSE, .INCOME], id: \.self) { type in
-                    let tone = colors.tone(type)
-                    Chip(selected: wheelType == type, fill: tone.fill, ink: tone.ink) { wheelType = type } label: {
-                        Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
-                    }
-                    .accessibilityIdentifier("wheel-\(type)")
-                }
-            }
+            KindSwitch(kinds: [.EXPENSE, .INCOME], kind: $wheelType)
+                .accessibilityIdentifier("wheel-kind")
             CategoryWheel(slices: slices) {
                 VStack(spacing: 2) {
                     Text(wheelType == .EXPENSE ? "an_donut_spent" : "an_donut_received")
