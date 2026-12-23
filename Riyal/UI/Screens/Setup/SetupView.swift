@@ -595,7 +595,7 @@ struct Chip<Content: View>: View {
                 .riyalFont(.subheadline, weight: 500)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(selected ? ink ?? colors.onSecondaryContainer : colors.onSurfaceVariant)

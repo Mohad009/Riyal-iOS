@@ -112,7 +112,7 @@ struct TransactionsView: View {
             // One row, four chips: the answers to "what kind of thing am I looking at?".
             // Categories and accounts have dozens of options each and live in the sheet.
             ScrollView(.horizontal) {
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     Chip(selected: kind == nil) { kind = nil } label: { Text("label_all") }
                     .accessibilityIdentifier("kind-all")
                     ForEach(TxnType.allCases, id: \.self) { type in
@@ -127,6 +127,9 @@ struct TransactionsView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            // On the smallest iPhones they are wider than the cards: on to the screen's
+            // edge, rather than cut in the middle of the page.
+            .scrollClipDisabled()
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
 
             if model.filter.count > 0 {
