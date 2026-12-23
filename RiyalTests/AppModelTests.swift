@@ -949,15 +949,36 @@ import Testing
         #expect(m.txns.isEmpty)
     }
 
-    @Test func aFirstReadIsLeftForTheAppToOpen() async throws {
-        try aMonth()
+    /// The first message after a setup with nothing brought in: no scan has read anything,
+    /// so this pass reads everything, and there is little of it (M21: it waited unsaid).
+    @Test func theFirstCapturedMessageIsReadAtOnce() async throws {
         let m = model()
         setUp(m)
         let entry = try captured("OMR 3.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 17:05:11. New Available Balance is OMR 576.500.")
         await m.readCaptured(entry)
-        // Nothing read yet: the pass would read everything, which waits for the app.
+        #expect(m.store?.txns.count == 1)
+        #expect(m.prefs.scanHighWaterMillis == entry.atMillis)
+    }
+
+    @Test func aLongFirstReadIsLeftForTheAppToOpen() async throws {
+        let now = Prefs.nowMillis()
+        try InboxStore(url: dir.appending(path: "Inbox.jsonl")).append(contentsOf: (1...AppModel.READ_ALL_UP_TO).map {
+            InboxEntry(sender: "BankMuscat", body: "Offer \($0) of the week", atMillis: now - Int64($0) * hour,
+                       route: .export, capturedAtMillis: now)
+        })
+        let m = model()
+        setUp(m)
+        let entry = try captured("OMR 3.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 17:05:11. New Available Balance is OMR 576.500.")
+        await m.readCaptured(entry)
         #expect(m.store?.txns.isEmpty == true)
         #expect(m.prefs.scanHighWaterMillis == 0)
+        #expect(m.outcome(of: entry) == .waiting)
+        // A tap on its notification reads it.
+        m.open(.scan)
+        for _ in 0..<800 where m.scanState == .idle { try? await Task.sleep(for: .milliseconds(25)) }
+        await settle(m)
+        #expect(m.store?.txns.count == 1)
+        guard case .read = m.outcome(of: entry) else { Issue.record("\(m.outcome(of: entry))"); return }
     }
 
     @Test func aTappedNotificationOpensItsPageOnHome() {

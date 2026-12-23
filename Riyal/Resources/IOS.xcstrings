@@ -1766,13 +1766,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Once the automation is saved, ask someone to text you “OMR test”, or wait for your bank's next message. It shows here when it reaches Riyal."
+            "value": "Ask someone to text you “OMR test”, or wait for your bank's next message. It shows here when it reaches Riyal. A test only proves the Shortcut works: Riyal makes records from banks' messages alone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعد حفظ الأتمتة، اطلب من أحدهم أن يرسل إليك «OMR test»، أو انتظر رسالة بنكك التالية. ستظهر هنا حين تصل إلى ريال."
+            "value": "اطلب من أحدهم أن يرسل إليك «OMR test»، أو انتظر رسالة بنكك التالية. ستظهر هنا حين تصل إلى ريال. الرسالة التجريبية تثبت عمل الاختصار فقط، فلا يُنشئ ريال سجلات إلا من رسائل البنوك."
           }
         }
       }
@@ -3147,6 +3147,159 @@
           "stringUnit": {
             "state": "translated",
             "value": "فعّل الالتقاط المباشر أو أحضر رسائلك من الإعدادات متى شئت."
+          }
+        }
+      }
+    },
+    "captured_nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read. There was nothing in it to record."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قُرئت، وليس فيها ما يُسجَّل."
+          }
+        }
+      }
+    },
+    "captured_reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Being read…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُقرأ الآن…"
+          }
+        }
+      }
+    },
+    "captured_waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read yet. Pull down to read it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُقرأ بعد. اسحب للأسفل لقراءتها."
+          }
+        }
+      }
+    },
+    "captured_no_sender": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read: it came without its sender. In the Shortcut, set Sender to the message's Sender."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُقرأ لأنها وصلت من دون مرسلها. في الاختصار، اجعل «Sender» مرسل الرسالة."
+          }
+        }
+      }
+    },
+    "captured_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read: it came from a phone number. Riyal reads only what banks send."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُقرأ لأنها من رقم هاتف. لا يقرأ ريال إلا ما ترسله البنوك."
+          }
+        }
+      }
+    },
+    "captured_advert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read: this sender sends adverts."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُقرأ لأن مرسلها يرسل إعلانات."
+          }
+        }
+      }
+    },
+    "captured_ignored": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read: you chose to ignore this sender."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُقرأ لأنك اخترت تجاهل هذا المرسل."
+          }
+        }
+      }
+    },
+    "captured_left_out": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read: Riyal doesn't know this sender as a bank. If it is yours, add it in Settings › Lists."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُقرأ لأن ريال لا يعرف هذا المرسل بنكًا. إن كان بنكك فأضفه من الإعدادات › القوائم."
+          }
+        }
+      }
+    },
+    "notif_waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A message from %@ is saved, but not read yet. Tap to read it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُفظت رسالة من %@ ولم تُقرأ بعد. اضغط لقراءتها."
           }
         }
       }

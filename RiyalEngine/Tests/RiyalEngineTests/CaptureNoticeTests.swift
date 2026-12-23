@@ -129,6 +129,39 @@ extension SharedState {
         #expect(CaptureNotice.of(person, in: store) == nil)
     }
 
+    /// M21: the list of captured messages says beside each one what became of it.
+    func outcome(_ e: InboxEntry, ignored: Set<String> = [], added: Set<String> = []) -> CaptureOutcome {
+        CaptureOutcome.of(e, notice: CaptureNotice.of(e, in: store), accounts: store.accounts, ignored: ignored,
+                          added: added, readUpTo: prefs.scanHighWaterMillis)
+    }
+
+    @Test func theListSaysWhatBecameOfEachMessage() {
+        history()
+        let paid = add(debit("3.500", balance: "576.500", at: "Example Qx"), at: 3)
+        let advert = add("Win a car! Visit any branch to enter the draw.", at: 4)
+        engine().run()
+        guard case .read(.needsCategory) = outcome(paid) else { Issue.record("\(outcome(paid))"); return }
+        #expect(outcome(advert) == .nothing)
+        // Newer than the newest message a scan has read.
+        #expect(outcome(add(debit("1.000", balance: "575.500"), at: 5)) == .waiting)
+    }
+
+    @Test func theListSaysWhenASenderIsNotRead() {
+        history()
+        let friend = add("See you at 5", at: 3, sender: "+96890000000")
+        let shop = add("Your order is ready", at: 3, sender: "ExampleShop")
+        let offers = add("Win a car!", at: 3, sender: "AD-Example")
+        let nobody = add(debit("1.000", balance: "579.000"), at: 3, sender: "")
+        engine().run()
+        #expect(outcome(friend) == .notRead(.PHONE))
+        #expect(outcome(shop) == .notRead(.LEFT_OUT))
+        #expect(outcome(offers) == .notRead(.ADVERT))
+        #expect(outcome(shop, ignored: ["ExampleShop"]) == .notRead(.IGNORED))
+        #expect(outcome(nobody) == .noSender)
+        // Added since: read, and an ordinary message makes nothing.
+        #expect(outcome(shop, added: ["ExampleShop"]) != .notRead(.LEFT_OUT))
+    }
+
     @Test func aMessageNotReadYetSaysNothing() {
         history()
         let e = add(debit("3.500", balance: "576.500"), at: 3)

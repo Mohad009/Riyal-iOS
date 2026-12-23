@@ -1,11 +1,12 @@
 import RiyalEngine
 import SwiftUI
 
-/// What the Shortcut has handed over, newest first, with the setup guide a tap away:
-/// Settings' Live capture (`Page.captured`). It began as the capture-only build's Home.
+/// What the Shortcut has handed over, newest first, each with what became of it, and the
+/// setup guide a tap away: Settings' Live capture (`Page.captured`). It began as the
+/// capture-only build's Home.
 struct CapturedListView: View {
+    @Environment(AppModel.self) private var model
     @State private var messages: [InboxEntry] = []
-    @State private var lastCaptured: Date?
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
@@ -17,7 +18,8 @@ struct CapturedListView: View {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("capture_guide_title", tableName: "IOS")
-                            status.font(.footnote).foregroundStyle(.secondary)
+                            Text(verbatim: Words.capture(model.captureHealth, last: messages.first?.capturedAtMillis))
+                                .font(.footnote).foregroundStyle(.secondary)
                         }
                     } icon: {
                         Image(systemName: "tray.and.arrow.down")
@@ -52,29 +54,19 @@ struct CapturedListView: View {
                 .listRowBackground(Color.clear)
             }
             Section {
-                ForEach(messages, id: \.self) { msg in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Group {
-                            if msg.sender.isEmpty {
-                                Text("capture_unknown_sender", tableName: "IOS")
-                            } else {
-                                Text(verbatim: msg.sender)
-                            }
-                        }
-                        .font(.headline)
-                        Text(verbatim: msg.body)
-                        Text(Date(timeIntervalSince1970: Double(msg.atMillis) / 1000), format: .dateTime)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                ForEach(messages, id: \.self) { CapturedRow(message: $0) }
             }
         }
         .navigationTitle(Text("app_captured_title", tableName: "IOS"))
-        .refreshable { load() }
-        .onAppear(perform: load)
-        .onChange(of: phase) { _, now in
-            if now == .active { load() }
+        // Pulled down, it reads what is new, as every tab does.
+        .refreshable {
+            await model.scanFinished()
+            model.startScan(showSheet: false)
+            await model.scanFinished()
+            await load()
+        }
+        .task(id: phase) {
+            if phase == .active { await load() }
         }
     }
 
@@ -86,16 +78,70 @@ struct CapturedListView: View {
         }
     }
 
-    private var status: Text {
-        guard let lastCaptured else { return Text("capture_never", tableName: "IOS") }
-        let when = lastCaptured.formatted(.relative(presentation: .named))
-        return Text(String(format: String(localized: "capture_last_at", table: "IOS"), when))
+    private func load() async {
+        let inbox = model.inbox
+        let captured = await Task.detached(priority: .userInitiated) {
+            try? inbox.compact()
+            return Array(inbox.entries().filter { $0.route == .shortcut }.reversed())
+        }.value
+        if captured != messages { messages = captured }
+        await model.refreshCaptureHealth()
+    }
+}
+
+/// One message as it was handed over, and what Riyal did with it. A message that made no
+/// record used to sit here with no word of why, so a test sent from a friend's phone, which
+/// is never read, looked like a fault (M21).
+private struct CapturedRow: View {
+    let message: InboxEntry
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.riyal) private var colors
+
+    var body: some View {
+        let became = said
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: message.sender.kIsBlank ? Words.string("capture_unknown_sender") : message.sender)
+                .riyalFont(.headline, weight: 500)
+            Text(verbatim: message.body)
+                .riyalFont(.body)
+            Text(verbatim: Dates.pattern("dd MMM yyyy, h:mm a")
+                .string(from: Date(timeIntervalSince1970: Double(message.atMillis) / 1000)))
+                .riyalFont(.caption1)
+                .foregroundStyle(colors.onSurfaceVariant)
+            Label {
+                Text(verbatim: became.words)
+            } icon: {
+                Image(systemName: became.symbol).foregroundStyle(became.tint)
+            }
+            .labelStyle(.inline)
+            .riyalFont(.footnote)
+            .foregroundStyle(colors.onSurfaceVariant)
+            .padding(.top, 2)
+        }
+        .accessibilityElement(children: .combine)
     }
 
-    private func load() {
-        let store = InboxStore.shared
-        try? store.compact()
-        messages = Array(store.entries().reversed())
-        lastCaptured = store.lastCaptured()
+    private var said: (symbol: String, tint: Color, words: String) {
+        let left = "minus.circle"
+        switch model.outcome(of: message) {
+        case .read(let notice):
+            return ("checkmark.circle.fill", colors.success, CaptureNotifier.text(notice))
+        case .nothing:
+            return ("checkmark.circle", colors.onSurfaceVariant, Words.string("captured_nothing"))
+        case .waiting:
+            return ("clock", colors.onSurfaceVariant,
+                    Words.string(model.isScanning ? "captured_reading" : "captured_waiting"))
+        case .noSender:
+            return ("exclamationmark.triangle", colors.error, Words.string("captured_no_sender"))
+        case .notRead(.PHONE):
+            return (left, colors.onSurfaceVariant, Words.string("captured_phone"))
+        case .notRead(.ADVERT):
+            return (left, colors.onSurfaceVariant, Words.string("captured_advert"))
+        case .notRead(.IGNORED):
+            return (left, colors.onSurfaceVariant, Words.string("captured_ignored"))
+        case .notRead:
+            return (left, colors.onSurfaceVariant, Words.string("captured_left_out"))
+        }
     }
 }

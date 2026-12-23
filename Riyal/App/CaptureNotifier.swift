@@ -48,6 +48,13 @@ final class CaptureNotifier: NSObject, UNUserNotificationCenterDelegate {
                    body: Words.string("capture_blank_body"), opens: .guide)
     }
 
+    /// `entry` is saved, and not read before the app is opened (M21): it was left in
+    /// silence, so a message after an update looked lost.
+    func postWaiting(_ entry: InboxEntry) async {
+        await post(id: CaptureNotice.messageId(entry), body: Words.string("notif_waiting", entry.sender.kTrim),
+                   opens: .scan)
+    }
+
     private func post(id: String, title: String = "", body: String, opens: CaptureNotice.Opens) async {
         let allowed = await status()
         guard allowed == .authorized || allowed == .provisional || allowed == .ephemeral else { return }
