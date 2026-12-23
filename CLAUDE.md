@@ -17,9 +17,12 @@ This repo: `github.com/Mohad009/Riyal-iOS` (public since 2026-12-17), branch `ma
 ## How iPhone gets the messages
 
 iOS gives apps no access to SMS. So:
-- **Live:** the user makes a Shortcuts automation (Message › *Message Contains* `OMR` ›
-  Run Immediately) that runs Riyal's **Save Bank Message** App Intent. The intent appends
-  the message to Riyal's own inbox, `Inbox.jsonl`, without opening the app.
+- **Live:** the user makes a Shortcuts automation (Message › *Message contains* `OMR`)
+  that runs Riyal's **Save Bank Message** App Intent. The intent appends the message to
+  Riyal's own inbox, `Inbox.jsonl`, without opening the app. On iOS 27 the automation is
+  made inside a shortcut, and *Allow Running When Locked* (ⓘ › Privacy) lets it run
+  without asking; iOS 17 to 26 have the Automation tab and *Run Immediately*. The steps
+  are in the app and in [`docs/live-capture.md`](docs/live-capture.md): change both together.
 - **History:** imported once (Android Riyal backup, paste; `sms.db` later).
 - The user never describes message formats: the engine **learns** each bank's kinds of
   message from balances and a few yes/no answers, exactly as on Android
@@ -221,9 +224,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **Capture reads at once (M11):** the Save Bank Message intent runs in the app's own
   process (launched in the background if need be), so it reads through `AppModel.shared`,
   the model the window uses: one store, one scan at a time, no clash with the open app.
-  It saves the message first, then runs the usual incremental scan, but only when
-  `ScanEngine.plan` says the pass would read just what is new (a first pass after an
-  update or new history waits for the app to open), never during the setup or a repair.
+  It saves the message first, then runs the usual incremental scan, never during the setup
+  or a repair. A pass that must read everything (`ScanEngine.plan`: nothing read yet, an
+  update, new history) runs only up to 500 messages (`READ_ALL_UP_TO`); past that a
+  notification says the message waits, and a tap reads it (M21).
   `CaptureNotice` says from the store what the message became; nothing to tell, no
   notification. A notification's identifier is the message's id, so one message makes
   one notification. It names a category as the screens do, so built-in ones read in
@@ -242,6 +246,22 @@ Carried over from the Android repo's owner rules, translated to iOS:
   and `MoneyLine.swift` (its own file now) to draw the rial sign; its strings are its own
   `RiyalWidget/Localizable.xcstrings`. CI signs the widget and the app ad hoc with their
   entitlements, since an unsigned build carries none for Sideloadly to keep.
+- **What Riyal can know of the Shortcut (M21):** iOS tells no app whether an automation
+  exists or is on, so nothing says "isn't on". `CaptureHealth` goes by what was seen: a
+  message, the user's word ("I've made it", `Prefs.captureMadeAt`), and a run with no text
+  (`Prefs.captureEmptyAt`; the intent's Text is optional so that such a run arrives at
+  all). Their word stands a week. `CaptureOutcome` says beside each captured message what
+  became of it; Riyal reads banks only, so a friend's test text is never a record.
+- **The guide's video is iOS 27's (M21):** it shows Shortcuts as it is there, so it is
+  shown only there; earlier versions get their own written steps. Arabic shows the English
+  one until there is a `LiveCaptureGuide-ar.mp4`.
+- **Rows of a List (M21), three things that broke:** a `.sheet` or `.alert` on a `Section`
+  goes to each of its rows, and one tap opens and closes it: hang it on the List. A `Label`
+  anywhere in a row gets the list's wide icon column: `.labelStyle(.inline)` unless it is
+  the row's one label. A `Label` button as a `ContentUnavailableView`'s action in a List is
+  drawn as a tall empty column: give the action a row of its own.
+- **One category picker (M21):** `CategoryTiles`, for one or several, takes the row's own
+  insets, and a tile is the same size chosen or not.
 - **Drawn art and direction (M17):** SwiftUI mirrors a `Shape`'s path in a right-to-left
   layout, so drawn art goes through `drawnAsIs()` (pinned left to right) and is turned
   round by hand only where meant (Android's `autoMirrored` icons, the goal bar). An

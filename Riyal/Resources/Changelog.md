@@ -2,6 +2,50 @@ Riyal for iPhone: what changed in each release, newest first. Settings › Chang
 it in the app's language. Each release starts with a `release:` mark; its Arabic follows
 a `lang:ar` mark.
 
+<!-- release: 1.0.4 2026-12-23 -->
+# What's Changed
+
+## Live capture, clearer
+- The guide has a video on iOS 27, and its steps match the Shortcuts app you have
+- Tell Riyal once you've made the Shortcut: it waits for the first message, and asks
+  again only after a week without one
+- Settings › Live capture says beside each message what became of it, or why it wasn't read
+- Riyal tells you when the Shortcut ran without a message
+- The first message after a new setup is read at once, without opening Riyal
+
+## Adding by hand
+- Add takes a date and a time, for a cash payment from yesterday
+- Expense, Income and Transfer sit in one row
+
+## Fixed
+- Start a budget and Add a goal open with one tap, and stay open
+- A category keeps its size when you choose it, and a budget picks its categories the same
+  way as everywhere else
+- Add an account shows as it should when there are no accounts yet
+- "Expense" on Home is no longer cut short
+- A setup with nothing brought in ends without asking about accounts
+
+<!-- lang:ar -->
+# ما الجديد
+
+## الالتقاط المباشر أوضح
+- صار في الدليل فيديو على iOS 27، وخطواته تطابق تطبيق الاختصارات الذي لديك
+- أخبر ريال حين تُعدّ الاختصار: ينتظر أول رسالة، ولا يسأل من جديد إلا بعد أسبوع من دونها
+- تقول الإعدادات › الالتقاط المباشر بجانب كل رسالة ما صار بها، أو لماذا لم تُقرأ
+- يخبرك ريال إذا عمل الاختصار من دون رسالة
+- تُقرأ أول رسالة بعد إعداد جديد فور وصولها، دون فتح ريال
+
+## الإضافة اليدوية
+- صار لكل إضافة تاريخ ووقت، لدفعة نقدية من الأمس مثلًا
+- المصروف والدخل والتحويل في صف واحد
+
+## إصلاحات
+- تُفتح «ضع ميزانية» و«أضف هدفًا» بضغطة واحدة وتبقى مفتوحة
+- يبقى التصنيف بحجمه حين تختاره، وتُختار تصنيفات الميزانية بالطريقة نفسها في كل مكان
+- يظهر زر إضافة حساب كما ينبغي حين لا توجد حسابات بعد
+- لم تعد كلمة «مصروف» مقطوعة في الرئيسية
+- ينتهي الإعداد من دون سؤال عن الحسابات إذا لم تُحضر شيئًا
+
 <!-- release: 1.0.3 2026-12-20 -->
 # What's Changed
 
