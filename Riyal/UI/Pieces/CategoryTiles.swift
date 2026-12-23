@@ -107,7 +107,8 @@ struct CategoryTiles: View {
         let chosen = selected.contains(c.id)
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Button { onTap(c.id) } label: {
-            HStack(spacing: 8) {
+            // Room for the tick between the icon and the name, at every text size.
+            HStack(spacing: iconSize * 0.4) {
                 CategoryIcon(categoryId: c.id, size: iconSize)
                     .overlay(alignment: .bottomTrailing) { if chosen { tick } }
                 Text(verbatim: c.name)
