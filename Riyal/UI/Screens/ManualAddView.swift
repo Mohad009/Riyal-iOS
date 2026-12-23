@@ -17,7 +17,8 @@ struct ManualEntry {
 /// shows a dialog over the tabs; iOS opens a form sheet, from Add or from Review.
 struct ManualAddView: View {
     var title: LocalizedStringKey = "action_add_transaction"
-    /// When it happened: now from Add, the message's time from Review.
+    /// When it happened: from Add, now unless another date is picked; from Review, the
+    /// message's own time, which is not the user's to change.
     var atMillis: Int64?
     /// What the message already said, when this form is finishing a decision rather than
     /// starting one. Retyping a figure printed in the message is the work the app exists
@@ -41,7 +42,7 @@ struct ManualAddView: View {
     @State private var to: String?
     /// Frozen for this sheet, so the tiles don't move between two taps.
     @State private var use: [String: Int]?
-    @State private var when = Prefs.nowMillis()
+    @State private var when = Date()
 
     var body: some View {
         let live = model.accounts.filter { !$0.archived }
@@ -67,8 +68,8 @@ struct ManualAddView: View {
                     CurrencyField(code: code) { currency = $0 }
                 }
 
-                if !live.isEmpty {
-                    Section {
+                Section {
+                    if !live.isEmpty {
                         switch type {
                         case .EXPENSE:
                             accountPicker("sheet_from_account", "from-account", live, $from)
@@ -78,10 +79,11 @@ struct ManualAddView: View {
                             accountPicker("sheet_from_account", "from-account", live, $from)
                             accountPicker("sheet_to_account", "to-account", live, $to)
                         }
-                    } footer: {
-                        if !transferValid {
-                            Text("sheet_two_accounts").foregroundStyle(colors.error)
-                        }
+                    }
+                    date
+                } footer: {
+                    if !transferValid {
+                        Text("sheet_two_accounts").foregroundStyle(colors.error)
                     }
                 }
 
@@ -102,13 +104,6 @@ struct ManualAddView: View {
                             .riyalFont(.footnote)
                             .foregroundStyle(colors.onSurfaceVariant)
                     }
-                }
-
-                Section {
-                    Text(verbatim: Words.string("sheet_date", Dates.pattern("dd MMM yyyy, h:mm a")
-                        .string(from: Date(timeIntervalSince1970: Double(when) / 1000))))
-                        .riyalFont(.footnote)
-                        .foregroundStyle(colors.onSurfaceVariant)
                 }
             }
             .navigationTitle(Text(title))
@@ -133,7 +128,8 @@ struct ManualAddView: View {
                         } else {
                             model.addManual(amountMinor: entry.amountMinor, currency: entry.currency, type: entry.type,
                                             merchant: entry.merchant, categoryId: entry.categoryId,
-                                            from: entry.from, to: entry.to, atMillis: when)
+                                            from: entry.from, to: entry.to,
+                                            atMillis: Int64((when.timeIntervalSince1970 * 1000).rounded()))
                         }
                     } label: {
                         Text("action_save")
@@ -146,7 +142,7 @@ struct ManualAddView: View {
             .onAppear {
                 guard use == nil else { return }
                 use = model.categoryUse
-                when = atMillis ?? Prefs.nowMillis()
+                if let atMillis { when = Date(timeIntervalSince1970: Double(atMillis) / 1000) }
                 if let initialType {
                     type = initialType
                     categoryId = Categories.defaultFor(initialType)
@@ -158,6 +154,23 @@ struct ManualAddView: View {
                 }
                 from = live.first?.id
                 to = (live.count > 1 ? live[1] : live.first)?.id
+            }
+        }
+    }
+
+    /// The day and the time it happened, up to now: a cash payment is often added the day after.
+    @ViewBuilder private var date: some View {
+        if atMillis == nil {
+            DatePicker(selection: $when, in: ...Date(), displayedComponents: [.date, .hourAndMinute]) {
+                Text("add_date", tableName: "IOS")
+            }
+            .latinDigits()
+            .accessibilityIdentifier("add-date")
+        } else {
+            LabeledContent {
+                Text(verbatim: Dates.pattern("dd MMM yyyy, h:mm a").string(from: when))
+            } label: {
+                Text("add_date", tableName: "IOS")
             }
         }
     }

@@ -73,6 +73,55 @@ final class DesignUITests: WalkCase {
         XCTAssertEqual(right, shop.maxX, accuracy: 2, "the tiles end elsewhere than the form's rows")
     }
 
+    // MARK: - Add: its kinds in one row, and yesterday's date
+
+    func testAddYesterdayEnglish() throws { try addYesterday(.en) }
+    func testAddYesterdayArabic() throws { try addYesterday(.ar) }
+
+    /// The three kinds side by side, then a payment dated yesterday, which Transactions lists
+    /// under Yesterday.
+    private func addYesterday(_ lang: Lang) throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let yesterday = calendar.component(.day, from: Date().addingTimeInterval(-86_400))
+        try XCTSkipIf(calendar.component(.day, from: Date()) == 1, "yesterday is on the calendar's other page")
+
+        launch(lang, tab: "home", open: "add")
+        let kinds = drawn(el("record-kind"), "the kinds").buttons
+        XCTAssertEqual(kinds.count, 3, "not three kinds")
+        let tops = Set(kinds.allElementsBoundByIndex.map { $0.frame.minY.rounded() })
+        XCTAssertEqual(tops.count, 1, "the kinds aren't in one row")
+        step("add")
+
+        enter("4", into: app.textFields["amount"], "the amount")
+        hideKeyboard()
+        let shop = el("merchant")
+        scrollTo(shop)
+        enter("Walk Yesterday", into: shop, "the shop")
+        hideKeyboard()
+        let date = app.datePickers["add-date"].firstMatch
+        scrollTo(date, up: false)
+        tap(drawn(date, "the date").buttons.firstMatch, "the date")
+        settle()
+        step("add-calendar")
+        // The day's button says the whole date, in Latin digits in both languages.
+        let day = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".*\\b\(yesterday)\\b.*"))
+            .allElementsBoundByIndex.last { $0.isHittable && $0.frame.width < 80 }
+        try XCTUnwrap(day, "yesterday isn't on the calendar").tap()
+        settle()
+        // A tap outside closes the calendar.
+        app.navigationBars.firstMatch.tap()
+        settle()
+        step("add-yesterday")
+        tap(el("save"), "Save")
+        gone(el("save"), "Add after saving")
+
+        goTo("transactions")
+        search("Walk Yesterday")
+        drawn(records(mentioning: "Walk Yesterday").firstMatch, "the new record")
+        XCTAssertTrue(text("day_yesterday").exists, "it isn't under Yesterday")
+        step("listed-yesterday")
+    }
+
     // MARK: - The empty store
 
     func testEmptyPagesEnglish() { emptyPages(.en) }
