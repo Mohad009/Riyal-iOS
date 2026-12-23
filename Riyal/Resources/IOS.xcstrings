@@ -1513,13 +1513,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "From %1$@ · %2$@"
+            "value": "%2$@ · From %1$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "من %1$@ · %2$@"
+            "value": "%2$@ · من %1$@"
           }
         }
       }
@@ -1531,13 +1531,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To %1$@ · %2$@"
+            "value": "%2$@ · To %1$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إلى %1$@ · %2$@"
+            "value": "%2$@ · إلى %1$@"
           }
         }
       }
@@ -3317,6 +3317,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "تشغيل الفيديو"
+          }
+        }
+      }
+    },
+    "row_ios_transfer_route": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%3$@ · %1$@ → %2$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%3$@ · %1$@ ← %2$@"
           }
         }
       }

@@ -24,7 +24,7 @@ enum Days {
 }
 
 /// One record (Android's `TxnRow`): its category's badge, the shop (or the category when
-/// there is none), the category, account and time, and the amount. A transfer is drawn
+/// there is none), the time, category and account, and the amount. A transfer is drawn
 /// apart: no red, no green, no sign, both ends named, since it made the user neither
 /// poorer nor richer.
 struct TxnRow: View {
@@ -89,12 +89,12 @@ struct TxnRow: View {
         if transfer {
             // An end that is none of the user's accounts goes unsaid: "From Wallet" rather
             // than Android's "Wallet → unassigned", which on the iPhone left no room for
-            // the time and read like a raw value (owner, 2026-12-17).
+            // the time and read like a raw value (owner, 2026-12-17). The time is first here too.
             let from = accountName(txn.fromAccountId)
             let to = accountName(txn.toAccountId)
             switch (from, to) {
             case let (from?, to?):
-                return Words.string("row_transfer_route", from, to, time)
+                return Words.string("row_ios_transfer_route", from, to, time)
             case let (from?, nil):
                 return Words.string("row_transfer_from", from, time)
             case let (nil, to?):
@@ -103,12 +103,14 @@ struct TxnRow: View {
                 return time
             }
         }
+        // The time first: the line is cut where it is too long, and last it was the time
+        // that went, on every iPhone, the one part that tells two alike records apart.
         // The category is said in words only when the headline is a shop: without one the
         // headline already is the category.
         return [
+            time,
             txn.merchant != nil ? category.name : nil,
             showAccount ? (accountName(txn.accountId) ?? txn.sender) : nil,
-            time,
         ].compactMap { $0 }.joined(separator: " · ")
     }
 
