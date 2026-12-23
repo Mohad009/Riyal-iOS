@@ -43,7 +43,8 @@ struct ToastHost: ViewModifier {
             if let notice = notices.current {
                 Toast(notice: notice) { notices.dismiss(notice.id) }
                     .id(notice.id)
-                    .padding(.horizontal, 20)
+                    // As wide as the cards: the system's margin, which grows on the larger iPhones.
+                    .scenePadding(.horizontal)
                     .padding(.bottom, 8 + lift)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }

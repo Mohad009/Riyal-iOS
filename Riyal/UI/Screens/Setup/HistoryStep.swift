@@ -51,7 +51,7 @@ struct SetupHistoryStep: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .padding(.horizontal, 20)
+            .scenePadding(.horizontal)
             .padding(.vertical, 12)
             .background(.bar)
             .accessibilityIdentifier("setup-continue")

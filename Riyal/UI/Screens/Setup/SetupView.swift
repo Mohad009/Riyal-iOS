@@ -205,7 +205,7 @@ private struct SetupAccountsStep: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .padding(.horizontal, 20)
+            .scenePadding(.horizontal)
             .padding(.vertical, 12)
             .background(.bar)
         }
@@ -363,7 +363,7 @@ private struct SetupQuestionsStep: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20)
+                .scenePadding(.horizontal)
                 .padding(.vertical, 16)
                 .frame(maxWidth: 640)
                 .frame(maxWidth: .infinity)
@@ -409,7 +409,7 @@ private struct SetupQuestionsStep: View {
         }
         .riyalFont(.headline, weight: 500)
         .controlSize(.large)
-        .padding(.horizontal, 20)
+        .scenePadding(.horizontal)
         .padding(.vertical, 12)
         .background(.bar)
     }

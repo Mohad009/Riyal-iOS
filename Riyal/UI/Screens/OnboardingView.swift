@@ -42,7 +42,7 @@ struct OnboardingView: View {
                 .card(colors)
                 .padding(.top, 24)
             }
-            .padding(.horizontal, 20)
+            .scenePadding(.horizontal)
             .padding(.top, 32)
             .padding(.bottom, 16)
             .frame(maxWidth: 560)
@@ -58,7 +58,7 @@ struct OnboardingView: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .padding(.horizontal, 20)
+            .scenePadding(.horizontal)
             .padding(.vertical, 12)
             .frame(maxWidth: 560)
             .background(colors.background)
