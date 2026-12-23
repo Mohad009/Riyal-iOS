@@ -1,7 +1,7 @@
 import RiyalEngine
 import SwiftUI
 
-private let reviewDate = "dd MMM yyyy, h:mm a"
+private let reviewDate = "d MMM yyyy, h:mm a"
 
 private func reviewTime(_ millis: Int64) -> String {
     Dates.pattern(reviewDate).string(from: Date(timeIntervalSince1970: Double(millis) / 1000))

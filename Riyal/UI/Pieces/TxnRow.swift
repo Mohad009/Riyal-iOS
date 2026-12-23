@@ -7,7 +7,7 @@ enum Days {
         let today = LocalDate.now()
         if date == today { return Words.string("day_today") }
         if date == today.plusDays(-1) { return Words.string("day_yesterday") }
-        return Dates.pattern("EEEE, dd MMM yyyy").string(from: date.date())
+        return Dates.pattern("EEEE, d MMM yyyy").string(from: date.date())
     }
 
     /// Records grouped by their day, newest day first, in the order given within a day.
@@ -84,7 +84,7 @@ struct TxnRow: View {
     }
 
     private func detail(_ category: RiyalEngine.Category, transfer: Bool) -> String {
-        let time = Dates.pattern(showDate ? "dd MMM · h:mm a" : "h:mm a")
+        let time = Dates.pattern(showDate ? "d MMM · h:mm a" : "h:mm a")
             .string(from: Date(timeIntervalSince1970: Double(txn.atMillis) / 1000))
         if transfer {
             // An end that is none of the user's accounts goes unsaid: "From Wallet" rather

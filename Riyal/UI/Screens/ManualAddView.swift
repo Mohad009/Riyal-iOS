@@ -168,7 +168,7 @@ struct ManualAddView: View {
             .accessibilityIdentifier("add-date")
         } else {
             LabeledContent {
-                Text(verbatim: Dates.pattern("dd MMM yyyy, h:mm a").string(from: when))
+                Text(verbatim: Dates.pattern("d MMM yyyy, h:mm a").string(from: when))
             } label: {
                 Text("add_date", tableName: "IOS")
             }

@@ -228,7 +228,7 @@ struct AccountEditor: View {
                     if isNew {
                         Text("acct_balance_new_help")
                     } else {
-                        Text(verbatim: Words.string("acct_balance_asof", Dates.pattern("dd MMM yyyy, h:mm a")
+                        Text(verbatim: Words.string("acct_balance_asof", Dates.pattern("d MMM yyyy, h:mm a")
                             .string(from: Date(timeIntervalSince1970: Double(account.openingAtMillis) / 1000))))
                     }
                 }

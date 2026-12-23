@@ -107,7 +107,7 @@ private struct CapturedRow: View {
                 .riyalFont(.headline, weight: 500)
             Text(verbatim: message.body)
                 .riyalFont(.body)
-            Text(verbatim: Dates.pattern("dd MMM yyyy, h:mm a")
+            Text(verbatim: Dates.pattern("d MMM yyyy, h:mm a")
                 .string(from: Date(timeIntervalSince1970: Double(message.atMillis) / 1000)))
                 .riyalFont(.caption1)
                 .foregroundStyle(colors.onSurfaceVariant)
