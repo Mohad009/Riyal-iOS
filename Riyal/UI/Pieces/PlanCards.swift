@@ -15,13 +15,16 @@ private func plainAmount(_ minor: Int64, _ currency: String) -> String {
 ///
 /// The period is Home's: its date tiles drive it. A plan made for other dates that overlap
 /// them says so. Switched on in Settings; not drawn while budgets are off.
+///
+/// The editor is Home's to show (`onEdit`): a `.sheet` on a section goes to every one of its
+/// rows, and the several of them answering one tap opened the sheet and closed it again (M21).
 struct BudgetSection: View {
     let slice: TimeSlice
     let currency: String
+    let onEdit: (BudgetPlan) -> Void
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
-    @State private var editing = false
     @State private var showAll = false
 
     private static let visibleLines = 3
@@ -51,7 +54,7 @@ struct BudgetSection: View {
                 Text("budget_title").foregroundStyle(colors.onSurface)
                 Spacer()
                 if progress != nil {
-                    Button { editing = true } label: { Text("action_edit") }
+                    Button { onEdit(draft) } label: { Text("action_edit") }
                         .font(.body)
                         .textCase(nil)
                         .accessibilityIdentifier("budget-edit")
@@ -60,9 +63,6 @@ struct BudgetSection: View {
         }
         // Home's section titles, all alike.
         .headerProminence(.increased)
-        .sheet(isPresented: $editing) {
-            BudgetEditor(plan: draft, currency: currency, before: slice.shifted(back: true))
-        }
     }
 
     /// No caps for these dates yet: what a budget is for, and the one tap that starts it.
@@ -91,10 +91,10 @@ struct BudgetSection: View {
                     Image(systemName: "doc.on.doc")
                 }
             }
-            Button { editing = true } label: { Text("budget_start_fresh") }
+            Button { onEdit(draft) } label: { Text("budget_start_fresh") }
             .accessibilityIdentifier("budget-start")
         } else {
-            Button { editing = true } label: {
+            Button { onEdit(draft) } label: {
                 Label { Text("budget_start") } icon: { Image(systemName: "plus") }
             }
             .accessibilityIdentifier("budget-start")
@@ -227,7 +227,7 @@ private struct PaceBar: View {
 /// The caps of one plan, set together and saved together (Android's `BudgetEditor`). The
 /// category chips are the list of what is capped (tap one to cap it, again to drop it), and
 /// each capped category gets its amount, with what went on it the period before as a guide.
-private struct BudgetEditor: View {
+struct BudgetEditor: View {
     let plan: BudgetPlan
     let currency: String
     /// The period before this one, whose spending guides each cap.
@@ -372,13 +372,13 @@ private struct BudgetEditor: View {
 /// much of it is put by, and how long the rest takes at the rate money has been saved lately
 /// (in days when it is close, else in months and, where salaries are in the records, in pay
 /// days). A plan for all of the money, so the app's filter does not narrow it. Switched on
-/// in Settings; not drawn while goals are off.
+/// in Settings; not drawn while goals are off. Its editor is Home's to show, as the budget's is.
 struct GoalsSection: View {
     let currency: String
+    let onEdit: (Goal) -> Void
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
-    @State private var editing: Goal?
 
     /// Under two months away, the wait is told in days.
     private static let daysShown = 60
@@ -400,14 +400,14 @@ struct GoalsSection: View {
                         Text("goals_none_body").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
                     }
                 }
-                Button { editing = fresh } label: {
+                Button { onEdit(fresh) } label: {
                     Label { Text("goals_add") } icon: { Image(systemName: "plus") }
                 }
                 .accessibilityIdentifier("goal-add")
             } else {
                 ForEach(goals, id: \.id) { goal in
                     if let estimate = estimates[goal.id] {
-                        Button { editing = goal } label: { row(goal, estimate) }
+                        Button { onEdit(goal) } label: { row(goal, estimate) }
                             .foregroundStyle(colors.onSurface)
                             .accessibilityIdentifier("goal-row")
                     }
@@ -418,7 +418,7 @@ struct GoalsSection: View {
                 Text("goals_title").foregroundStyle(colors.onSurface)
                 Spacer()
                 if !goals.isEmpty {
-                    Button { editing = fresh } label: { Text("goals_add") }
+                    Button { onEdit(fresh) } label: { Text("goals_add") }
                         .font(.body)
                         .textCase(nil)
                         .accessibilityIdentifier("goal-add")
@@ -432,9 +432,6 @@ struct GoalsSection: View {
             }
         }
         .headerProminence(.increased)
-        .sheet(item: $editing) { goal in
-            GoalEditor(goal: goal, savedMinor: estimates[goal.id]?.savedMinor ?? 0)
-        }
     }
 
     private var fresh: Goal { Goal(id: "", name: "", targetMinor: 0, currency: currency) }
@@ -490,11 +487,12 @@ struct GoalsSection: View {
 }
 
 extension Goal: @retroactive Identifiable {}
+extension BudgetPlan: @retroactive Identifiable {}
 
 /// A goal's name, its amount and what is saved towards it now (Android's `GoalEditor`).
 /// Saying a different amount saved starts the count again from now; leaving it as it was
 /// keeps the goal counting from where it began.
-private struct GoalEditor: View {
+struct GoalEditor: View {
     let goal: Goal
     let savedMinor: Int64
 

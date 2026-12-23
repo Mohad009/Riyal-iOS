@@ -18,6 +18,9 @@ struct HomeView: View {
     @State private var picked: Attention?
     /// A page a tray row opens.
     @State private var pushed: Page?
+    /// The budget and the goal being edited, each in its sheet.
+    @State private var editingBudget: BudgetPlan?
+    @State private var editingGoal: Goal?
 
     /// How many senders that look like money Home asks about at once; the rest wait in Lists.
     private static let MONEY_SENDERS_SHOWN = 3
@@ -50,10 +53,10 @@ struct HomeView: View {
 
             // Plans for all of the money: the filter does not narrow them.
             if model.budgetsOn {
-                BudgetSection(slice: slice, currency: currency)
+                BudgetSection(slice: slice, currency: currency) { editingBudget = $0 }
             }
             if model.goalsOn {
-                GoalsSection(currency: currency)
+                GoalsSection(currency: currency) { editingGoal = $0 }
             }
 
             if !top.isEmpty {
@@ -92,6 +95,12 @@ struct HomeView: View {
                 picked = a
                 showAttention = false
             }
+        }
+        .sheet(item: $editingBudget) { plan in
+            BudgetEditor(plan: plan, currency: currency, before: slice.shifted(back: true))
+        }
+        .sheet(item: $editingGoal) { goal in
+            GoalEditor(goal: goal, savedMinor: goal.id.isEmpty ? 0 : Goals.estimate(goal, txns).savedMinor)
         }
         // Answered or opened from elsewhere: an empty tray has nothing to show.
         .onChange(of: items.isEmpty) { _, empty in
