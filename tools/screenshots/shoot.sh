@@ -24,10 +24,13 @@ case $slot in
   *) echo "unknown slot $slot"; exit 2 ;;
 esac
 
-runtime=$(xcrun simctl list runtimes available --json | python3 -c '
+# Newest first. A runner can have two of one version: iOS 27.2 came once for the folding
+# iPhone alone, which takes none of these.
+runtimes=$(xcrun simctl list runtimes available --json | python3 -c '
 import json, sys
-rts = [r for r in json.load(sys.stdin)["runtimes"] if r["identifier"].find("iOS") >= 0]
-print(sorted(rts, key=lambda r: [int(x) for x in r["version"].split(".")])[-1]["identifier"])')
+rts = [r for r in json.load(sys.stdin)["runtimes"] if "iOS" in r["identifier"]]
+for r in sorted(rts, key=lambda r: [int(x) for x in r["version"].split(".")], reverse=True):
+    print(r["identifier"])')
 types=$(xcrun simctl list devicetypes --json)
 udid=""
 for name in "${wanted[@]}"; do
@@ -38,14 +41,16 @@ for t in json.load(sys.stdin)["devicetypes"]:
     if t["name"] == name:
         print(t["identifier"])' "$name")
   [ -n "$id" ] || continue
-  # A device type the runtime no longer supports fails here; try the next.
-  if udid=$(xcrun simctl create "shots-$slot" "$id" "$runtime" 2> /dev/null); then
-    device_name=$name
-    break
-  fi
-  udid=""
+  # A device type a runtime doesn't support fails here; try the next.
+  for runtime in $runtimes; do
+    if udid=$(xcrun simctl create "shots-$slot" "$id" "$runtime" 2> /dev/null); then
+      device_name=$name
+      break 2
+    fi
+    udid=""
+  done
 done
-[ -n "$udid" ] || { echo "none of ${wanted[*]} on this runner"; exit 1; }
+[ -n "$udid" ] || { echo "none of ${wanted[*]} on this runner, which has:" $runtimes; exit 1; }
 echo "Slot $slot: $device_name on $runtime"
 
 xcrun simctl boot "$udid"
