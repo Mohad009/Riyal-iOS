@@ -102,7 +102,7 @@ struct SubscriptionsView: View {
         }
         return charge(sub.categoryId, sub.name, sub.amountMinor, sub.currency) {
             Text(verbatim: line)
-                .riyalFont(.caption1)
+                .riyalFont(.footnote)
                 .foregroundStyle(u.daysLeft <= max(sub.remindDays, 1) ? colors.tertiaryText : colors.onSurfaceVariant)
             HStack(spacing: 4) {
                 Text(verbatim: SubscriptionWords.every(sub.every))
@@ -143,8 +143,8 @@ struct SubscriptionsView: View {
         return VStack(alignment: .leading, spacing: 8) {
             charge(r.categoryId, r.merchant, r.typicalMinor, f.currency) {
                 Text(verbatim: Words.string("an_recurring_line", Words.cadence(r.intervalDays), r.occurrences,
-                                            SubscriptionWords.date(LocalDate.of(r.nextAtMillis))))
-                    .riyalFont(.caption1)
+                                            SubscriptionWords.date(LocalDate.of(r.nextAtMillis), about: true)))
+                    .riyalFont(.footnote)
                     .foregroundStyle(colors.onSurfaceVariant)
             }
             .accessibilityIdentifier("subs-found")

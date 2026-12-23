@@ -471,6 +471,11 @@ import Testing
         #expect(SubscriptionWords.whenIn(0) == Words.string("subs_today"))
         #expect(SubscriptionWords.whenIn(1) == Words.string("subs_tomorrow"))
         #expect(SubscriptionWords.whenIn(5) == Words.string("subs_in", Words.counted("count_days", 5)))
+        // The year only where it is in doubt, and no space a line could end on.
+        let near = LocalDate.now().plusDays(20), far = LocalDate.now().plusDays(340)
+        #expect(!SubscriptionWords.date(near).contains(String(near.year)))
+        #expect(SubscriptionWords.date(far).contains(String(far.year)))
+        #expect(!SubscriptionWords.date(far).contains(" "))
         let reminder = Subscriptions.Reminder(id: "sub.sub_a.2026-12-25", subscriptionId: "sub_a", kind: .renews,
                                               fireAtMillis: 0, due: LocalDate(2026, 12, 25), daysBefore: 3,
                                               name: "Example Stream", amountMinor: 4_500, currency: "OMR")

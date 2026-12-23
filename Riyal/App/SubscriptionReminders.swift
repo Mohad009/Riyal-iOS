@@ -88,11 +88,19 @@ final class SubscriptionReminders {
 /// How the subscriptions' days are written, on the page and in the reminders.
 enum SubscriptionWords {
 
-    /// "Tue 22 Dec", in the app's language, the year added when it isn't this one.
-    static func date(_ d: LocalDate) -> String {
+    /// How far ahead a day still names one day of one year.
+    private static let YEAR_SAID_AFTER: Int64 = 300
+
+    /// "Tue 22 Dec", in the app's language; "22 Dec 2027" once it is so far off that the
+    /// year is in doubt. `about`: a day only guessed at, without its weekday. Its spaces
+    /// don't break, so a line never ends inside a date.
+    static func date(_ d: LocalDate, about: Bool = false) -> String {
         let millis = d.atStartOfDay() + 12 * 3_600_000
-        let pattern = d.year == LocalDate.now().year ? "EEE d MMM" : "d MMM yyyy"
+        let now = LocalDate.now()
+        let near = d >= now.plusDays(-YEAR_SAID_AFTER) && d <= now.plusDays(YEAR_SAID_AFTER)
+        let pattern = !near ? "d MMM yyyy" : about ? "d MMM" : "EEE d MMM"
         return Dates.pattern(pattern).string(from: Date(timeIntervalSince1970: Double(millis) / 1000))
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// "today", "tomorrow" or "in 5 days".
