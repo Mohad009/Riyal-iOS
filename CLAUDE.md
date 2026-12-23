@@ -728,7 +728,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   - [x] App model's setup (start = full scan, steps, answers applied to the store, include
         or exclude a sender, finish = full scan if anything was taught) and the Reading,
         Accounts (with money senders), Questions and Done screens — `App/SetupModel.swift`,
-        `Screens/Setup/SetupView.swift` (+ `Chip`, `CategoryChips`), `Text/Words.swift`;
+        `Screens/Setup/SetupView.swift` (+ `Chip`), `Text/Words.swift`;
         the window shows it after onboarding until Done has been seen — 2026-12-09,
         AppModelTests for the M6 build. Tapping an account opens the Accounts editor
   - [x] Bring your history step (backup, export file, paste; `ScanWindow.noteAdded`,

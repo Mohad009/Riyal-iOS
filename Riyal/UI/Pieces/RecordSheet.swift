@@ -132,11 +132,10 @@ struct RecordSheet: View {
 
     @ViewBuilder private var filing: some View {
         Section {
-            CategoryChips(type: txn.type, selected: txn.categoryId, use: use ?? model.categoryUse) { id in
+            CategoryTiles(type: txn.type, selected: txn.categoryId, use: use ?? model.categoryUse) { id in
                 model.setCategory(txn, id, rule: makeRule && !marked ? pattern : nil)
                 dismiss()
             }
-            .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
         }
         if let merchant = txn.merchant, pattern != nil {
             // What happens to this name's other records, as one choice: "always" and "ask

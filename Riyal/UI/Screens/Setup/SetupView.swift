@@ -538,7 +538,7 @@ private struct Correction: View {
         VStack(alignment: .leading, spacing: 12) {
             if let type {
                 Text("setup_which_category").riyalFont(.headline, weight: 500)
-                CategoryChips(type: type, selected: category ?? Categories.defaultFor(type),
+                CategoryTiles(type: type, selected: category ?? Categories.defaultFor(type),
                               use: use ?? model.categoryUse) { category = $0 }
             }
             if choosingKind {
@@ -600,104 +600,6 @@ struct Chip<Content: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-/// The one category picker: the categories for the side of the ledger as tiles of one
-/// width, two to a row (one at the largest text sizes), in the order the user files into
-/// most. The six used most show first, with the chosen one among them, and the rest are
-/// a tap away (M17: three rows scrolling sideways, each chip its own width, read as
-/// scattered and were cut off at the edges).
-struct CategoryChips: View {
-    let type: TxnType
-    let selected: String
-    let use: [String: Int]
-    let onSelect: (String) -> Void
-
-    @Environment(\.riyal) private var colors
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var showingAll = false
-
-    /// Shown before "Show all": three rows.
-    private static let FEW = 6
-
-    var body: some View {
-        let cats = Stats.rankCategories(Categories.forType(type), use)
-        // Folding away only two would save nothing.
-        let folds = cats.count > Self.FEW + 2
-        let shown = showingAll || !folds ? cats : Self.few(cats, selected)
-        let columns = typeSize.isAccessibilitySize ? 1 : 2
-        let rows = stride(from: 0, to: shown.count, by: columns).map { Array(shown[$0..<min($0 + columns, shown.count)]) }
-        VStack(alignment: .leading, spacing: 10) {
-            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                ForEach(rows, id: \.first!.id) { row in
-                    GridRow {
-                        ForEach(row, id: \.id) { c in tile(c) }
-                        if row.count < columns {
-                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                        }
-                    }
-                }
-            }
-            if folds {
-                Button {
-                    withAnimation(.snappy) { showingAll.toggle() }
-                } label: {
-                    Text(showingAll ? "cats_show_fewer_ios" : "cats_show_all_ios", tableName: "IOS")
-                        .riyalFont(.subheadline, weight: 500)
-                }
-                .buttonStyle(.borderless)
-                .padding(.horizontal, 4)
-                .padding(.bottom, 4)
-                .accessibilityIdentifier("show-all-categories")
-            }
-        }
-    }
-
-    /// The first few in rank, the chosen one taking the last place if it isn't among them.
-    private static func few(_ cats: [RiyalEngine.Category], _ selected: String) -> [RiyalEngine.Category] {
-        var out = Array(cats.prefix(FEW))
-        if !out.contains(where: { $0.id == selected }), let chosen = cats.first(where: { $0.id == selected }) {
-            out[out.count - 1] = chosen
-        }
-        return out
-    }
-
-    /// One category: its icon and name (two lines before it is cut), the chosen one tinted
-    /// and ticked.
-    private func tile(_ c: RiyalEngine.Category) -> some View {
-        let chosen = c.id == selected
-        return Button { onSelect(c.id) } label: {
-            HStack(spacing: 8) {
-                CategoryIcon(categoryId: c.id, size: 20)
-                Text(verbatim: c.name)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if chosen {
-                    Image(systemName: "checkmark")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(colors.primary)
-                }
-            }
-            .riyalFont(.subheadline, weight: chosen ? 600 : 400)
-            .foregroundStyle(colors.onSurface)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(chosen ? colors.primaryContainer : colors.secondaryContainer,
-                        in: .rect(cornerRadius: 12, style: .continuous))
-            .overlay {
-                if chosen {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(colors.primary, lineWidth: 1.5)
-                }
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(chosen ? .isSelected : [])
-        .accessibilityIdentifier("category-" + c.id)
     }
 }
 

@@ -107,8 +107,7 @@ struct ManualAddView: View {
                             .accessibilityIdentifier("merchant")
                     }
                     Section {
-                        CategoryChips(type: type, selected: categoryId, use: use ?? model.categoryUse) { categoryId = $0 }
-                            .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                        CategoryTiles(type: type, selected: categoryId, use: use ?? model.categoryUse) { categoryId = $0 }
                     } header: {
                         Text("label_category").textCase(nil)
                     }

@@ -214,8 +214,7 @@ private struct MerchantSheet: View {
                     MerchantRow(group: group, opens: false)
                 }
                 Section {
-                    CategoryChips(type: group.type, selected: picked ?? "", use: use) { picked = $0 }
-                        .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+                    CategoryTiles(type: group.type, selected: picked ?? "", use: use) { picked = $0 }
                 } header: {
                     Text("needs_file_as")
                 } footer: {

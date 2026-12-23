@@ -461,7 +461,7 @@ struct KeywordRuleSheet: View {
                             }
                         }
                     }
-                    CategoryChips(type: type, selected: categoryId, use: use ?? model.categoryUse) { categoryId = $0 }
+                    CategoryTiles(type: type, selected: categoryId, use: use ?? model.categoryUse) { categoryId = $0 }
                 } footer: {
                     if blocked {
                         Text(verbatim: Words.string("cats_keyword_blocked", pattern)).foregroundStyle(colors.error)
