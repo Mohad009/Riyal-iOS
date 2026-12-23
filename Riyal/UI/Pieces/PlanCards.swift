@@ -186,19 +186,23 @@ private struct PaceBar: View {
     let tone: Color
 
     @Environment(\.riyal) private var colors
-    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         ProgressView(value: Double(min(max(fraction, 0), 1)))
             .tint(tone)
-            .overlay(alignment: .leading) {
+            .overlay {
                 if pace > 0.02 && pace < 0.98 {
+                    // Laid out as a row, so it is turned round in Arabic as the bar is, and
+                    // its middle on the bar's: taller than the bar, it hung from the top.
                     GeometryReader { geo in
-                        RoundedRectangle(cornerRadius: 1)
-                            .fill(colors.onSurface)
-                            .frame(width: 2, height: 14)
-                            .offset(x: geo.size.width * CGFloat(pace) - 1)
-                            .frame(maxHeight: .infinity)
+                        HStack(spacing: 0) {
+                            Color.clear.frame(width: geo.size.width * CGFloat(pace) - 1, height: 1)
+                            RoundedRectangle(cornerRadius: 1)
+                                .fill(colors.onSurface)
+                                .frame(width: 2, height: 14)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
                     }
                 }
             }
