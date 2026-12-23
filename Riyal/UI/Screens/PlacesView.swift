@@ -203,7 +203,8 @@ private struct PlaceRowLabel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // At the largest text the amount goes under the name, which it left no room beside it.
+        // At the largest text the amount goes under the name, which it left no room beside it,
+        // and the badge makes way for both; the tick stays, as it says what is chosen.
         let large = typeSize.isAccessibilitySize
         let words = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(spacing: RowBadge.gap))
@@ -218,7 +219,7 @@ private struct PlaceRowLabel: View {
                         .font(.title2)
                         .foregroundStyle(chosen ? colors.primary : colors.onSurfaceVariant)
                 }
-            } else {
+            } else if !large {
                 RowBadge(categoryId: place.categoryId)
             }
             words {

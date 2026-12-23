@@ -127,17 +127,19 @@ struct CategoriesView: View {
     private func categoryRow(_ cat: RiyalEngine.Category, _ row: Stats.Slice?, count: Int, _ currency: String) -> some View {
         let amount = row?.amountMinor ?? 0
         let fraction = Double(row?.fraction ?? 0)
-        // At the largest text the amount goes under the name, which was cut to three dots.
+        // At the largest text the amount goes under the name and the badge's room to both:
+        // the name was cut to three dots.
         let large = typeSize.isAccessibilitySize
         let heading = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
         return NavigationLink(value: Page.category(cat.id, slice, nil)) {
             HStack(spacing: RowBadge.gap) {
-                RowBadge(categoryId: cat.id)
+                if !large { RowBadge(categoryId: cat.id) }
                 VStack(alignment: .leading, spacing: 4) {
                     heading {
                         Text(verbatim: cat.name)
                             .riyalFont(.body)
-                            .lineLimit(large ? 2 : 1)
+                            .lineLimit(large ? 3 : 1)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         MoneyText(minor: amount, currency: currency, sign: .NONE, role: .row)
                             .layoutPriority(1)
