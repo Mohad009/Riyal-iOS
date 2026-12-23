@@ -10,14 +10,12 @@ final class RecordSheetWalkUITests: WalkCase {
         launch(lang, tab: "transactions")
         drawn(records.firstMatch, "a record")
 
-        // A category from beyond the six shown first.
+        // A category from further along than the first ones; opened again, the picker shows it.
         open("Pharmacy")
-        let education = el("category-education")
-        if !education.exists { tap(el("show-all-categories"), "Show all categories") }
-        step("sheet-all-categories")
+        let education = categoryTile("education")
+        step("sheet-education")
         drawn(education, "Education")
-        clearOfBars(education)
-        tap(education, "Education", until: el("category-health"), "the sheet after filing")
+        tap(education, "Education", until: el("categories"), "the sheet after filing")
         open("Pharmacy")
         XCTAssertTrue(drawn(el("category-education"), "Education").isSelected, "the new category didn't stick")
         step("sheet-refiled")

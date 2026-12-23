@@ -71,9 +71,7 @@ final class PlansWalkUITests: WalkCase {
     /// Caps a category in the open budget editor.
     private func addCap(_ category: String, _ amount: String) {
         step("budget-editor-open")
-        let tile = el("category-" + category)
-        if !tile.exists { tap(el("show-all-categories"), "Show all categories") }
-        scrollTo(tile)
+        let tile = categoryTile(category)
         tap(tile, "\(category)'s tile in the editor")
         XCTAssertTrue(tile.isSelected, "\(category)'s tile isn't chosen")
         // Its own field: the form draws its rows as they come into view, so the last one drawn

@@ -51,23 +51,20 @@ import Testing
         #expect(badge.icon == Color(argb: icon))
     }
 
-    /// The picker's first few: a choice made there moves nothing, one made beyond them takes
-    /// the last place and keeps it, and a budget's several all show (M21).
-    @Test func choosingACategoryMovesNoTile() {
+    /// The picker's columns: three to each, down them in the order they are used, every one
+    /// there; it opens on the chosen one's, and at the start where nothing is chosen yet.
+    @Test func thePickerStandsInColumnsAndOpensOnTheChosenOne() {
         let cats = Categories.forType(.EXPENSE)
-        let ids = cats.map(\.id)
-        func few(_ selected: Set<String>, kept: Set<String> = [], several: Bool = false) -> [String] {
-            CategoryTiles.few(cats, selected, kept, several: several).map(\.id)
-        }
-        let first = Array(ids.prefix(6))
-        #expect(few([]) == first)
-        for id in first { #expect(few([id]) == first) }
-        #expect(few([ids[8]]) == Array(first.prefix(5)) + [ids[8]])
-        // Another of the first few chosen instead: the one from beyond stays where it was.
-        #expect(few([ids[1]], kept: [ids[8]]) == Array(first.prefix(5)) + [ids[8]])
-        // Its place's own category, picked from the full list, is never hidden.
-        #expect(few([ids[5]], kept: [ids[8]]) == first)
-        #expect(few([ids[1], ids[7], ids[8]], several: true) == first + [ids[7], ids[8]])
-        #expect(few([ids[1]], kept: [ids[7]], several: true) == first + [ids[7]])
+        let columns = CategoryTiles.columns(cats)
+        #expect(columns.flatMap { $0 }.map(\.id) == cats.map(\.id))
+        #expect(columns.dropLast().allSatisfy { $0.count == 3 })
+        let first = cats[0].id
+        #expect(CategoryTiles.opening(columns, []) == first)
+        // What a form starts on, before anything is chosen.
+        #expect(CategoryTiles.opening(columns, [Categories.DEFAULT_EXPENSE]) == first)
+        #expect(CategoryTiles.opening(columns, [cats[4].id]) == cats[3].id)
+        // A budget's several: the first of them.
+        #expect(CategoryTiles.opening(columns, [cats[7].id, cats[4].id]) == cats[3].id)
+        #expect(CategoryTiles.opening([], []) == nil)
     }
 }

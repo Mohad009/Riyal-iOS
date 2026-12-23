@@ -38,13 +38,15 @@ final class DesignUITests: WalkCase {
     func testCategoryTilesEnglish() { categoryTiles(.en) }
     func testCategoryTilesArabic() { categoryTiles(.ar) }
 
-    /// Add's category tiles: each one's frame before and after it is chosen, and the grid's
-    /// edges against the rows above it.
+    /// Add's category tiles: each one's frame before and after it is chosen, three rows in
+    /// line, the first column under the form's other rows, and the rest a swipe away.
     private func categoryTiles(_ lang: Lang) {
         launch(lang, tab: "home", open: "add")
-        let all = el("show-all-categories")
-        scrollTo(all)
-        drawn(all, "Show all categories")
+        hideKeyboard()
+        let row = el("categories")
+        scrollTo(row)
+        clearOfBars(row)
+        drawn(row, "the categories")
         settle()
         step("tiles-before")
         let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'category-'"))
@@ -64,13 +66,42 @@ final class DesignUITests: WalkCase {
         }
         step("tiles-after")
 
-        // The same margin as the row above (the shop's name), on both sides.
         let frames = ids.map { el($0).frame }
-        let left = frames.map(\.minX).min() ?? 0
-        let right = frames.map(\.maxX).max() ?? 0
+        XCTAssertEqual(Set(frames.map { $0.minY.rounded() }).count, 3, "the tiles aren't in three rows")
+        // The same margin as the row above (the shop's name), on the side it is read from.
         let shop = el("merchant").frame
-        XCTAssertEqual(left, shop.minX, accuracy: 2, "the tiles start elsewhere than the form's rows")
-        XCTAssertEqual(right, shop.maxX, accuracy: 2, "the tiles end elsewhere than the form's rows")
+        let start = lang == .en ? frames.map(\.minX).min() ?? 0 : frames.map(\.maxX).max() ?? 0
+        XCTAssertEqual(start, lang == .en ? shop.minX : shop.maxX, accuracy: 2,
+                       "the tiles start elsewhere than the form's rows")
+        // The last one, which the form began with, is there after a few swipes.
+        let other = categoryTile("other")
+        drawn(other, "Other, the last category")
+        step("tiles-end")
+    }
+
+    // MARK: - A new sender
+
+    func testNewSenderEnglish() { newSender(.en) }
+    func testNewSenderArabic() { newSender(.ar) }
+
+    /// A message from someone Riyal doesn't know, at the top of Home: turned away and taken
+    /// back, then added; and the same question on the setup's accounts page.
+    private func newSender(_ lang: Lang) {
+        launch(lang, tab: "home", open: "newSender")
+        drawn(el("new-sender-add"), "Add")
+        step("new-sender")
+        tap(el("new-sender-refuse"), "Not my bank")
+        gone(el("new-sender-add"), "the question after a no")
+        notice()
+        tapNoticeAction()
+        drawn(el("new-sender-add"), "the question, asked again after Undo")
+        tap(el("new-sender-add"), "Add")
+        gone(el("new-sender-add"), "the question after a yes")
+        settle(2)
+        step("new-sender-added")
+        goTo("transactions")
+        search("Example Trading")
+        drawn(records(mentioning: "EXAMPLE TRADING").firstMatch, "the message's record")
     }
 
     // MARK: - Add: its kinds in one row, and yesterday's date
@@ -224,8 +255,9 @@ final class DesignUITests: WalkCase {
     func testLiveCaptureGuideEnglish() { liveCaptureGuide(.en) }
     func testLiveCaptureGuideArabic() { liveCaptureGuide(.ar) }
 
-    /// The guide from Settings: its video where it shows (iOS 27), its last step in reach,
-    /// and "I've made it", after which Riyal waits instead of asking.
+    /// The guide from Settings: its video where it shows (iOS 27), playing over the page and
+    /// closed again, its written steps behind a tap, and "I've made it", after which Riyal
+    /// waits instead of asking.
     private func liveCaptureGuide(_ lang: Lang) {
         launch(lang, tab: "settings", empty: true)
         let row = el("setting-capture")
@@ -238,17 +270,24 @@ final class DesignUITests: WalkCase {
         settle()
         step("guide")
         if #available(iOS 27, *) {
-            // Large enough to follow: it came out the size of an icon once.
-            let video = drawn(el("guide-video"), "the guide's video").frame
-            XCTAssertGreaterThan(video.height, app.windows.firstMatch.frame.height * 0.45, "the video is small")
-            tap(el("guide-video-play"), "the video's play button")
-            gone(el("guide-video-play"), "the play button")
+            // As wide as the card it heads: it came out narrower, and once the size of an icon.
+            let video = drawn(el("guide-video"), "the guide's video")
+            XCTAssertGreaterThan(video.frame.width, app.windows.firstMatch.frame.width * 0.85, "the video is small")
+            tap(video, "the video")
+            settle(3)
             step("guide-playing")
+            app.swipeDown(velocity: .fast)
+            settle()
+            drawn(video, "the guide after its video")
+            tap(el("guide-steps"), "Read the steps")
+            drawn(text("capture_step_new_1", table: "IOS"), "the first step")
+            step("guide-written")
+            closeSheet()
         } else {
             XCTAssertFalse(el("guide-video").exists, "the video shows another iOS's Shortcuts")
         }
         scrollTo(text("capture_open_shortcuts", table: "IOS"))
-        step("guide-steps")
+        step("guide-end")
         tap(el("capture-made"), "I've made it", opens: text("capture_waiting", table: "IOS"))
         settle()
         step("captured-waiting")

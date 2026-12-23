@@ -354,6 +354,16 @@ class WalkCase: XCTestCase {
         }
     }
 
+    /// A category's tile in the open form's picker, swiped sideways into reach.
+    func categoryTile(_ id: String) -> XCUIElement {
+        let row = el("categories")
+        scrollTo(row)
+        clearOfBars(row)
+        let tile = el("category-" + id)
+        scrollSideways(to: tile, in: row)
+        return tile
+    }
+
     /// Taps `element` and waits for `goes` to leave (a sheet a choice closes); a tap lost
     /// while the sheet still moved is tried once more, so a choice that never closes it
     /// still fails.
