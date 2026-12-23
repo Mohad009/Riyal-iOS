@@ -214,7 +214,8 @@ struct AccountEditor: View {
 
                 Section {
                     HStack {
-                        AmountField(text: $balance, placeholder: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"),
+                        AmountField(text: $balance, placeholder: AmountField.zero(currency),
+                                    label: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"),
                                     identifier: "acct-balance")
                             .separatorFromHere()
                         CurrencySign(code: currency, style: .body)
@@ -232,7 +233,7 @@ struct AccountEditor: View {
                 }
 
                 Section {
-                    TextField(text: $last4) { Text("acct_last4") }
+                    TextField(text: $last4, prompt: Text(verbatim: "1234")) { Text("acct_last4") }
                         .keyboardType(.numberPad)
                         .onChange(of: last4) { _, typed in
                             let digits = String(Numerals.latin(typed).filter { $0.isASCII && $0.isNumber }.prefix(6))

@@ -220,12 +220,11 @@ private struct SubscriptionEditor: View {
                     TextField(text: $name) { Text("subs_name", tableName: "IOS") }
                         .textInputAutocapitalization(.words)
                         .accessibilityIdentifier("subs-name")
-                } header: {
-                    Text("subs_name", tableName: "IOS")
                 }
                 Section {
                     HStack(spacing: 6) {
-                        AmountField(text: $amount, placeholder: Words.string("label_amount"), identifier: "subs-amount")
+                        AmountField(text: $amount, placeholder: AmountField.zero(currency), label: Words.string("label_amount"),
+                                    identifier: "subs-amount")
                             .separatorFromHere()
                         CurrencySign(code: currency, style: .body)
                             .foregroundStyle(colors.onSurfaceVariant)

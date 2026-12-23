@@ -515,8 +515,6 @@ struct GoalEditor: View {
                     TextField(text: $name) { Text("goal_name") }
                         .textInputAutocapitalization(.sentences)
                         .accessibilityIdentifier("goal-name")
-                } header: {
-                    Text("goal_name")
                 }
                 Section {
                     amountField($target, "goal_target", currency)
@@ -575,7 +573,7 @@ struct GoalEditor: View {
 
     private func amountField(_ text: Binding<String>, _ label: String, _ currency: String) -> some View {
         HStack(spacing: 6) {
-            AmountField(text: text, placeholder: Words.string(label), identifier: label)
+            AmountField(text: text, placeholder: AmountField.zero(currency), label: Words.string(label), identifier: label)
                 .separatorFromHere()
             CurrencySign(code: currency, style: .body)
                 .foregroundStyle(colors.onSurfaceVariant)
