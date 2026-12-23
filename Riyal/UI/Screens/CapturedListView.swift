@@ -114,9 +114,8 @@ private struct CapturedRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: message.sender.kIsBlank ? Words.string("capture_unknown_sender") : message.sender)
                 .riyalFont(.headline, weight: 500)
-            Text(verbatim: message.body)
-                .riyalFont(.body)
-                .ownDirection(message.body)
+            BankMessage(message.body)
+                .padding(.vertical, 4)
             Text(verbatim: Dates.pattern("d MMM yyyy, h:mm a")
                 .string(from: Date(timeIntervalSince1970: Double(message.atMillis) / 1000)))
                 .riyalFont(.caption1)

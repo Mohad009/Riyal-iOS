@@ -19,6 +19,7 @@ struct RecordSheet: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
     /// Frozen for this sheet: filing changes the counts at once, and the chips must not
     /// rearrange behind the tap that is doing the filing.
@@ -84,19 +85,20 @@ struct RecordSheet: View {
     private var about: some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline) {
+                // At the largest text the amount goes under the name, which broke beside it.
+                let heading = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+                heading {
                     Text(verbatim: txn.merchant.map(Bits.unmasked) ?? txn.sender)
                         .riyalFont(.headline, weight: 500)
-                    Spacer(minLength: 0)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     MoneyText(minor: txn.amountMinor, currency: txn.currency,
                               sign: txn.isTransfer ? .NONE : txn.isExpense ? .OUT : .IN,
                               role: .figure)
+                        .layoutPriority(1)
                 }
-                Text(verbatim: txn.body)
-                    .riyalFont(.footnote)
-                    .foregroundStyle(colors.onSurfaceVariant)
-                    .lineLimit(3)
-                    .ownDirection(txn.body)
+                BankMessage(txn.body, lines: 3, quiet: true)
+                    .padding(.vertical, 4)
                 // Bought abroad: what the bank charged, and what it counts as here.
                 if txn.isConverted, let amount = txn.originalAmountMinor, let currency = txn.originalCurrency {
                     MoneyAwareText(text: Words.string("cur_counted_as", Money.format(amount, currency),
