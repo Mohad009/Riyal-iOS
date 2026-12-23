@@ -102,7 +102,7 @@ struct BudgetSection: View {
         let plan = progress.plan
         let now = Prefs.nowMillis()
         let ended = now >= plan.endExclusiveMillis
-        let tone = progress.over ? colors.error : progress.aheadOfPace ? colors.primary : colors.success
+        let tone = colors.tone(progress)
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(progress.over ? "budget_over_label" : "budget_left_label"))
@@ -133,12 +133,9 @@ struct BudgetSection: View {
                 Text(verbatim: "\(pace) · \(days)")
                     .riyalFont(.subheadline, weight: 500)
             } icon: {
-                Image(systemName: progress.over ? "exclamationmark.circle" : progress.aheadOfPace ? "info.circle"
-                      : "checkmark.circle")
-                    .font(.footnote)
+                Image(systemName: progress.symbol).font(.footnote).foregroundStyle(tone)
             }
             .labelStyle(.inline)
-            .foregroundStyle(tone)
             let spent = Text(verbatim: Words.string("budget_spent_pct", Int((progress.fraction * 100).rounded())))
                 .riyalFont(.caption1, weight: 500)
                 .foregroundStyle(colors.onSurfaceVariant)
@@ -175,6 +172,19 @@ struct BudgetSection: View {
                            style: .caption1)
                 .foregroundStyle(colors.onSurfaceVariant)
         }
+    }
+}
+
+extension Stats.BudgetProgress {
+    /// How the plan is going, as an icon: on Home and in Analysis alike.
+    var symbol: String { over ? "exclamationmark.circle" : aheadOfPace ? "info.circle" : "checkmark.circle" }
+}
+
+extension RiyalColors {
+    /// The colour of a plan's bar and icon. Its words stay in the text's own colour, and
+    /// ahead of pace is never the blue of the things that can be tapped.
+    func tone(_ progress: Stats.BudgetProgress) -> Color {
+        progress.over ? error : progress.aheadOfPace ? tertiary : success
     }
 }
 

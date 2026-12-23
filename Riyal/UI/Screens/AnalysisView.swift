@@ -198,14 +198,17 @@ struct AnalysisView: View {
     private func pacing(_ progress: Stats.BudgetProgress, _ currency: String) -> some View {
         let state = progress.over ? "an_pacing_over" : progress.aheadOfPace ? "an_pacing_ahead" : "an_pacing_on_track"
         return Section {
-            Text(verbatim: Words.string("an_pacing_line",
-                                        Int((progress.elapsedFraction * 100).rounded()),
-                                        progress.plan.label,
-                                        Int((progress.fraction * 100).rounded()))
-                 + Words.string(state))
-                .riyalFont(.footnote)
-                .foregroundStyle(progress.over ? colors.error
-                                 : progress.aheadOfPace ? colors.tertiary : colors.onSurfaceVariant)
+            Label {
+                Text(verbatim: Words.string("an_pacing_line",
+                                            Int((progress.elapsedFraction * 100).rounded()),
+                                            progress.plan.label,
+                                            Int((progress.fraction * 100).rounded()))
+                     + " " + Words.string(state))
+            } icon: {
+                Image(systemName: progress.symbol).foregroundStyle(colors.tone(progress))
+            }
+            .labelStyle(.inline)
+            .riyalFont(.footnote)
             ForEach(progress.lines, id: \.categoryId) { line in
                 BudgetLineRow(line: line, currency: currency)
             }
