@@ -23,8 +23,6 @@ struct AccountsView: View {
                     Label { Text("acct_empty_title") } icon: { Image(systemName: "building.columns") }
                 } description: {
                     Text("acct_empty_subtitle")
-                } actions: {
-                    addButton.buttonStyle(.borderedProminent)
                 }
                 .listRowBackground(Color.clear)
             } else {
@@ -39,8 +37,10 @@ struct AccountsView: View {
                             .accessibilityIdentifier("acct-" + account.id)
                     }
                 }
-                Section { addButton }
             }
+            // A row of its own with or without accounts: as the empty page's action, inside
+            // a List, it was drawn as a tall column with no words (M21).
+            Section { addButton }
         }
         .navigationTitle(Text("acct_title"))
         .toolbar {
