@@ -670,8 +670,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   can now take named pages alone (`-f pages="record budget"`), in about ten minutes; the fixes
   seen in place on every iPhone and in both languages (run 51383160446). Published as v1.0.6
   (build 10) by run 51387289362, green first time (Apple took 27 minutes to process it): the
-  latest Release, first in the SideStore source, every address answering. PR #17, waiting for
-  the owner's iPhone check.
+  latest Release, first in the SideStore source, every address answering.
+- **2026-12-23:** M22 merged on the owner's word (PR #17).
 - **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
@@ -1490,10 +1490,12 @@ list has each one). Nothing in the engine or the data changes.
 - [x] Expense in red and Income in green where the kind is chosen and on Add's amount —
       2026-12-23
 - [x] The category picker sideways in lined-up columns, no tick, no Show all — 2026-12-23
-- [ ] iPhone check (owner), of 1.0.6: a bank message from a sender Riyal doesn't know (the
+- [x] iPhone check (owner), of 1.0.6 — 2026-12-23, merged on the owner's word (anything found
+      later goes to the findings): a bank message from a sender Riyal doesn't know (the
       notification, the card on Home, Add, then its record); the setup's step 2 and its video,
       also floating over Shortcuts; Add's kinds and categories
-- [ ] iPhone check (owner), in both languages, light and dark: the top buttons (black, the
+- [x] iPhone check (owner), of 1.0.5 — 2026-12-23, its four findings fixed in 1.0.6 — in both
+      languages, light and dark: the top buttons (black, the
       filter blue once something is chosen); Home's budget card (today's mark, the orange)
       and the goal's bar; a record's time always whole; Analysis from top to bottom;
       Settings › Live capture and its guide; Needs review's and Subscriptions' answers;
