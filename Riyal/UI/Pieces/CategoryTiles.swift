@@ -101,8 +101,8 @@ struct CategoryTiles: View {
         return Array(first.dropLast()) + [earlier]
     }
 
-    /// One category: its icon and name (two lines before it is cut), the chosen one tinted,
-    /// outlined and ticked.
+    /// One category: its icon and name (two lines before it is cut, three at the largest
+    /// text), the chosen one tinted, outlined and ticked.
     private func tile(_ c: RiyalEngine.Category) -> some View {
         let chosen = selected.contains(c.id)
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -114,7 +114,7 @@ struct CategoryTiles: View {
                 CategoryIcon(categoryId: c.id, size: iconSize)
                     .overlay(alignment: .bottomTrailing) { if chosen { tick(iconSize) } }
                 Text(verbatim: c.name)
-                    .lineLimit(2)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
