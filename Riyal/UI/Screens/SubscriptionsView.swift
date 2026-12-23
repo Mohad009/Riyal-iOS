@@ -11,6 +11,7 @@ struct SubscriptionsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editing: Subscription?
 
     var body: some View {
@@ -26,8 +27,13 @@ struct SubscriptionsView: View {
                     Label { Text("subs_empty_title", tableName: "IOS") } icon: { Image(systemName: "repeat") }
                 } description: {
                     Text("subs_empty_body", tableName: "IOS")
-                } actions: {
-                    Button { editing = fresh } label: { Text("subs_add", tableName: "IOS") }
+                }
+                .listRowBackground(Color.clear)
+                // As on the empty Accounts page.
+                Section {
+                    Button { editing = fresh } label: {
+                        Label { Text("subs_add", tableName: "IOS") } icon: { Image(systemName: "plus") }
+                    }
                 }
             }
             if !upcoming.isEmpty {
@@ -93,27 +99,38 @@ struct SubscriptionsView: View {
         } else {
             Words.string("subs_row_renews", SubscriptionWords.date(u.next), SubscriptionWords.whenIn(u.daysLeft))
         }
-        return HStack(spacing: 12) {
-            icon(sub.categoryId)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: sub.name).riyalFont(.body).lineLimit(1)
-                Text(verbatim: line)
-                    .riyalFont(.caption1)
-                    .foregroundStyle(u.daysLeft <= max(sub.remindDays, 1) ? colors.tertiary : colors.onSurfaceVariant)
-                HStack(spacing: 4) {
-                    Text(verbatim: SubscriptionWords.every(sub.every))
-                    if sub.remindDays == 0 {
-                        Image(systemName: "bell.slash").accessibilityLabel(Text("subs_remind_off", tableName: "IOS"))
-                    }
+        return charge(sub.categoryId, sub.name, sub.amountMinor, sub.currency) {
+            Text(verbatim: line)
+                .riyalFont(.caption1)
+                .foregroundStyle(u.daysLeft <= max(sub.remindDays, 1) ? colors.tertiary : colors.onSurfaceVariant)
+            HStack(spacing: 4) {
+                Text(verbatim: SubscriptionWords.every(sub.every))
+                if sub.remindDays == 0 {
+                    Image(systemName: "bell.slash").accessibilityLabel(Text("subs_remind_off", tableName: "IOS"))
                 }
-                .riyalFont(.footnote)
-                .foregroundStyle(colors.onSurfaceVariant)
             }
-            Spacer(minLength: 8)
-            MoneyText(minor: sub.amountMinor, currency: sub.currency, sign: .NONE, role: .row)
-                .layoutPriority(1)
+            .riyalFont(.footnote)
+            .foregroundStyle(colors.onSurfaceVariant)
         }
         .padding(.vertical, 2)
+    }
+
+    /// A charge's icon, name and what is said of it, its amount at the end; at the largest
+    /// text sizes the amount goes under them, which it had left one letter's width (M21).
+    private func charge(_ categoryId: String?, _ name: String, _ minor: Int64, _ currency: String,
+                        @ViewBuilder about: () -> some View) -> some View {
+        let large = typeSize.isAccessibilitySize
+        let amount = MoneyText(minor: minor, currency: currency, sign: .NONE, role: .row)
+        return HStack(alignment: large ? .top : .center, spacing: 12) {
+            icon(categoryId)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: name).riyalFont(.body).lineLimit(large ? 2 : 1)
+                about()
+                if large { amount.padding(.top, 4) }
+            }
+            Spacer(minLength: 0)
+            if !large { amount.layoutPriority(1) }
+        }
         .accessibilityElement(children: .combine)
     }
 
@@ -121,21 +138,15 @@ struct SubscriptionsView: View {
     private func foundRow(_ f: Subscriptions.Found) -> some View {
         let r = f.recurring
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                icon(r.categoryId)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: r.merchant).riyalFont(.body).lineLimit(1)
-                    Text(verbatim: Words.string("an_recurring_line", Words.cadence(r.intervalDays), r.occurrences,
-                                                SubscriptionWords.date(LocalDate.of(r.nextAtMillis))))
-                        .riyalFont(.caption1)
-                        .foregroundStyle(colors.onSurfaceVariant)
-                }
-                Spacer(minLength: 8)
-                MoneyText(minor: r.typicalMinor, currency: f.currency, sign: .NONE, role: .row)
-                    .layoutPriority(1)
+            charge(r.categoryId, r.merchant, r.typicalMinor, f.currency) {
+                Text(verbatim: Words.string("an_recurring_line", Words.cadence(r.intervalDays), r.occurrences,
+                                            SubscriptionWords.date(LocalDate.of(r.nextAtMillis))))
+                    .riyalFont(.caption1)
+                    .foregroundStyle(colors.onSurfaceVariant)
             }
-            .accessibilityElement(children: .combine)
-            HStack(spacing: 8) {
+            let answers = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            answers {
                 Button { model.confirmFound(f) } label: {
                     Label { Text("subs_yes", tableName: "IOS") } icon: { Image(systemName: "checkmark") }
                 }
