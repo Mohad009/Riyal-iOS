@@ -18,9 +18,9 @@ struct BudgetLineRow: View {
                 // On one line when both fit whole, the amounts under the name when not:
                 // never "43.100 /" broken from its cap.
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline) {
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
                         name(category)
-                        Spacer(minLength: 0)
+                        Spacer(minLength: 8)
                         amounts.fixedSize()
                     }
                     VStack(alignment: .leading, spacing: 2) {
@@ -41,10 +41,11 @@ struct BudgetLineRow: View {
             .lineLimit(1)
     }
 
-    /// Spent and the cap, red once over it.
+    /// Spent and the cap, red once over it: one sign for the two, which leaves the longer
+    /// names room beside them.
     private var amounts: some View {
         MoneyAwareText(text: Words.string("budget_bar_amounts",
-                                          Money.format(line.spentMinor, currency),
+                                          Money.formatAmount(line.spentMinor, currency),
                                           Money.format(line.capMinor, currency)),
                        style: MoneyRole.second.style, weight: 500)
             .foregroundStyle(line.over ? colors.error : colors.onSurfaceVariant)
