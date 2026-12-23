@@ -265,7 +265,7 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **One category picker (M21, M22):** `CategoryTiles`, for one or several: three rows that
   swipe sideways together in lined-up columns, the most used first, no Show all and no tick (the
   owner, 2026-12-23; ragged rows cut at both edges were turned down in M17, so a swipe rests on
-  a whole column). The chosen one is filled with the accent and keeps its size; it opens on the
+  a whole column; not in Arabic, where iOS 27's `.viewAligned` stops at the wrong place). The chosen one is filled with the accent and keeps its size; it opens on the
   chosen one, and takes the row's own insets.
 - **A sender Riyal doesn't know (M22, iOS only):** the Shortcut picks messages by a word banks
   write, so the first one that says money moved (`NewSenders`) is reason to ask, where Android

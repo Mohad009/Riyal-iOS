@@ -8,8 +8,8 @@ import SwiftUI
 ///
 /// Android's rows were turned down here once (M17), for looking scattered: every chip its
 /// own width, no two of them in line, cut off at both edges. So these stand in columns,
-/// each as wide as its longest name, and a swipe comes to rest on a whole column: only the
-/// far edge ever cuts one, which is what says there are more.
+/// each as wide as its longest name, and a swipe comes to rest on a whole column (but in
+/// Arabic, `RestsOnColumns`): only the far edge cuts one, which is what says there are more.
 ///
 /// The chosen one is filled with the accent, and nothing else about it changes: no tick, no
 /// new size, so a tap moves nothing.
@@ -24,6 +24,7 @@ struct CategoryTiles: View {
 
     @Environment(\.riyal) private var colors
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.layoutDirection) private var direction
     @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 20
     /// The column at the start of the picker, by its first category.
     @State private var column: String?
@@ -63,8 +64,8 @@ struct CategoryTiles: View {
             .scrollTargetLayout()
         }
         .scrollIndicators(.hidden)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: $column)
+        .modifier(RestsOnColumns(on: direction == .leftToRight))
+        .scrollPosition(id: $column, anchor: .leading)
         .scrollClipDisabled()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("categories")
@@ -125,5 +126,16 @@ struct CategoryTiles: View {
         .buttonStyle(.borderless)
         .accessibilityAddTraits(chosen ? .isSelected : [])
         .accessibilityIdentifier("category-" + c.id)
+    }
+}
+
+/// A swipe rests with a column at the start. Not in a right-to-left screen: iOS 27 works out
+/// the column's place there as if it were left to right, and the picker, opened on the chosen
+/// one, came to rest with it half off the edge (2026-12-23, tried every other way round).
+private struct RestsOnColumns: ViewModifier {
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        if on { content.scrollTargetBehavior(.viewAligned) } else { content }
     }
 }
