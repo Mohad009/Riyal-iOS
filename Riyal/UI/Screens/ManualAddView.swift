@@ -53,22 +53,7 @@ struct ManualAddView: View {
 
         NavigationStack {
             Form {
-                Section {
-                    // As Review asks it: money out and in side by side, and a transfer, which
-                    // is neither, on the row under them.
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                        ForEach(TxnType.allCases.sorted { order($0) < order($1) }, id: \.self) { option in
-                            let tone = colors.tone(option)
-                            Chip(selected: type == option, fill: tone.fill, ink: tone.ink) {
-                                type = option
-                            } label: {
-                                Label { Text(option.labelKey) } icon: { Image(systemName: option.symbol) }
-                            }
-                            .accessibilityIdentifier("add-kind-\(option)")
-                        }
-                    }
-                    .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
-                }
+                Section { KindPicker(kind: $type) }
 
                 Section {
                     // The amount is what the form is for, so it is written large.
@@ -174,15 +159,6 @@ struct ManualAddView: View {
                 from = live.first?.id
                 to = (live.count > 1 ? live[1] : live.first)?.id
             }
-        }
-    }
-
-    /// Expense and income first, then the transfer.
-    private func order(_ t: TxnType) -> Int {
-        switch t {
-        case .EXPENSE: 0
-        case .INCOME: 1
-        case .TRANSFER: 2
         }
     }
 

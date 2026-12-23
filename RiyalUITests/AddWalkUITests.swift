@@ -13,7 +13,7 @@ final class AddWalkUITests: WalkCase {
         // Money out: an amount, dollars, the wallet, a shop, a category.
         tap(el("add"), "Add")
         let amount = drawn(app.textFields["amount"], "the amount")
-        XCTAssertTrue(el("add-kind-EXPENSE").isSelected, "Add doesn't start on money out")
+        XCTAssertTrue(kind("label_expense").isSelected, "Add doesn't start on money out")
         typeAmount("7.5", into: amount)
         XCTAssertEqual(amount.value as? String, "7.5")
         let currency = drawn(el("currency"), "the currency")
@@ -34,7 +34,7 @@ final class AddWalkUITests: WalkCase {
         // Money in, from Transactions' own Add.
         goTo("transactions")
         tap(el("add"), "Add on Transactions")
-        tap(el("add-kind-INCOME"), "money in")
+        tap(kind("label_income"), "money in")
         typeAmount("20", into: drawn(app.textFields["amount"], "the amount"))
         pick("to-account", "Sample Bank")
         enter("Walk Test Pay", into: el("merchant"), "who paid")
@@ -50,7 +50,7 @@ final class AddWalkUITests: WalkCase {
         let firstTransfer = drawn(records.firstMatch, "the newest transfer").label
         tap(el("kind-all"), "the All chip")
         tap(el("add"), "Add")
-        tap(el("add-kind-TRANSFER"), "a transfer")
+        tap(kind("label_transfer"), "a transfer")
         typeAmount("3", into: drawn(app.textFields["amount"], "the amount"))
         pick("to-account", "Example Bank")
         drawn(text("sheet_two_accounts"), "why one account twice can't be saved")
@@ -67,6 +67,11 @@ final class AddWalkUITests: WalkCase {
         let newest = drawn(records.firstMatch, "the newest transfer")
         XCTAssertNotEqual(newest.label, firstTransfer, "the transfer didn't show up")
         step("transfer-listed")
+    }
+
+    /// Add's segment for a kind, by its word.
+    private func kind(_ key: String) -> XCUIElement {
+        el("record-kind").buttons[s(key)].firstMatch
     }
 
     /// Types an amount on the decimal pad, with its own digits in Arabic.

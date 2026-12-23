@@ -55,3 +55,23 @@ extension RiyalColors {
         }
     }
 }
+
+/// Which kind of record is being made, at the top of its form: iOS's segmented control, all
+/// the kinds in one row (M21: as chips, the third sat alone on a second row). A section's
+/// only row, it needs no card of its own.
+struct KindPicker: View {
+    var kinds: [TxnType] = [.EXPENSE, .INCOME, .TRANSFER]
+    @Binding var kind: TxnType
+
+    var body: some View {
+        Picker(selection: $kind) {
+            ForEach(kinds, id: \.self) { Text($0.labelKey).tag($0) }
+        } label: {
+            EmptyView()
+        }
+        .pickerStyle(.segmented)
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
+        .accessibilityIdentifier("record-kind")
+    }
+}

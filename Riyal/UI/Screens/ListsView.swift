@@ -448,19 +448,8 @@ struct KeywordRuleSheet: View {
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("keyword-word")
                 }
+                Section { KindPicker(kinds: [.EXPENSE, .INCOME], kind: $type) }
                 Section {
-                    HStack(spacing: 8) {
-                        ForEach([TxnType.EXPENSE, .INCOME], id: \.self) { option in
-                            let tone = colors.tone(option)
-                            Chip(selected: type == option, fill: tone.fill, ink: tone.ink) {
-                                type = option
-                                categoryId = Categories.defaultFor(option)
-                            } label: {
-                                Label { Text(option.labelKey) } icon: { Image(systemName: option.symbol) }
-                                    .frame(maxWidth: .infinity)
-                            }
-                        }
-                    }
                     CategoryTiles(type: type, selected: categoryId, use: use ?? model.categoryUse) { categoryId = $0 }
                 } footer: {
                     if blocked {
@@ -490,6 +479,7 @@ struct KeywordRuleSheet: View {
                         .disabled(pattern.kIsBlank || blocked)
                 }
             }
+            .onChange(of: type) { _, now in categoryId = Categories.defaultFor(now) }
             .onAppear { if use == nil { use = model.categoryUse } }
         }
     }

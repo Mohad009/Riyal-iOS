@@ -204,17 +204,8 @@ struct CategoryEditor: View {
                 }
                 if isNew {
                     Section {
-                        HStack(spacing: 8) {
-                            ForEach([TxnType.EXPENSE, .INCOME], id: \.self) { option in
-                                let tone = colors.tone(option)
-                                Chip(selected: (option == .INCOME) == income, fill: tone.fill, ink: tone.ink) {
-                                    income = option == .INCOME
-                                } label: {
-                                    Label { Text(option.labelKey) } icon: { Image(systemName: option.symbol) }
-                                        .frame(maxWidth: .infinity)
-                                }
-                            }
-                        }
+                        KindPicker(kinds: [.EXPENSE, .INCOME],
+                                   kind: Binding(get: { income ? .INCOME : .EXPENSE }, set: { income = $0 == .INCOME }))
                     }
                 }
                 Section {
