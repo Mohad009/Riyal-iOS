@@ -112,7 +112,8 @@ struct BudgetSection: View {
                           : progress.totalCapMinor - progress.totalSpentMinor,
                           currency: currency, sign: .NONE, role: .figure, roll: true)
                     .foregroundStyle(progress.over ? colors.error : colors.onSurface)
-                MoneyAwareText(text: Words.string("budget_of_total", Money.format(progress.totalCapMinor, currency)),
+                MoneyAwareText(text: Words.string("budget_spent_of_total", Int((progress.fraction * 100).rounded()),
+                                                  Money.format(progress.totalCapMinor, currency)),
                                style: .subheadline)
                     .foregroundStyle(colors.onSurfaceVariant)
                 if let runs {
@@ -129,29 +130,13 @@ struct BudgetSection: View {
             let days = ended ? Words.string("budget_ended")
                 : now < plan.startMillis ? Words.string("budget_not_started")
                 : Words.counted("budget_days_left", Int((plan.endExclusiveMillis - now + Self.dayMs - 1) / Self.dayMs))
-            let status = Label {
+            Label {
                 Text(verbatim: "\(pace) · \(days)")
                     .riyalFont(.subheadline, weight: 500)
             } icon: {
                 Image(systemName: progress.symbol).font(.footnote).foregroundStyle(tone)
             }
             .labelStyle(.inline)
-            let spent = Text(verbatim: Words.string("budget_spent_pct", Int((progress.fraction * 100).rounded())))
-                .riyalFont(.caption1, weight: 500)
-                .foregroundStyle(colors.onSurfaceVariant)
-            // Side by side while the line fits whole; at the larger text sizes the share
-            // goes under it, rather than squeezing the line until words break.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    status.fixedSize()
-                    Spacer(minLength: 0)
-                    spent
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    status
-                    spent
-                }
-            }
         }
         .padding(.vertical, 4)
         // The plan's own order is by cap size, and showing the biggest caps would hide a

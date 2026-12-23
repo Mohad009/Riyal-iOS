@@ -3337,6 +3337,23 @@
           }
         }
       }
+    },
+    "budget_spent_of_total": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld%% of %2$@ spent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صُرف %1$lld‎%%‎ من %2$@"
+          }
+        }
+      }
     }
   }
 }
