@@ -20,7 +20,12 @@ struct LiveCaptureGuideSections: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.locale) private var locale
 
-    private static let steps = (1...6).map { "capture_step_\($0)" }
+    /// iOS 27 makes an automation inside a shortcut, with nothing like Run Immediately, Next
+    /// or Done on the way; before that, Shortcuts has its Automation tab.
+    private static var steps: [String] {
+        if #available(iOS 27, *) { return (1...8).map { "capture_step_new_\($0)" } }
+        return (1...6).map { "capture_step_\($0)" }
+    }
 
     var body: some View {
         Group {

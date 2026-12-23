@@ -252,7 +252,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ابحث عن «ريال» واضغط «Save Bank Message»."
+            "value": "ابحث عن Riyal واضغط «Save Bank Message»."
           }
         }
       }
@@ -263,13 +263,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set Text to the message's Content and Sender to its Sender, then tap Done."
+            "value": "Tap Text and choose Shortcut Input, then tap it again and choose Content. Do the same in Sender and choose Sender, then tap Done."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اجعل «Text» محتوى الرسالة، و«Sender» مرسلها، ثم اضغط «تم»."
+            "value": "اضغط «Text» واختر «إدخال الاختصار»، ثم اضغطه مرة أخرى واختر «المحتوى». افعل الشيء نفسه في «Sender» واختر «المرسل»، ثم اضغط «تم»."
           }
         }
       }
@@ -2841,6 +2841,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "الخطوات نفسها مكتوبة أدناه. الفيديو مسجّل على iPhone لغته الإنجليزية."
+          }
+        }
+      }
+    },
+    "capture_step_new_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the Shortcuts app and tap + at the bottom."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح تطبيق الاختصارات واضغط + في الأسفل."
+          }
+        }
+      }
+    },
+    "capture_step_new_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under the search field, tap Automation, then choose Message."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحت حقل البحث اضغط «التحكم التلقائي»، ثم اختر «الرسالة»."
+          }
+        }
+      }
+    },
+    "capture_step_new_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Sender and choose Message instead, so that it says Message contains. Then tap Text beside it, type OMR and tap ✓."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط «المرسل» واختر «الرسالة» بدلًا منه، ليصبح «الرسالة تحتوي على». ثم اضغط «النص» بجانبها واكتب OMR واضغط ✓."
+          }
+        }
+      }
+    },
+    "capture_step_new_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the search field at the bottom, type Riyal and tap Save Bank Message."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في حقل البحث في الأسفل اكتب Riyal واضغط «Save Bank Message»."
+          }
+        }
+      }
+    },
+    "capture_step_new_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Text in it, then Select Variable, then the Message tag under the automation. Tap the tag that is now in Text and choose Content."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط «Text» فيه، ثم «تحديد متغير»، ثم وسم «الرسالة» أسفل التحكم التلقائي. اضغط الوسم الذي صار في «Text» واختر «المحتوى»."
+          }
+        }
+      }
+    },
+    "capture_step_new_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do the same in Sender, and choose Sender at the end."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افعل الشيء نفسه في «Sender»، واختر «المرسل» في النهاية."
+          }
+        }
+      }
+    },
+    "capture_step_new_7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap ⓘ at the bottom, then Privacy, and turn on Allow Running When Locked. Without it, iPhone may ask you before each message is saved."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط ⓘ في الأسفل، ثم «الخصوصية»، وفعّل السماح بتشغيله والهاتف مقفل. من دون ذلك قد يسألك iPhone قبل حفظ كل رسالة."
+          }
+        }
+      }
+    },
+    "capture_step_new_8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the back arrow at the top; it is saved by itself. If your bank writes ر.ع instead of OMR, make a second one for it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط سهم الرجوع في الأعلى، ويُحفظ من تلقاء نفسه. إذا كان بنكك يكتب ر.ع بدل OMR، فأنشئ واحدًا ثانيًا لها."
           }
         }
       }

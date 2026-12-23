@@ -52,12 +52,13 @@ there. Once the TestFlight copy has your records:
 1. Delete the **SideStore** copy: hold its icon on the Home Screen, **Remove App ›
    Delete App**. (Tell it apart: the TestFlight one has the orange dot.) Only one Riyal
    is left, so its action is the only one Shortcuts offers.
-2. Open **Shortcuts**, tap **Automation** at the bottom, and tap your *Message* automation
-   (the one with OMR).
+2. Open **Shortcuts** and open the shortcut with your *Message* automation (the one with
+   OMR) for editing. Before iOS 27 it is under **Automation** at the bottom.
 3. Remove the old **Save Bank Message** action (swipe it to the left, or tap ⊗ on it).
 4. Tap the search field at the bottom, type **Riyal**, and tap **Save Bank Message**.
-5. Set **Text** to the message's **Content** and **Sender** to its **Sender**, then tap
-   **Done** (top right). Do the same for a second automation, if you made one for ر.ع.
+5. Set **Text** to the message's **Content** and **Sender** to its **Sender**, as the
+   guide in the app shows (**Settings › Live capture › Turn on live capture**). Before
+   iOS 27, tap **Done** at the end. Do the same for a second automation, if you made one for ر.ع.
 6. The Home Screen widget, if you had it: remove the old one (hold it, **Remove
    Widget**) and add Riyal's again.
 
