@@ -336,7 +336,10 @@ private struct SetupQuestionsStep: View {
         if let flow = setup.flow, let q = flow.question {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    // From the first answer, as in Needs review; its room is kept, so nothing
+                    // below it moves then.
                     ProgressView(value: Double(flow.progress))
+                        .opacity(flow.progress > 0 ? 1 : 0)
                     Text(verbatim: Words.string("setup_question_count", flow.asked + 1, max(flow.questionsLeft, 1)))
                         .riyalFont(.subheadline, weight: 500)
                         .foregroundStyle(colors.onSurfaceVariant)
