@@ -19,7 +19,10 @@ a `lang:ar` mark.
 - Orange words, such as a balance to fill in, are darker in light mode
 - Dismiss is grey on Needs review, so Save stands out
 - The tip about swiping a record is shorter
-- In Arabic, the percent sign keeps to one side of its number
+- In Arabic, the percent sign keeps to one side of its number, and the rial sign stands left
+  of the figure inside sentences too
+- On the smallest iPhones the kinds of record fit whole
+- With the largest text, places and categories keep their names
 
 <!-- lang:ar -->
 # ما الجديد
@@ -37,7 +40,9 @@ a `lang:ar` mark.
 - الكلمات البرتقالية، كرصيد ينتظر إدخاله، أغمق في الوضع الفاتح
 - زر «تجاهل» رمادي في صفحة المراجعة، فيبرز زر الحفظ
 - التلميح عن سحب السجل صار أقصر
-- في العربية، تبقى علامة النسبة في جهة واحدة من رقمها
+- في العربية، تبقى علامة النسبة في جهة واحدة من رقمها، ورمز الريال يسار المبلغ داخل الجمل أيضًا
+- تظهر أنواع السجلات كاملة على أصغر أجهزة iPhone
+- مع أكبر حجم للنص تبقى أسماء الأماكن والتصنيفات ظاهرة
 
 <!-- release: 1.0.4 2026-12-23 -->
 # What's Changed

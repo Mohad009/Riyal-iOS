@@ -360,8 +360,14 @@ Carried over from the Android repo's owner rules, translated to iOS:
   keep iOS's own. Orange words are `tertiaryText`, orange bars and icons `tertiary`, and a
   plan's colour and icon come from `RiyalColors.tone(_:)` and `BudgetProgress.symbol`. Every
   bar is a `ProgressView`: the goal's wave (M9) went on the owner's word.
-- **Arabic type (M22):** `convert.py` turns straight quotes into «» and keeps the percent sign
-  on one side of its number (direction marks round `%%`) in strings with Arabic letters.
+- **Arabic type (M22):** `convert.py` turns straight quotes into «» and puts each percentage in
+  an isolate (U+2066 … U+2069) in strings with Arabic letters. **iOS isolates every value it
+  puts into an Arabic sentence** (`String(format:locale:)`), so such a value says nothing of
+  the line's direction: never a direction mark (U+200E) inside a string, which then becomes
+  the line's first letter and turns it round; and an amount in a sentence says its own
+  direction (`MoneyWriting.sentence(rightToLeft:)`), or its sign lands right of the figure.
+- **Margins outside a List (M22):** `.scenePadding(.horizontal)`, never a number: a List's cards
+  stand 16 points in on most iPhones and 20 on the largest.
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -618,7 +624,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   (`git diff design-2..design-3`), nothing found. Built green first time on run 51287150052
   (670 engine, 74 app tests, no compiler warnings; Xcode 27.2's altool still has
   `--upload-app`). Screenshots from now on are on iOS 27 alone (the owner: one version is
-  enough, two take too long).
+  enough, two take too long), five jobs side by side, the Pro Max at the standard text only.
+- **2026-12-23:** M22's first pictures (run 51289909691) looked over, every page. Fixed: in
+  Arabic the rial sign right of the figure inside sentences (since M17) and Categories' line
+  turned round by the first percent fix; the setup and the notices 4 points narrower than the
+  cards; the Transfer chip still cut on the SE; two rows of chips out of line; "08 Dec"; and at
+  the largest text, places without a name and Yes and No in pieces. 671 engine tests.
 - **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
