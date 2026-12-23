@@ -91,6 +91,8 @@ struct RecordSheet: View {
                 heading {
                     Text(verbatim: txn.merchant.map(Bits.unmasked) ?? txn.sender)
                         .riyalFont(.headline, weight: 500)
+                        // All its lines: a row's height was shared out so that it lost one.
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     MoneyText(minor: txn.amountMinor, currency: txn.currency,
                               sign: txn.isTransfer ? .NONE : txn.isExpense ? .OUT : .IN,

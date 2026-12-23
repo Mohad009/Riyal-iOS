@@ -78,6 +78,7 @@ struct BankMessage: View {
             .riyalFont(quiet ? .footnote : .subheadline)
             .foregroundStyle(quiet ? colors.onSurfaceVariant : colors.onSurface)
             .lineLimit(lines)
+            .fixedSize(horizontal: false, vertical: true)
             .ownDirection(text)
             .padding(12)
             .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 12))

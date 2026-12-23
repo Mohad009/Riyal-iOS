@@ -4,6 +4,9 @@
 #
 #   tools/screenshots/shoot.sh <slot> <Riyal.app> <out-dir>
 #
+# PAGES in the environment names the only pictures wanted ("record addExpense"), to look
+# again at one thing in a few minutes; empty takes them all.
+#
 # <slot> is se, mid or max: the smallest iPhone, a 6.1" with Dynamic Island, a Pro Max;
 # with -en or -ar after it, in that language alone, so two jobs share an iPhone's pictures.
 # The Pro Max is shot at the standard text size only: the largest one breaks sooner on the others.
@@ -72,6 +75,9 @@ tag=$(echo "$device_name" | tr -cd '[:alnum:]')
 shoot() { # name, seconds, arguments…
   local name=$1 wait=$2
   shift 2
+  if [ -n "${PAGES:-}" ]; then
+    case " $PAGES " in *" $name "*) ;; *) return 0 ;; esac
+  fi
   xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
   xcrun simctl launch "$udid" "$bundle" -RiyalDemo "$@" \
     -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null

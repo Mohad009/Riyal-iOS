@@ -33,6 +33,10 @@ on:
         type: choice
         options: [all, se-en, se-ar, mid-en, mid-ar, max]
         default: all
+      pages:
+        description: "With screenshots: only these pictures, by name (e.g. record addExpense); empty takes them all"
+        type: string
+        default: ""
 
 # The Xcode everything is built with (M22: the iOS 27 SDK, on the owner's word; Apple asks for
 # it from April 2027). Named, not the runner's default, which moves by itself: a release is
@@ -481,6 +485,8 @@ jobs:
       - name: Unpack the build
         run: mkdir -p build/Build && tar -xzf simbuild.tgz -C build/Build
       - name: Shoot
+        env:
+          PAGES: ${{ inputs.pages }}
         run: tools/screenshots/shoot.sh ${{ matrix.slot }} build/Build/Products/Debug-iphonesimulator/Riyal.app shots
       - uses: actions/upload-artifact@v7
         if: always()
