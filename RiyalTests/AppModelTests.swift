@@ -40,9 +40,10 @@ import Testing
     }
 
     func settle(_ m: AppModel) async {
-        // Up to 20 s: scans run below the screen's priority (1.8.7), and a busy CI
-        // simulator has taken over 5 s. It returns as soon as the scan ends.
-        for _ in 0..<800 {
+        // Up to 90 s: scans run below the screen's priority (1.8.7), and a CI simulator that
+        // has only just started kept two of them waiting past 20 s, where the same scans take
+        // 0.2 s a minute later. It returns as soon as the scan ends.
+        for _ in 0..<3600 {
             if case .done = m.scanState { break }
             if case .failed = m.scanState { break }
             try? await Task.sleep(for: .milliseconds(25))
@@ -216,6 +217,76 @@ import Testing
         #expect(setup.step == .done)
         #expect(m.prefs.setupDone)
         #expect(!m.prefs.accountsConfirmed)
+    }
+
+    // MARK: - A sender Riyal doesn't know (M22)
+
+    func fromNewSender(_ body: String = "OMR 4.100 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 17:05:11. New Available Balance is OMR 100.500.",
+                       sender: String = "alerts@example.com") throws -> InboxEntry {
+        let at = Prefs.nowMillis()
+        let entry = InboxEntry(sender: sender, body: body, atMillis: at, route: .shortcut, capturedAtMillis: at)
+        try InboxStore(url: dir.appending(path: "Inbox.jsonl")).append(entry)
+        return entry
+    }
+
+    @Test func aNewSenderIsAskedAboutAndAYesMakesTheRecord() async throws {
+        let m = model()
+        setUp(m)
+        let entry = try fromNewSender()
+        await m.readCaptured(entry)
+        #expect(m.newSenders.map(\.message) == [entry])
+        #expect(m.store?.txns.isEmpty == true)
+        m.addNewSender(entry.sender)
+        #expect(m.newSenders.isEmpty)
+        for _ in 0..<1_200 where m.store?.txns.isEmpty != false { try? await Task.sleep(for: .milliseconds(25)) }
+        await settle(m)
+        #expect(m.store?.txns.map(\.amountMinor) == [4_100])
+        guard case .read = m.outcome(of: entry) else { Issue.record("\(m.outcome(of: entry))"); return }
+    }
+
+    @Test func aNewSenderTurnedAwayStaysAwayUnlessUndone() async throws {
+        let m = model()
+        setUp(m)
+        await m.load()
+        _ = try fromNewSender()
+        await m.refreshCaptureHealth()
+        #expect(m.newSenders.map(\.sender) == ["alerts@example.com"])
+        m.turnAwaySender("alerts@example.com")
+        #expect(m.newSenders.isEmpty)
+        let again = try fromNewSender("OMR 1.250 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 18:05:11. New Available Balance is OMR 99.250.")
+        await m.readCaptured(again)
+        #expect(m.newSenders.isEmpty)
+        #expect(m.outcome(of: again) == .notRead(.IGNORED))
+        m.notices.current?.perform?()
+        #expect(m.newSenders.map(\.message) == [again])
+    }
+
+    /// The setup's accounts page asks too, and an answer goes on from there.
+    @Test(arguments: [true, false]) func theSetupAsksAboutANewSender(yes: Bool) async throws {
+        let m = model()
+        await m.load()
+        let entry = try fromNewSender()
+        m.startSetup()
+        let setup = try #require(m.setup)
+        setup.continueFromHistory()
+        setup.continueFromCapture()
+        func read() async {
+            for _ in 0..<1_200 where setup.step == .reading { try? await Task.sleep(for: .milliseconds(25)) }
+        }
+        await read()
+        #expect(setup.step == .accounts)
+        #expect(m.newSenders.map(\.message) == [entry])
+        if yes {
+            setup.add(entry.sender)
+            await read()
+            #expect(setup.step == .accounts)
+            #expect(m.store?.accounts.count == 1)
+            #expect(m.newSenders.isEmpty)
+        } else {
+            setup.turnAway(entry.sender)
+            #expect(setup.step == .done)
+            #expect(m.store?.txns.isEmpty == true)
+        }
     }
 
     /// iOS can't say whether the Shortcut is made, so Riyal takes the user's word and never
@@ -471,6 +542,11 @@ import Testing
         #expect(SubscriptionWords.whenIn(0) == Words.string("subs_today"))
         #expect(SubscriptionWords.whenIn(1) == Words.string("subs_tomorrow"))
         #expect(SubscriptionWords.whenIn(5) == Words.string("subs_in", Words.counted("count_days", 5)))
+        // The year only where it is in doubt, and no space a line could end on.
+        let near = LocalDate.now().plusDays(20), far = LocalDate.now().plusDays(340)
+        #expect(!SubscriptionWords.date(near).contains(String(near.year)))
+        #expect(SubscriptionWords.date(far).contains(String(far.year)))
+        #expect(!SubscriptionWords.date(far).contains(" "))
         let reminder = Subscriptions.Reminder(id: "sub.sub_a.2026-12-25", subscriptionId: "sub_a", kind: .renews,
                                               fireAtMillis: 0, due: LocalDate(2026, 12, 25), daysBefore: 3,
                                               name: "Example Stream", amountMinor: 4_500, currency: "OMR")

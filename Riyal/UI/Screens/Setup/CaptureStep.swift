@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The setup's second step on iOS: make the Shortcuts automation, then see a message reach
 /// Riyal through it, and allow the notifications that say what each message was (M11).
-/// The guide's steps, then a line that waits for the first message the
+/// What it is in a sentence, the guide, then a line that waits for the first message the
 /// Shortcut hands over (checked every two seconds while Riyal is on screen; the user is
 /// in Shortcuts or Messages meanwhile, so it is usually there on their return).
 struct SetupCaptureStep: View {
@@ -23,6 +23,17 @@ struct SetupCaptureStep: View {
 
     var body: some View {
         List {
+            // Headed like the steps before and after it.
+            Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("capture_guide_title", tableName: "IOS").riyalFont(.title2, weight: 700)
+                    Text("capture_guide_intro", tableName: "IOS")
+                        .riyalFont(.subheadline)
+                        .foregroundStyle(colors.onSurfaceVariant)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
+            }
             LiveCaptureGuideSections()
             Section {
                 status
@@ -40,12 +51,6 @@ struct SetupCaptureStep: View {
                 Text("notif_setup_title", tableName: "IOS")
             } footer: {
                 Text("notif_setup_reason", tableName: "IOS")
-            }
-            // What leaving it for later means, at the end of what it is about.
-            if last == nil {
-                Section {} footer: {
-                    Text("setup_capture_later_note", tableName: "IOS")
-                }
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -82,7 +87,7 @@ struct SetupCaptureStep: View {
             }
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, .cardMargin)
             .padding(.vertical, 12)
             .background(.bar)
         }

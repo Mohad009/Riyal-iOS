@@ -256,7 +256,7 @@ Carried over as-is:
 | Vico charts, `CategoryWheel` | Swift Charts: `SectorMark` donut, `BarMark`, `LineMark`; animations off except the wheel's fill |
 | `MoneyText(roll = true)` odometer | `.contentTransition(.numericText())`, which is native, with the same rules on when figures roll |
 | `MatchedIcon` (stroke matched to text) | SF Symbols, which match the text's weight natively; category icons (`ic_cat_*`) are converted to SVG assets or mapped to SF Symbols |
-| `ScanBar`/`SiftBar` wavy, others flat | `ProgressView`; the wave as a custom `Shape` (owner's exception, kept) |
+| `ScanBar`/`SiftBar` wavy, others flat | `ProgressView` for all of them (the goal's drawn wave, once an exception, went on 2026-12-23) |
 | `LaunchSplash` traced rial sign | SwiftUI `Shape` with `.trim` animation over the same path |
 | `ScrollThumb` | The system scroll indicator |
 | Markwon release notes | `AttributedString(markdown:)` (the changelog stays, shipped inside the app: the repo is private, so there are no public releases to read) |

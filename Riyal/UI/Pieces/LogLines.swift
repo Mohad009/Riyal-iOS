@@ -57,7 +57,7 @@ struct LogLines: View {
         case .OK: colors.primary
         case .FAIL: colors.error
         case .SKIP: colors.onSurfaceVariant
-        case .SCAN: colors.tertiary
+        case .SCAN: colors.tertiaryText
         case .INFO: colors.onSurface
         }
     }

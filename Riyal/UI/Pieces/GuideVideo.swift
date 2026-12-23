@@ -1,70 +1,97 @@
 import AVKit
 import SwiftUI
 
-/// The owner's recording of the Shortcut being made (`Resources/Guide`), with the system's
-/// player controls. It has no sound.
+/// The owner's recording of the Shortcut being made (`Resources/Guide`), as a picture of the
+/// finished Shortcut with a play button on it, as wide as the card it heads. A tap plays it
+/// in the system's own player, over the whole screen.
 ///
-/// The player is kept, not made in `body`, which would start it again from the top each
-/// time the screen is drawn: the user goes to Shortcuts and back between its steps.
+/// Until 2026-12-23 it played in the page: a tall black phone inside a phone, narrower than
+/// the cards and too small to read, with all its steps written out again below.
+///
+/// The player may leave the app: go Home while it plays, or tap its Picture in Picture
+/// button, and it floats over Shortcuts while the user makes what it shows. That is what
+/// `UIBackgroundModes: audio` in `project.yml` and the audio session here are for; the
+/// recording has no sound, and whatever else is playing goes on.
 struct GuideVideo: View {
     let url: URL
 
-    /// The recording's own shape.
-    private static let shape: CGFloat = 720 / 1484
-
-    @State private var player: AVPlayer?
-    /// The system's controls show only once it is touched, and its first picture is of the
-    /// Shortcuts app: with no button on it, it read as a part of the page.
-    @State private var started = false
-
-    /// The room it stands in, as wide as the row: that makes it 6 to 7 tenths of the
-    /// screen's height on every iPhone, all of it in view at once. Said by the row's width,
-    /// since in a List a frame relative to its container takes the row's own height, and
-    /// the video came out the size of an icon.
-    private static let room: CGFloat = 0.72
+    @State private var playing = false
+    @ScaledMetric(relativeTo: .title) private var button: CGFloat = 64
 
     var body: some View {
-        Color.clear
-            .aspectRatio(Self.room, contentMode: .fit)
-            .frame(maxWidth: .infinity)
-            .overlay {
-                VideoPlayer(player: player)
-                    .aspectRatio(Self.shape, contentMode: .fit)
-                    .overlay { if !started { play } }
-                    .clipShape(.rect(cornerRadius: 16))
-                    // Its picture is black, as the page is in the dark.
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 16).strokeBorder(.quaternary).allowsHitTesting(false)
-                    }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(Text("capture_video_label", tableName: "IOS"))
-            .accessibilityIdentifier("guide-video")
-            .onAppear {
-                guard player == nil else { return }
-                let made = AVPlayer(url: url)
-                made.isMuted = true
-                player = made
-            }
-            .onDisappear { player?.pause() }
-    }
-
-    private var play: some View {
-        Button {
-            started = true
-            player?.play()
-        } label: {
-            Image(systemName: "play.fill")
-                .font(.title)
-                .foregroundStyle(.white)
-                .padding(24)
-                .background(.ultraThinMaterial, in: .circle)
-                .environment(\.colorScheme, .dark)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        Button { playing = true } label: {
+            Image("GuidePoster")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .overlay {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: min(button, 96) * 0.4))
+                        .foregroundStyle(.white)
+                        .frame(width: min(button, 96), height: min(button, 96))
+                        .background(Color.accentColor, in: .circle)
+                }
                 .contentShape(.rect)
         }
+        // Not `.plain`: in a List row that gives the whole row's tap to every button in it.
         .buttonStyle(.borderless)
+        .background { PlayerDoor(url: url, playing: $playing) }
         .accessibilityLabel(Text("capture_video_play", tableName: "IOS"))
-        .accessibilityIdentifier("guide-video-play")
+        .accessibilityIdentifier("guide-video")
+    }
+}
+
+/// Where UIKit's player is opened from: an empty view controller behind the picture. The
+/// player is opened over the page rather than by SwiftUI's cover, so that its own Done, swipe
+/// down and Picture in Picture close it.
+private struct PlayerDoor: UIViewControllerRepresentable {
+    let url: URL
+    @Binding var playing: Bool
+
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+
+    func updateUIViewController(_ door: UIViewController, context: Context) {
+        guard playing else { return }
+        DispatchQueue.main.async {
+            playing = false
+            guard door.presentedViewController == nil else { return }
+            door.present(GuidePlayer.shared.screen(url), animated: true) { GuidePlayer.shared.play() }
+        }
+    }
+}
+
+/// The one player of the recording, kept while the app runs: the user goes to Shortcuts and
+/// back between its steps, and it goes on from where it was.
+@MainActor
+private final class GuidePlayer {
+    static let shared = GuidePlayer()
+
+    private var player: AVPlayer?
+    private var url: URL?
+    /// Held here too: floating over another app, nothing on the page holds it.
+    private var controller: AVPlayerViewController?
+
+    func screen(_ url: URL) -> AVPlayerViewController {
+        if self.url != url || player == nil {
+            self.url = url
+            player = AVPlayer(url: url)
+            player?.isMuted = true
+        }
+        // Picture in Picture needs the playback category; mixed, so music isn't stopped by a
+        // recording that has no sound.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
+        let controller = AVPlayerViewController()
+        controller.player = player
+        controller.canStartPictureInPictureAutomaticallyFromInline = true
+        self.controller = controller
+        return controller
+    }
+
+    func play() {
+        guard let player else { return }
+        // Watched to its end: from the start again.
+        if let length = player.currentItem?.duration, length.isNumeric, player.currentTime() >= length {
+            player.seek(to: .zero)
+        }
+        player.play()
     }
 }

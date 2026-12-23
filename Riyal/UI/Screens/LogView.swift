@@ -34,6 +34,7 @@ struct LogView: View {
                 } label: {
                     Label { Text("action_copy") } icon: { Image(systemName: "doc.on.doc") }
                 }
+                .barInk()
                 Button(role: .destructive) { clearing = true } label: {
                     Label { Text("action_clear") } icon: { Image(systemName: "trash") }
                 }

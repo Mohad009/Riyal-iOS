@@ -12,8 +12,6 @@ struct SubscriptionsView: View {
     @Environment(\.riyal) private var colors
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// The icons grow with the words beside them.
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
     @State private var editing: Subscription?
 
     var body: some View {
@@ -66,12 +64,14 @@ struct SubscriptionsView: View {
                 }
             }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text("subs_title", tableName: "IOS"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { editing = fresh } label: {
                     Label { Text("subs_add", tableName: "IOS") } icon: { Image(systemName: "plus") }
                 }
+                .barInk()
                 .accessibilityIdentifier("subs-add")
             }
         }
@@ -103,8 +103,8 @@ struct SubscriptionsView: View {
         }
         return charge(sub.categoryId, sub.name, sub.amountMinor, sub.currency) {
             Text(verbatim: line)
-                .riyalFont(.caption1)
-                .foregroundStyle(u.daysLeft <= max(sub.remindDays, 1) ? colors.tertiary : colors.onSurfaceVariant)
+                .riyalFont(.footnote)
+                .foregroundStyle(u.daysLeft <= max(sub.remindDays, 1) ? colors.tertiaryText : colors.onSurfaceVariant)
             HStack(spacing: 4) {
                 Text(verbatim: SubscriptionWords.every(sub.every))
                 if sub.remindDays == 0 {
@@ -123,7 +123,7 @@ struct SubscriptionsView: View {
                         @ViewBuilder about: () -> some View) -> some View {
         let large = typeSize.isAccessibilitySize
         let amount = MoneyText(minor: minor, currency: currency, sign: .NONE, role: .row)
-        return HStack(alignment: large ? .top : .center, spacing: 12) {
+        return HStack(alignment: large ? .top : .center, spacing: RowBadge.gap) {
             icon(categoryId)
             VStack(alignment: .leading, spacing: 2) {
                 // A long word at the largest text is wider than the smallest iPhone's row.
@@ -144,28 +144,18 @@ struct SubscriptionsView: View {
         return VStack(alignment: .leading, spacing: 8) {
             charge(r.categoryId, r.merchant, r.typicalMinor, f.currency) {
                 Text(verbatim: Words.string("an_recurring_line", Words.cadence(r.intervalDays), r.occurrences,
-                                            SubscriptionWords.date(LocalDate.of(r.nextAtMillis))))
-                    .riyalFont(.caption1)
+                                            SubscriptionWords.date(LocalDate.of(r.nextAtMillis), about: true)))
+                    .riyalFont(.footnote)
                     .foregroundStyle(colors.onSurfaceVariant)
             }
             .accessibilityIdentifier("subs-found")
-            let answers = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-            answers {
-                Button { model.confirmFound(f) } label: {
-                    Label { Text("subs_yes", tableName: "IOS") } icon: { Image(systemName: "checkmark") }
-                }
-                .labelStyle(.inline)
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("subs-yes")
-                Button { model.turnDownFound(f) } label: {
-                    Text("subs_no", tableName: "IOS")
-                }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("subs-no")
+            Answers {
+                QuietAnswer(Text("subs_no", tableName: "IOS")) { model.turnDownFound(f) }
+                    .accessibilityIdentifier("subs-no")
+                Button { model.confirmFound(f) } label: { Text("subs_yes", tableName: "IOS") }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("subs-yes")
             }
-            .riyalFont(.subheadline)
-            .tint(colors.primary)
         }
         .padding(.vertical, 4)
     }
@@ -173,13 +163,9 @@ struct SubscriptionsView: View {
     @ViewBuilder
     private func icon(_ categoryId: String?) -> some View {
         if let categoryId {
-            CategoryIcon(categoryId: categoryId, size: iconSize)
+            RowBadge(categoryId: categoryId)
         } else {
-            Image(systemName: "repeat")
-                .font(.system(size: iconSize * 0.8, weight: .medium))
-                .foregroundStyle(colors.onSecondaryContainer)
-                .frame(width: iconSize * 1.75, height: iconSize * 1.75)
-                .background(colors.secondaryContainer, in: .circle)
+            RowBadge(symbol: "repeat", ink: colors.onSecondaryContainer, fill: colors.secondaryContainer)
         }
     }
 }

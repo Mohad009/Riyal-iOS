@@ -7,6 +7,7 @@ import SwiftUI
 struct CategoriesView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var slice = TimeSlice.thisMonth()
     @State private var editing: RiyalEngine.Category?
     @State private var showEmpty = false
@@ -86,7 +87,7 @@ struct CategoriesView: View {
                 Button {
                     editing = RiyalEngine.Category("", "", color: Categories.PALETTE.randomElement() ?? 0, custom: true)
                 } label: {
-                    Label { Text("cats_add") } icon: { Image(systemName: "plus") }
+                    RowAction(symbol: "plus", title: Text("cats_add"))
                 }
                 .accessibilityIdentifier("cats-add")
             }
@@ -106,6 +107,7 @@ struct CategoriesView: View {
                 }
             }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text("cats_title"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -125,13 +127,20 @@ struct CategoriesView: View {
     private func categoryRow(_ cat: RiyalEngine.Category, _ row: Stats.Slice?, count: Int, _ currency: String) -> some View {
         let amount = row?.amountMinor ?? 0
         let fraction = Double(row?.fraction ?? 0)
+        // At the largest text the amount goes under the name and the badge's room to both:
+        // the name was cut to three dots.
+        let large = typeSize.isAccessibilitySize
+        let heading = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
         return NavigationLink(value: Page.category(cat.id, slice, nil)) {
-            HStack(spacing: 12) {
-                CategoryBadge(categoryId: cat.id, size: 40)
+            HStack(spacing: RowBadge.gap) {
+                if !large { RowBadge(categoryId: cat.id) }
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(verbatim: cat.name).riyalFont(.body).lineLimit(1)
-                        Spacer(minLength: 0)
+                    heading {
+                        Text(verbatim: cat.name)
+                            .riyalFont(.body)
+                            .lineLimit(large ? 3 : 1)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         MoneyText(minor: amount, currency: currency, sign: .NONE, role: .row)
                             .layoutPriority(1)
                             .foregroundStyle(amount == 0 ? colors.onSurfaceVariant

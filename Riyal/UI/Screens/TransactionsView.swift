@@ -19,6 +19,7 @@ struct TransactionsView: View {
     @State private var sort = TxnSort.NEWEST
     @State private var query = ""
     @State private var opened: Txn?
+    @MainActor private static var demoRecordShown = false
     /// How much of the list the List is given: the newest first, more on a tap at its end
     /// (M17: a long history made the first open slow, the List laying out every day's
     /// section at once; 14.3 s on a ten-year demo store, 9 s in parts).
@@ -51,6 +52,8 @@ struct TransactionsView: View {
                 if page == .records {
                     TipView(swipeTip)
                         .tint(colors.primary)
+                        // The cards' own colour: it had none in light mode.
+                        .tipBackground(colors.surfaceContainer)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                         .listRowSeparator(.hidden)
@@ -73,6 +76,15 @@ struct TransactionsView: View {
             ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }
         }
         .recordSheet($opened)
+        // `-RiyalOpen record`: one record's sheet, for its screenshots (M22), its category one
+        // the picker has to be swiped to.
+        .task {
+            guard AppModel.demoOpens == "record", !Self.demoRecordShown else { return }
+            Self.demoRecordShown = true
+            while !model.storeReady { try? await Task.sleep(for: .milliseconds(50)) }
+            try? await Task.sleep(for: .seconds(1))
+            opened = model.txns.first { $0.categoryId == "entertainment" }
+        }
         // Another list starts from its newest part again.
         .onChange(of: RecordListKey(page: page, kind: kind, sort: sort, query: trimmed, filter: filter)) {
             reach = Self.STEP
@@ -109,22 +121,14 @@ struct TransactionsView: View {
 
             // One row, four chips: the answers to "what kind of thing am I looking at?".
             // Categories and accounts have dozens of options each and live in the sheet.
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    Chip(selected: kind == nil) { kind = nil } label: { Text("label_all") }
-                    .accessibilityIdentifier("kind-all")
-                    ForEach(TxnType.allCases, id: \.self) { type in
-                        let tone = colors.tone(type)
-                        Chip(selected: kind == type, fill: tone.fill, ink: tone.ink) {
-                            kind = kind == type ? nil : type
-                        } label: {
-                            Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
-                        }
-                        .accessibilityIdentifier("kind-\(type)")
-                    }
-                }
+            // Without their symbols where those don't fit (the smallest iPhones), rather than
+            // the last one cut; sideways only at the largest text.
+            ViewThatFits(in: .horizontal) {
+                kinds(symbols: true)
+                kinds(symbols: false)
+                ScrollView(.horizontal) { kinds(symbols: true) }
+                    .scrollIndicators(.hidden)
             }
-            .scrollIndicators(.hidden)
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
 
             if model.filter.count > 0 {
@@ -135,6 +139,28 @@ struct TransactionsView: View {
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .listSectionSpacing(.compact)
+    }
+
+    private func kinds(symbols: Bool) -> some View {
+        HStack(spacing: 6) {
+            Chip(selected: kind == nil) { kind = nil } label: { Text("label_all") }
+                .fixedSize()
+                .accessibilityIdentifier("kind-all")
+            ForEach(TxnType.allCases, id: \.self) { type in
+                let tone = colors.tone(type)
+                Chip(selected: kind == type, fill: tone.fill, ink: tone.ink) {
+                    kind = kind == type ? nil : type
+                } label: {
+                    if symbols {
+                        Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
+                    } else {
+                        Text(type.labelKey)
+                    }
+                }
+                .fixedSize()
+                .accessibilityIdentifier("kind-\(type)")
+            }
+        }
     }
 
     // MARK: - The records
@@ -235,7 +261,8 @@ struct TransactionsView: View {
 /// Swiping is the only way to archive or remove a record and nothing on screen says so.
 /// Android opens the first row each way by itself, once; iOS cannot open a row's swipe from
 /// code, so the first time the list has records a tip over it says what each way does. It
-/// goes when closed, or once a swipe has been used.
+/// goes when closed, or once a swipe has been used. Its words are few, as the first record
+/// waits under it.
 struct SwipeTip: Tip {
     var title: Text { Text("tour_ios_swipe_title", tableName: "IOS") }
     var message: Text? { Text("tour_ios_swipe_text", tableName: "IOS") }

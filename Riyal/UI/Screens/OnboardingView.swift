@@ -16,7 +16,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(spacing: 0) {
                 Text("app_name")
-                    .riyalFont(.largeTitle, weight: 500)
+                    .riyalFont(.largeTitle, weight: 700)
                     .accessibilityAddTraits(.isHeader)
                 Text("onboarding_pitch")
                     .riyalFont(.body)
@@ -39,10 +39,10 @@ struct OnboardingView: View {
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.surfaceContainerHighest, in: .rect(cornerRadius: 12))
+                .card(colors)
                 .padding(.top, 24)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, .cardMargin)
             .padding(.top, 32)
             .padding(.bottom, 16)
             .frame(maxWidth: 560)
@@ -58,7 +58,7 @@ struct OnboardingView: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, .cardMargin)
             .padding(.vertical, 12)
             .frame(maxWidth: 560)
             .background(colors.background)

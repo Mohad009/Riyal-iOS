@@ -77,9 +77,7 @@ final class ReviewWalkUITests: WalkCase {
         let save = app.navigationBars.buttons[s("action_save")].firstMatch
         drawn(save, "the filing sheet's Save")
         XCTAssertFalse(save.isEnabled, "Save is on before a category is chosen")
-        let shopping = el("category-shopping")
-        if !shopping.exists { tap(el("show-all-categories"), "Show all categories") }
-        tap(shopping, "Shopping")
+        tap(categoryTile("shopping"), "Shopping")
         XCTAssertTrue(save.isEnabled, "Save is off with a category chosen")
         step("needs-sheet")
         save.tap()

@@ -42,10 +42,11 @@ struct AccountsView: View {
             // a List, it was drawn as a tall column with no words (M21).
             Section { addButton }
         }
-        .navigationTitle(Text("acct_title"))
+        .listSectionSpacing(.compact)
+        .navigationTitle(Text("tab_accounts", tableName: "IOS"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HelpButton(title: "acct_title", text: "help_accounts")
+                HelpButton(title: "tab_accounts", text: "help_accounts")
             }
         }
         .refreshable {
@@ -123,7 +124,7 @@ struct AccountsView: View {
             Text(verbatim: account.displayName).riyalFont(.body, weight: 500)
             Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.shownKind.labelKey))
                 .riyalFont(.footnote)
-                .foregroundStyle(account.needsBalance ? colors.tertiary : colors.onSurfaceVariant)
+                .foregroundStyle(account.needsBalance ? colors.tertiaryText : colors.onSurfaceVariant)
         }
         // At the largest text sizes the balance goes under the name, as iOS's own rows do,
         // so the name is never squeezed to a letter a line.
@@ -227,7 +228,7 @@ struct AccountEditor: View {
                     if isNew {
                         Text("acct_balance_new_help")
                     } else {
-                        Text(verbatim: Words.string("acct_balance_asof", Dates.pattern("dd MMM yyyy, h:mm a")
+                        Text(verbatim: Words.string("acct_balance_asof", Dates.pattern("d MMM yyyy, h:mm a")
                             .string(from: Date(timeIntervalSince1970: Double(account.openingAtMillis) / 1000))))
                     }
                 }

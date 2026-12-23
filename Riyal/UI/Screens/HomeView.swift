@@ -9,8 +9,6 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
-    /// The category badges grow with the text beside them.
-    @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 36
     @State private var askingAbout: SenderEvidence?
     /// The bell's tray is open.
     @State private var showAttention = false
@@ -49,6 +47,15 @@ struct HomeView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
+            // A message from someone Riyal doesn't know, with money in it: the one thing here
+            // that comes before the figures, since they are waiting on it. The newest; the
+            // others are in the bell's tray.
+            if let new = model.newSenders.first {
+                Section {
+                    NewSenderCard(new: new) { model.addNewSender(new.sender) } onRefuse: { model.turnAwaySender(new.sender) }
+                }
+            }
+
             Section { PeriodSummary(totals: totals, currency: currency) }
 
             // Plans for all of the money: the filter does not narrow them.
@@ -71,8 +78,8 @@ struct HomeView: View {
                 .headerProminence(.increased)
             }
 
-            // Nothing read yet: what the cards above are waiting for.
-            if txns.isEmpty {
+            // Nothing read yet: what the cards above are waiting for, unless it is an answer.
+            if txns.isEmpty && model.newSenders.isEmpty {
                 Section {
                     ContentUnavailableView {
                         Label { Text("home_empty_title") } icon: { Image(systemName: "tray") }
@@ -167,17 +174,17 @@ struct HomeView: View {
         case .fine, .waiting:
             break
         case .never:
-            items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
+            items.append(Attention(id: "capture", symbol: "tray.and.arrow.down",
                                    title: Words.string("home_ios_capture_never_title"),
                                    detail: Words.string("home_ios_capture_never_detail"),
                                    page: .liveCapture, action: nil))
         case .quiet(let days):
-            items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
+            items.append(Attention(id: "capture", symbol: "tray.and.arrow.down",
                                    title: Words.string("home_ios_capture_quiet_title"),
                                    detail: Words.string("home_ios_capture_quiet_detail", Words.counted("count_days", days)),
                                    page: .liveCapture, action: nil))
         case .empty:
-            items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
+            items.append(Attention(id: "capture", symbol: "tray.and.arrow.down",
                                    title: Words.string("capture_blank_title"),
                                    detail: Words.string("home_ios_capture_blank_detail"),
                                    page: .liveCapture, action: nil))
@@ -195,6 +202,12 @@ struct HomeView: View {
             items.append(Attention(id: "needs", symbol: "square.grid.2x2", title: Words.string("needs_title"),
                                    detail: Words.counted("count_records", model.needsCategoryCount),
                                    page: .needsCategory, action: nil))
+        }
+        // Each on its page with its message, to add or to turn away.
+        for new in model.newSenders {
+            items.append(Attention(id: "new-" + new.id, symbol: "building.columns",
+                                   title: Words.string("new_sender_title", new.sender),
+                                   detail: Words.string("new_sender_detail"), page: .captured, action: nil))
         }
         // A wallet or card named like no bank: left out until the user says it is theirs.
         for e in model.moneySenders.prefix(Self.MONEY_SENDERS_SHOWN) {
@@ -228,8 +241,8 @@ struct HomeView: View {
 
     private func topRow(_ s: Stats.Slice, _ currency: String) -> some View {
         let category = Categories.byId(s.categoryId)
-        return HStack(spacing: 12) {
-            CategoryBadge(categoryId: category.id, size: badgeSize)
+        return HStack(spacing: RowBadge.gap) {
+            RowBadge(categoryId: category.id)
             VStack(spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: category.name).riyalFont(.body).lineLimit(1)
@@ -293,6 +306,7 @@ private struct AttentionBell: View {
                     }
             }
         }
+        .barInk()
         .disabled(count == 0)
         .accessibilityValue(Text(verbatim: count > 0 ? String(count) : ""))
         .accessibilityIdentifier("bell")

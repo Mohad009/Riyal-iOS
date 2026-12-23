@@ -130,6 +130,21 @@ public enum DemoData {
                         reviews: reviews)
     }
 
+    /// A payment written by someone Riyal doesn't know, in Arabic as many of Oman's are, for
+    /// the screens that ask whether it is the user's bank (M22). A yes makes it a record.
+    public static func newSender(now: Int64) -> InboxEntry {
+        let at = now - 40 * 60_000
+        return InboxEntry(sender: "alerts@example.com",
+                          body: "تم خصم OMR 6.400 من حسابك رقم 0427XXXXXXXX9012 بإستخدام بطاقة الخصم المباشر في "
+                              + "EXAMPLE TRADING MUSCAT بتاريخ \(day(at)). رصيدك الحالي هو OMR 218.500.",
+                          atMillis: at, route: .shortcut, capturedAtMillis: at)
+    }
+
+    /// The day as banks here write one, 20261223.
+    private static func day(_ millis: Int64) -> String {
+        Dates.pattern("yyyyMMdd").string(from: Date(timeIntervalSince1970: Double(millis) / 1000))
+    }
+
     private static func txn(_ line: Line, at: Int64, month: Int, index: Int, accounts: [Account]) -> Txn {
         let account = accounts.first { $0.id == line.account }!
         let amount = Money.format(line.baisa, CURRENCY)

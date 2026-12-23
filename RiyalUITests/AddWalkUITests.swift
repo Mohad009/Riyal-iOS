@@ -104,11 +104,9 @@ final class AddWalkUITests: WalkCase {
         XCTAssertTrue(says, "\(id) doesn't show \(name) after picking it: \(picker2.label)")
     }
 
-    /// Chooses a category tile, from the full list if need be.
+    /// Chooses a category tile, swiped to if need be.
     private func pickCategory(_ id: String) {
-        let tile = el("category-" + id)
-        scrollTo(tile)
-        if !tile.exists { tap(el("show-all-categories"), "Show all categories") }
+        let tile = categoryTile(id)
         tap(tile, "the \(id) tile")
         XCTAssertTrue(tile.isSelected, "the \(id) tile isn't chosen")
     }

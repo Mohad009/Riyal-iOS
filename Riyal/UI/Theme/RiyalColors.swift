@@ -43,6 +43,12 @@ extension UIColor {
         let style = traits.userInterfaceStyle == .dark ? traits : traits.modifyingTraits { $0.accessibilityContrast = .high }
         return UIColor.systemGreen.resolvedColor(with: style)
     }
+
+    /// Orange words, the same way: the plain orange is as pale on white (2.3:1).
+    static let riyalNotice = UIColor { traits in
+        let style = traits.userInterfaceStyle == .dark ? traits : traits.modifyingTraits { $0.accessibilityContrast = .high }
+        return UIColor.systemOrange.resolvedColor(with: style)
+    }
 }
 
 /// The app's colours, iOS's own wherever iOS has one (owner, 2026-12-17: the iPhone way,
@@ -78,6 +84,8 @@ struct RiyalColors: Sendable {
     var onSurfaceVariant: Color { Color(uiColor: .secondaryLabel) }
     /// Behind a whole screen that is not a list.
     var background: Color { Color(uiColor: .systemGroupedBackground) }
+    /// A card on a page: a List's rows.
+    var surfaceContainer: Color { Color(uiColor: .secondarySystemGroupedBackground) }
     /// A card or a field standing on a list's row.
     var surfaceContainerLowest: Color { Color(uiColor: .systemBackground) }
     var surfaceContainerHigh: Color { Color(uiColor: .tertiarySystemGroupedBackground) }
@@ -89,10 +97,12 @@ struct RiyalColors: Sendable {
     var onSecondaryContainer: Color { Color(uiColor: .label) }
 
     /// "Look at this, soon": a balance to fill in, a budget running ahead, a renewal near.
+    /// For a bar or an icon; its words are in `tertiaryText`.
     var tertiary: Color { Color(uiColor: .systemOrange) }
+    var tertiaryText: Color { Color(uiColor: .riyalNotice) }
     /// A neutral fill with the orange on it: an orange wash over black reads as brown.
     var tertiaryContainer: Color { Color(uiColor: .tertiarySystemFill) }
-    var onTertiaryContainer: Color { tertiary }
+    var onTertiaryContainer: Color { tertiaryText }
 
     // MARK: - Money
 

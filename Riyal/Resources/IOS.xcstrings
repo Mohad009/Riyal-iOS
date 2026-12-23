@@ -2,23 +2,6 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
-    "app_captured_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Captured"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الرسائل الملتقطة"
-          }
-        }
-      }
-    },
     "backup_no_text_ios": {
       "extractionState": "manual",
       "localizations": {
@@ -73,16 +56,16 @@
     "capture_guide_intro": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone doesn't let apps read your messages, so a Shortcuts automation hands each bank message to Riyal. You set it up once, and it runs by itself from then on."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يسمح iPhone للتطبيقات بقراءة رسائلك، لذلك تمرّر أتمتة في تطبيق الاختصارات كل رسالة بنكية إلى ريال. تُعدّها مرة واحدة، وتعمل بعدها من تلقاء نفسها."
+            "value": "لا يسمح iPhone لأي تطبيق بقراءة رسائلك، لذلك يمرّر اختصار واحد رسائل بنكك إلى ريال. تُعدّه مرة واحدة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone lets no app read your messages, so one Shortcut hands your bank's over to Riyal. You make it once."
           }
         }
       }
@@ -90,16 +73,16 @@
     "capture_guide_note": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Messages stay on this phone. Riyal only gets the messages that contain the word you chose."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تبقى الرسائل على هذا الهاتف، ولا يصل إلى ريال إلا ما يحتوي على الكلمة التي اخترتها."
+            "value": "تبقى الرسائل على هذا الهاتف، ولا يصل إلى ريال إلا ما فيه الكلمة التي اخترتها."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages stay on this phone, and Riyal gets only those with the word you chose."
           }
         }
       }
@@ -1120,16 +1103,16 @@
     "notif_setup_reason": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riyal can tell you what each message was as it arrives: the amount, the place and its category, or that it needs you. They are made on your phone; nothing is sent anywhere."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستطيع ريال أن يخبرك بما كانت كل رسالة فور وصولها: المبلغ والمكان وفئته، أو أنها تحتاج إليك. تُنشأ الإشعارات على هاتفك، ولا يُرسل شيء إلى أي مكان."
+            "value": "يستطيع ريال أن يخبرك بما كانت كل رسالة فور وصولها. تُنشأ الإشعارات على هاتفك، ولا يُرسل شيء إلى أي مكان."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal can say what each message was as it arrives. Notifications are made on your phone; nothing is sent anywhere."
           }
         }
       }
@@ -1513,13 +1496,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "From %1$@ · %2$@"
+            "value": "%2$@ · From %1$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "من %1$@ · %2$@"
+            "value": "%2$@ · من %1$@"
           }
         }
       }
@@ -1531,13 +1514,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To %1$@ · %2$@"
+            "value": "%2$@ · To %1$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إلى %1$@ · %2$@"
+            "value": "%2$@ · إلى %1$@"
           }
         }
       }
@@ -1729,22 +1712,6 @@
         }
       }
     },
-    "setup_capture_later_note": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If you leave it for later, Riyal doesn't hear of new messages until it is set up. The guide is in Settings whenever you want it."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إذا أجّلت هذا، فلن تصل رسائلك الجديدة إلى ريال حتى تعدّه. ستجد الدليل في الإعدادات متى أردته."
-          }
-        }
-      }
-    },
     "setup_capture_on": {
       "localizations": {
         "en": {
@@ -1763,16 +1730,16 @@
     },
     "setup_capture_test_body": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ask someone to text you “OMR test”, or wait for your bank's next message. It shows here when it reaches Riyal. A test only proves the Shortcut works: Riyal makes records from banks' messages alone."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اطلب من أحدهم أن يرسل إليك «OMR test»، أو انتظر رسالة بنكك التالية. ستظهر هنا حين تصل إلى ريال. الرسالة التجريبية تثبت عمل الاختصار فقط، فلا يُنشئ ريال سجلات إلا من رسائل البنوك."
+            "value": "تظهر رسالة بنكك التالية هنا حين تصل إلى ريال. لتجربتها الآن، اطلب من أحدهم أن يرسل إليك «OMR test»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your bank's next message shows here when it reaches Riyal. To try it now, ask someone to text you “OMR test”."
           }
         }
       }
@@ -2528,13 +2495,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide a record right and tap Archive to clear it from your list: it stops counting towards your totals and balances. Slide it left to remove it. Nothing happens until you tap the button."
+            "value": "Right to archive it, so it stops counting. Left to remove it."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اسحب السجل يميناً واضغط «أرشفة» ليختفي من قائمتك، ولن يُحتسب بعدها في مجاميعك ولا أرصدتك. واسحبه يساراً لإزالته. لا يحدث شيء حتى تضغط الزر."
+            "value": "يميناً لأرشفته فلا يُحتسب بعدها، ويساراً لإزالته."
           }
         }
       }
@@ -2743,40 +2710,6 @@
         }
       }
     },
-    "cats_show_all_ios": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show all categories"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عرض كل الفئات"
-          }
-        }
-      }
-    },
-    "cats_show_fewer_ios": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show fewer"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عرض أقل"
-          }
-        }
-      }
-    },
     "budget_period": {
       "extractionState": "manual",
       "localizations": {
@@ -2807,40 +2740,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "التاريخ"
-          }
-        }
-      }
-    },
-    "capture_video_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video: making the automation in Shortcuts"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فيديو: إنشاء الأتمتة في تطبيق الاختصارات"
-          }
-        }
-      }
-    },
-    "capture_video_note": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The same steps are written below."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الخطوات نفسها مكتوبة أدناه. الفيديو مسجّل على iPhone لغته الإنجليزية."
           }
         }
       }
@@ -3222,16 +3121,16 @@
     "captured_phone": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not read: it came from a phone number. Riyal reads only what banks send."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم تُقرأ لأنها من رقم هاتف. لا يقرأ ريال إلا ما ترسله البنوك."
+            "value": "لم تُقرأ لأنها من رقم هاتف، وليس فيها مبلغ دُفع أو وصل."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read: it's from a phone number, and shows no money moving."
           }
         }
       }
@@ -3273,16 +3172,16 @@
     "captured_left_out": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not read: Riyal doesn't know this sender as a bank. If it is yours, add it in Settings › Lists."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم تُقرأ لأن ريال لا يعرف هذا المرسل بنكًا. إن كان بنكك فأضفه من الإعدادات › القوائم."
+            "value": "لم تُقرأ لأن ريال لا يعرف مرسلها، وليس فيها مبلغ دُفع أو وصل."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read: Riyal doesn't know this sender, and the message shows no money moving."
           }
         }
       }
@@ -3307,16 +3206,305 @@
     "capture_video_play": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشغيل الفيديو: إعداد الاختصار"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Play the video"
+            "value": "Play the video: making the Shortcut"
+          }
+        }
+      }
+    },
+    "row_ios_transfer_route": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%3$@ · %1$@ → %2$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تشغيل الفيديو"
+            "value": "%3$@ · %1$@ ← %2$@"
+          }
+        }
+      }
+    },
+    "budget_spent_of_total": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld%% of %2$@ spent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صُرف ⁦%1$lld%%⁩ من %2$@"
+          }
+        }
+      }
+    },
+    "capture_guide_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to set it up"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة الإعداد"
+          }
+        }
+      }
+    },
+    "new_sender_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرسل جديد: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New sender: %@"
+          }
+        }
+      }
+    },
+    "new_sender_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إن كان هذا بنكك فأضِفه ليقرأ ريال رسائله."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If this is your bank, add it and Riyal reads its messages."
+          }
+        }
+      }
+    },
+    "new_sender_add": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "new_sender_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل هذا بنكك؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is this your bank?"
+          }
+        }
+      }
+    },
+    "new_sender_added": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُضيف %@، وستُقرأ رسائله من الآن."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ added. Its messages are read from now on."
+          }
+        }
+      }
+    },
+    "new_sender_refused": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن يقرأ ريال رسائل %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal won't read %@."
+          }
+        }
+      }
+    },
+    "new_sender_notif": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل هذا بنكك؟ اضغط لإضافته فتُقرأ رسائله."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is this your bank? Tap to add it, and its messages are read."
+          }
+        }
+      }
+    },
+    "setup_new_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل هذا بنكك؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is this your bank?"
+          }
+        }
+      }
+    },
+    "setup_new_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يعرف ريال هذا المرسل بعد. أضِفه لتظهر حساباته هنا."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal doesn't know this sender yet. Add it, and its accounts show here."
+          }
+        }
+      }
+    },
+    "captured_new_sender": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من مرسل جديد: أضِفه في الأعلى إن كان بنكك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From a new sender: add it at the top if it's your bank."
+          }
+        }
+      }
+    },
+    "capture_read_steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة الخطوات بدلًا من ذلك"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the steps instead"
+          }
+        }
+      }
+    },
+    "capture_steps_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The steps"
+          }
+        }
+      }
+    },
+    "capture_locked_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثم فعّل السماح بتشغيله والهاتف مقفل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then turn on Allow Running When Locked"
+          }
+        }
+      }
+    },
+    "capture_locked_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يظهر هذا في الفيديو. في الاختصار اضغط ⓘ، ثم «الخصوصية». من دونه قد يسألك iPhone قبل كل رسالة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The video doesn't show it. In your Shortcut, tap ⓘ, then Privacy. Without it, iPhone may ask you before each message."
           }
         }
       }

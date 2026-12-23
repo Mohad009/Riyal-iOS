@@ -8,12 +8,12 @@ import SwiftUI
 struct AnalysisView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Which side of the ledger the wheel shows.
     @State private var wheelType = TxnType.EXPENSE
-    @State private var tab = AnalysisTab.overview
-    /// A category's dot and an insight's icon grow with the text beside them.
+    @State private var tab: AnalysisTab = AppModel.demoOpens == "places" ? .places : .overview
+    /// A category's dot grows with the text beside it.
     @ScaledMetric(relativeTo: .body) private var dotSize: CGFloat = 10
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 38
 
     private enum AnalysisTab: Hashable { case overview, places }
 
@@ -122,6 +122,9 @@ struct AnalysisView: View {
                 insights(txns, slice: slice, accountId: accountId, totals: totals, currency)
             }
         }
+        // Cards as close as Home's.
+        .listSectionSpacing(.compact)
+        .modifier(DemoScroll(to: ["insights", "stats"]))
     }
 
     /// Overview and Places, at the top of either list. It scrolls with the list: pinned
@@ -141,7 +144,6 @@ struct AnalysisView: View {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .listSectionSpacing(.compact)
     }
 
     private func cameFromHome() {
@@ -199,20 +201,30 @@ struct AnalysisView: View {
     private func pacing(_ progress: Stats.BudgetProgress, _ currency: String) -> some View {
         let state = progress.over ? "an_pacing_over" : progress.aheadOfPace ? "an_pacing_ahead" : "an_pacing_on_track"
         return Section {
-            Text(verbatim: Words.string("an_pacing_line",
-                                        Int((progress.elapsedFraction * 100).rounded()),
-                                        progress.plan.label,
-                                        Int((progress.fraction * 100).rounded()))
-                 + Words.string(state))
-                .riyalFont(.footnote)
-                .foregroundStyle(progress.over ? colors.error
-                                 : progress.aheadOfPace ? colors.tertiary : colors.onSurfaceVariant)
+            Label {
+                Text(verbatim: Words.string("an_pacing_line",
+                                            Int((progress.elapsedFraction * 100).rounded()),
+                                            progress.plan.label,
+                                            Int((progress.fraction * 100).rounded()))
+                     + " " + Words.string(state))
+            } icon: {
+                Image(systemName: progress.symbol).foregroundStyle(colors.tone(progress))
+            }
+            .labelStyle(.inline)
+            .riyalFont(.footnote)
+            .id("insights")
             ForEach(progress.lines, id: \.categoryId) { line in
                 BudgetLineRow(line: line, currency: currency)
             }
         } header: {
-            Text("an_pacing")
+            header("an_pacing")
         }
+        .headerProminence(.increased)
+    }
+
+    /// A section's title, as Home's are.
+    private func header(_ title: LocalizedStringKey) -> some View {
+        Text(title).foregroundStyle(colors.onSurface).textCase(nil)
     }
 
     private func moversSection(_ movers: [Stats.Mover], slice: TimeSlice, accountId: String?,
@@ -234,17 +246,18 @@ struct AnalysisView: View {
                 }
             }
         } header: {
-            Text("an_movers")
+            header("an_movers")
         } footer: {
             Text(verbatim: Words.string("an_movers_against", Words.counted("count_days", Int(slice.lengthDays))))
         }
+        .headerProminence(.increased)
     }
 
     private func recurringSection(_ recurring: [Stats.Recurring], _ currency: String) -> some View {
         Section {
             ForEach(recurring, id: \.self) { r in
-                HStack(spacing: 10) {
-                    CategoryIcon(categoryId: r.categoryId, size: 18)
+                HStack(spacing: RowBadge.gap) {
+                    RowBadge(categoryId: r.categoryId)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: r.merchant).riyalFont(.body)
                         Text(verbatim: Words.string("an_recurring_line", Words.cadence(r.intervalDays),
@@ -260,15 +273,14 @@ struct AnalysisView: View {
             }
             // Followed there, with a reminder before each renews (iOS only).
             NavigationLink(value: Page.subscriptions) {
-                Label { Text("subs_follow", tableName: "IOS") } icon: {
-                    Image(systemName: "bell.badge").foregroundStyle(colors.primary)
-                }
+                RowAction(symbol: "bell.badge", title: Text("subs_follow", tableName: "IOS"))
             }
         } header: {
-            Text("an_recurring")
+            header("an_recurring")
         } footer: {
             Text("an_recurring_note")
         }
+        .headerProminence(.increased)
     }
 
     private func statistics(_ txns: [Txn], slice: TimeSlice, accountId: String?, totals: Stats.MonthTotals,
@@ -282,6 +294,7 @@ struct AnalysisView: View {
                 Words.string("an_named_amount", $0.merchant ?? Categories.byId($0.categoryId).name,
                              Money.format($0.amountMinor, $0.currency))
             } ?? none)
+            .id("stats")
             insightRow("calendar", "an_heaviest_day", spread.busiestDayMillis.map {
                 Words.string("an_named_amount", Self.day($0), Money.format(spread.busiestDayMinor, currency))
             } ?? none)
@@ -300,22 +313,22 @@ struct AnalysisView: View {
                          ink: saved >= 0 ? colors.success : colors.error)
             }
         } header: {
-            Text("an_stats")
+            header("an_stats")
         } footer: {
             if totals.otherCurrencyCount > 0 {
                 Text(verbatim: Words.string("an_other_currencies", currency,
                                             Words.counted("count_transactions", totals.otherCurrencyCount)))
             }
         }
+        .headerProminence(.increased)
     }
 
     private func insightRow(_ symbol: String, _ label: LocalizedStringKey, _ value: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.body.weight(.medium))
-                .foregroundStyle(colors.primary)
-                .frame(width: iconSize, height: iconSize)
-                .background(colors.primaryContainer, in: .circle)
+        HStack(spacing: RowBadge.gap) {
+            // At the largest text its room goes to the words, which broke in the middle.
+            if !typeSize.isAccessibilitySize {
+                RowBadge(symbol: symbol, ink: colors.primary, fill: colors.primaryContainer)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).riyalFont(.subheadline).foregroundStyle(colors.onSurfaceVariant)
                 MoneyAwareText(text: value, style: .body, weight: 600)
@@ -343,15 +356,8 @@ struct AnalysisView: View {
 
     private func wheel(_ slices: [Stats.Slice], totals: Stats.MonthTotals, _ currency: String) -> some View {
         VStack(spacing: 14) {
-            HStack(spacing: 8) {
-                ForEach([TxnType.EXPENSE, .INCOME], id: \.self) { type in
-                    let tone = colors.tone(type)
-                    Chip(selected: wheelType == type, fill: tone.fill, ink: tone.ink) { wheelType = type } label: {
-                        Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
-                    }
-                    .accessibilityIdentifier("wheel-\(type)")
-                }
-            }
+            KindSwitch(kinds: [.EXPENSE, .INCOME], kind: $wheelType)
+                .accessibilityIdentifier("wheel-kind")
             CategoryWheel(slices: slices) {
                 VStack(spacing: 2) {
                     Text(wheelType == .EXPENSE ? "an_donut_spent" : "an_donut_received")

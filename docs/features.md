@@ -94,6 +94,8 @@ importers) instead of the SMS inbox. Nothing else changes.
 - **Needs your attention** list: review items, needs a category, transfers to confirm,
   check your accounts, teach Riyal your banks, money senders found.
   **iOS:** + "Is the Shortcut still on?" when nothing has arrived for unusually long.
+  **iOS:** a message about money from a sender Riyal doesn't know is asked about in a card at
+  the top, *New sender*: Add or Not my bank (also in the setup and under Live capture).
 - **Budget** card (what is left), **Goals** card.
 - Accounts with balances, **top spending**, **recent records** by day, "See all".
 

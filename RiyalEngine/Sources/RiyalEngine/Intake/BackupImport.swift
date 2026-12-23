@@ -93,7 +93,11 @@ public enum BackupImport {
             after.optJSONArray(key).map { a in Set((0..<a.length).map { a.optString($0) }.filter { !$0.kIsBlank }) }
         }
         if let s = strings(Backup.IGNORED_SENDERS) { prefs.excludedSenders = s }
-        if let s = strings(Backup.ADDED_SENDERS) { prefs.senderAllowlist = s }
+        if let s = strings(Backup.ADDED_SENDERS) {
+            prefs.senderAllowlist = s
+            // The user's own answers: the first scan here is not to drop them (`addSender`).
+            prefs.allowlistCleaned = true
+        }
         if after.has(Backup.BUDGETS_ON) { prefs.budgetsEnabled = after.optBoolean(Backup.BUDGETS_ON) }
         if after.has(Backup.GOALS_ON) { prefs.goalsEnabled = after.optBoolean(Backup.GOALS_ON) }
         log.ok(key: "log_import_done", Backup.Part.allCases.filter(parts.contains).map { log.str($0.label) }.joined(separator: ", "))

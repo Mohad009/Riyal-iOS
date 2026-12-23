@@ -2,6 +2,84 @@ Riyal for iPhone: what changed in each release, newest first. Settings › Chang
 it in the app's language. Each release starts with a `release:` mark; its Arabic follows
 a `lang:ar` mark.
 
+<!-- release: 1.0.6 2026-12-23 -->
+# What's Changed
+
+## New senders
+- When a message about money comes from a sender Riyal doesn't know, it asks: a notification
+  as it arrives, a card with the message at the top of Home, and Add or Not my bank
+- Add reads the sender's messages at once, and a no can be undone
+- The setup and Settings › Live capture ask the same way
+
+## Choosing
+- Categories swipe sideways in three rows, the ones you use most first; the chosen one is
+  filled in blue
+- Expense is red and Income is green where you choose the kind, and so is the amount you type
+
+## Turning on live capture
+- The video leads, as wide as its card, and plays over the whole screen; the written steps are
+  a tap away
+- The one switch the video doesn't show is said beside it
+
+<!-- lang:ar -->
+# ما الجديد
+
+## مرسلون جدد
+- حين تصل رسالة عن مبلغ من مرسل لا يعرفه ريال، يسألك عنه: إشعار فور وصولها، وبطاقة فيها الرسالة
+  أعلى الرئيسية، مع «إضافة» أو «ليس بنكي»
+- «إضافة» تقرأ رسائل المرسل في الحال، ويمكن التراجع عن الرفض
+- ويسألك الإعداد والإعدادات › الالتقاط المباشر بالطريقة نفسها
+
+## الاختيار
+- التصنيفات في ثلاثة صفوف تُسحب جانبيًا، والأكثر استخدامًا أولها، والمختار ملوّن بالأزرق
+- المصروف أحمر والدخل أخضر حيث تختار النوع، وكذلك المبلغ الذي تكتبه
+
+## تفعيل الالتقاط المباشر
+- الفيديو أولًا، بعرض بطاقته، ويعمل على الشاشة كلها، والخطوات المكتوبة على بعد ضغطة
+- المفتاح الوحيد الذي لا يظهر في الفيديو مذكور بجانبه
+
+<!-- release: 1.0.5 2026-12-23 -->
+# What's Changed
+
+## Tidier, page by page
+- A record's time comes first on its line, so it is never the part that is cut
+- Cards sit as close together on every page as they do on Home, and icons are one size
+- The buttons at the top are in the text's colour; the filter and the order turn blue only
+  while they are on
+- Budget: how much you've spent, and of what, in one line, and today's mark crosses the bar
+- A goal's bar looks like every other bar
+- Subscriptions says the year of a renewal only when it could be in doubt
+- The welcome and the setup's questions have clear white cards in light mode
+
+## Easier to read
+- Orange words, such as a balance to fill in, are darker in light mode
+- Dismiss is grey on Needs review, so Save stands out
+- The tip about swiping a record is shorter
+- In Arabic, the percent sign keeps to one side of its number, and the rial sign stands left
+  of the figure inside sentences too
+- On the smallest iPhones the kinds of record fit whole
+- With the largest text, places and categories keep their names
+
+<!-- lang:ar -->
+# ما الجديد
+
+## أكثر ترتيبًا، صفحة بعد صفحة
+- يأتي وقت السجل أول سطره، فلا يكون هو المقطوع
+- البطاقات متقاربة في كل صفحة كما في الرئيسية، والأيقونات بحجم واحد
+- أزرار أعلى الصفحة بلون النص، ولا تزرقّ أيقونتا التصفية والترتيب إلا وهما مفعّلتان
+- الميزانية: كم صرفت ومن كم في سطر واحد، وعلامة اليوم تقطع الشريط
+- شريط الهدف مثل بقية الأشرطة
+- لا تذكر الاشتراكات سنة التجديد إلا إذا كانت محل شك
+- لصفحة الترحيب وأسئلة الإعداد بطاقات بيضاء واضحة في الوضع الفاتح
+
+## أسهل قراءة
+- الكلمات البرتقالية، كرصيد ينتظر إدخاله، أغمق في الوضع الفاتح
+- زر «تجاهل» رمادي في صفحة المراجعة، فيبرز زر الحفظ
+- التلميح عن سحب السجل صار أقصر
+- في العربية، تبقى علامة النسبة في جهة واحدة من رقمها، ورمز الريال يسار المبلغ داخل الجمل أيضًا
+- تظهر أنواع السجلات كاملة على أصغر أجهزة iPhone
+- مع أكبر حجم للنص تبقى أسماء الأماكن والتصنيفات ظاهرة
+
 <!-- release: 1.0.4 2026-12-23 -->
 # What's Changed
 

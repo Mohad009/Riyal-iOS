@@ -65,7 +65,7 @@ private struct SetupReadingStep: View {
             ProgressView()
                 .controlSize(.large)
             Text("setup_reading_title")
-                .riyalFont(.title3, weight: 500)
+                .riyalFont(.title3, weight: 700)
             Group {
                 if case .running(let done, let total, _, let noun) = model.scanState, total > 0 {
                     Text(verbatim: Words.string("scan_progress", done, total, Words.string(noun)))
@@ -121,7 +121,7 @@ private struct SetupAccountsStep: View {
     /// offered above, and never a phone number or an advertiser.
     private var missing: [String] {
         let held = Set(model.accounts.flatMap(\.senderIds).map { $0.kTrim.lowercased() })
-        let money = Set(model.moneySenders.map { $0.sender.kTrim.lowercased() })
+        let money = Set(model.moneySenders.map { $0.sender.kTrim.lowercased() } + model.newSenders.map(\.id))
         var seen = Set<String>()
         return model.senders
             .filter { s in
@@ -137,9 +137,10 @@ private struct SetupAccountsStep: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("setup_accounts_title")
-                        .riyalFont(.title2, weight: 500)
-                    Text(verbatim: live.isEmpty
+                    Text(verbatim: Words.string(asksFirst ? "setup_new_title" : "setup_accounts_title"))
+                        .riyalFont(.title2, weight: 700)
+                    Text(verbatim: asksFirst ? Words.string("setup_new_body")
+                         : live.isEmpty
                          ? Words.string("setup_accounts_none")
                          : Words.string("setup_accounts_found",
                                         Words.counted("count_accounts", live.count),
@@ -150,6 +151,9 @@ private struct SetupAccountsStep: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
             }
+            // Riyal doesn't know them, and their messages say money moved: asked before
+            // anything else on a page that has no accounts yet, after them on one that has.
+            if groups.isEmpty { newSenderCards }
             ForEach(groups, id: \.sender) { group in
                 Section {
                     ForEach(group.accounts, id: \.id) { account in
@@ -160,6 +164,7 @@ private struct SetupAccountsStep: View {
                     bankHeader(group.sender, bankName: group.accounts.first?.bankName ?? "")
                 }
             }
+            if !groups.isEmpty { newSenderCards }
             // Named like no bank, but their balances move with their amounts.
             if !model.moneySenders.isEmpty {
                 Section {
@@ -193,19 +198,10 @@ private struct SetupAccountsStep: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Button { setup.confirmAccounts() } label: {
-                Label {
-                    Text(live.isEmpty ? "setup_continue" : "setup_accounts_right")
-                } icon: {
-                    Image(systemName: "checkmark")
-                }
-                .riyalFont(.headline, weight: 500)
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
+            onward
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, .cardMargin)
             .padding(.vertical, 12)
             .background(.bar)
         }
@@ -232,6 +228,39 @@ private struct SetupAccountsStep: View {
             Button(role: .cancel) { dropping = nil } label: { Text("action_cancel") }
         } message: { _ in
             Text("setup_not_my_bank_body")
+        }
+    }
+
+    /// Nothing on the page but a new sender to answer for.
+    private var asksFirst: Bool { live.isEmpty && !model.newSenders.isEmpty }
+
+    private var newSenderCards: some View {
+        ForEach(model.newSenders) { new in
+            Section {
+                NewSenderCard(new: new) { setup.add(new.sender) } onRefuse: { setup.turnAway(new.sender) }
+            }
+        }
+    }
+
+    /// The way on: a yes to the accounts, or, with none, only Continue, quieter while a
+    /// sender's own answer is what the page waits for.
+    @ViewBuilder private var onward: some View {
+        if live.isEmpty {
+            let button = Button { setup.confirmAccounts() } label: {
+                Text("setup_continue").riyalFont(.headline, weight: 500).frame(maxWidth: .infinity)
+            }
+            if asksFirst {
+                button.buttonStyle(.bordered)
+            } else {
+                button.buttonStyle(.borderedProminent)
+            }
+        } else {
+            Button { setup.confirmAccounts() } label: {
+                Label { Text("setup_accounts_right") } icon: { Image(systemName: "checkmark") }
+                    .riyalFont(.headline, weight: 500)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
         }
     }
 
@@ -328,6 +357,7 @@ private struct SetupQuestionsStep: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var correcting = false
 
     var body: some View {
@@ -336,12 +366,18 @@ private struct SetupQuestionsStep: View {
         if let flow = setup.flow, let q = flow.question {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    // From the first answer, as in Needs review; its room is kept, so nothing
+                    // below it moves then.
                     ProgressView(value: Double(flow.progress))
+                        .opacity(flow.progress > 0 ? 1 : 0)
                     Text(verbatim: Words.string("setup_question_count", flow.asked + 1, max(flow.questionsLeft, 1)))
                         .riyalFont(.subheadline, weight: 500)
                         .foregroundStyle(colors.onSurfaceVariant)
+                        // In from the card's edge by as much as the other steps' titles.
+                        .padding(.horizontal, 4)
                     Text("setup_question_title")
-                        .riyalFont(.title2, weight: 500)
+                        .riyalFont(.title2, weight: 700)
+                        .padding(.horizontal, 4)
                     QuestionCard(question: q)
                     if let answer = flow.previous {
                         Label {
@@ -363,7 +399,8 @@ private struct SetupQuestionsStep: View {
                         }
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, .cardMargin)
+                .padding(.vertical, 16)
                 .frame(maxWidth: 640)
                 .frame(maxWidth: .infinity)
             }
@@ -395,22 +432,28 @@ private struct SetupQuestionsStep: View {
                 .buttonBorderShape(.circle)
             }
             Spacer()
-            Button { correcting = true } label: {
-                Label { Text("setup_no") } icon: { Image(systemName: "xmark") }
-            }
+            Button { correcting = true } label: { answer("setup_no", "xmark") }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            Button { setup.answer(right: true) } label: {
-                Label { Text("setup_yes") } icon: { Image(systemName: "checkmark") }
-            }
+            Button { setup.answer(right: true) } label: { answer("setup_yes", "checkmark") }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
         }
         .riyalFont(.headline, weight: 500)
         .controlSize(.large)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, .cardMargin)
         .padding(.vertical, 12)
         .background(.bar)
+    }
+
+    /// The word alone at the largest text: beside its symbol it broke into letters.
+    @ViewBuilder
+    private func answer(_ title: LocalizedStringKey, _ symbol: String) -> some View {
+        if typeSize.isAccessibilitySize {
+            Text(title).fixedSize()
+        } else {
+            Label { Text(title) } icon: { Image(systemName: symbol) }
+        }
     }
 }
 
@@ -420,36 +463,37 @@ private struct QuestionCard: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    /// One width for the kind's arrow and the category's icon, so their words line up.
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let q = question
+        // At the largest text the date goes under the bank's name, which broke beside it.
+        let heading = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout())
         let tint: Color = switch q.guess {
         case .OUT: colors.error
         case .IN: colors.success
         default: colors.onSurfaceVariant
         }
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            heading {
                 let bank = Account.bankLabel(q.sender)
-                Text(verbatim: bank.isEmpty ? q.sender : bank).riyalFont(.subheadline, weight: 500)
-                Spacer()
+                Text(verbatim: bank.isEmpty ? q.sender : bank)
+                    .riyalFont(.subheadline, weight: 500)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: Dates.pattern("d MMM uuuu").string(from: Date(timeIntervalSince1970: Double(q.atMillis) / 1000)))
                     .riyalFont(.caption1)
                     .foregroundStyle(colors.onSurfaceVariant)
             }
-            Text(verbatim: q.body)
-                .riyalFont(.subheadline)
-                .textSelection(.enabled)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(colors.outlineVariant))
+            BankMessage(q.body).textSelection(.enabled)
             Divider()
             Text("setup_read_as")
                 .riyalFont(.subheadline, weight: 500)
                 .foregroundStyle(colors.onSurfaceVariant)
             HStack(spacing: 10) {
-                Image(systemName: q.guess.symbol).foregroundStyle(tint)
+                Image(systemName: q.guess.symbol).foregroundStyle(tint).frame(width: iconSize)
                 Text(LocalizedStringKey(q.guess.labelKey)).riyalFont(.headline, weight: 500)
                 Spacer()
                 if let amount = q.amountMinor, let currency = q.currency {
@@ -461,7 +505,7 @@ private struct QuestionCard: View {
             }
             if let txn = q.txn, q.guess.direction != nil {
                 HStack(spacing: 10) {
-                    CategoryIcon(categoryId: txn.categoryId, size: 22)
+                    CategoryIcon(categoryId: txn.categoryId, size: iconSize)
                     Text(verbatim: Categories.byId(txn.categoryId).name).riyalFont(.body)
                 }
                 let details = [txn.merchant, model.accounts.first { $0.id == txn.accountId }?.displayName]
@@ -480,7 +524,7 @@ private struct QuestionCard: View {
             }
         }
         .padding(16)
-        .background(colors.surfaceContainerHighest, in: .rect(cornerRadius: 12))
+        .card(colors)
     }
 }
 
@@ -568,7 +612,9 @@ private struct Correction: View {
             .buttonBorderShape(.capsule)
         }
         .padding(16)
-        .background(colors.surfaceContainerHighest, in: .rect(cornerRadius: 12))
+        .card(colors)
+        // The category tiles run on past the padding, to the card's edge and no further.
+        .clipShape(.rect(cornerRadius: .cardCorner, style: .continuous))
         .onAppear { if use == nil { use = model.categoryUse } }
     }
 }
@@ -592,7 +638,7 @@ struct Chip<Content: View>: View {
                 .riyalFont(.subheadline, weight: 500)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(selected ? ink ?? colors.onSecondaryContainer : colors.onSurfaceVariant)
@@ -667,7 +713,7 @@ private struct SetupDoneStep: View {
             .accessibilityHidden(true)
             if nothingYet {
                 Text("setup_ready_title", tableName: "IOS")
-                    .riyalFont(.title2, weight: 500)
+                    .riyalFont(.title2, weight: 700)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 Text(LocalizedStringKey(model.captureHealth == .never ? "setup_ready_later" : "setup_ready_waits"),
@@ -677,7 +723,7 @@ private struct SetupDoneStep: View {
                     .multilineTextAlignment(.center)
             } else {
                 Text("setup_done_title")
-                    .riyalFont(.title2, weight: 500)
+                    .riyalFont(.title2, weight: 700)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: [

@@ -4,7 +4,12 @@
 #
 #   tools/screenshots/shoot.sh <slot> <Riyal.app> <out-dir>
 #
-# <slot> is se, mid or max: the smallest iPhone, a 6.1" with Dynamic Island, a Pro Max.
+# PAGES in the environment names the only pictures wanted ("record addExpense"), to look
+# again at one thing in a few minutes; empty takes them all.
+#
+# <slot> is se, mid or max: the smallest iPhone, a 6.1" with Dynamic Island, a Pro Max;
+# with -en or -ar after it, in that language alone, so two jobs share an iPhone's pictures.
+# The Pro Max is shot at the standard text size only: the largest one breaks sooner on the others.
 # The first device type the runtime has from the slot's list is used. Each tab, and the
 # pages and sheets -RiyalOpen names, is shot in
 # light and dark, English and Arabic, at the standard text size and the largest. The app
@@ -12,7 +17,11 @@
 # The empty store (-RiyalEmpty) is shot too: every tab and the setup, as a new user has them.
 set -euo pipefail
 
-slot=$1
+slot=${1%-*}
+langs="en ar"
+case $1 in *-en | *-ar) langs=${1#*-} ;; esac
+sizes="large accessibility-extra-extra-extra-large"
+[ "$slot" != max ] || sizes=large
 app=$2
 out=$3
 mkdir -p "$out"
@@ -66,6 +75,9 @@ tag=$(echo "$device_name" | tr -cd '[:alnum:]')
 shoot() { # name, seconds, arguments…
   local name=$1 wait=$2
   shift 2
+  if [ -n "${PAGES:-}" ]; then
+    case " $PAGES " in *" $name "*) ;; *) return 0 ;; esac
+  fi
   xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
   xcrun simctl launch "$udid" "$bundle" -RiyalDemo "$@" \
     -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
@@ -91,18 +103,29 @@ sys.exit(0 if os.path.getsize(sys.argv[1]) < 0.032 * width * height else 1)' "$1
 
 for appearance in light dark; do
   xcrun simctl ui "$udid" appearance "$appearance"
-  for size in large accessibility-extra-extra-extra-large; do
+  for size in $sizes; do
     xcrun simctl ui "$udid" content_size "$size"
     short=$([ "$size" = large ] && echo std || echo ax5)
-    for lang in en ar; do
+    for lang in $langs; do
       locale=$([ "$lang" = en ] && echo en_OM || echo ar_OM)
       for tab in home transactions analysis accounts settings; do
         shoot "$tab" 8 -RiyalTab "$tab"
       done
-      # Pages and sheets opened from Home (M17): Review, Needs a category, Add.
-      for page in review needsCategory add; do
+      # Pages and sheets opened from Home (M17): Review, Needs a category, Add; and
+      # Subscriptions, where the colours of a notice are (M22).
+      for page in review needsCategory add subscriptions; do
         shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
       done
+      # A sender Riyal doesn't know, asked about on Home; Add in its kinds' colours, and a
+      # record's sheet, where the category picker opens on the chosen one (M22).
+      for page in newSender addExpense addIncome; do
+        shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
+      done
+      shoot record 10 -RiyalTab transactions -RiyalOpen record
+      # Past Analysis's first screen, and the setup's first question on the made-up messages.
+      shoot insights 11 -RiyalTab analysis -RiyalOpen insights
+      shoot question 12 -RiyalFresh -RiyalSetup questions
+      [ "$short" = ax5 ] || shoot welcome 7 -RiyalFresh
       # Nothing in the store, as on a phone Riyal was just installed on (M21): every tab,
       # and the setup's steps with nothing brought in. In one appearance per text size:
       # the colours are the full store's.
@@ -113,9 +136,17 @@ for appearance in light dark; do
         for step in history capture done; do
           shoot "empty-setup-$step" 7 -RiyalEmpty -RiyalSetup "$step"
         done
-        # The plans' sheets, live capture's guide and what it handed over, subscriptions.
-        for page in budget goal liveCapture captured subscriptions; do
+        shoot setup-newSender 8 -RiyalEmpty -RiyalSetup accounts -RiyalOpen newSender
+        shoot empty-newSender 8 -RiyalEmpty -RiyalTab home -RiyalOpen newSender
+        shoot addTransfer 9 -RiyalTab home -RiyalOpen addTransfer
+        # The plans' sheets, live capture's guide and what it handed over; the pages under
+        # Settings and a category's; the filter on, and a notice over the tabs.
+        for page in budget goal liveCapture captured lists categories deleted category filtered; do
           shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
+        done
+        shoot notice 6 -RiyalTab transactions -RiyalOpen notice
+        for part in places stats; do
+          shoot "$part" 11 -RiyalTab analysis -RiyalOpen "$part"
         done
       fi
     done

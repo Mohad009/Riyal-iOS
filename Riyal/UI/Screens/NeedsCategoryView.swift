@@ -147,12 +147,8 @@ private struct MerchantRow: View {
             }
             .contentShape(.rect)
         } else {
-            HStack(spacing: 12) {
-                Image(systemName: group.type.symbol)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(tone.ink)
-                    .frame(width: 36, height: 36)
-                    .background(tone.fill, in: .circle)
+            HStack(spacing: RowBadge.gap) {
+                RowBadge(symbol: group.type.symbol, ink: tone.ink, fill: tone.fill)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: group.merchant).riyalFont(.body).lineLimit(2)
                     detail
@@ -310,14 +306,7 @@ private struct MerchantSheet: View {
             }
             if isShowing {
                 // Quoted, not restated: the bank's own words, in a block of their own.
-                Text(verbatim: txn.body)
-                    .riyalFont(.footnote)
-                    .foregroundStyle(colors.onSurfaceVariant)
-                    .textSelection(.enabled)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(colors.outlineVariant))
+                BankMessage(txn.body, quiet: true).textSelection(.enabled)
             }
         }
     }

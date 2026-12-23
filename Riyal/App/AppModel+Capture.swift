@@ -29,17 +29,31 @@ extension AppModel {
         }.value
     }
 
-    /// Home's "Is the Shortcut still on?". The inbox is read again only when its file
-    /// changed; the answer is worked out every time, since quiet grows with the clock.
+    /// Home's "Is the Shortcut still on?", and who has written that Riyal doesn't know. The
+    /// inbox is read again only when its file changed; the answer is worked out every
+    /// time, since quiet grows with the clock. Asked while a read is going, it waits for
+    /// that one: a message arriving as the app opened found nobody new, and said nothing.
     func refreshCaptureHealth(now: Int64 = Prefs.nowMillis()) async {
         let stamp = inboxStamp
         if stamp != captureStamp {
             captureStamp = stamp
+            let before = captureRead
             let inbox = self.inbox
-            captureTimes = await Task.detached(priority: .utility) {
-                inbox.load().entries.filter { $0.route == .shortcut }.map(\.capturedAtMillis)
-            }.value
+            let parser = SmsParser(expenseKeywords: prefs.expenseKeywords, incomeKeywords: prefs.incomeKeywords,
+                                   defaultCurrency: prefs.defaultCurrency)
+            captureRead = Task {
+                // In turn, so an older read never ends up over a newer one.
+                await before?.value
+                let (times, found) = await Task.detached(priority: .userInitiated) {
+                    let entries = inbox.load().entries
+                    return (entries.filter { $0.route == .shortcut }.map(\.capturedAtMillis),
+                            NewSenders.found(entries, parser))
+                }.value
+                captureTimes = times
+                if found != foundSenders { foundSenders = found }
+            }
         }
+        await captureRead?.value
         let health = CaptureHealth.of(captureTimes, madeAt: prefs.captureMadeAt, emptyAt: prefs.captureEmptyAt, now: now)
         if health != captureHealth { captureHealth = health }
     }
@@ -61,6 +75,33 @@ extension AppModel {
         await refreshCaptureHealth(now: now)
         guard captureNotices else { return }
         await CaptureNotifier.shared.postNothing()
+    }
+
+    // MARK: - A new sender
+
+    /// The senders Riyal doesn't know whose message says money moved, the newest first: Home,
+    /// the setup and Live capture ask whether each is the user's bank.
+    var newSenders: [NewSender] {
+        NewSenders.unanswered(foundSenders, accounts, ignoredSenders, addedSenders)
+    }
+
+    /// "Add": it is the user's bank. Its messages are read at once, not a moment later as
+    /// after a change in Lists: the record is what the tap was for.
+    func addNewSender(_ sender: String) {
+        includeSender(sender)
+        notices.show(Words.string("new_sender_added", sender))
+        Task {
+            await scanFinished()
+            startScan(showSheet: false)
+        }
+    }
+
+    /// "Not my bank": never asked about again, a tap from being taken back.
+    func turnAwaySender(_ sender: String) {
+        excludeSender(sender)
+        notices.show(Words.string("new_sender_refused", sender), action: Words.string("action_undo")) { [weak self] in
+            self?.restoreSender(sender)
+        }
     }
 
     // MARK: - Reading a message as it arrives (M11)
@@ -87,6 +128,14 @@ extension AppModel {
         await ready()
         guard let store else { return }
         await scanFinished()
+        // From someone Riyal doesn't read: nothing to scan for, only to ask who it is.
+        guard SenderLists.reads(entry.sender, store.accounts, prefs.excludedSenders, prefs.senderAllowlist) else {
+            await refreshCaptureHealth()
+            if captureNotices, let new = newSenders.first(where: { $0.message == entry }) {
+                await CaptureNotifier.shared.postNewSender(new)
+            }
+            return
+        }
         guard repair == .idle, !repairReading else { return }
         if CaptureNotice.of(entry, in: store) == nil {
             let prefs = self.prefs
@@ -99,10 +148,7 @@ extension AppModel {
                 let inbox = self.inbox
                 let count = await Task.detached(priority: .userInitiated) { inbox.load().entries.count }.value
                 guard count <= Self.READ_ALL_UP_TO else {
-                    if captureNotices, SenderLists.reads(entry.sender, store.accounts, prefs.excludedSenders,
-                                                         prefs.senderAllowlist) {
-                        await CaptureNotifier.shared.postWaiting(entry)
-                    }
+                    if captureNotices { await CaptureNotifier.shared.postWaiting(entry) }
                     return
                 }
             }

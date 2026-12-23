@@ -43,7 +43,12 @@ struct ListsView: View {
         let q = Stats.searchKey(query)
         List {
             if tab != .senders {
-                TipView(tip).listRowBackground(Color.clear)
+                TipView(tip)
+                    .tint(colors.primary)
+                    .tipBackground(colors.surfaceContainer)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowSeparator(.hidden)
             }
             switch tab {
             case .keywords: keywords(q)
@@ -58,7 +63,7 @@ struct ListsView: View {
                 Text("set_lists")
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, .cardMargin)
             .padding(.vertical, 8)
             .background(.bar)
             .accessibilityIdentifier("lists-tabs")
@@ -105,13 +110,13 @@ struct ListsView: View {
             Section {
                 if !searching {
                     Button { adding = true } label: {
-                        Label { Text("cats_add_keyword") } icon: { Image(systemName: "plus") }
+                        RowAction(symbol: "plus", title: Text("cats_add_keyword"))
                     }
                     .accessibilityIdentifier("keyword-add")
                 }
                 ForEach(rules, id: \.self) { rule in
                     entry(rule.pattern, Words.string("cats_filed_as", Categories.byId(rule.categoryId).name)) {
-                        CategoryBadge(categoryId: rule.categoryId, size: 32)
+                        RowBadge(categoryId: rule.categoryId)
                     }
                     .swipeLeft { forget { model.removeRule(rule.pattern) } }
                 }
@@ -252,10 +257,9 @@ struct ListsView: View {
                 }
             }
         } label: {
-            HStack(spacing: 12) {
-                Image(systemName: symbol)
-                    .foregroundStyle(row.read ? colors.primary : colors.onSurfaceVariant)
-                    .frame(width: 28)
+            HStack(spacing: RowBadge.gap) {
+                RowBadge(symbol: symbol, ink: row.read ? colors.primary : colors.onSurfaceVariant,
+                         fill: row.read ? colors.primaryContainer : colors.secondaryContainer)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: row.sender).riyalFont(.body).lineLimit(1)
                     Text(verbatim: detail).riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
@@ -346,7 +350,7 @@ struct ListsView: View {
     /// One entry: what it is and what it means, with the way to take it back behind a swipe.
     private func entry<Leading: View>(_ title: String, _ detail: String, lines: Int? = nil,
                                       @ViewBuilder leading: () -> Leading) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: RowBadge.gap) {
             leading()
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).riyalFont(.subheadline).lineLimit(lines)
@@ -358,11 +362,7 @@ struct ListsView: View {
 
     /// A round icon in a tone, at an entry's start.
     private func badge(_ symbol: String, _ fill: Color, _ ink: Color) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: 15, weight: .medium))
-            .foregroundStyle(ink)
-            .frame(width: 32, height: 32)
-            .background(fill, in: .circle)
+        RowBadge(symbol: symbol, ink: ink, fill: fill)
     }
 
     /// Forgetting a learned entry takes something away, so it is drawn as removing is.

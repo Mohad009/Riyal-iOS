@@ -26,3 +26,32 @@ extension View {
         }
     }
 }
+
+extension CGFloat {
+    /// The corners of a List's own cards, for a card drawn outside a List: iOS 26 rounded
+    /// them more.
+    static var cardCorner: CGFloat {
+        if #available(iOS 26, *) { 26 } else { 10 }
+    }
+}
+
+extension CGFloat {
+    /// How far a List's cards stand from the screen's edge, for what stands outside a List:
+    /// 16 points on most iPhones, 20 on the widest. Asked of the window's own page, since
+    /// `scenePadding` is 16 on those too, and the setup's buttons and the notices came out
+    /// wider than the cards there (2026-12-23).
+    @MainActor static var cardMargin: CGFloat {
+        let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }.first
+        if let page = window?.rootViewController { return page.systemMinimumLayoutMargins.leading }
+        // Asked before there is a window: by the width iOS changes it at.
+        return UIScreen.main.bounds.width >= 414 ? 20 : 16
+    }
+}
+
+extension View {
+    /// A card outside a List, looking like a List's: its colour on the page's grey (the
+    /// next grey down, which these had, is the page's own in light mode, 2026-12-23).
+    func card(_ colors: RiyalColors) -> some View {
+        background(colors.surfaceContainer, in: .rect(cornerRadius: .cardCorner, style: .continuous))
+    }
+}

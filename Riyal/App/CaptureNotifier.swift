@@ -48,6 +48,14 @@ final class CaptureNotifier: NSObject, UNUserNotificationCenterDelegate {
                    body: Words.string("capture_blank_body"), opens: .guide)
     }
 
+    /// A message that says money moved, from a sender Riyal doesn't know: whether it is the
+    /// user's bank is asked at the top of Home. One a sender: a second message before the
+    /// answer replaces the first.
+    func postNewSender(_ new: NewSender) async {
+        await post(id: "new-sender-" + new.id, title: Words.string("new_sender_title", new.sender),
+                   body: Words.string("new_sender_notif"), opens: .home)
+    }
+
     /// `entry` is saved, and not read before the app is opened (M21): it was left in
     /// silence, so a message after an update looked lost.
     func postWaiting(_ entry: InboxEntry) async {

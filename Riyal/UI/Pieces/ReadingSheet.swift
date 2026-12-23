@@ -9,7 +9,6 @@ struct ReadingSheet: View {
     let start: ReadingPick
     let onSave: (TemplateFields) -> Void
 
-    @Environment(\.riyal) private var colors
     @Environment(\.dismiss) private var dismiss
     @State private var pick: ReadingPick?
 
@@ -20,13 +19,7 @@ struct ReadingSheet: View {
             Form {
                 Section {
                     Text("reading_body").riyalFont(.subheadline)
-                    Text(verbatim: choices.body)
-                        .riyalFont(.footnote)
-                        .foregroundStyle(colors.onSurfaceVariant)
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(colors.outlineVariant))
+                    BankMessage(choices.body, quiet: true)
                 }
                 ReadingPicker(choices: choices, pick: Binding(get: { pick ?? start }, set: { pick = $0 }))
             }

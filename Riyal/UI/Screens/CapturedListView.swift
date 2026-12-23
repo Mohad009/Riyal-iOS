@@ -2,7 +2,8 @@ import RiyalEngine
 import SwiftUI
 
 /// What the Shortcut has handed over, newest first, each with what became of it, and the
-/// setup guide a tap away: Settings' Live capture (`Page.captured`). It began as the
+/// setup guide a tap away: Settings' Live capture (`Page.captured`). Over them, whoever
+/// wrote that Riyal doesn't know, each to be added or turned away. It began as the
 /// capture-only build's Home.
 struct CapturedListView: View {
     @Environment(AppModel.self) private var model
@@ -10,14 +11,22 @@ struct CapturedListView: View {
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
+        let asked = model.newSenders
+        // A message shown with its question isn't listed again under it.
+        let listed = messages.filter { m in !asked.contains { $0.message == m } }
         List {
+            ForEach(asked) { new in
+                Section {
+                    NewSenderCard(new: new) { model.addNewSender(new.sender) } onRefuse: { model.turnAwaySender(new.sender) }
+                }
+            }
             Section {
                 NavigationLink {
                     LiveCaptureGuideView()
                 } label: {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("capture_guide_title", tableName: "IOS")
+                            Text(LocalizedStringKey(Words.captureGuide(model.captureHealth)), tableName: "IOS")
                             Text(verbatim: Words.capture(model.captureHealth, last: messages.first?.capturedAtMillis))
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
@@ -55,10 +64,11 @@ struct CapturedListView: View {
                 .listRowBackground(Color.clear)
             }
             Section {
-                ForEach(messages, id: \.self) { CapturedRow(message: $0) }
+                ForEach(listed, id: \.self) { CapturedRow(message: $0) }
             }
         }
-        .navigationTitle(Text("app_captured_title", tableName: "IOS"))
+        .listSectionSpacing(.compact)
+        .navigationTitle(Text("set_capture", tableName: "IOS"))
         // Pulled down, it reads what is new, as every tab does.
         .refreshable {
             await model.scanFinished()
@@ -104,9 +114,9 @@ private struct CapturedRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: message.sender.kIsBlank ? Words.string("capture_unknown_sender") : message.sender)
                 .riyalFont(.headline, weight: 500)
-            Text(verbatim: message.body)
-                .riyalFont(.body)
-            Text(verbatim: Dates.pattern("dd MMM yyyy, h:mm a")
+            BankMessage(message.body)
+                .padding(.vertical, 4)
+            Text(verbatim: Dates.pattern("d MMM yyyy, h:mm a")
                 .string(from: Date(timeIntervalSince1970: Double(message.atMillis) / 1000)))
                 .riyalFont(.caption1)
                 .foregroundStyle(colors.onSurfaceVariant)
@@ -135,14 +145,19 @@ private struct CapturedRow: View {
                     Words.string(model.isScanning ? "captured_reading" : "captured_waiting"))
         case .noSender:
             return ("exclamationmark.triangle", colors.error, Words.string("captured_no_sender"))
-        case .notRead(.PHONE):
-            return (left, colors.onSurfaceVariant, Words.string("captured_phone"))
         case .notRead(.ADVERT):
             return (left, colors.onSurfaceVariant, Words.string("captured_advert"))
         case .notRead(.IGNORED):
             return (left, colors.onSurfaceVariant, Words.string("captured_ignored"))
-        case .notRead:
-            return (left, colors.onSurfaceVariant, Words.string("captured_left_out"))
+        case .notRead(let status):
+            // Another message of a sender asked about at the top, or one with no money in it
+            // from someone Riyal doesn't know.
+            let sender = message.sender.kTrim.lowercased()
+            if model.newSenders.contains(where: { $0.id == sender }) {
+                return ("questionmark.circle", colors.primary, Words.string("captured_new_sender"))
+            }
+            return (left, colors.onSurfaceVariant,
+                    Words.string(status == .PHONE ? "captured_phone" : "captured_left_out"))
         }
     }
 }

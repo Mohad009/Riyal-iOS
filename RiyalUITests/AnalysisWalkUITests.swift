@@ -37,13 +37,13 @@ final class AnalysisWalkUITests: WalkCase {
 
     /// Money in and out on the wheel, then a category's page from its legend row.
     private func wheel() {
-        let income = el("wheel-INCOME")
+        let income = el("wheel-kind").buttons[s("label_income")].firstMatch
         scrollTo(income)
-        tap(income, "the wheel's money-in chip")
+        tap(income, "the wheel's money-in side")
         XCTAssertTrue(income.isSelected)
         drawn(el("legend-salary"), "salary in the legend")
         step("wheel-income")
-        tap(el("wheel-EXPENSE"), "the wheel's money-out chip")
+        tap(el("wheel-kind").buttons[s("label_expense")].firstMatch, "the wheel's money-out side")
         let groceries = el("legend-groceries")
         scrollTo(groceries)
         tap(groceries, "groceries in the legend")

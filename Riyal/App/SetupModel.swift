@@ -49,6 +49,8 @@ final class SetupModel {
         flow = nil
         taught = 0
         step = AppModel.demoSetupStep ?? .history
+        // The questions need what was read; the rest open as they are.
+        if AppModel.demoSetupStep == .questions { read() }
     }
 
     /// Stops a read in progress, for a setup being thrown away (Delete everything).
@@ -80,6 +82,8 @@ final class SetupModel {
             await app.scanFinished()
             app.startScan(showSheet: false, full: true)
             await app.scanFinished()
+            // Whoever wrote that Riyal doesn't know, asked about on the accounts' page.
+            await app.refreshCaptureHealth()
             guard !Task.isCancelled else { return }
             if nothingToCheck {
                 // Straight to the end, and not by `confirmAccounts`: the accounts found
@@ -87,16 +91,31 @@ final class SetupModel {
                 finish()
             } else {
                 step = .accounts
+                if AppModel.demoSetupStep == .questions { confirmAccounts() }
             }
         }
     }
 
-    /// The accounts step would be an empty page: no account was found, and nothing brought
-    /// in has a sender that could be a bank (M21). Asked of the store, since what the
-    /// screens follow comes a moment after the scan ends.
+    /// The accounts step would be an empty page: no account was found, no new sender is to
+    /// be asked about, and nothing brought in has a sender that could be a bank (M21).
+    /// Asked of the store, since what the screens follow comes a moment after the scan ends.
     private var nothingToCheck: Bool {
         guard let store = app.store else { return false }
-        return store.accounts.allSatisfy(\.archived) && !store.senders.contains(where: Self.couldBeBank)
+        let ignored = Set(app.ignoredSenders.map { $0.kTrim.lowercased() })
+        return store.accounts.allSatisfy(\.archived) && app.newSenders.isEmpty
+            && !store.senders.contains { Self.couldBeBank($0) && !ignored.contains($0.kTrim.lowercased()) }
+    }
+
+    /// The accounts step's "Add" on a new sender: read again, then back with its accounts.
+    func add(_ sender: String) {
+        app.includeSender(sender)
+        reread()
+    }
+
+    /// Its "Not my bank". With nothing left on the page to check, the setup ends.
+    func turnAway(_ sender: String) {
+        app.excludeSender(sender)
+        if nothingToCheck { finish() }
     }
 
     /// A sender the first read may have missed: a name, not a phone number or an advertiser.

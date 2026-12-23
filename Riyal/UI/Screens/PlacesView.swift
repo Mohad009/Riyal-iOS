@@ -78,6 +78,7 @@ struct PlacesList<Header: View>: View {
                 .listRowBackground(Color.clear)
             }
         }
+        .listSectionSpacing(.compact)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
                     prompt: Text("places_search"))
         .toolbar {
@@ -89,6 +90,7 @@ struct PlacesList<Header: View>: View {
                     } label: {
                         Text(choosing ? "action_cancel" : "places_select")
                     }
+                    .barInk()
                     .accessibilityIdentifier("places-select")
                 }
             }
@@ -198,32 +200,43 @@ private struct PlaceRowLabel: View {
     let chosen: Bool?
 
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // At the largest text the amount goes under the name, which it left no room beside it,
+        // and the badge makes way for both; the tick stays, as it says what is chosen.
+        let large = typeSize.isAccessibilitySize
+        let words = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: RowBadge.gap))
         let detail = Words.counted("count_records", place.count) + " · " +
             (place.merged ? place.mergedFrom.map(Bits.unmasked).joined(separator: ", ")
                           : Categories.byId(place.categoryId).name)
-        HStack(spacing: 12) {
+        HStack(spacing: RowBadge.gap) {
             if let chosen {
-                Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(chosen ? colors.primary : colors.onSurfaceVariant)
-                    .frame(width: 40, height: 40)
-            } else {
-                CategoryBadge(categoryId: place.categoryId, size: 40)
+                // The tick in the badge's own room, so the names don't move as choosing starts.
+                RowBadge(categoryId: place.categoryId).hidden().overlay {
+                    Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                        .font(.title2)
+                        .foregroundStyle(chosen ? colors.primary : colors.onSurfaceVariant)
+                }
+            } else if !large {
+                RowBadge(categoryId: place.categoryId)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Bits.unmasked(place.name))
-                    .riyalFont(.body)
-                    .lineLimit(1)
-                Text(verbatim: detail)
-                    .riyalFont(.footnote)
-                    .foregroundStyle(colors.onSurfaceVariant)
-                    .lineLimit(1)
+            words {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: Bits.unmasked(place.name))
+                        .riyalFont(.body)
+                        .lineLimit(large ? 3 : 1)
+                    Text(verbatim: detail)
+                        .riyalFont(.footnote)
+                        .foregroundStyle(colors.onSurfaceVariant)
+                        .lineLimit(large ? 3 : 1)
+                }
+                // All the room up to the amount, as a record's name has.
+                .frame(maxWidth: .infinity, alignment: .leading)
+                MoneyText(minor: place.amountMinor, currency: currency, sign: .NONE, role: .row)
+                    .layoutPriority(1)
             }
-            Spacer(minLength: 0)
-            MoneyText(minor: place.amountMinor, currency: currency, sign: .NONE, role: .row)
-                .layoutPriority(1)
         }
         .accessibilityElement(children: .combine)
     }
@@ -421,6 +434,7 @@ struct PlaceDetailView: View {
                 Text("cat_detail_records").textCase(nil)
             }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text(verbatim: Bits.unmasked(group?.name ?? placeName)))
         .toolbar {
             if group != nil {
@@ -428,6 +442,7 @@ struct PlaceDetailView: View {
                     Button { renaming = true } label: {
                         Label { Text("place_rename") } icon: { Image(systemName: "pencil") }
                     }
+                    .barInk()
                 }
             }
             ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }

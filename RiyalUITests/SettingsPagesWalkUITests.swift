@@ -27,9 +27,7 @@ final class SettingsPagesWalkUITests: WalkCase {
         drawn(title("set_lists"), "Lists' title")
         tap(el("keyword-add"), "Add a keyword")
         enter("walkword", into: el("keyword-word"), "the keyword")
-        let groceries = el("category-groceries")
-        if !groceries.exists { tap(el("show-all-categories"), "Show all categories") }
-        tap(groceries, "Groceries")
+        tap(categoryTile("groceries"), "Groceries")
         step("keyword-new")
         tap(app.navigationBars.buttons[s("action_save")].firstMatch, "Save")
         settle()
@@ -69,11 +67,10 @@ final class SettingsPagesWalkUITests: WalkCase {
         // Add offers it.
         goTo("home")
         tap(el("add"), "Add")
-        let all = el("show-all-categories")
-        scrollTo(all)
-        tap(all, "Show all categories")
+        let row = el("categories")
+        scrollTo(row)
         let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Walk Pets")).firstMatch
-        scrollTo(tile)
+        scrollSideways(to: tile, in: row)
         drawn(tile, "the new category in Add")
         step("category-in-add")
         closeSheet()

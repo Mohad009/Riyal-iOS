@@ -68,12 +68,9 @@ struct BudgetSection: View {
     /// No caps for these dates yet: what a budget is for, and the one tap that starts it.
     @ViewBuilder
     private func none(previous: BudgetPlan?, draft: BudgetPlan) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "chart.bar.doc.horizontal")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(colors.onSecondaryContainer)
-                .frame(width: 40, height: 40)
-                .background(colors.secondaryContainer, in: .circle)
+        HStack(spacing: RowBadge.gap) {
+            RowBadge(symbol: "chart.bar.doc.horizontal", ink: colors.onSecondaryContainer,
+                     fill: colors.secondaryContainer)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Words.string("budget_none", slice.title)).riyalFont(.subheadline, weight: 500)
                 Text("budget_none_body").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
@@ -87,17 +84,13 @@ struct BudgetSection: View {
                 copy.lines = previous.lines
                 model.saveBudget(copy, copiedFrom: previous)
             } label: {
-                Label { Text(verbatim: Words.string("budget_copy_from", previous.label)) } icon: {
-                    Image(systemName: "doc.on.doc")
-                }
+                RowAction(symbol: "doc.on.doc", title: Text(verbatim: Words.string("budget_copy_from", previous.label)))
             }
-            Button { onEdit(draft) } label: { Text("budget_start_fresh") }
-            .accessibilityIdentifier("budget-start")
+            Button { onEdit(draft) } label: { RowAction(symbol: "plus", title: Text("budget_start_fresh")) }
+                .accessibilityIdentifier("budget-start")
         } else {
-            Button { onEdit(draft) } label: {
-                Label { Text("budget_start") } icon: { Image(systemName: "plus") }
-            }
-            .accessibilityIdentifier("budget-start")
+            Button { onEdit(draft) } label: { RowAction(symbol: "plus", title: Text("budget_start")) }
+                .accessibilityIdentifier("budget-start")
         }
     }
 
@@ -109,7 +102,7 @@ struct BudgetSection: View {
         let plan = progress.plan
         let now = Prefs.nowMillis()
         let ended = now >= plan.endExclusiveMillis
-        let tone = progress.over ? colors.error : progress.aheadOfPace ? colors.primary : colors.success
+        let tone = colors.tone(progress)
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(progress.over ? "budget_over_label" : "budget_left_label"))
@@ -119,7 +112,8 @@ struct BudgetSection: View {
                           : progress.totalCapMinor - progress.totalSpentMinor,
                           currency: currency, sign: .NONE, role: .figure, roll: true)
                     .foregroundStyle(progress.over ? colors.error : colors.onSurface)
-                MoneyAwareText(text: Words.string("budget_of_total", Money.format(progress.totalCapMinor, currency)),
+                MoneyAwareText(text: Words.string("budget_spent_of_total", Int((progress.fraction * 100).rounded()),
+                                                  Money.format(progress.totalCapMinor, currency)),
                                style: .subheadline)
                     .foregroundStyle(colors.onSurfaceVariant)
                 if let runs {
@@ -136,32 +130,13 @@ struct BudgetSection: View {
             let days = ended ? Words.string("budget_ended")
                 : now < plan.startMillis ? Words.string("budget_not_started")
                 : Words.counted("budget_days_left", Int((plan.endExclusiveMillis - now + Self.dayMs - 1) / Self.dayMs))
-            let status = Label {
+            Label {
                 Text(verbatim: "\(pace) · \(days)")
                     .riyalFont(.subheadline, weight: 500)
             } icon: {
-                Image(systemName: progress.over ? "exclamationmark.circle" : progress.aheadOfPace ? "info.circle"
-                      : "checkmark.circle")
-                    .font(.footnote)
+                Image(systemName: progress.symbol).font(.footnote).foregroundStyle(tone)
             }
             .labelStyle(.inline)
-            .foregroundStyle(tone)
-            let spent = Text(verbatim: Words.string("budget_spent_pct", Int((progress.fraction * 100).rounded())))
-                .riyalFont(.caption1, weight: 500)
-                .foregroundStyle(colors.onSurfaceVariant)
-            // Side by side while the line fits whole; at the larger text sizes the share
-            // goes under it, rather than squeezing the line until words break.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    status.fixedSize()
-                    Spacer(minLength: 0)
-                    spent
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    status
-                    spent
-                }
-            }
         }
         .padding(.vertical, 4)
         // The plan's own order is by cap size, and showing the biggest caps would hide a
@@ -185,6 +160,19 @@ struct BudgetSection: View {
     }
 }
 
+extension Stats.BudgetProgress {
+    /// How the plan is going, as an icon: on Home and in Analysis alike.
+    var symbol: String { over ? "exclamationmark.circle" : aheadOfPace ? "info.circle" : "checkmark.circle" }
+}
+
+extension RiyalColors {
+    /// The colour of a plan's bar and icon. Its words stay in the text's own colour, and
+    /// ahead of pace is never the blue of the things that can be tapped.
+    func tone(_ progress: Stats.BudgetProgress) -> Color {
+        progress.over ? error : progress.aheadOfPace ? tertiary : success
+    }
+}
+
 /// The whole plan as one bar, with a thin mark where it would be if the money went evenly
 /// across the days: being ahead shows long before the bar is full.
 private struct PaceBar: View {
@@ -193,19 +181,23 @@ private struct PaceBar: View {
     let tone: Color
 
     @Environment(\.riyal) private var colors
-    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         ProgressView(value: Double(min(max(fraction, 0), 1)))
             .tint(tone)
-            .overlay(alignment: .leading) {
+            .overlay {
                 if pace > 0.02 && pace < 0.98 {
+                    // Laid out as a row, so it is turned round in Arabic as the bar is, and
+                    // its middle on the bar's: taller than the bar, it hung from the top.
                     GeometryReader { geo in
-                        RoundedRectangle(cornerRadius: 1)
-                            .fill(colors.onSurface)
-                            .frame(width: 2, height: 14)
-                            .offset(x: geo.size.width * CGFloat(pace) - 1)
-                            .frame(maxHeight: .infinity)
+                        HStack(spacing: 0) {
+                            Color.clear.frame(width: geo.size.width * CGFloat(pace) - 1, height: 1)
+                            RoundedRectangle(cornerRadius: 1)
+                                .fill(colors.onSurface)
+                                .frame(width: 2, height: 14)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
                     }
                 }
             }
@@ -321,8 +313,8 @@ struct BudgetEditor: View {
 
     private func capRow(_ i: Int, spentBefore: Int64) -> some View {
         let id = caps[i].id
-        return HStack(spacing: 10) {
-            CategoryBadge(categoryId: id, size: 36)
+        return HStack(spacing: RowBadge.gap) {
+            RowBadge(categoryId: id)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Categories.byId(id).name)
                     .riyalFont(.caption1)
@@ -343,9 +335,13 @@ struct BudgetEditor: View {
                 }
             }
             Button { caps.removeAll { $0.id == id } } label: {
+                // Named by its colour: a plain "tertiary" inside a button is the button's
+                // own blue, paler. The mark stays at the row's edge, its room to tap reaches in.
                 Label { Text("action_remove") } icon: { Image(systemName: "xmark.circle.fill") }
                     .labelStyle(.iconOnly)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                    .contentShape(.rect)
             }
             .buttonStyle(.borderless)
         }
@@ -375,21 +371,15 @@ struct GoalsSection: View {
         let estimates = Dictionary(goals.map { ($0.id, Goals.estimate($0, txns)) }, uniquingKeysWith: { a, _ in a })
         Section {
             if goals.isEmpty {
-                HStack(spacing: 12) {
-                    Image(systemName: "flag")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(colors.onSecondaryContainer)
-                        .frame(width: 40, height: 40)
-                        .background(colors.secondaryContainer, in: .circle)
+                HStack(spacing: RowBadge.gap) {
+                    RowBadge(symbol: "flag", ink: colors.onSecondaryContainer, fill: colors.secondaryContainer)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("goals_none_title").riyalFont(.subheadline, weight: 500)
                         Text("goals_none_body").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
                     }
                 }
-                Button { onEdit(fresh) } label: {
-                    Label { Text("goals_add") } icon: { Image(systemName: "plus") }
-                }
-                .accessibilityIdentifier("goal-add")
+                Button { onEdit(fresh) } label: { RowAction(symbol: "plus", title: Text("goals_add")) }
+                    .accessibilityIdentifier("goal-add")
             } else {
                 ForEach(goals, id: \.id) { goal in
                     if let estimate = estimates[goal.id] {
@@ -434,7 +424,10 @@ struct GoalsSection: View {
                     .riyalFont(.subheadline, weight: 500)
                     .foregroundStyle(tone)
             }
-            StillWaveBar(fraction: Double(estimate.fraction), color: tone)
+            ProgressView(value: Double(min(max(estimate.fraction, 0), 1)))
+                .tint(tone)
+                // The share is said in words over it.
+                .accessibilityHidden(true)
             MoneyAwareText(text: Words.string("goal_progress", Money.format(estimate.savedMinor, goal.currency),
                                               Money.format(goal.targetMinor, goal.currency)),
                            style: .caption1, weight: 500)

@@ -136,6 +136,7 @@ struct MainTabs: View {
                                             Image(systemName: "plus")
                                         }
                                     }
+                                    .barInk()
                                     .accessibilityIdentifier("add")
                                 }
                             }
@@ -164,7 +165,9 @@ struct MainTabs: View {
                     .accessibilityLabel(Text("set_status_scanning"))
             }
         }
-        .sheet(isPresented: $model.manualAddVisible) { ManualAddView() }
+        .sheet(isPresented: $model.manualAddVisible) {
+            ManualAddView(initialAmountMinor: AppModel.demoAdd?.amount, initialType: AppModel.demoAdd?.type)
+        }
         .scanSheet(model)
     }
 

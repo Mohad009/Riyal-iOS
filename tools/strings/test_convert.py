@@ -65,6 +65,15 @@ class Convert(unittest.TestCase):
         ar = {"c": {f: ("يوم واحد" if f == "one" else "%d يوم") for f in convert.ARABIC_FORMS}}
         convert.convert(en, ar)
 
+    def test_arabic_gets_its_own_quotes_and_its_percent_beside_the_number(self):
+        out = convert.convert({"a": 'Leave "%1$s" at %2$d%%', "b": "%d%%"},
+                              {"a": 'اترك "%1$s" عند %2$d%%', "b": "%d%%"})["strings"]
+        value = lambda key, lang: out[key]["localizations"][lang]["stringUnit"]["value"]
+        self.assertEqual(value("a", "ar"), "اترك «%1$@» عند \u2066%2$lld%%\u2069")
+        self.assertEqual(value("a", "en"), 'Leave "%1$@" at %2$lld%%')
+        # No letter to turn it round, so nothing round it.
+        self.assertEqual(value("b", "ar"), "%lld%%")
+
     def test_differences_between_the_languages_stop_it(self):
         with self.assertRaisesRegex(ValueError, "only in English"):
             convert.convert({"a": "A", "b": "B"}, {"a": "أ"})

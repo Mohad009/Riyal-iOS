@@ -39,7 +39,7 @@ iOS gives apps no access to SMS. So:
   run `. ~/.local/share/swiftly/env.sh` first). Count the tests in the output
   (`Test run with N tests … passed`); don't trust the exit code alone.
 - **App:** never built locally. GitHub Actions (`.github/workflows/ios.yml`): engine tests
-  on Linux on every push; the app on `macos-26` (Xcode 26.6, XcodeGen from `project.yml`)
+  on Linux on every push; the app on `xcode-27` (Xcode 27.2, the iOS 27 SDK; XcodeGen from `project.yml`)
   **only on manual "Run workflow" or a `v*` tag**. The repo is public, so standard runners
   (macOS included) cost no minutes. Output: unsigned `Riyal.ipa` artifact; on a `vX.Y.Z`
   tag also a GitHub Release with `Riyal.ipa` and the SideStore `source.json` (M19), and
@@ -262,11 +262,30 @@ Carried over from the Android repo's owner rules, translated to iOS:
   drawn as a tall empty column: give the action a row of its own. And
   `containerRelativeFrame` in a row takes the row as its container, not the screen (the
   guide's video came out 40 points tall).
-- **One category picker (M21):** `CategoryTiles`, for one or several, takes the row's own
-  insets, and a tile is the same size chosen or not.
+- **One category picker (M21, M22):** `CategoryTiles`, for one or several: three rows that
+  swipe sideways together in lined-up columns, the most used first, no Show all and no tick (the
+  owner, 2026-12-23; ragged rows cut at both edges were turned down in M17, so a swipe rests on
+  a whole column; not in Arabic, where iOS 27's `.viewAligned` stops at the wrong place). The
+  chosen one is filled with the accent and keeps its size; the picker opens on it, and takes
+  the row's own insets.
+- **A sender Riyal doesn't know (M22, iOS only):** the Shortcut picks messages by a word banks
+  write, so the first one that says money moved (`NewSenders`) is reason to ask, where Android
+  leaves it out in silence. `AppModel.newSenders` are those not yet answered, shown by one
+  card (`NewSenderCard`) on Home, on the setup's accounts page and under Live capture, with a
+  notification as the message arrives. A yes goes through `Prefs.addSender`, which also marks
+  the scan's one-time clean-up of added senders done: it would drop a yes given before the
+  first scan.
+- **Kinds in colour (M22):** the chosen Expense is red and Income green, a transfer iOS's grey:
+  `KindSwitch` is UIKit's segmented control, since SwiftUI's takes no colour, on the red and
+  green iOS keeps for Increase Contrast, as its words are white. Add's amount is in the same.
+- **The guide's video leads (M22):** a picture of the finished Shortcut as wide as its card,
+  played in the system's player over the screen, which may float over Shortcuts (Picture in
+  Picture, hence `UIBackgroundModes: audio`; the simulator can't show it). The written steps
+  wait behind a tap, but where there is no video (before iOS 27) they are on the page. The one
+  step the video leaves out, Allow Running When Locked, is said beside it.
 - **Drawn art and direction (M17):** SwiftUI mirrors a `Shape`'s path in a right-to-left
   layout, so drawn art goes through `drawnAsIs()` (pinned left to right) and is turned
-  round by hand only where meant (Android's `autoMirrored` icons, the goal bar). An
+  round by hand only where meant (Android's `autoMirrored` icons). An
   amount alone has no letter to set its direction, so `MoneyLine` starts it with a
   mark in the screen's direction: in Arabic the rial sign then sits left of the figure.
   Amount fields are UIKit's own field (`AmountField`), set left to right with Latin
@@ -287,7 +306,9 @@ Carried over from the Android repo's owner rules, translated to iOS:
   <result> <part> 5`; give a new class its time there). A failed test runs once more
   and fails only twice. Demo launch
   arguments: `-RiyalOpen review|needsCategory|add|restore` (a page or sheet; `restore`
-  offers a made-up backup as iOS's picker would hand one over), `-RiyalFresh` (a first
+  offers a made-up backup as iOS's picker would hand one over; since M22 also
+  `insights|stats|places|lists|categories|deleted|category|filtered|notice`, what the
+  screenshots hadn't shown), `-RiyalFresh` (a first
   launch with made-up messages in the inbox), `-RiyalAppearance dark`.
 - **Subscriptions (M13, iOS only):** a subscription stores a renewal day and a step; the
   next renewal is worked out on every read, never stored: the last charge at its shop
@@ -345,6 +366,28 @@ Carried over from the Android repo's owner rules, translated to iOS:
   SideStore installs Riyal as `com.mohad009.riyal.<its team id>` (its `appendTeamID`,
   default on), so the TestFlight copy is a second app beside it: records move by backup,
   the Shortcut's action is re-added (README, "Install with TestFlight").
+- **Xcode 27 (M22):** the owner's word, 2026-12-23: releases, screenshots and UI tests are
+  all built with the Xcode named once in `ios.yml` (`XCODE_27`), not the runner's default,
+  which moves by itself. iOS 26's simulators are on the `macos-26` runner alone, so shots
+  and tests there run the app built on `xcode-27`. In this SDK `@State` is a macro: don't
+  give a property a default where it is declared and set it again in `init`.
+- **One of each piece (M22):** a row's circle is `RowBadge` (40 points, 12 to the words, both
+  scaling) and a button under such rows `RowAction`; a page's bar buttons take `barInk(on:)`
+  (the text's colour, blue only while something is on; before any `.sheet` on them); the
+  answers under a card's question are `Answers` with `QuietAnswer`; a card outside a List is
+  `.card(colors)`. A List of cards takes `.listSectionSpacing(.compact)`; Settings and forms
+  keep iOS's own. Orange words are `tertiaryText`, orange bars and icons `tertiary`, and a
+  plan's colour and icon come from `RiyalColors.tone(_:)` and `BudgetProgress.symbol`. Every
+  bar is a `ProgressView`: the goal's wave (M9) went on the owner's word.
+- **Arabic type (M22):** `convert.py` turns straight quotes into «» and puts each percentage in
+  an isolate (U+2066 … U+2069) in strings with Arabic letters. **iOS isolates every value it
+  puts into an Arabic sentence** (`String(format:locale:)`), so such a value says nothing of
+  the line's direction: never a direction mark (U+200E) inside a string, which then becomes
+  the line's first letter and turns it round; and an amount in a sentence says its own
+  direction (`MoneyWriting.sentence(rightToLeft:)`), or its sign lands right of the figure.
+- **Margins outside a List (M22):** `.padding(.horizontal, .cardMargin)`, never a number: a List's
+  cards stand 16 points in on most iPhones and 20 on the largest, and `scenePadding` is 16 on
+  those too (measured on the Pro Max's pictures).
 - **Java arithmetic:** money maths goes through `JavaDecimal` (DECIMAL64, HALF_UP/HALF_EVEN
   as Kotlin used them) so figures match Android to the baisa.
 
@@ -580,8 +623,7 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   tests, no warnings): signed with codesign, uploaded with altool, processed VALID and in
   TestFlight (IN_BETA_TESTING) about two minutes after the upload; the Release and the
   SideStore source list 1.0.3 (7), every address answering. Apple warned (90725): from
-  April 2027 uploads need the iOS 27 SDK (Xcode 27), so the `macos-26` runner's Xcode must
-  move up before then. The
+  April 2027 uploads need the iOS 27 SDK (Xcode 27; moved up in M22). The
   owner's OK, then merged (PR #15).
 - **2026-12-23:** M21 (`design-2`, from `main`) started: the design errors and the live
   capture findings from the owner's and a tester's iPhone, the owner's guide video with it.
@@ -595,7 +637,42 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   51269704052. The taps that "did nothing" on iOS 27 were the tests' own (a
   row under the title bar, a button named together with the bar behind it). Reviewed (`git
   diff origin/main..design-2`). Waiting for the owner's iPhone check of v1.0.4.
-- **Next:** after M21, M14 (Apple Pay), which starts with a spike on a real iPhone.
+- **2026-12-23:** M21 merged on the owner's word (PR #16, main 81cf64a).
+- **2026-12-23:** M22 (`design-3`, begun on `design-2`): the owner
+  asked for a design review of 1.0.4 and took its recommendations: 26 small things out of
+  balance, and the build on the iOS 27 SDK. Version 1.0.5. 670 engine tests. Reviewed
+  (`git diff design-2..design-3`), nothing found. Built green first time on run 51287150052
+  (670 engine, 74 app tests, no compiler warnings; Xcode 27.2's altool still has
+  `--upload-app`). Screenshots from now on are on iOS 27 alone (the owner: one version is
+  enough, two take too long), five jobs side by side, the Pro Max at the standard text only.
+- **2026-12-23:** M22's first pictures (run 51289909691) looked over, every page. Fixed: in
+  Arabic the rial sign right of the figure inside sentences (since M17) and Categories' line
+  turned round by the first percent fix; the setup and the notices 4 points narrower than the
+  cards; the Transfer chip still cut on the SE; two rows of chips out of line; "08 Dec"; and at
+  the largest text, places without a name and Yes and No in pieces. 671 engine tests.
+- **2026-12-23:** M22's second pictures (run 51301823822, all five jobs) show those fixes in
+  place; one more, categories' names cut at the largest text (the badge now makes way), seen
+  whole in run 51310268736. 671 engine and 74 app tests, no compiler warnings. The app tests
+  failed once there and passed unchanged on the second try: two launch scans waited past
+  20 s on a simulator that had only just started (`settle` now waits up to 90 s). Published as
+  v1.0.5 (build 9) by run 51316738121, green first time: VALID and in TestFlight, the latest
+  Release, first in the SideStore source, every address answering. PR #17, waiting for the
+  owner's iPhone check.
+- **2026-12-23:** the owner's check of 1.0.5: a message from a sender Riyal didn't know sat
+  unread under Live capture; the setup's live-capture page crowded (a narrow video, then its
+  steps again); kinds without colour; the category tiles disliked. Fixed on `design-3` at
+  their word, version 1.0.6. 683 engine tests.
+- **2026-12-23:** 1.0.6 built (run 51366500176: 683 engine, 77 app tests, no compiler
+  warnings; the UI tests compile, not run). Reviewed (`git diff 0cd4282..design-3`). Its
+  pictures found and fixed: the guide's picture lost on a dark page, buttons and notices wider
+  than the cards on the Pro Max, a record's name and the categories broken at the largest text,
+  and in Arabic the picker opening with the chosen category half off the edge. The screenshots
+  can now take named pages alone (`-f pages="record budget"`), in about ten minutes; the fixes
+  seen in place on every iPhone and in both languages (run 51383160446). Published as v1.0.6
+  (build 10) by run 51387289362, green first time (Apple took 27 minutes to process it): the
+  latest Release, first in the SideStore source, every address answering.
+- **2026-12-23:** M22 merged on the owner's word (PR #17).
+- **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
 ## Milestones and tasks
@@ -1377,9 +1454,49 @@ Live capture:
       reaching the action noted and said — 2026-12-23 (`CaptureHealth.waiting`, `.empty`)
 - [x] 6. The setup's last pages when nothing was found: no accounts page, and a last page
       that says Riyal is ready and waits for the first message — 2026-12-23
-- [ ] iPhone check (owner): one tap opens the budget and the goal; Accounts with nothing
+- [x] iPhone check (owner) — 2026-12-23, merged on the owner's word (anything found later goes
+      to the findings): one tap opens the budget and the goal; Accounts with nothing
       in it; the category tiles in Add, a record, the budget, Needs a category; Home's
       "Expense" whole; a cash payment dated yesterday; the live-capture guide's video and
       steps against the real Shortcuts app; the setup from the start with nothing brought
       in; Home's bell and Settings after "I've made it"; whether ▶ in Shortcuts reaches
       Riyal
+
+### M22 — Design balance and the iOS 27 SDK (branch `design-3`, begun on `design-2`)
+From a design review of 1.0.4 the owner asked for (2026-12-23; section P of the findings
+list has each one). Nothing in the engine or the data changes.
+- [x] Built with Xcode 27, on the iOS 27 SDK — 2026-12-23
+- [x] Rows: one circle and one gap everywhere, buttons under rows in line with the words, a
+      record's time before what may be cut (P4, P8, P9) — 2026-12-23
+- [x] Budget: today's mark across the bar, ahead of pace orange on Home and Analysis, one
+      rial sign to a line, the share and the total in one line, the ✕ grey and easy to hit
+      (P1, P2, P10, P11, P15) — 2026-12-23
+- [x] Goals: an ordinary bar (P17, the owner's choice) — 2026-12-23
+- [x] Cards as close on every tab as on Home, Analysis's section titles like Home's, its wheel's
+      sides in a segmented control (P3, P12, P13) — 2026-12-23
+- [x] The setup: its cards seen in light mode, one margin, bold titles, icons of one width
+      (P5, P24, P26) — 2026-12-23
+- [x] The bars' buttons in the text's colour, blue only while on, without rings (P7, the
+      owner's choice) — 2026-12-23
+- [x] Answers in one place at one size; Subscriptions' small print (P14, P16) — 2026-12-23
+- [x] The tip's card, the kind chips, the notice's corners, the progress bar from the first
+      answer (P18, P19, P21, P23) — 2026-12-23
+- [x] Names that stay the same on the way in, Settings' symbols (P20, P22) — 2026-12-23
+- [x] Orange words readable on white; Arabic quotes and percent signs (P6, P25) — 2026-12-23
+- [x] From the owner's check of 1.0.5: a new sender is asked about, on Home, in a notification, in
+      the setup and under Live capture, and added there — 2026-12-23, 683 engine tests
+- [x] The setup's live-capture page: the video first and as wide as its card, the written steps
+      behind a tap, the switch the video doesn't show — 2026-12-23
+- [x] Expense in red and Income in green where the kind is chosen and on Add's amount —
+      2026-12-23
+- [x] The category picker sideways in lined-up columns, no tick, no Show all — 2026-12-23
+- [x] iPhone check (owner), of 1.0.6 — 2026-12-23, merged on the owner's word (anything found
+      later goes to the findings): a bank message from a sender Riyal doesn't know (the
+      notification, the card on Home, Add, then its record); the setup's step 2 and its video,
+      also floating over Shortcuts; Add's kinds and categories
+- [x] iPhone check (owner), of 1.0.5 — 2026-12-23, its four findings fixed in 1.0.6 — in both
+      languages, light and dark: the top buttons (black, the
+      filter blue once something is chosen); Home's budget card (today's mark, the orange)
+      and the goal's bar; a record's time always whole; Analysis from top to bottom;
+      Settings › Live capture and its guide; Needs review's and Subscriptions' answers;
+      and, as the SDK is new, anything that looks or works differently from 1.0.4

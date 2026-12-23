@@ -1,145 +1,141 @@
 import RiyalEngine
 import SwiftUI
 
-/// The one category picker, everywhere a category is chosen: the categories for the side of
-/// the ledger as tiles of one width, two to a row (one at the largest text sizes), in the
-/// order the user files into most. The six used most show first, with the chosen one among
-/// them, and the rest are a tap away (M17: three rows scrolling sideways, each chip its own
-/// width, read as scattered and were cut off at the edges).
+/// The one category picker, everywhere a category is chosen: every category for the side of
+/// the ledger in three rows that scroll sideways together, in the order the user files into
+/// most, so the likeliest three are the first column and nothing is folded away behind a
+/// "Show all" (the owner, 2026-12-23: sideways, as Android has it, and no tick).
 ///
-/// Choosing moves nothing (M21). A tile is the same size chosen or not: its name keeps one
-/// weight, and the tick sits on its icon rather than beside the name, which it pushed onto a
-/// second line. The first few stay the same few until the picker closes.
+/// Android's rows were turned down here once (M17), for looking scattered: every chip its
+/// own width, no two of them in line, cut off at both edges. So these stand in columns,
+/// each as wide as its longest name, and a swipe comes to rest on a whole column (but in
+/// Arabic, `RestsOnColumns`): only the far edge cuts one, which is what says there are more.
 ///
-/// It sets no margins of its own: in a form it takes the row's, so the tiles start and end
-/// where the rows above and below do.
+/// The chosen one is filled with the accent, and nothing else about it changes: no tick, no
+/// new size, so a tap moves nothing.
+///
+/// It sets no margins of its own. The columns start where the rows above and below do and
+/// run on under the card's edge, which does the cutting.
 struct CategoryTiles: View {
     let type: TxnType
     let selected: Set<String>
     let use: [String: Int]
-    /// Several can be chosen, as a budget's are: a tap adds a tile or takes it off, and every
-    /// chosen one shows without Show all.
-    let several: Bool
     let onTap: (String) -> Void
 
     @Environment(\.riyal) private var colors
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.layoutDirection) private var direction
     @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 20
-    @State private var showingAll = false
-    /// Chosen from beyond the first few: kept among them, so a tap elsewhere takes no tile away.
-    @State private var kept: Set<String> = []
+    /// The column at the start of the picker, by its first category.
+    @State private var column: String?
+    /// It has been set on the chosen one's column. Scrolling away and back must not do it again.
+    @State private var opened = false
 
-    /// Shown before "Show all": three rows.
-    private static let FEW = 6
+    static let ROWS = 3
 
     /// One category at a time; "" is none yet.
     init(type: TxnType, selected: String, use: [String: Int], onSelect: @escaping (String) -> Void) {
-        self.type = type
-        self.selected = selected.isEmpty ? [] : [selected]
-        self.use = use
-        several = false
-        onTap = onSelect
+        self.init(type: type, several: selected.isEmpty ? [] : [selected], use: use, onToggle: onSelect)
     }
 
+    /// Several can be chosen, as a budget's are: a tap adds one or takes it off.
     init(type: TxnType, several selected: Set<String>, use: [String: Int], onToggle: @escaping (String) -> Void) {
         self.type = type
         self.selected = selected
         self.use = use
-        several = true
         onTap = onToggle
     }
 
     var body: some View {
-        let cats = Stats.rankCategories(Categories.forType(type), use)
-        let few = Self.few(cats, selected, kept, several: several)
-        // Folding away only two would save nothing.
-        let folds = cats.count > Self.FEW + 2 && (showingAll || few.count < cats.count)
-        let shown = showingAll || !folds ? cats : few
-        let columns = typeSize.isAccessibilitySize ? 1 : 2
-        let rows = stride(from: 0, to: shown.count, by: columns).map { Array(shown[$0..<min($0 + columns, shown.count)]) }
-        VStack(alignment: .leading, spacing: 8) {
-            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                ForEach(rows, id: \.first!.id) { row in
-                    GridRow {
-                        ForEach(row, id: \.id) { c in tile(c) }
-                        if row.count < columns {
-                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                        }
+        let columns = Self.columns(Stats.rankCategories(Categories.forType(type), use))
+        ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(columns, id: \.first!.id) { c in
+                    if typeSize.isAccessibilitySize {
+                        // Names too long for one line there: a column takes nearly all of
+                        // the width, its names wrapped, and the next one's edge shows past it
+                        // (any narrower, and "Groceries" broke).
+                        tiles(c).containerRelativeFrame(.horizontal) { width, _ in width * 0.94 }
+                    } else {
+                        tiles(c).fixedSize(horizontal: true, vertical: false)
                     }
                 }
             }
-            if folds {
-                Button {
-                    withAnimation(.snappy) { showingAll.toggle() }
-                } label: {
-                    Text(showingAll ? "cats_show_fewer_ios" : "cats_show_all_ios", tableName: "IOS")
-                        .riyalFont(.subheadline, weight: 500)
-                        .padding(.vertical, 6)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("show-all-categories")
-            }
+            .scrollTargetLayout()
         }
-        .onChange(of: selected, initial: true) { _, now in
-            let first = Set(cats.prefix(Self.FEW).map(\.id))
-            let beyond = now.subtracting(first)
-            guard !beyond.isEmpty else { return }
-            kept = several ? kept.union(beyond) : beyond
+        .scrollIndicators(.hidden)
+        .modifier(RestsOnColumns(on: direction == .leftToRight))
+        .scrollPosition(id: $column, anchor: .leading)
+        .scrollClipDisabled()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("categories")
+        // The other side of the ledger is another list: from its start.
+        .onChange(of: type) { column = columns.first?.first?.id }
+        // Opened on a record already filed, it shows where. Only as it opens: a tapped one is
+        // on the screen, and must not move under the finger. Once the row has been laid out:
+        // set any sooner, the place is lost.
+        .onAppear {
+            guard !opened else { return }
+            opened = true
+            let first = Self.opening(columns, selected)
+            DispatchQueue.main.async { column = first }
         }
     }
 
-    /// The first few in rank. One chosen from beyond them takes the last place; where several
-    /// can be chosen, they follow.
-    static func few(_ cats: [RiyalEngine.Category], _ selected: Set<String>, _ kept: Set<String>,
-                    several: Bool) -> [RiyalEngine.Category] {
-        let first = Array(cats.prefix(FEW))
-        let beyond = cats.dropFirst(FEW).filter { selected.contains($0.id) || kept.contains($0.id) }
-        if several { return first + beyond }
-        if let chosen = beyond.first(where: { selected.contains($0.id) }) { return Array(first.dropLast()) + [chosen] }
-        guard let earlier = beyond.first, let last = first.last, !selected.contains(last.id) else { return first }
-        return Array(first.dropLast()) + [earlier]
+    /// Down the columns, three to each.
+    static func columns(_ cats: [RiyalEngine.Category]) -> [[RiyalEngine.Category]] {
+        stride(from: 0, to: cats.count, by: ROWS).map { Array(cats[$0..<min($0 + ROWS, cats.count)]) }
     }
 
-    /// One category: its icon and name (two lines before it is cut, three at the largest
-    /// text), the chosen one tinted, outlined and ticked.
+    /// The column to open on: the chosen one's, or the first. Other is what a form starts on
+    /// before anything is chosen, and it stands last: opening there would hide the likeliest.
+    static func opening(_ columns: [[RiyalEngine.Category]], _ selected: Set<String>) -> String? {
+        let chosen = selected.subtracting([Categories.DEFAULT_EXPENSE, Categories.DEFAULT_INCOME])
+        let at = columns.first { $0.contains { chosen.contains($0.id) } } ?? columns.first
+        return at?.first?.id
+    }
+
+    private func tiles(_ column: [RiyalEngine.Category]) -> some View {
+        VStack(spacing: 8) {
+            ForEach(column, id: \.id) { tile($0) }
+        }
+    }
+
+    /// One category: its icon and its name, on one line but at the largest text.
     private func tile(_ c: RiyalEngine.Category) -> some View {
         let chosen = selected.contains(c.id)
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        // It grows with the words, but not past what leaves "Groceries" whole on the SE.
-        let iconSize = min(self.iconSize, 40)
         return Button { onTap(c.id) } label: {
-            // Room for the tick between the icon and the name, at every text size.
-            HStack(spacing: iconSize * 0.4) {
-                CategoryIcon(categoryId: c.id, size: iconSize)
-                    .overlay(alignment: .bottomTrailing) { if chosen { tick(iconSize) } }
+            HStack(spacing: 8) {
+                // It grows with the words, but not past what leaves them room.
+                CategoryGlyph(categoryId: c.id, color: chosen ? colors.onPrimary : colors.category(c.id))
+                    .frame(width: min(iconSize, 34), height: min(iconSize, 34))
                 Text(verbatim: c.name)
-                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
             }
-            .riyalFont(.subheadline)
-            .foregroundStyle(colors.onSurface)
-            .padding(10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(chosen ? colors.primaryContainer : colors.secondaryContainer, in: shape)
-            .overlay { if chosen { shape.strokeBorder(colors.primary, lineWidth: 1.5) } }
-            .contentShape(.rect)
+            .riyalFont(.subheadline, weight: 500)
+            .foregroundStyle(chosen ? colors.onPrimary : colors.onSurface)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background(chosen ? colors.primary : colors.secondaryContainer, in: shape)
+            .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        // Not `.plain`: a List row's own tap, beside the tiles, fires every plain button in it.
+        .buttonStyle(.borderless)
         .accessibilityAddTraits(chosen ? .isSelected : [])
         .accessibilityIdentifier("category-" + c.id)
     }
+}
 
-    /// The tick, on the icon's corner and past its edge, so it covers little of it.
-    private func tick(_ iconSize: CGFloat) -> some View {
-        Image(systemName: "checkmark.circle.fill")
-            .font(.system(size: iconSize * 0.6, weight: .bold))
-            .symbolRenderingMode(.palette)
-            .foregroundStyle(colors.onPrimary, colors.primary)
-            .padding(.trailing, -iconSize * 0.3)
-            .padding(.bottom, -iconSize * 0.25)
-            .accessibilityHidden(true)
+/// A swipe rests with a column at the start. Not in a right-to-left screen: iOS 27 works out
+/// the column's place there as if it were left to right, and the picker, opened on the chosen
+/// one, came to rest with it half off the edge (2026-12-23, tried every other way round).
+private struct RestsOnColumns: ViewModifier {
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        if on { content.scrollTargetBehavior(.viewAligned) } else { content }
     }
 }

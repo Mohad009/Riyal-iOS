@@ -22,14 +22,14 @@ final class AppearanceWalkUITests: WalkCase {
         tab("transactions", title: "tab_transactions", main: ["txn-pages", "sort", "filter"], tag)
         drawn(records.firstMatch, "a record")
         tab("analysis", title: "an_title", main: ["analysis-tabs", "period-title"], tag)
-        tab("accounts", title: "acct_title", main: ["acct-demo_main"], tag)
+        tab("accounts", title: "tab_accounts", table: "IOS", main: ["acct-demo_main"], tag)
         // A row wider than tall: its name isn't squeezed to a letter a line by the balance.
         let row = el("acct-demo_main").frame
         XCTAssertLessThan(row.height, row.width, "an account's row is squeezed (\(row))")
         tab("settings", title: "tab_settings", main: ["setting-currency"], tag)
     }
 
-    private func tab(_ name: String, title key: String, main: [String], _ tag: String) {
+    private func tab(_ name: String, title key: String, table: String = "Localizable", main: [String], _ tag: String) {
         goTo(name)
         app.swipeDown()
         settle()
@@ -40,7 +40,7 @@ final class AppearanceWalkUITests: WalkCase {
             XCTAssertLessThanOrEqual(e.frame.maxX, window.maxX + 1, "\(id) runs off the right on \(name)")
         }
         // The large title, or the inline one at the largest sizes.
-        XCTAssertTrue(title(key).waitForExistence(timeout: 5), "\(name)'s title isn't shown")
+        XCTAssertTrue(title(key, table: table).waitForExistence(timeout: 5), "\(name)'s title isn't shown")
         for i in 0..<app.tabBars.buttons.count {
             XCTAssertTrue(app.tabBars.buttons.element(boundBy: i).isHittable, "tab \(i) can't be touched")
         }

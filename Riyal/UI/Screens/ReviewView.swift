@@ -1,7 +1,7 @@
 import RiyalEngine
 import SwiftUI
 
-private let reviewDate = "dd MMM yyyy, h:mm a"
+private let reviewDate = "d MMM yyyy, h:mm a"
 
 private func reviewTime(_ millis: Int64) -> String {
     Dates.pattern(reviewDate).string(from: Date(timeIntervalSince1970: Double(millis) / 1000))
@@ -152,14 +152,11 @@ private struct TransferCard: View {
                                        "− " + Money.format(proposal.amountMinor, proposal.currency), name(proposal.fromAccountId)))
             leg(.INCOME, Words.string("review_arrived_account",
                                       "+ " + Money.format(proposal.amountMinor, proposal.currency), name(proposal.toAccountId)))
-            HStack(spacing: 8) {
-                Spacer()
-                Button { model.rejectTransfer(proposal) } label: { Text("review_keep_both") }
-                    .buttonStyle(.bordered)
+            Answers {
+                QuietAnswer(Text("review_keep_both")) { model.rejectTransfer(proposal) }
                 Button { model.acceptTransfer(proposal) } label: { Text("review_yes_transfer") }
                     .buttonStyle(.borderedProminent)
             }
-            .buttonBorderShape(.capsule)
         }
         .padding(.vertical, 6)
     }
@@ -227,11 +224,8 @@ private struct ReviewCard: View {
                     amountText
                 }
             } else {
-                HStack(spacing: 12) {
-                    Image(systemName: "envelope.open")
-                        .foregroundStyle(colors.onSecondaryContainer)
-                        .frame(width: 40, height: 40)
-                        .background(colors.secondaryContainer, in: .circle)
+                HStack(spacing: RowBadge.gap) {
+                    RowBadge(symbol: "envelope.open", ink: colors.onSecondaryContainer, fill: colors.secondaryContainer)
                     senderLines
                     Spacer(minLength: 0)
                     amountText
@@ -245,14 +239,7 @@ private struct ReviewCard: View {
                 .padding(.vertical, 4)
                 .background(item.directionOnly ? colors.secondaryContainer : colors.errorContainer, in: .capsule)
             // The bank's words: three lines, and the rest on a tap.
-            Text(verbatim: item.body)
-                .riyalFont(.footnote)
-                .foregroundStyle(colors.onSurfaceVariant)
-                .lineLimit(expanded ? nil : 3)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(colors.outlineVariant))
+            BankMessage(item.body, lines: expanded ? nil : 3, quiet: true)
                 .contentShape(.rect)
                 .onTapGesture { expanded.toggle() }
 
@@ -313,10 +300,8 @@ private struct ReviewCard: View {
                     .scrollIndicators(.hidden)
                 }
             }
-            HStack(spacing: 8) {
-                Spacer()
-                Button { model.dismissReview(item, alsoSimilar: remember) } label: { Text("action_dismiss") }
-                    .buttonStyle(.bordered)
+            Answers {
+                QuietAnswer(Text("action_dismiss")) { model.dismissReview(item, alsoSimilar: remember) }
                     .accessibilityIdentifier("review-dismiss")
                 if answerable {
                     Button {
@@ -338,7 +323,6 @@ private struct ReviewCard: View {
                     .accessibilityIdentifier("review-add")
                 }
             }
-            .buttonBorderShape(.capsule)
         }
         .padding(.vertical, 6)
     }

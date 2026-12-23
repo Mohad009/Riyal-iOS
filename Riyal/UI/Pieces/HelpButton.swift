@@ -11,9 +11,10 @@ struct HelpButton: View {
     var body: some View {
         Button { open = true } label: {
             Label { Text(verbatim: Words.string("help_about", Words.string(title))) } icon: {
-                Image(systemName: "questionmark.circle")
+                Image(systemName: "questionmark")
             }
         }
+        .barInk()
         .alert(Text(verbatim: Words.string(title)), isPresented: $open) {
             Button(role: .cancel) {} label: { Text("action_got_it") }
         } message: {
@@ -48,9 +49,12 @@ struct SiftBar: View {
                 .foregroundStyle(colors.onSurface)
                 .contentTransition(.numericText())
                 .animation(.easeOut(duration: 0.3), value: left)
-            ProgressView(value: Double(done), total: Double(max(all.count, 1)))
-                .tint(left == 0 ? colors.success : colors.primary)
-                .animation(.easeOut(duration: 0.4), value: done)
+            // From the first answer: before it the bar was an empty grey line.
+            if done > 0 {
+                ProgressView(value: Double(done), total: Double(max(all.count, 1)))
+                    .tint(left == 0 ? colors.success : colors.primary)
+                    .animation(.easeOut(duration: 0.4), value: done)
+            }
         }
         .padding(.vertical, 4)
     }
