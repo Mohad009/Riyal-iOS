@@ -27,6 +27,8 @@ struct CategoryTiles: View {
     @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 20
     /// The column at the start of the picker, by its first category.
     @State private var column: String?
+    /// It has been set on the chosen one's column. Scrolling away and back must not do it again.
+    @State private var opened = false
 
     static let ROWS = 3
 
@@ -41,10 +43,6 @@ struct CategoryTiles: View {
         self.selected = selected
         self.use = use
         onTap = onToggle
-        // Opened on a record already filed, it shows where. Only as it opens: a tapped one is
-        // on the screen, and must not move under the finger.
-        _column = State(initialValue: Self.opening(
-            Self.columns(Stats.rankCategories(Categories.forType(type), use)), selected))
     }
 
     var body: some View {
@@ -53,9 +51,10 @@ struct CategoryTiles: View {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(columns, id: \.first!.id) { c in
                     if typeSize.isAccessibilitySize {
-                        // Names too long for one line there: a column takes most of the
-                        // width, its names wrapped, and the next one shows beside it.
-                        tiles(c).containerRelativeFrame(.horizontal) { width, _ in width * 0.86 }
+                        // Names too long for one line there: a column takes nearly all of
+                        // the width, its names wrapped, and the next one's edge shows past it
+                        // (any narrower, and "Groceries" broke).
+                        tiles(c).containerRelativeFrame(.horizontal) { width, _ in width * 0.94 }
                     } else {
                         tiles(c).fixedSize(horizontal: true, vertical: false)
                     }
@@ -71,6 +70,15 @@ struct CategoryTiles: View {
         .accessibilityIdentifier("categories")
         // The other side of the ledger is another list: from its start.
         .onChange(of: type) { column = columns.first?.first?.id }
+        // Opened on a record already filed, it shows where. Only as it opens: a tapped one is
+        // on the screen, and must not move under the finger. Once the row has been laid out:
+        // set any sooner, the place is lost.
+        .onAppear {
+            guard !opened else { return }
+            opened = true
+            let first = Self.opening(columns, selected)
+            DispatchQueue.main.async { column = first }
+        }
     }
 
     /// Down the columns, three to each.
@@ -100,7 +108,7 @@ struct CategoryTiles: View {
             HStack(spacing: 8) {
                 // It grows with the words, but not past what leaves them room.
                 CategoryGlyph(categoryId: c.id, color: chosen ? colors.onPrimary : colors.category(c.id))
-                    .frame(width: min(iconSize, 40), height: min(iconSize, 40))
+                    .frame(width: min(iconSize, 34), height: min(iconSize, 34))
                 Text(verbatim: c.name)
                     .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     .multilineTextAlignment(.leading)
