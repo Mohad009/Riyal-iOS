@@ -148,23 +148,13 @@ struct SubscriptionsView: View {
                     .foregroundStyle(colors.onSurfaceVariant)
             }
             .accessibilityIdentifier("subs-found")
-            let answers = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-            answers {
-                Button { model.confirmFound(f) } label: {
-                    Label { Text("subs_yes", tableName: "IOS") } icon: { Image(systemName: "checkmark") }
-                }
-                .labelStyle(.inline)
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("subs-yes")
-                Button { model.turnDownFound(f) } label: {
-                    Text("subs_no", tableName: "IOS")
-                }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("subs-no")
+            Answers {
+                QuietAnswer(Text("subs_no", tableName: "IOS")) { model.turnDownFound(f) }
+                    .accessibilityIdentifier("subs-no")
+                Button { model.confirmFound(f) } label: { Text("subs_yes", tableName: "IOS") }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("subs-yes")
             }
-            .riyalFont(.subheadline)
-            .tint(colors.primary)
         }
         .padding(.vertical, 4)
     }

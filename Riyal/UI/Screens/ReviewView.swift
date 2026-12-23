@@ -152,14 +152,11 @@ private struct TransferCard: View {
                                        "− " + Money.format(proposal.amountMinor, proposal.currency), name(proposal.fromAccountId)))
             leg(.INCOME, Words.string("review_arrived_account",
                                       "+ " + Money.format(proposal.amountMinor, proposal.currency), name(proposal.toAccountId)))
-            HStack(spacing: 8) {
-                Spacer()
-                Button { model.rejectTransfer(proposal) } label: { Text("review_keep_both") }
-                    .buttonStyle(.bordered)
+            Answers {
+                QuietAnswer(Text("review_keep_both")) { model.rejectTransfer(proposal) }
                 Button { model.acceptTransfer(proposal) } label: { Text("review_yes_transfer") }
                     .buttonStyle(.borderedProminent)
             }
-            .buttonBorderShape(.capsule)
         }
         .padding(.vertical, 6)
     }
@@ -310,10 +307,8 @@ private struct ReviewCard: View {
                     .scrollIndicators(.hidden)
                 }
             }
-            HStack(spacing: 8) {
-                Spacer()
-                Button { model.dismissReview(item, alsoSimilar: remember) } label: { Text("action_dismiss") }
-                    .buttonStyle(.bordered)
+            Answers {
+                QuietAnswer(Text("action_dismiss")) { model.dismissReview(item, alsoSimilar: remember) }
                     .accessibilityIdentifier("review-dismiss")
                 if answerable {
                     Button {
@@ -335,7 +330,6 @@ private struct ReviewCard: View {
                     .accessibilityIdentifier("review-add")
                 }
             }
-            .buttonBorderShape(.capsule)
         }
         .padding(.vertical, 6)
     }
