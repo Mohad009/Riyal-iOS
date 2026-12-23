@@ -69,9 +69,9 @@ class Convert(unittest.TestCase):
         out = convert.convert({"a": 'Leave "%1$s" at %2$d%%', "b": "%d%%"},
                               {"a": 'اترك "%1$s" عند %2$d%%', "b": "%d%%"})["strings"]
         value = lambda key, lang: out[key]["localizations"][lang]["stringUnit"]["value"]
-        self.assertEqual(value("a", "ar"), "اترك «%1$@» عند %2$lld\u200e%%\u200e")
+        self.assertEqual(value("a", "ar"), "اترك «%1$@» عند \u2066%2$lld%%\u2069")
         self.assertEqual(value("a", "en"), 'Leave "%1$@" at %2$lld%%')
-        # No letter to turn it round, so no mark.
+        # No letter to turn it round, so nothing round it.
         self.assertEqual(value("b", "ar"), "%lld%%")
 
     def test_differences_between_the_languages_stop_it(self):

@@ -1486,7 +1486,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مضى %1$lld‎%%‎ من «%2$@»، وصُرف %3$lld‎%%‎ من الميزانية"
+            "value": "مضى ⁦%1$lld%%⁩ من «%2$@»، وصُرف ⁦%3$lld%%⁩ من الميزانية"
           }
         },
         "en": {
@@ -2721,7 +2721,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صُرف %lld‎%%‎"
+            "value": "صُرف ⁦%lld%%⁩"
           }
         },
         "en": {
@@ -4047,7 +4047,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · %2$lld‎%%‎ من الدخل"
+            "value": "%1$@ · ⁦%2$lld%%⁩ من الدخل"
           }
         },
         "en": {
@@ -4064,7 +4064,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · %2$lld‎%%‎ من المصروفات"
+            "value": "%1$@ · ⁦%2$lld%%⁩ من المصروفات"
           }
         },
         "en": {
@@ -4132,7 +4132,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أقل بـ %1$lld‎%%‎ من %2$@ سابقاً"
+            "value": "أقل بـ ⁦%1$lld%%⁩ من %2$@ سابقاً"
           }
         },
         "en": {
@@ -4183,7 +4183,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أعلى بـ %1$lld‎%%‎ من %2$@ سابقاً"
+            "value": "أعلى بـ ⁦%1$lld%%⁩ من %2$@ سابقاً"
           }
         },
         "en": {
@@ -15012,7 +15012,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "✓ سُجِّلت %1$@ · بثقة %2$lld‎%%‎"
+            "value": "✓ سُجِّلت %1$@ · بثقة ⁦%2$lld%%⁩"
           }
         },
         "en": {
@@ -19185,7 +19185,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ التنزيل… %1$lld‎%%‎"
+            "value": "جارٍ التنزيل… ⁦%1$lld%%⁩"
           }
         },
         "en": {

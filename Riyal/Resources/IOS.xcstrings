@@ -3333,7 +3333,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صُرف %1$lld‎%%‎ من %2$@"
+            "value": "صُرف ⁦%1$lld%%⁩ من %2$@"
           }
         }
       }

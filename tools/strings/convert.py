@@ -68,15 +68,17 @@ def ios_format(text):
 
 ARABIC_LETTER = re.compile("[\u0621-\u064A]")
 QUOTED = re.compile('"([^"]*)"')
-LRM = "\u200E"
+PERCENTAGE = re.compile(r"%(?:\d+\$)?(?:lld|d)%%")
 
 
 def arabic_type(text):
-    """Arabic text with Arabic's own quotes, and its percent signs held beside their numbers.
-    A percentage with no letter near it is already the right way round, and a mark would set
-    the direction of the whole line."""
+    """Arabic text with Arabic's own quotes, and each percentage read left to right on its own.
+    An isolate, not a mark on either side: iOS isolates what is put into a sentence, so in
+    "%1$@ · 5% of..." a mark was the line's first letter and turned the whole line round."""
     text = QUOTED.sub("«\\1»", text)
-    return text.replace("%%", LRM + "%%" + LRM) if ARABIC_LETTER.search(text) else text
+    if not ARABIC_LETTER.search(text):
+        return text
+    return PERCENTAGE.sub(lambda m: "\u2066" + m.group(0) + "\u2069", text)
 
 
 def placeholders(text):
