@@ -103,10 +103,11 @@ final class DesignUITests: WalkCase {
         tap(drawn(date, "the date").buttons.firstMatch, "the date")
         settle()
         step("add-calendar")
-        // The day's button says the whole date, in Latin digits in both languages.
-        let day = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".*\\b\(yesterday)\\b.*"))
-            .allElementsBoundByIndex.last { $0.isHittable && $0.frame.width < 80 }
-        try XCTUnwrap(day, "yesterday isn't on the calendar").tap()
+        // The day's button says the whole date, whose digits may be Arabic ones there: the
+        // screen shows Latin ones, but VoiceOver's words are iOS's own.
+        let days = app.buttons.allElementsBoundByIndex.filter { $0.isHittable && $0.frame.width < 80 }
+        let day = days.last { numbers(in: $0.label).contains(yesterday) }
+        try XCTUnwrap(day, "yesterday isn't on the calendar: \(days.map(\.label))").tap()
         settle()
         // A tap outside closes the calendar.
         app.navigationBars.firstMatch.tap()
@@ -120,6 +121,13 @@ final class DesignUITests: WalkCase {
         drawn(records(mentioning: "Walk Yesterday").firstMatch, "the new record")
         XCTAssertTrue(text("day_yesterday").exists, "it isn't under Yesterday")
         step("listed-yesterday")
+    }
+
+    /// The whole numbers in `label`, whatever digits they are written in.
+    private func numbers(in label: String) -> [Int] {
+        label.split { !$0.isWholeNumber }.compactMap { run in
+            Int(run.compactMap(\.wholeNumberValue).map(String.init).joined())
+        }
     }
 
     // MARK: - The empty store
@@ -153,7 +161,10 @@ final class DesignUITests: WalkCase {
                             ("setting-deleted", "deleted")] {
             let link = el(row)
             scrollTo(link)
+            // The list at rest: a tap while it still slides only stops it.
+            settle(1)
             tap(link, row)
+            XCTAssertTrue(app.navigationBars.buttons["BackButton"].waitForExistence(timeout: 5), "\(row) opened nothing")
             settle()
             step("empty-" + name)
             back()
@@ -222,7 +233,9 @@ final class DesignUITests: WalkCase {
         settle()
         step("guide")
         if #available(iOS 27, *) {
-            drawn(el("guide-video"), "the guide's video")
+            // Large enough to follow: it came out the size of an icon once.
+            let video = drawn(el("guide-video"), "the guide's video").frame
+            XCTAssertGreaterThan(video.height, app.windows.firstMatch.frame.height * 0.45, "the video is small")
         } else {
             XCTAssertFalse(el("guide-video").exists, "the video shows another iOS's Shortcuts")
         }

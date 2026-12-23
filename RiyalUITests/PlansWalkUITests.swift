@@ -76,8 +76,9 @@ final class PlansWalkUITests: WalkCase {
         scrollTo(tile)
         tap(tile, "\(category)'s tile in the editor")
         XCTAssertTrue(tile.isSelected, "\(category)'s tile isn't chosen")
-        let fields = app.textFields.matching(identifier: "cap-amount")
-        let field = fields.element(boundBy: fields.count - 1)
+        // Its own field: the form draws its rows as they come into view, so the last one drawn
+        // can be another category's.
+        let field = app.textFields["cap-amount-" + category]
         scrollTo(field)
         enter(amount, into: field, "\(category)'s cap")
     }

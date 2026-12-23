@@ -331,7 +331,7 @@ struct BudgetEditor: View {
                 HStack(spacing: 6) {
                     let cap = Binding(get: { caps.indices.contains(i) ? caps[i].text : "" },
                                       set: { if caps.indices.contains(i) { caps[i].text = $0 } })
-                    AmountField(text: cap, placeholder: Words.string("label_amount"), identifier: "cap-amount")
+                    AmountField(text: cap, placeholder: Words.string("label_amount"), identifier: "cap-amount-" + id)
                         .separatorFromHere()
                     CurrencySign(code: currency, style: .body)
                         .foregroundStyle(colors.onSurfaceVariant)
