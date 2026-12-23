@@ -421,6 +421,8 @@ private struct QuestionCard: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    /// One width for the kind's arrow and the category's icon, so their words line up.
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
 
     var body: some View {
         let q = question
@@ -450,7 +452,7 @@ private struct QuestionCard: View {
                 .riyalFont(.subheadline, weight: 500)
                 .foregroundStyle(colors.onSurfaceVariant)
             HStack(spacing: 10) {
-                Image(systemName: q.guess.symbol).foregroundStyle(tint)
+                Image(systemName: q.guess.symbol).foregroundStyle(tint).frame(width: iconSize)
                 Text(LocalizedStringKey(q.guess.labelKey)).riyalFont(.headline, weight: 500)
                 Spacer()
                 if let amount = q.amountMinor, let currency = q.currency {
@@ -462,7 +464,7 @@ private struct QuestionCard: View {
             }
             if let txn = q.txn, q.guess.direction != nil {
                 HStack(spacing: 10) {
-                    CategoryIcon(categoryId: txn.categoryId, size: 22)
+                    CategoryIcon(categoryId: txn.categoryId, size: iconSize)
                     Text(verbatim: Categories.byId(txn.categoryId).name).riyalFont(.body)
                 }
                 let details = [txn.merchant, model.accounts.first { $0.id == txn.accountId }?.displayName]
