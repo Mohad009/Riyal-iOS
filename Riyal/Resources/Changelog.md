@@ -2,6 +2,43 @@ Riyal for iPhone: what changed in each release, newest first. Settings › Chang
 it in the app's language. Each release starts with a `release:` mark; its Arabic follows
 a `lang:ar` mark.
 
+<!-- release: 1.0.5 2026-12-23 -->
+# What's Changed
+
+## Tidier, page by page
+- A record's time comes first on its line, so it is never the part that is cut
+- Cards sit as close together on every page as they do on Home, and icons are one size
+- The buttons at the top are in the text's colour; the filter and the order turn blue only
+  while they are on
+- Budget: how much you've spent, and of what, in one line, and today's mark crosses the bar
+- A goal's bar looks like every other bar
+- Subscriptions says the year of a renewal only when it could be in doubt
+- The welcome and the setup's questions have clear white cards in light mode
+
+## Easier to read
+- Orange words, such as a balance to fill in, are darker in light mode
+- Dismiss is grey on Needs review, so Save stands out
+- The tip about swiping a record is shorter
+- In Arabic, the percent sign keeps to one side of its number
+
+<!-- lang:ar -->
+# ما الجديد
+
+## أكثر ترتيبًا، صفحة بعد صفحة
+- يأتي وقت السجل أول سطره، فلا يكون هو المقطوع
+- البطاقات متقاربة في كل صفحة كما في الرئيسية، والأيقونات بحجم واحد
+- أزرار أعلى الصفحة بلون النص، ولا تزرقّ أيقونتا التصفية والترتيب إلا وهما مفعّلتان
+- الميزانية: كم صرفت ومن كم في سطر واحد، وعلامة اليوم تقطع الشريط
+- شريط الهدف مثل بقية الأشرطة
+- لا تذكر الاشتراكات سنة التجديد إلا إذا كانت محل شك
+- لصفحة الترحيب وأسئلة الإعداد بطاقات بيضاء واضحة في الوضع الفاتح
+
+## أسهل قراءة
+- الكلمات البرتقالية، كرصيد ينتظر إدخاله، أغمق في الوضع الفاتح
+- زر «تجاهل» رمادي في صفحة المراجعة، فيبرز زر الحفظ
+- التلميح عن سحب السجل صار أقصر
+- في العربية، تبقى علامة النسبة في جهة واحدة من رقمها
+
 <!-- release: 1.0.4 2026-12-23 -->
 # What's Changed
 
