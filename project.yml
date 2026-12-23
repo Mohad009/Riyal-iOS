@@ -14,7 +14,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.5"
+    MARKETING_VERSION: "1.0.6"
     CURRENT_PROJECT_VERSION: "6"
 
 targets:
@@ -47,6 +47,9 @@ targets:
         # so the two read as one (LaunchSplash.swift).
         UILaunchScreen:
           UIColorName: SplashBackground
+        # Not for sound: Picture in Picture needs it, so the live-capture video can float
+        # over Shortcuts while the user makes what it shows (GuideVideo.swift).
+        UIBackgroundModes: [audio]
         UISupportedInterfaceOrientations~iphone:
           - UIInterfaceOrientationPortrait
     # The App Group the widget reads the app's snapshot from (Shared/WidgetShare.swift).

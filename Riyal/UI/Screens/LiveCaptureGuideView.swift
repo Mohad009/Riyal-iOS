@@ -11,6 +11,13 @@ struct LiveCaptureGuideView: View {
 
     var body: some View {
         List {
+            Section {
+                Text("capture_guide_intro", tableName: "IOS")
+                    .riyalFont(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
+            }
             CaptureHealthSection()
             LiveCaptureGuideSections()
         }
@@ -33,7 +40,7 @@ struct LiveCaptureGuideView: View {
                 .controlSize(.large)
                 // On the button itself: named after its background, its middle was the tab bar.
                 .accessibilityIdentifier("capture-made")
-                .padding(.horizontal, 20)
+                .scenePadding(.horizontal)
                 .padding(.vertical, 12)
                 .background(.bar)
             }
@@ -88,58 +95,72 @@ private struct CaptureHealthSection: View {
     }
 }
 
-/// The guide's sections, for a list of their own or inside the setup's step.
+/// The guide itself, for a list of its own or inside the setup's step: the video, the app it
+/// is made in, and the one switch the video doesn't show.
+///
+/// The video is enough to go by, so the written steps wait behind a tap: for someone who can't
+/// watch it, or wants to check one of them (the owner, 2026-12-23: "What I need instruction for,
+/// since I have a video"). Before iOS 27 there is no video, and the steps are on the page.
 struct LiveCaptureGuideSections: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.locale) private var locale
-
-    /// iOS 27 makes an automation inside a shortcut, with nothing like Run Immediately, Next
-    /// or Done on the way; before that, Shortcuts has its Automation tab.
-    private static var steps: [String] {
-        if #available(iOS 27, *) { return (1...8).map { "capture_step_new_\($0)" } }
-        return (1...6).map { "capture_step_\($0)" }
-    }
+    @Environment(\.riyal) private var colors
+    @State private var reading = false
 
     var body: some View {
-        Group {
+        if let video = guideVideo {
             Section {
-                Text("capture_guide_intro", tableName: "IOS")
-            }
-            if let video = guideVideo {
-                Section {
-                    GuideVideo(url: video)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                } footer: {
-                    Text("capture_video_note", tableName: "IOS")
-                }
-            }
-            Section {
-                ForEach(Array(Self.steps.enumerated()), id: \.offset) { i, key in
+                GuideVideo(url: video)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                openShortcuts
+                Button { reading = true } label: {
                     Label {
-                        Text(LocalizedStringKey(key), tableName: "IOS")
+                        Text("capture_read_steps", tableName: "IOS")
                     } icon: {
-                        // Latin digits in Arabic too, as everywhere in Riyal.
-                        Image(systemName: "\(i + 1).circle.fill")
-                            .environment(\.locale, Locale(identifier: "en"))
-                            .foregroundStyle(.tint)
+                        Image(systemName: "list.number")
                     }
                 }
+                .accessibilityIdentifier("guide-steps")
+                // On this row alone: on the section, each of its rows would open one.
+                .sheet(isPresented: $reading) { GuideSteps() }
+            } footer: {
+                Text("capture_guide_note", tableName: "IOS")
             }
             Section {
-                Button {
-                    if let url = URL(string: "shortcuts://") { openURL(url) }
-                } label: {
-                    Label {
-                        Text("capture_open_shortcuts", tableName: "IOS")
-                    } icon: {
-                        Image(systemName: "square.on.square")
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("capture_locked_title", tableName: "IOS").riyalFont(.body)
+                        Text("capture_locked_body", tableName: "IOS")
+                            .riyalFont(.footnote)
+                            .foregroundStyle(colors.onSurfaceVariant)
                     }
+                } icon: {
+                    Image(systemName: "lock.iphone").foregroundStyle(.tint)
                 }
+                .accessibilityElement(children: .combine)
+            }
+        } else {
+            Section { GuideStepRows() }
+            Section {
+                openShortcuts
             } footer: {
                 Text("capture_guide_note", tableName: "IOS")
             }
         }
+    }
+
+    private var openShortcuts: some View {
+        Button {
+            if let url = URL(string: "shortcuts://") { openURL(url) }
+        } label: {
+            Label {
+                Text("capture_open_shortcuts", tableName: "IOS")
+            } icon: {
+                Image(systemName: "square.on.square")
+            }
+        }
+        .accessibilityIdentifier("open-shortcuts")
     }
 
     /// The recording in the app's language, else the English one. It shows iOS 27's
@@ -152,5 +173,46 @@ struct LiveCaptureGuideSections: View {
             return url
         }
         return Bundle.main.url(forResource: "LiveCaptureGuide", withExtension: "mp4")
+    }
+}
+
+/// The steps written out, over the page.
+private struct GuideSteps: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List { GuideStepRows() }
+                .navigationTitle(Text("capture_steps_title", tableName: "IOS"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button { dismiss() } label: { Text("action_close") }
+                    }
+                }
+        }
+        .presentationDragIndicator(.visible)
+    }
+}
+
+/// The steps, numbered: iOS 27 makes an automation inside a shortcut, with nothing like Run
+/// Immediately, Next or Done on the way; before that, Shortcuts has its Automation tab.
+private struct GuideStepRows: View {
+    private static var steps: [String] {
+        if #available(iOS 27, *) { return (1...8).map { "capture_step_new_\($0)" } }
+        return (1...6).map { "capture_step_\($0)" }
+    }
+
+    var body: some View {
+        ForEach(Array(Self.steps.enumerated()), id: \.offset) { i, key in
+            Label {
+                Text(LocalizedStringKey(key), tableName: "IOS")
+            } icon: {
+                // Latin digits in Arabic too, as everywhere in Riyal.
+                Image(systemName: "\(i + 1).circle.fill")
+                    .environment(\.locale, Locale(identifier: "en"))
+                    .foregroundStyle(.tint)
+            }
+        }
     }
 }

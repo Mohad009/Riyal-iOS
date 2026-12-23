@@ -5,8 +5,8 @@ themselves, you make one **Shortcuts** automation, once: *when a message contain
 arrives, run Riyal's Save Bank Message*. Riyal reads the message on the phone; nothing is
 sent anywhere.
 
-The same steps are in the app, with a video on iOS 27: **Settings › Live capture › Turn on
-live capture**.
+The app has a video of it on iOS 27, with the same steps under *Read the steps instead*:
+**Settings › Live capture › Turn on live capture**.
 
 - [On iOS 27](#on-ios-27)
 - [On iOS 17 to 26](#on-ios-17-to-26)
@@ -71,7 +71,11 @@ If your bank writes **ر.ع** instead of OMR, make a second one with that in ste
 
 Ask someone to text you *OMR test*, or wait for your bank's next message. **Settings › Live
 capture** lists every message the Shortcut handed over, and says beside each what became of
-it. A friend's text is listed and not read: Riyal makes records only from what banks send.
+it. A friend's *OMR test* is listed and not read: there is no money moving in it.
+
+The first message about money from a sender Riyal doesn't know asks whether it is your bank,
+at the top of **Home** and in a notification. Tap **Add** and its messages are read, that one
+too.
 
 ## If messages don't arrive
 
@@ -80,7 +84,7 @@ it. A friend's text is listed and not read: Riyal makes records only from what b
 - **"The Shortcut ran without a message."** That's normal if you ran it yourself with ▶.
   Otherwise **Text** isn't set to the message's **Content** (step 5).
 - **"It came without its sender."** Set **Sender** to the message's **Sender** (step 6).
-- **"Riyal doesn't know this sender as a bank."** If it is yours, add it in **Settings ›
-  Lists**.
+- **"Riyal doesn't know this sender."** That message shows no money moving. When one does,
+  Riyal asks; or add the sender yourself in **Settings › Lists**.
 - **Two copies of Riyal** (SideStore's and TestFlight's) each have their own action: the
   automation saves messages to the copy whose action it runs.
