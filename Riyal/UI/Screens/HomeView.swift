@@ -18,6 +18,9 @@ struct HomeView: View {
     @State private var picked: Attention?
     /// A page a tray row opens.
     @State private var pushed: Page?
+    /// The budget and the goal being edited, each in its sheet.
+    @State private var editingBudget: BudgetPlan?
+    @State private var editingGoal: Goal?
 
     /// How many senders that look like money Home asks about at once; the rest wait in Lists.
     private static let MONEY_SENDERS_SHOWN = 3
@@ -50,10 +53,10 @@ struct HomeView: View {
 
             // Plans for all of the money: the filter does not narrow them.
             if model.budgetsOn {
-                BudgetSection(slice: slice, currency: currency)
+                BudgetSection(slice: slice, currency: currency) { editingBudget = $0 }
             }
             if model.goalsOn {
-                GoalsSection(currency: currency)
+                GoalsSection(currency: currency) { editingGoal = $0 }
             }
 
             if !top.isEmpty {
@@ -93,6 +96,12 @@ struct HomeView: View {
                 showAttention = false
             }
         }
+        .sheet(item: $editingBudget) { plan in
+            BudgetEditor(plan: plan, currency: currency, before: slice.shifted(back: true))
+        }
+        .sheet(item: $editingGoal) { goal in
+            GoalEditor(goal: goal, savedMinor: goal.id.isEmpty ? 0 : Goals.estimate(goal, txns).savedMinor)
+        }
         // Answered or opened from elsewhere: an empty tray has nothing to show.
         .onChange(of: items.isEmpty) { _, empty in
             if empty { showAttention = false }
@@ -105,6 +114,7 @@ struct HomeView: View {
             showAttention = false
             pushed = page
         }
+        .task { await openDemoSheet() }
         .refreshable {
             await model.scanFinished()
             model.startScan(showSheet: false)
@@ -123,6 +133,21 @@ struct HomeView: View {
         }
     }
 
+    /// `-RiyalOpen budget` or `goal`: that sheet, opened once, for its screenshots (M21).
+    private func openDemoSheet() async {
+        guard let opens = AppModel.demoOpens, ["budget", "goal"].contains(opens), !Self.demoSheetShown else { return }
+        Self.demoSheetShown = true
+        while !model.storeReady { try? await Task.sleep(for: .milliseconds(50)) }
+        try? await Task.sleep(for: .seconds(1))
+        if opens == "budget" {
+            editingBudget = model.budgets.first
+        } else {
+            editingGoal = Goal(id: "", name: "", targetMinor: 0, currency: model.defaultCurrency)
+        }
+    }
+
+    @MainActor private static var demoSheetShown = false
+
     // MARK: - Needs your attention
 
     struct Attention: Identifiable {
@@ -136,9 +161,10 @@ struct HomeView: View {
 
     private var attentionItems: [Attention] {
         var items: [Attention] = []
-        // iOS: a deleted or switched-off automation fails silently, so Home asks.
+        // iOS: a deleted or switched-off automation fails silently, so Home asks. One just
+        // made has nothing to ask about until a week has gone by.
         switch model.captureHealth {
-        case .fine:
+        case .fine, .waiting:
             break
         case .never:
             items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
@@ -149,6 +175,11 @@ struct HomeView: View {
             items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
                                    title: Words.string("home_ios_capture_quiet_title"),
                                    detail: Words.string("home_ios_capture_quiet_detail", Words.counted("count_days", days)),
+                                   page: .liveCapture, action: nil))
+        case .empty:
+            items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
+                                   title: Words.string("capture_blank_title"),
+                                   detail: Words.string("home_ios_capture_blank_detail"),
                                    page: .liveCapture, action: nil))
         }
         let transfers = model.pendingTransfers.count
@@ -202,7 +233,7 @@ struct HomeView: View {
             VStack(spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: category.name).riyalFont(.body).lineLimit(1)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                     MoneyText(minor: s.amountMinor, currency: currency, sign: .NONE, role: .row)
                         .layoutPriority(1)
                 }
@@ -234,6 +265,8 @@ private struct AttentionBell: View {
     let count: Int
     /// Whether the bell draws its own count (before iOS 26; then the bar's badge does).
     var drawsCount = true
+    /// A dot on the bell in place of the count.
+    var dotted = false
     let action: () -> Void
 
     @Environment(\.riyal) private var colors
@@ -244,7 +277,8 @@ private struct AttentionBell: View {
         let outward: CGFloat = direction == .rightToLeft ? -8 : 8
         Button(action: action) {
             Label { Text("home_attention") } icon: {
-                Image(systemName: "bell")
+                Image(systemName: dotted && count > 0 ? "bell.badge" : "bell")
+                    .symbolRenderingMode(dotted ? .multicolor : .monochrome)
                     .overlay(alignment: .topTrailing) {
                         if drawsCount && count > 0 {
                             Text(verbatim: String(count))
@@ -272,14 +306,23 @@ private struct BellItem: ViewModifier {
     let count: Int
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// iOS 27 grows the bar's badge with the text and not the bell under it, whatever size
+    /// the button asks for: at the largest sizes the count hid the bell, so the bell has a
+    /// dot of its own there (M21). VoiceOver still says the count.
+    private var dotted: Bool {
+        if #available(iOS 27, *) { typeSize.isAccessibilitySize } else { false }
+    }
+
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
             content.toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     // Its figure as text, in Latin digits like every other (a plain count
                     // is written in the language's digits: ٢ in Arabic).
-                    AttentionBell(count: count, drawsCount: false, action: action)
-                        .badge(count > 0 ? Text(verbatim: String(count)) : nil)
+                    AttentionBell(count: count, drawsCount: false, dotted: dotted, action: action)
+                        .badge(count > 0 && !dotted ? Text(verbatim: String(count)) : nil)
                 }
             }
         } else {
@@ -321,7 +364,7 @@ private struct AttentionTray: View {
                             } icon: {
                                 Image(systemName: a.symbol).foregroundStyle(colors.primary)
                             }
-                            Spacer(minLength: 8)
+                            Spacer(minLength: 0)
                             Image(systemName: "chevron.forward")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.tertiary)

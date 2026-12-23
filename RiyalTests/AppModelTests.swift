@@ -196,6 +196,60 @@ import Testing
         #expect(m.captureHealth == .quiet(days: 8))
     }
 
+    /// Nothing brought in: no page asks "Are these your accounts?" about none (M21), and the
+    /// accounts found later are still to be checked.
+    @Test(arguments: [false, true]) func aSetupWithNothingToCheckEndsAtOnce(aFriendsText: Bool) async throws {
+        let m = model()
+        await m.load()
+        if aFriendsText {
+            let at = Prefs.nowMillis()
+            try InboxStore(url: dir.appending(path: "Inbox.jsonl")).append(
+                InboxEntry(sender: "+96890000000", body: "OMR test", atMillis: at, route: .shortcut, capturedAtMillis: at))
+        }
+        m.startSetup()
+        let setup = try #require(m.setup)
+        setup.continueFromHistory()
+        setup.continueFromCapture()
+        for _ in 0..<800 where setup.step == .reading {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        #expect(setup.step == .done)
+        #expect(m.prefs.setupDone)
+        #expect(!m.prefs.accountsConfirmed)
+    }
+
+    /// iOS can't say whether the Shortcut is made, so Riyal takes the user's word and never
+    /// says it isn't on (M21).
+    @Test func theUsersWordForTheShortcutStandsForAWeek() async {
+        let m = model()
+        let now = Prefs.nowMillis()
+        m.captureMade(now: now)
+        #expect(m.prefs.captureMadeAt == now)
+        await m.refreshCaptureHealth(now: now + hour)
+        #expect(m.captureHealth == .waiting)
+        #expect(!m.captureHealth.needsLooking)
+        #expect(Words.capture(m.captureHealth, last: nil) == "Waiting for the first message")
+        await m.refreshCaptureHealth(now: now + 8 * 24 * hour)
+        #expect(m.captureHealth == .quiet(days: 8))
+        #expect(m.captureHealth.needsLooking)
+    }
+
+    @Test func aRunWithNoTextIsRemembered() async throws {
+        let m = model()
+        m.captureNotices = false
+        let now = Prefs.nowMillis()
+        // The first proves the Shortcut exists: run by hand while making it.
+        await m.capturedNothing(now: now)
+        #expect(m.prefs.captureMadeAt == now)
+        #expect(m.captureHealth == .waiting)
+        // One hours later was a message with nothing handed over.
+        await m.capturedNothing(now: now + 5 * hour)
+        #expect(m.prefs.captureMadeAt == now)
+        #expect(m.captureHealth == .empty)
+        // Nothing of it is kept as a message.
+        #expect(m.inbox.load().entries.isEmpty)
+    }
+
     @Test func transactionsListIsKeptUntilSomethingChanges() {
         let day: Int64 = 24 * hour
         let now = LocalDate.now().atStartOfDay() + 12 * hour
@@ -895,15 +949,36 @@ import Testing
         #expect(m.txns.isEmpty)
     }
 
-    @Test func aFirstReadIsLeftForTheAppToOpen() async throws {
-        try aMonth()
+    /// The first message after a setup with nothing brought in: no scan has read anything,
+    /// so this pass reads everything, and there is little of it (M21: it waited unsaid).
+    @Test func theFirstCapturedMessageIsReadAtOnce() async throws {
         let m = model()
         setUp(m)
         let entry = try captured("OMR 3.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 17:05:11. New Available Balance is OMR 576.500.")
         await m.readCaptured(entry)
-        // Nothing read yet: the pass would read everything, which waits for the app.
+        #expect(m.store?.txns.count == 1)
+        #expect(m.prefs.scanHighWaterMillis == entry.atMillis)
+    }
+
+    @Test func aLongFirstReadIsLeftForTheAppToOpen() async throws {
+        let now = Prefs.nowMillis()
+        try InboxStore(url: dir.appending(path: "Inbox.jsonl")).append(contentsOf: (1...AppModel.READ_ALL_UP_TO).map {
+            InboxEntry(sender: "BankMuscat", body: "Offer \($0) of the week", atMillis: now - Int64($0) * hour,
+                       route: .export, capturedAtMillis: now)
+        })
+        let m = model()
+        setUp(m)
+        let entry = try captured("OMR 3.500 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 17:05:11. New Available Balance is OMR 576.500.")
+        await m.readCaptured(entry)
         #expect(m.store?.txns.isEmpty == true)
         #expect(m.prefs.scanHighWaterMillis == 0)
+        #expect(m.outcome(of: entry) == .waiting)
+        // A tap on its notification reads it.
+        m.open(.scan)
+        for _ in 0..<800 where m.scanState == .idle { try? await Task.sleep(for: .milliseconds(25)) }
+        await settle(m)
+        #expect(m.store?.txns.count == 1)
+        guard case .read = m.outcome(of: entry) else { Issue.record("\(m.outcome(of: entry))"); return }
     }
 
     @Test func aTappedNotificationOpensItsPageOnHome() {

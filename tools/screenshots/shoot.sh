@@ -9,6 +9,7 @@
 # pages and sheets -RiyalOpen names, is shot in
 # light and dark, English and Arabic, at the standard text size and the largest. The app
 # opens with -RiyalDemo, its own throwaway store: no real data can reach a screenshot.
+# The empty store (-RiyalEmpty) is shot too: every tab and the setup, as a new user has them.
 set -euo pipefail
 
 slot=$1
@@ -17,16 +18,19 @@ out=$3
 mkdir -p "$out"
 
 case $slot in
-  se)  wanted=("iPhone SE (3rd generation)" "iPhone SE (2nd generation)" "iPhone 16e") ;;
+  se)  wanted=("iPhone SE (3rd generation)" "iPhone SE (2nd generation)" "iPhone 17e" "iPhone 16e") ;;
   mid) wanted=("iPhone 16" "iPhone 15" "iPhone 17") ;;
-  max) wanted=("iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 15 Pro Max") ;;
+  max) wanted=("iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 18 Pro Max") ;;
   *) echo "unknown slot $slot"; exit 2 ;;
 esac
 
-runtime=$(xcrun simctl list runtimes available --json | python3 -c '
+# Newest first. A runner can have two of one version: iOS 27.2 came once for the folding
+# iPhone alone, which takes none of these.
+runtimes=$(xcrun simctl list runtimes available --json | python3 -c '
 import json, sys
-rts = [r for r in json.load(sys.stdin)["runtimes"] if r["identifier"].find("iOS") >= 0]
-print(sorted(rts, key=lambda r: [int(x) for x in r["version"].split(".")])[-1]["identifier"])')
+rts = [r for r in json.load(sys.stdin)["runtimes"] if "iOS" in r["identifier"]]
+for r in sorted(rts, key=lambda r: [int(x) for x in r["version"].split(".")], reverse=True):
+    print(r["identifier"])')
 types=$(xcrun simctl list devicetypes --json)
 udid=""
 for name in "${wanted[@]}"; do
@@ -37,14 +41,16 @@ for t in json.load(sys.stdin)["devicetypes"]:
     if t["name"] == name:
         print(t["identifier"])' "$name")
   [ -n "$id" ] || continue
-  # A device type the runtime no longer supports fails here; try the next.
-  if udid=$(xcrun simctl create "shots-$slot" "$id" "$runtime" 2> /dev/null); then
-    device_name=$name
-    break
-  fi
-  udid=""
+  # A device type a runtime doesn't support fails here; try the next.
+  for runtime in $runtimes; do
+    if udid=$(xcrun simctl create "shots-$slot" "$id" "$runtime" 2> /dev/null); then
+      device_name=$name
+      break 2
+    fi
+    udid=""
+  done
 done
-[ -n "$udid" ] || { echo "none of ${wanted[*]} on this runner"; exit 1; }
+[ -n "$udid" ] || { echo "none of ${wanted[*]} on this runner, which has:" $runtimes; exit 1; }
 echo "Slot $slot: $device_name on $runtime"
 
 xcrun simctl boot "$udid"
@@ -55,6 +61,34 @@ xcrun simctl install "$udid" "$app"
 bundle=com.mohad009.riyal
 tag=$(echo "$device_name" | tr -cd '[:alnum:]')
 
+# One shot: the app launched afresh with these arguments, given time for the splash, the
+# figures rolling in and whatever it opens, then written under this name.
+shoot() { # name, seconds, arguments…
+  local name=$1 wait=$2
+  shift 2
+  xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
+  xcrun simctl launch "$udid" "$bundle" -RiyalDemo "$@" \
+    -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
+  sleep "$wait"
+  local picture=$out/$tag-$appearance-$short-$lang-$name.png
+  for again in 1 2 3; do
+    xcrun simctl io "$udid" screenshot --type=png "$picture" > /dev/null
+    blank "$picture" || break
+    echo "$name ($appearance $short $lang): still the launch screen, shot again"
+    sleep 6
+  done
+}
+
+# Nothing but the launch screen's one colour: a runner slow enough to be still opening the
+# app. Such a picture packs into far fewer bytes a pixel than any page does.
+blank() {
+  python3 -c '
+import os, struct, sys
+with open(sys.argv[1], "rb") as f:
+    width, height = struct.unpack(">II", f.read(24)[16:])
+sys.exit(0 if os.path.getsize(sys.argv[1]) < 0.032 * width * height else 1)' "$1"
+}
+
 for appearance in light dark; do
   xcrun simctl ui "$udid" appearance "$appearance"
   for size in large accessibility-extra-extra-extra-large; do
@@ -63,21 +97,27 @@ for appearance in light dark; do
     for lang in en ar; do
       locale=$([ "$lang" = en ] && echo en_OM || echo ar_OM)
       for tab in home transactions analysis accounts settings; do
-        xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
-        xcrun simctl launch "$udid" "$bundle" -RiyalDemo -RiyalTab "$tab" \
-          -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
-        # The splash, the figures rolling in, the tab drawing.
-        sleep 8
-        xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$tab.png" > /dev/null
+        shoot "$tab" 8 -RiyalTab "$tab"
       done
       # Pages and sheets opened from Home (M17): Review, Needs a category, Add.
       for page in review needsCategory add; do
-        xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
-        xcrun simctl launch "$udid" "$bundle" -RiyalDemo -RiyalTab home -RiyalOpen "$page" \
-          -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
-        sleep 9
-        xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$page.png" > /dev/null
+        shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
       done
+      # Nothing in the store, as on a phone Riyal was just installed on (M21): every tab,
+      # and the setup's steps with nothing brought in. In one appearance per text size:
+      # the colours are the full store's.
+      if { [ "$appearance" = dark ] && [ "$short" = std ]; } || { [ "$appearance" = light ] && [ "$short" = ax5 ]; }; then
+        for tab in home transactions analysis accounts settings; do
+          shoot "empty-$tab" 7 -RiyalEmpty -RiyalTab "$tab"
+        done
+        for step in history capture done; do
+          shoot "empty-setup-$step" 7 -RiyalEmpty -RiyalSetup "$step"
+        done
+        # The plans' sheets, live capture's guide and what it handed over, subscriptions.
+        for page in budget goal liveCapture captured subscriptions; do
+          shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
+        done
+      fi
     done
   done
 done

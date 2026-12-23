@@ -69,15 +69,17 @@ class WalkCase: XCTestCase {
 
     // MARK: - Launching
 
-    /// The demo store in `lang`, on `tab`, opening `open` (a page or sheet the demo knows).
+    /// The demo store in `lang`, on `tab`, opening `open` (a page or sheet the demo knows);
+    /// `empty`: with nothing in it, as just installed.
     func launch(_ lang: Lang, tab: String = "home", open: String? = nil, dark: Bool = false,
-                largestText: Bool = false, fresh: Bool = false) {
+                largestText: Bool = false, fresh: Bool = false, empty: Bool = false) {
         self.lang = lang
         app = XCUIApplication()
         var args = ["-RiyalDemo", "-RiyalTab", tab, "-AppleLanguages", "(\(lang.rawValue))", "-AppleLocale", lang.locale]
         if let open { args += ["-RiyalOpen", open] }
         if dark { args += ["-RiyalAppearance", "dark"] }
         if fresh { args += ["-RiyalFresh"] }
+        if empty { args += ["-RiyalEmpty"] }
         if largestText {
             args += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }
@@ -271,6 +273,22 @@ class WalkCase: XCTestCase {
     /// Waits for `element` and taps it, once it is drawn.
     func tap(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
         drawn(element, what, file: file, line: line).tap()
+    }
+
+    /// Taps `element` and waits for `opened`, what it leads to. A tap that did nothing is
+    /// kept: where it was, the bar's place and a picture, then one more tap.
+    func tap(_ element: XCUIElement, _ what: String, opens opened: XCUIElement,
+             file: StaticString = #filePath, line: UInt = #line) {
+        drawn(element, what, file: file, line: line)
+        let at = element.frame, bar = app.tabBars.firstMatch.frame
+        element.tap()
+        if opened.waitForExistence(timeout: 5) { return }
+        let now = element.exists ? "\(element.frame)" : "gone"
+        print("WALK: \(what): the first tap at \(at) opened nothing (now \(now); "
+              + "tab bar \(bar), now \(app.tabBars.firstMatch.frame)); tapped again")
+        step("no-answer")
+        tap(element, what, file: file, line: line)
+        XCTAssertTrue(opened.waitForExistence(timeout: 5), "\(what) opened nothing, twice", file: file, line: line)
     }
 
     /// The screen's scrolling list (or the window, if it has none).

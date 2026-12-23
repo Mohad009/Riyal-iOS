@@ -293,12 +293,8 @@ struct SettingsView: View {
         Section {
             NavigationLink(value: Page.captured) {
                 row("bolt.horizontal.circle", "set_capture", table: "IOS", chevron: false,
-                    warning: model.captureHealth != .fine) {
-                    if let lastCapture {
-                        Text(verbatim: Words.string("capture_last_at", Words.relativeTime(lastCapture)))
-                    } else {
-                        Text("capture_never", tableName: "IOS")
-                    }
+                    warning: model.captureHealth.needsLooking) {
+                    Text(verbatim: Words.capture(model.captureHealth, last: lastCapture))
                 }
             }
             .accessibilityIdentifier("setting-capture")
@@ -404,7 +400,7 @@ struct SettingsView: View {
             } icon: {
                 Image(systemName: symbol).foregroundStyle(colors.primary)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             if chevron || external {
                 Image(systemName: external ? "arrow.up.forward" : "chevron.forward")
                     .font(.footnote.weight(.semibold))
@@ -454,6 +450,7 @@ struct SettingsView: View {
 private struct SettingsStatus: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title2) private var badgeSize: CGFloat = 48
 
     var body: some View {
@@ -477,8 +474,13 @@ private struct SettingsStatus: View {
             : (never || behind) && running == nil ? (colors.tertiaryContainer, colors.onTertiaryContainer)
             : (colors.primaryContainer, colors.onPrimaryContainer)
 
+        // At the largest text sizes the badge goes over the words, which it left a column
+        // two words wide.
+        let head = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
+            head {
                 Image(systemName: symbol)
                     .font(.title2.weight(.medium))
                     .foregroundStyle(onTone)

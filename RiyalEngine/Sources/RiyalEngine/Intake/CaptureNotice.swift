@@ -25,6 +25,10 @@ public enum CaptureNotice: Hashable, Sendable {
     /// Where a tap on the notification goes.
     public enum Opens: String, Sendable {
         case home, needsCategory, review
+        /// The live-capture guide, from the notice that the Shortcut ran with no text.
+        case guide
+        /// Home, and a scan, from the notice that a message waits to be read.
+        case scan
     }
 
     public var opens: Opens {

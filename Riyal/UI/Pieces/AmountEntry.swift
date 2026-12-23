@@ -15,7 +15,11 @@ import UIKit
 /// reaches the text it edits. In Arabic it sits right of the sign, as every amount does.
 struct AmountField: UIViewRepresentable {
     @Binding var text: String
+    /// The grey text while it is empty: what the field is, or, under a heading that already
+    /// says so, a zero (`zero`).
     let placeholder: String
+    /// What the field is, for VoiceOver, where the placeholder doesn't say.
+    var label: String?
     var style: UIFont.TextStyle = .body
     var weight: UIFont.Weight = .regular
     /// Takes the keyboard as it first appears (Add's amount, which the form is for).
@@ -47,6 +51,7 @@ struct AmountField: UIViewRepresentable {
         context.coordinator.parent = self
         if field.text != text { field.text = text }
         field.placeholder = placeholder
+        if let label { field.accessibilityLabel = label }
         field.font = Self.font(style, weight)
     }
 
@@ -56,6 +61,9 @@ struct AmountField: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+
+    /// Nothing yet, in `currency`'s decimals: "0.000".
+    static func zero(_ currency: String) -> String { Money.formatAmount(0, currency) }
 
     /// The system font at `style`'s size, scaled with Dynamic Type, its digits all one
     /// width so a figure doesn't shift as it is typed.

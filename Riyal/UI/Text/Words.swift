@@ -29,6 +29,14 @@ enum Words {
         }
     }
 
+    /// What is known of the Shortcut, on Settings' row and the captured messages' page: when
+    /// its last message came, or that none has yet (iOS only).
+    static func capture(_ health: CaptureHealth, last: Int64?) -> String {
+        if health == .empty { return string("capture_blank_title") }
+        if let last { return string("capture_last_at", relativeTime(last)) }
+        return string(health == .waiting ? "capture_waiting" : "capture_never")
+    }
+
     /// A payment's rhythm in words: a week, two weeks, a month, three months or a year
     /// when the gap is near one, else the days (Android's `cadenceLabel`).
     static func cadence(_ days: Int) -> String {

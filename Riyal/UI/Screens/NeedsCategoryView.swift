@@ -157,7 +157,7 @@ private struct MerchantRow: View {
                     Text(verbatim: group.merchant).riyalFont(.body).lineLimit(2)
                     detail
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: 0)
                 MoneyText(minor: group.amountMinor, currency: group.currency, sign: .NONE, role: .row)
                     .fixedSize()
                     .layoutPriority(1)
@@ -214,8 +214,7 @@ private struct MerchantSheet: View {
                     MerchantRow(group: group, opens: false)
                 }
                 Section {
-                    CategoryChips(type: group.type, selected: picked ?? "", use: use) { picked = $0 }
-                        .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+                    CategoryTiles(type: group.type, selected: picked ?? "", use: use) { picked = $0 }
                 } header: {
                     Text("needs_file_as")
                 } footer: {
@@ -299,7 +298,7 @@ private struct MerchantSheet: View {
                                 .foregroundStyle(colors.onSurfaceVariant)
                                 .lineLimit(1)
                         }
-                        Spacer(minLength: 8)
+                        Spacer(minLength: 0)
                         MoneyText(minor: txn.amountMinor, currency: txn.currency, sign: .NONE, role: .row)
                         Image(systemName: "envelope")
                             .foregroundStyle(isShowing ? colors.primary : colors.onSurfaceVariant)

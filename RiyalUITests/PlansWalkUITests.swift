@@ -15,7 +15,7 @@ final class PlansWalkUITests: WalkCase {
         scrollTo(edit)
         drawn(labelled("270.000"), "the budget's total")
         step("budget")
-        tapUntilSheet(edit, "the budget's Edit")
+        opensSheet(edit, "the budget's Edit")
         addCap("bills", "20")
         step("budget-editor")
         save()
@@ -29,7 +29,7 @@ final class PlansWalkUITests: WalkCase {
         tap(el("period-back"), "the earlier arrow")
         let start = el("budget-start")
         scrollTo(start)
-        tapUntilSheet(start, "Start a budget")
+        opensSheet(start, "Start a budget")
         addCap("food", "30")
         save()
         let lastEdit = el("budget-edit")
@@ -45,7 +45,7 @@ final class PlansWalkUITests: WalkCase {
         let goal = el("goal-row")
         scrollTo(goal)
         let before = drawn(goal, "the goal").label
-        tapUntilSheet(goal, "the goal")
+        opensSheet(goal, "the goal")
         let target = drawn(app.textFields["goal_target"], "the goal's target")
         clear(target)
         target.typeText("3000")
@@ -56,7 +56,7 @@ final class PlansWalkUITests: WalkCase {
         // A new goal.
         let add = el("goal-add")
         scrollTo(add)
-        tapUntilSheet(add, "Add a goal")
+        opensSheet(add, "Add a goal")
         enter("Walk goal", into: el("goal-name"), "the goal's name")
         enter("100", into: app.textFields["goal_target"], "the goal's target")
         enter("10", into: app.textFields["goal_saved"], "what is saved so far")
@@ -71,28 +71,27 @@ final class PlansWalkUITests: WalkCase {
     /// Caps a category in the open budget editor.
     private func addCap(_ category: String, _ amount: String) {
         step("budget-editor-open")
-        let chip = el("cap-" + category)
-        // The chips are a sideways grid, built only as far as it shows.
-        let row = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "cap-")).firstMatch
-        drawn(row, "the categories to cap")
-        scrollSideways(to: chip, in: row)
-        drawn(chip, "\(category)'s chip in the editor")
-        chip.tap()
-        let fields = app.textFields.matching(identifier: "cap-amount")
-        let field = fields.element(boundBy: fields.count - 1)
+        let tile = el("category-" + category)
+        if !tile.exists { tap(el("show-all-categories"), "Show all categories") }
+        scrollTo(tile)
+        tap(tile, "\(category)'s tile in the editor")
+        XCTAssertTrue(tile.isSelected, "\(category)'s tile isn't chosen")
+        // Its own field: the form draws its rows as they come into view, so the last one drawn
+        // can be another category's.
+        let field = app.textFields["cap-amount-" + category]
         scrollTo(field)
         enter(amount, into: field, "\(category)'s cap")
     }
 
-    /// Taps a button that opens an editor, again if the first tap only stopped the list.
-    private func tapUntilSheet(_ button: XCUIElement, _ what: String) {
+    /// One tap on a button that opens an editor, with the list at rest: the editor opens and
+    /// stays. (Tapping again when it wasn't there hid the sheet that closed itself, M21.)
+    private func opensSheet(_ button: XCUIElement, _ what: String) {
+        settle(1)
+        tap(button, what)
         let saveButton = app.navigationBars.buttons[s("action_save")].firstMatch
-        for _ in 0..<3 {
-            tap(button, what)
-            if saveButton.waitForExistence(timeout: 3) { return }
-        }
-        XCTFail("\(what) didn't open the editor")
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 4), "\(what) didn't open the editor")
+        settle(1.5)
+        XCTAssertTrue(saveButton.exists, "\(what): the editor closed by itself")
     }
 
     private func save() {

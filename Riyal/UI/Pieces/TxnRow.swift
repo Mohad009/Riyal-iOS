@@ -57,7 +57,9 @@ struct TxnRow: View {
                     .foregroundStyle(colors.onSurfaceVariant)
                     .lineLimit(1)
             }
-            Spacer(minLength: 8)
+            // All the room up to the amount: a spacer between them took the row's spacing
+            // twice, and cut names that had 20 points left.
+            .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
                 MoneyText(minor: txn.amountMinor, currency: txn.currency,
                           sign: transfer ? .NONE : txn.type == .EXPENSE ? .OUT : .IN,

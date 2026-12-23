@@ -50,4 +50,24 @@ import Testing
         #expect(badge.circle == Color(argb: circle))
         #expect(badge.icon == Color(argb: icon))
     }
+
+    /// The picker's first few: a choice made there moves nothing, one made beyond them takes
+    /// the last place and keeps it, and a budget's several all show (M21).
+    @Test func choosingACategoryMovesNoTile() {
+        let cats = Categories.forType(.EXPENSE)
+        let ids = cats.map(\.id)
+        func few(_ selected: Set<String>, kept: Set<String> = [], several: Bool = false) -> [String] {
+            CategoryTiles.few(cats, selected, kept, several: several).map(\.id)
+        }
+        let first = Array(ids.prefix(6))
+        #expect(few([]) == first)
+        for id in first { #expect(few([id]) == first) }
+        #expect(few([ids[8]]) == Array(first.prefix(5)) + [ids[8]])
+        // Another of the first few chosen instead: the one from beyond stays where it was.
+        #expect(few([ids[1]], kept: [ids[8]]) == Array(first.prefix(5)) + [ids[8]])
+        // Its place's own category, picked from the full list, is never hidden.
+        #expect(few([ids[5]], kept: [ids[8]]) == first)
+        #expect(few([ids[1], ids[7], ids[8]], several: true) == first + [ids[7], ids[8]])
+        #expect(few([ids[1]], kept: [ids[7]], several: true) == first + [ids[7]])
+    }
 }

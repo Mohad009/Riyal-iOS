@@ -54,6 +54,15 @@ struct DeletedView: View {
                     Text("deleted_records")
                 }
             }
+            // In the list, as every other empty page: over an empty one the page was white.
+            if records.isEmpty && accounts.isEmpty && senders.isEmpty {
+                ContentUnavailableView {
+                    Label { Text("deleted_empty_title") } icon: { Image(systemName: "trash") }
+                } description: {
+                    Text("deleted_empty_body")
+                }
+                .listRowBackground(Color.clear)
+            }
             if !senders.isEmpty {
                 Section {
                     ForEach(senders, id: \.self) { sender in
@@ -70,15 +79,6 @@ struct DeletedView: View {
                 }
             }
         }
-        .overlay {
-            if records.isEmpty && accounts.isEmpty && senders.isEmpty {
-                ContentUnavailableView {
-                    Label { Text("deleted_empty_title") } icon: { Image(systemName: "trash") }
-                } description: {
-                    Text("deleted_empty_body")
-                }
-            }
-        }
         .navigationTitle(Text("deleted_title"))
     }
 
@@ -87,7 +87,7 @@ struct DeletedView: View {
         HStack(spacing: 12) {
             leading()
             VStack(alignment: .leading, spacing: 2) { text() }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             Button(action: restore) { Text("action_restore") }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("restore")

@@ -15,13 +15,16 @@ private func plainAmount(_ minor: Int64, _ currency: String) -> String {
 ///
 /// The period is Home's: its date tiles drive it. A plan made for other dates that overlap
 /// them says so. Switched on in Settings; not drawn while budgets are off.
+///
+/// The editor is Home's to show (`onEdit`): a `.sheet` on a section goes to every one of its
+/// rows, and the several of them answering one tap opened the sheet and closed it again (M21).
 struct BudgetSection: View {
     let slice: TimeSlice
     let currency: String
+    let onEdit: (BudgetPlan) -> Void
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
-    @State private var editing = false
     @State private var showAll = false
 
     private static let visibleLines = 3
@@ -51,7 +54,7 @@ struct BudgetSection: View {
                 Text("budget_title").foregroundStyle(colors.onSurface)
                 Spacer()
                 if progress != nil {
-                    Button { editing = true } label: { Text("action_edit") }
+                    Button { onEdit(draft) } label: { Text("action_edit") }
                         .font(.body)
                         .textCase(nil)
                         .accessibilityIdentifier("budget-edit")
@@ -60,9 +63,6 @@ struct BudgetSection: View {
         }
         // Home's section titles, all alike.
         .headerProminence(.increased)
-        .sheet(isPresented: $editing) {
-            BudgetEditor(plan: draft, currency: currency, before: slice.shifted(back: true))
-        }
     }
 
     /// No caps for these dates yet: what a budget is for, and the one tap that starts it.
@@ -91,10 +91,10 @@ struct BudgetSection: View {
                     Image(systemName: "doc.on.doc")
                 }
             }
-            Button { editing = true } label: { Text("budget_start_fresh") }
+            Button { onEdit(draft) } label: { Text("budget_start_fresh") }
             .accessibilityIdentifier("budget-start")
         } else {
-            Button { editing = true } label: {
+            Button { onEdit(draft) } label: {
                 Label { Text("budget_start") } icon: { Image(systemName: "plus") }
             }
             .accessibilityIdentifier("budget-start")
@@ -144,7 +144,7 @@ struct BudgetSection: View {
                       : "checkmark.circle")
                     .font(.footnote)
             }
-            .labelStyle(PaceLabelStyle())
+            .labelStyle(.inline)
             .foregroundStyle(tone)
             let spent = Text(verbatim: Words.string("budget_spent_pct", Int((progress.fraction * 100).rounded())))
                 .riyalFont(.caption1, weight: 500)
@@ -154,7 +154,7 @@ struct BudgetSection: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     status.fixedSize()
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                     spent
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -181,16 +181,6 @@ struct BudgetSection: View {
             MoneyAwareText(text: Words.string("budget_outside", Money.format(progress.unbudgetedMinor, currency)),
                            style: .caption1)
                 .foregroundStyle(colors.onSurfaceVariant)
-        }
-    }
-}
-
-/// The pace line's icon beside its first line of words, however many lines they take.
-private struct PaceLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            configuration.icon
-            configuration.title
         }
     }
 }
@@ -225,9 +215,9 @@ private struct PaceBar: View {
 }
 
 /// The caps of one plan, set together and saved together (Android's `BudgetEditor`). The
-/// category chips are the list of what is capped (tap one to cap it, again to drop it), and
+/// category tiles are the list of what is capped (tap one to cap it, again to drop it), and
 /// each capped category gets its amount, with what went on it the period before as a guide.
-private struct BudgetEditor: View {
+struct BudgetEditor: View {
     let plan: BudgetPlan
     let currency: String
     /// The period before this one, whose spending guides each cap.
@@ -239,7 +229,7 @@ private struct BudgetEditor: View {
     /// Each capped category with what is typed for it, biggest caps first, new ones last.
     @State private var caps: [(id: String, text: String)]
     @State private var deleting = false
-    /// Frozen for this sheet, so the chips don't move between two taps.
+    /// Frozen for this sheet, so the tiles don't move between two taps.
     @State private var use: [String: Int]?
 
     init(plan: BudgetPlan, currency: String, before: TimeSlice) {
@@ -251,31 +241,27 @@ private struct BudgetEditor: View {
     }
 
     var body: some View {
-        let categories = Stats.rankCategories(Categories.forType(.EXPENSE), use ?? model.categoryUse)
         let amounts = caps.map { cap in Numerals.decimal(cap.text).flatMap { $0 > 0 ? $0 : nil } }
         let complete = !caps.isEmpty && amounts.allSatisfy { $0 != nil }
         let total = amounts.reduce(Int64(0)) { $0 + ($1.map { Money.toMinor($0, currency) } ?? 0) }
         let txns = model.countedTxns
         NavigationStack {
             Form {
+                // In the form, not the title: with it there the bar cut the title short.
                 Section {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHGrid(rows: Array(repeating: GridItem(.fixed(40), spacing: 8), count: 3), spacing: 8) {
-                            ForEach(categories, id: \.id) { c in
-                                let capped = caps.contains { $0.id == c.id }
-                                Chip(selected: capped) {
-                                    if capped { caps.removeAll { $0.id == c.id } } else { caps.append((id: c.id, text: "")) }
-                                } label: {
-                                    HStack(spacing: 6) {
-                                        CategoryIcon(categoryId: c.id, size: 18)
-                                        Text(verbatim: c.name)
-                                    }
-                                }
-                                .fixedSize()
-                                .accessibilityIdentifier("cap-" + c.id)
-                            }
+                    LabeledContent {
+                        Text(verbatim: plan.label)
+                    } label: {
+                        Text("budget_period", tableName: "IOS")
+                    }
+                }
+                Section {
+                    CategoryTiles(type: .EXPENSE, several: Set(caps.map(\.id)), use: use ?? model.categoryUse) { id in
+                        if caps.contains(where: { $0.id == id }) {
+                            caps.removeAll { $0.id == id }
+                        } else {
+                            caps.append((id: id, text: ""))
                         }
-                        .padding(.vertical, 4)
                     }
                 } footer: {
                     Text("budget_editor_hint")
@@ -303,7 +289,7 @@ private struct BudgetEditor: View {
                     }
                 }
             }
-            .navigationTitle(Text(verbatim: Words.string("budget_editor_title", plan.label)))
+            .navigationTitle(Text("budget_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -345,7 +331,7 @@ private struct BudgetEditor: View {
                 HStack(spacing: 6) {
                     let cap = Binding(get: { caps.indices.contains(i) ? caps[i].text : "" },
                                       set: { if caps.indices.contains(i) { caps[i].text = $0 } })
-                    AmountField(text: cap, placeholder: Words.string("label_amount"), identifier: "cap-amount")
+                    AmountField(text: cap, placeholder: Words.string("label_amount"), identifier: "cap-amount-" + id)
                         .separatorFromHere()
                     CurrencySign(code: currency, style: .body)
                         .foregroundStyle(colors.onSurfaceVariant)
@@ -372,13 +358,13 @@ private struct BudgetEditor: View {
 /// much of it is put by, and how long the rest takes at the rate money has been saved lately
 /// (in days when it is close, else in months and, where salaries are in the records, in pay
 /// days). A plan for all of the money, so the app's filter does not narrow it. Switched on
-/// in Settings; not drawn while goals are off.
+/// in Settings; not drawn while goals are off. Its editor is Home's to show, as the budget's is.
 struct GoalsSection: View {
     let currency: String
+    let onEdit: (Goal) -> Void
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
-    @State private var editing: Goal?
 
     /// Under two months away, the wait is told in days.
     private static let daysShown = 60
@@ -400,14 +386,14 @@ struct GoalsSection: View {
                         Text("goals_none_body").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
                     }
                 }
-                Button { editing = fresh } label: {
+                Button { onEdit(fresh) } label: {
                     Label { Text("goals_add") } icon: { Image(systemName: "plus") }
                 }
                 .accessibilityIdentifier("goal-add")
             } else {
                 ForEach(goals, id: \.id) { goal in
                     if let estimate = estimates[goal.id] {
-                        Button { editing = goal } label: { row(goal, estimate) }
+                        Button { onEdit(goal) } label: { row(goal, estimate) }
                             .foregroundStyle(colors.onSurface)
                             .accessibilityIdentifier("goal-row")
                     }
@@ -418,7 +404,7 @@ struct GoalsSection: View {
                 Text("goals_title").foregroundStyle(colors.onSurface)
                 Spacer()
                 if !goals.isEmpty {
-                    Button { editing = fresh } label: { Text("goals_add") }
+                    Button { onEdit(fresh) } label: { Text("goals_add") }
                         .font(.body)
                         .textCase(nil)
                         .accessibilityIdentifier("goal-add")
@@ -432,9 +418,6 @@ struct GoalsSection: View {
             }
         }
         .headerProminence(.increased)
-        .sheet(item: $editing) { goal in
-            GoalEditor(goal: goal, savedMinor: estimates[goal.id]?.savedMinor ?? 0)
-        }
     }
 
     private var fresh: Goal { Goal(id: "", name: "", targetMinor: 0, currency: currency) }
@@ -445,7 +428,7 @@ struct GoalsSection: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(verbatim: goal.name).riyalFont(.body).lineLimit(1)
-                Spacer(minLength: 8)
+                Spacer(minLength: 0)
                 // Floored, so a goal one baisa short never reads 100%.
                 Text(verbatim: Words.string("an_percent", Int(estimate.fraction * 100)))
                     .riyalFont(.subheadline, weight: 500)
@@ -466,6 +449,7 @@ struct GoalsSection: View {
     private func when(_ estimate: Goals.Estimate, _ tone: Color) -> some View {
         if estimate.reached {
             Label { Text("goal_reached") } icon: { Image(systemName: "checkmark.circle") }
+                .labelStyle(.inline)
                 .riyalFont(.caption1, weight: 500)
                 .foregroundStyle(tone)
         } else {
@@ -490,11 +474,12 @@ struct GoalsSection: View {
 }
 
 extension Goal: @retroactive Identifiable {}
+extension BudgetPlan: @retroactive Identifiable {}
 
 /// A goal's name, its amount and what is saved towards it now (Android's `GoalEditor`).
 /// Saying a different amount saved starts the count again from now; leaving it as it was
 /// keeps the goal counting from where it began.
-private struct GoalEditor: View {
+struct GoalEditor: View {
     let goal: Goal
     let savedMinor: Int64
 
@@ -530,8 +515,6 @@ private struct GoalEditor: View {
                     TextField(text: $name) { Text("goal_name") }
                         .textInputAutocapitalization(.sentences)
                         .accessibilityIdentifier("goal-name")
-                } header: {
-                    Text("goal_name")
                 }
                 Section {
                     amountField($target, "goal_target", currency)
@@ -590,7 +573,7 @@ private struct GoalEditor: View {
 
     private func amountField(_ text: Binding<String>, _ label: String, _ currency: String) -> some View {
         HStack(spacing: 6) {
-            AmountField(text: text, placeholder: Words.string(label), identifier: label)
+            AmountField(text: text, placeholder: AmountField.zero(currency), label: Words.string(label), identifier: label)
                 .separatorFromHere()
             CurrencySign(code: currency, style: .body)
                 .foregroundStyle(colors.onSurfaceVariant)

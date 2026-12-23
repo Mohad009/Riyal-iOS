@@ -23,8 +23,6 @@ struct AccountsView: View {
                     Label { Text("acct_empty_title") } icon: { Image(systemName: "building.columns") }
                 } description: {
                     Text("acct_empty_subtitle")
-                } actions: {
-                    addButton.buttonStyle(.borderedProminent)
                 }
                 .listRowBackground(Color.clear)
             } else {
@@ -39,8 +37,10 @@ struct AccountsView: View {
                             .accessibilityIdentifier("acct-" + account.id)
                     }
                 }
-                Section { addButton }
             }
+            // A row of its own with or without accounts: as the empty page's action, inside
+            // a List, it was drawn as a tall column with no words (M21).
+            Section { addButton }
         }
         .navigationTitle(Text("acct_title"))
         .toolbar {
@@ -139,7 +139,7 @@ struct AccountsView: View {
                 Spacer(minLength: 0)
             } else {
                 names
-                Spacer(minLength: 8)
+                Spacer(minLength: 0)
                 amount.layoutPriority(1)
             }
         }
@@ -214,7 +214,8 @@ struct AccountEditor: View {
 
                 Section {
                     HStack {
-                        AmountField(text: $balance, placeholder: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"),
+                        AmountField(text: $balance, placeholder: AmountField.zero(currency),
+                                    label: Words.string(isNew ? "acct_balance_now" : "acct_opening_balance"),
                                     identifier: "acct-balance")
                             .separatorFromHere()
                         CurrencySign(code: currency, style: .body)
@@ -232,7 +233,7 @@ struct AccountEditor: View {
                 }
 
                 Section {
-                    TextField(text: $last4) { Text("acct_last4") }
+                    TextField(text: $last4, prompt: Text(verbatim: "1234")) { Text("acct_last4") }
                         .keyboardType(.numberPad)
                         .onChange(of: last4) { _, typed in
                             let digits = String(Numerals.latin(typed).filter { $0.isASCII && $0.isNumber }.prefix(6))
