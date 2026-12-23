@@ -70,7 +70,23 @@ shoot() { # name, seconds, arguments…
   xcrun simctl launch "$udid" "$bundle" -RiyalDemo "$@" \
     -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
   sleep "$wait"
-  xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$name.png" > /dev/null
+  local picture=$out/$tag-$appearance-$short-$lang-$name.png
+  for again in 1 2 3; do
+    xcrun simctl io "$udid" screenshot --type=png "$picture" > /dev/null
+    blank "$picture" || break
+    echo "$name ($appearance $short $lang): still the launch screen, shot again"
+    sleep 6
+  done
+}
+
+# Nothing but the launch screen's one colour: a runner slow enough to be still opening the
+# app. Such a picture packs into far fewer bytes a pixel than any page does.
+blank() {
+  python3 -c '
+import os, struct, sys
+with open(sys.argv[1], "rb") as f:
+    width, height = struct.unpack(">II", f.read(24)[16:])
+sys.exit(0 if os.path.getsize(sys.argv[1]) < 0.04 * width * height else 1)' "$1"
 }
 
 for appearance in light dark; do
