@@ -99,10 +99,15 @@ for appearance in light dark; do
       for tab in home transactions analysis accounts settings; do
         shoot "$tab" 8 -RiyalTab "$tab"
       done
-      # Pages and sheets opened from Home (M17): Review, Needs a category, Add.
-      for page in review needsCategory add; do
+      # Pages and sheets opened from Home (M17): Review, Needs a category, Add; and
+      # Subscriptions, where the colours of a notice are (M22).
+      for page in review needsCategory add subscriptions; do
         shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
       done
+      # Past Analysis's first screen, and the setup's first question on the made-up messages.
+      shoot insights 11 -RiyalTab analysis -RiyalOpen insights
+      shoot question 12 -RiyalFresh -RiyalSetup questions
+      [ "$short" = ax5 ] || shoot welcome 7 -RiyalFresh
       # Nothing in the store, as on a phone Riyal was just installed on (M21): every tab,
       # and the setup's steps with nothing brought in. In one appearance per text size:
       # the colours are the full store's.
@@ -113,9 +118,14 @@ for appearance in light dark; do
         for step in history capture done; do
           shoot "empty-setup-$step" 7 -RiyalEmpty -RiyalSetup "$step"
         done
-        # The plans' sheets, live capture's guide and what it handed over, subscriptions.
-        for page in budget goal liveCapture captured subscriptions; do
+        # The plans' sheets, live capture's guide and what it handed over; the pages under
+        # Settings and a category's; the filter on, and a notice over the tabs.
+        for page in budget goal liveCapture captured lists categories deleted category filtered; do
           shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
+        done
+        shoot notice 6 -RiyalTab transactions -RiyalOpen notice
+        for part in places stats; do
+          shoot "$part" 11 -RiyalTab analysis -RiyalOpen "$part"
         done
       fi
     done

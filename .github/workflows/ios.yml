@@ -457,7 +457,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && (inputs.run == 'screenshots' || inputs.run == 'both')
     needs: simbuild
     runs-on: ${{ matrix.ios == '27' && 'xcode-27' || 'macos-26' }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

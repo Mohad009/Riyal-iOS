@@ -49,6 +49,8 @@ final class SetupModel {
         flow = nil
         taught = 0
         step = AppModel.demoSetupStep ?? .history
+        // The questions need what was read; the rest open as they are.
+        if AppModel.demoSetupStep == .questions { read() }
     }
 
     /// Stops a read in progress, for a setup being thrown away (Delete everything).
@@ -87,6 +89,7 @@ final class SetupModel {
                 finish()
             } else {
                 step = .accounts
+                if AppModel.demoSetupStep == .questions { confirmAccounts() }
             }
         }
     }

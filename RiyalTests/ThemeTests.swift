@@ -51,7 +51,7 @@ import UIKit
         #expect(Int((a * 255).rounded()) == 0x80)
     }
 
-    /// Money in is readable as text on white; the accent is the system's own blue.
+    /// Money in and a word of notice are readable as text on white; the accent is the system's own blue.
     @Test func incomeReadsAndTheAccentIsTheSystems() {
         func argb(_ color: UIColor, _ style: UIUserInterfaceStyle) -> Int32 {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -62,6 +62,8 @@ import UIKit
         }
         #expect(UIColor.riyalAccent == UIColor.systemBlue)
         #expect(Contrast.contrast(argb(.riyalIncome, .light), Int32(bitPattern: 0xFFFF_FFFF)) >= 3)
+        // Orange words too, which are small print.
+        #expect(Contrast.contrast(argb(.riyalNotice, .light), Int32(bitPattern: 0xFFFF_FFFF)) >= 4)
     }
 
     @Test func eachAppearanceHasItsOwnCard() {

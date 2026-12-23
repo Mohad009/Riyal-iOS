@@ -10,7 +10,7 @@ struct AnalysisView: View {
     @Environment(\.riyal) private var colors
     /// Which side of the ledger the wheel shows.
     @State private var wheelType = TxnType.EXPENSE
-    @State private var tab = AnalysisTab.overview
+    @State private var tab: AnalysisTab = AppModel.demoOpens == "places" ? .places : .overview
     /// A category's dot grows with the text beside it.
     @ScaledMetric(relativeTo: .body) private var dotSize: CGFloat = 10
 
@@ -123,6 +123,7 @@ struct AnalysisView: View {
         }
         // Cards as close as Home's.
         .listSectionSpacing(.compact)
+        .modifier(DemoScroll(to: ["insights", "stats"]))
     }
 
     /// Overview and Places, at the top of either list. It scrolls with the list: pinned
@@ -210,6 +211,7 @@ struct AnalysisView: View {
             }
             .labelStyle(.inline)
             .riyalFont(.footnote)
+            .id("insights")
             ForEach(progress.lines, id: \.categoryId) { line in
                 BudgetLineRow(line: line, currency: currency)
             }
@@ -291,6 +293,7 @@ struct AnalysisView: View {
                 Words.string("an_named_amount", $0.merchant ?? Categories.byId($0.categoryId).name,
                              Money.format($0.amountMinor, $0.currency))
             } ?? none)
+            .id("stats")
             insightRow("calendar", "an_heaviest_day", spread.busiestDayMillis.map {
                 Words.string("an_named_amount", Self.day($0), Money.format(spread.busiestDayMinor, currency))
             } ?? none)

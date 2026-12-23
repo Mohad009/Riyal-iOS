@@ -27,6 +27,8 @@ extension AppModel {
         case "history": return .history
         case "capture": return .capture
         case "accounts": return .accounts
+        // The first question, reached by reading the made-up messages (`-RiyalFresh`).
+        case "questions": return .questions
         case "done": return .done
         default: return nil
         }
@@ -60,7 +62,7 @@ extension AppModel {
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
         let prefs = Prefs(defaults)
-        prefs.onboardingDone = !isFreshDemo
+        prefs.onboardingDone = !isFreshDemo || demoSetupStep != nil
         prefs.setupDone = !isFreshDemo && demoSetupStep == nil
         prefs.accountsConfirmed = !isFreshDemo
         prefs.scanOnLaunch = false
@@ -122,6 +124,13 @@ extension AppModel {
         case "liveCapture": model.homeOpens = .liveCapture
         case "captured": model.homeOpens = .captured
         case "subscriptions": model.homeOpens = .subscriptions
+        case "lists": model.homeOpens = .lists
+        case "categories": model.homeOpens = .categories
+        case "deleted": model.homeOpens = .deleted
+        case "category": model.homeOpens = .category("groceries", model.slice, nil)
+        // What a screen looks like with something on: the filter, and a notice over the tabs.
+        case "filtered": model.toggleFilterCategory("groceries")
+        case "notice": model.notices.show(Words.string("row_archived"), action: Words.string("action_undo"))
         default: break
         }
         return model
@@ -154,6 +163,30 @@ extension AppModel {
             return file
         } catch {
             return nil
+        }
+    }
+}
+
+/// `-RiyalOpen insights`: the list scrolled to the row with that id, for the screenshots of
+/// what lies past the first screen (M22). Outside such a demo it adds nothing.
+struct DemoScroll: ViewModifier {
+    /// The ids this list has.
+    let to: [String]
+
+    func body(content: Content) -> some View {
+        if let id = AppModel.demoOpens, to.contains(id) {
+            ScrollViewReader { list in
+                content.task {
+                    // Once the splash has gone and the rows are in; again for a list that
+                    // only then knew how tall the rows above were.
+                    for wait in [2.5, 0.8] {
+                        try? await Task.sleep(for: .seconds(wait))
+                        list.scrollTo(id, anchor: .top)
+                    }
+                }
+            }
+        } else {
+            content
         }
     }
 }
