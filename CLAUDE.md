@@ -560,10 +560,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   April 2027 uploads need the iOS 27 SDK (Xcode 27), so the `macos-26` runner's Xcode must
   move up before then. The
   owner's OK, then merged (PR #15).
-- **Next:** M14 (Apple Pay), which starts with a spike
-  on a real iPhone. Spending under Other (no shop found in those messages) is to look at
-  with the owner. The live-capture
-  video waits until the owner says to start it.
+- **2026-12-23:** M21 (`design-2`, from `main`) started: the design errors and the live
+  capture findings from the owner's and a tester's iPhone, the owner's guide video with it.
+- **Next:** after M21, M14 (Apple Pay), which starts with a spike on a real iPhone.
+  Spending under Other (no shop found in those messages) is to look at with the owner.
 
 ## Milestones and tasks
 
@@ -1288,3 +1288,49 @@ want each release built, signed and put in TestFlight by CI.
 - [x] iPhone check (owner): the release's build shows in TestFlight and installs; the
       backup moved into it; the Shortcut saves into it; the widget shows its figures — 2026-12-21: the owner
       said merge after v1.0.3 reached TestFlight; anything found later goes to the findings
+
+### M21 — Design errors and live capture (branch `design-2`, from `main`)
+From the owner's and a tester's iPhone, 2026-12-20 to 23. Design the iPhone way, fixed
+app-wide rather than on one screen; the engine and data formats don't change. The causes
+were read from the code: each is reproduced before it is fixed.
+
+Design:
+- [ ] See the bugs first: an empty demo store (a launch argument) and screenshots of every
+      tab and the setup on it; UI tests that fail before the fixes (one tap on Start a
+      budget / Add a goal and the sheet still open two seconds later; a category tile's
+      frame the same before and after it is chosen; the empty Accounts page's button no
+      taller than a button)
+- [ ] 1. The budget and goal sheets open on one tap and stay open (`.sheet` hangs on a
+      `Section`, so on each of its rows): hung on Home's List, one presenter each
+- [ ] 2. Accounts, empty: "Add an account" is a button, not a tall blue column; every
+      other empty state checked
+- [ ] 3. A category tile keeps its size when it is chosen (the tick's room, one weight)
+- [ ] 4. The category tiles keep the form's own inset, everywhere the picker is used
+- [ ] 5. The budget's categories are the same tiles, several chosen, with Show all
+- [ ] 6. Home's "Expense" isn't cut with room to spare; no wide gap between icon and word
+      (Home, Analysis, Add)
+- [ ] 7. The budget's title fits: "Budget", the period in the form
+- [ ] 8. New goal says each thing once
+- [ ] 9. Add's three kinds in one row, in both languages
+- [ ] 10. Add takes a date and a time (a cash payment from yesterday)
+
+Live capture:
+- [ ] 1. A captured message that isn't read: does the app say why (a sender that is a
+      person's number is never read), and a read put off after an update
+- [ ] 2. The live-capture guide as a page in `docs/`, one step per picture, linked from a
+      shorter README (SideStore's pictures wait for the owner's screenshots)
+- [ ] 3. The guide's video in the app (`Riyal/Resources/Guide/LiveCaptureGuide.mp4`, the
+      owner's, approved), its player the video's shape, in the setup and in Settings
+- [ ] 4. The written steps as Shortcuts is on iOS 26 (no Automation tab, no Next or Done),
+      and the older way for the versions that have it; README too
+- [ ] 5. Never "isn't on" when it isn't known: "waiting for the first message", neutral;
+      "I've made it" in the setup, remembered; asked again after a week; an empty Text
+      reaching the action noted and said
+- [ ] 6. The setup's last pages when nothing was found: no accounts page, and a last page
+      that says Riyal is ready and waits for the first message
+- [ ] iPhone check (owner): one tap opens the budget and the goal; Accounts with nothing
+      in it; the category tiles in Add, a record, the budget, Needs a category; Home's
+      "Expense" whole; a cash payment dated yesterday; the live-capture guide's video and
+      steps against the real Shortcuts app; the setup from the start with nothing brought
+      in; Home's bell and Settings after "I've made it"; whether ▶ in Shortcuts reaches
+      Riyal
