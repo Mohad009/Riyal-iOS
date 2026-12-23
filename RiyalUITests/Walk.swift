@@ -275,6 +275,22 @@ class WalkCase: XCTestCase {
         drawn(element, what, file: file, line: line).tap()
     }
 
+    /// Taps `element` and waits for `opened`, what it leads to. A tap that did nothing is
+    /// kept: where it was, the bar's place and a picture, then one more tap.
+    func tap(_ element: XCUIElement, _ what: String, opens opened: XCUIElement,
+             file: StaticString = #filePath, line: UInt = #line) {
+        drawn(element, what, file: file, line: line)
+        let at = element.frame, bar = app.tabBars.firstMatch.frame
+        element.tap()
+        if opened.waitForExistence(timeout: 5) { return }
+        let now = element.exists ? "\(element.frame)" : "gone"
+        print("WALK: \(what): the first tap at \(at) opened nothing (now \(now); "
+              + "tab bar \(bar), now \(app.tabBars.firstMatch.frame)); tapped again")
+        step("no-answer")
+        tap(element, what, file: file, line: line)
+        XCTAssertTrue(opened.waitForExistence(timeout: 5), "\(what) opened nothing, twice", file: file, line: line)
+    }
+
     /// The screen's scrolling list (or the window, if it has none).
     /// The frontmost: a sheet's list starts lower on the screen than the page under it, so
     /// the one starting lowest wins (the last in the tree on a tie).

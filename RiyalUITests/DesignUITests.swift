@@ -165,8 +165,8 @@ final class DesignUITests: WalkCase {
             scrollTo(link)
             // The list at rest: a tap while it still slides only stops it.
             settle(1)
-            tap(link, row)
-            XCTAssertTrue(app.navigationBars.buttons["BackButton"].waitForExistence(timeout: 5), "\(row) opened nothing")
+            step("before-" + name)
+            tap(link, row, opens: app.navigationBars.buttons["BackButton"])
             settle()
             step("empty-" + name)
             back()
@@ -246,7 +246,7 @@ final class DesignUITests: WalkCase {
         }
         scrollTo(text("capture_open_shortcuts", table: "IOS"))
         step("guide-steps")
-        tap(el("capture-made"), "I've made it")
+        tap(el("capture-made"), "I've made it", opens: text("capture_waiting", table: "IOS"))
         settle()
         step("captured-waiting")
         drawn(text("capture_waiting", table: "IOS"), "waiting for the first message")
