@@ -635,7 +635,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   whole in run 51310268736. 671 engine and 74 app tests, no compiler warnings. The app tests
   failed once there and passed unchanged on the second try: two launch scans waited past
   20 s on a simulator that had only just started (`settle` now waits up to 90 s). Published as
-  v1.0.5 by its tag; PR #17, waiting for the owner's iPhone check.
+  v1.0.5 (build 9) by run 51316738121, green first time: VALID and in TestFlight, the latest
+  Release, first in the SideStore source, every address answering. PR #17, waiting for the
+  owner's iPhone check.
 - **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
