@@ -265,8 +265,9 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **One category picker (M21, M22):** `CategoryTiles`, for one or several: three rows that
   swipe sideways together in lined-up columns, the most used first, no Show all and no tick (the
   owner, 2026-12-23; ragged rows cut at both edges were turned down in M17, so a swipe rests on
-  a whole column; not in Arabic, where iOS 27's `.viewAligned` stops at the wrong place). The chosen one is filled with the accent and keeps its size; it opens on the
-  chosen one, and takes the row's own insets.
+  a whole column; not in Arabic, where iOS 27's `.viewAligned` stops at the wrong place). The
+  chosen one is filled with the accent and keeps its size; the picker opens on it, and takes
+  the row's own insets.
 - **A sender Riyal doesn't know (M22, iOS only):** the Shortcut picks messages by a word banks
   write, so the first one that says money moved (`NewSenders`) is reason to ask, where Android
   leaves it out in silence. `AppModel.newSenders` are those not yet answered, shown by one
@@ -661,6 +662,13 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   unread under Live capture; the setup's live-capture page crowded (a narrow video, then its
   steps again); kinds without colour; the category tiles disliked. Fixed on `design-3` at
   their word, version 1.0.6. 683 engine tests.
+- **2026-12-23:** 1.0.6 built (run 51366500176: 683 engine, 77 app tests, no compiler
+  warnings; the UI tests compile, not run). Reviewed (`git diff 0cd4282..design-3`). Its
+  pictures found and fixed: the guide's picture lost on a dark page, buttons and notices wider
+  than the cards on the Pro Max, a record's name and the categories broken at the largest text,
+  and in Arabic the picker opening with the chosen category half off the edge. The screenshots
+  can now take named pages alone (`-f pages="record budget"`), in about ten minutes; the fixes
+  seen in place on every iPhone and in both languages (run 51383160446).
 - **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
