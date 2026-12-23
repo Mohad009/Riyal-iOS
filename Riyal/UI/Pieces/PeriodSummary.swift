@@ -78,6 +78,7 @@ struct PeriodSummary: View {
             } icon: {
                 Image(systemName: symbol).foregroundStyle(tint)
             }
+            .labelStyle(.inline)
             .riyalFont(.subheadline)
             .lineLimit(1)
             if whole {

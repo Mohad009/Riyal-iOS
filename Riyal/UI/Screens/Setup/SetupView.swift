@@ -588,7 +588,9 @@ struct Chip<Content: View>: View {
     var body: some View {
         Button(action: action) {
             label()
-                .riyalFont(.subheadline, weight: selected ? 500 : 400)
+                .labelStyle(.inline)
+                // One weight chosen or not, so the chips after it don't shift.
+                .riyalFont(.subheadline, weight: 500)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 12)

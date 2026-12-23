@@ -333,7 +333,7 @@ private struct ReviewCard: View {
                         Label { Text("review_add_manually") } icon: { Image(systemName: "plus") }
                     }
                     // A list row keeps only a button's words unless told otherwise.
-                    .labelStyle(.titleAndIcon)
+                    .labelStyle(.inline)
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("review-add")
                 }

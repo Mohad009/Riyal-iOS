@@ -144,7 +144,7 @@ struct BudgetSection: View {
                       : "checkmark.circle")
                     .font(.footnote)
             }
-            .labelStyle(PaceLabelStyle())
+            .labelStyle(.inline)
             .foregroundStyle(tone)
             let spent = Text(verbatim: Words.string("budget_spent_pct", Int((progress.fraction * 100).rounded())))
                 .riyalFont(.caption1, weight: 500)
@@ -181,16 +181,6 @@ struct BudgetSection: View {
             MoneyAwareText(text: Words.string("budget_outside", Money.format(progress.unbudgetedMinor, currency)),
                            style: .caption1)
                 .foregroundStyle(colors.onSurfaceVariant)
-        }
-    }
-}
-
-/// The pace line's icon beside its first line of words, however many lines they take.
-private struct PaceLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            configuration.icon
-            configuration.title
         }
     }
 }
@@ -459,6 +449,7 @@ struct GoalsSection: View {
     private func when(_ estimate: Goals.Estimate, _ tone: Color) -> some View {
         if estimate.reached {
             Label { Text("goal_reached") } icon: { Image(systemName: "checkmark.circle") }
+                .labelStyle(.inline)
                 .riyalFont(.caption1, weight: 500)
                 .foregroundStyle(tone)
         } else {

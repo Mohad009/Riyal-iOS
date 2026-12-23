@@ -119,7 +119,6 @@ struct TransactionsView: View {
                             kind = kind == type ? nil : type
                         } label: {
                             Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
-                                .labelStyle(.titleAndIcon)
                         }
                         .accessibilityIdentifier("kind-\(type)")
                     }
