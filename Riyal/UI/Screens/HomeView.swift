@@ -114,6 +114,7 @@ struct HomeView: View {
             showAttention = false
             pushed = page
         }
+        .task { await openDemoSheet() }
         .refreshable {
             await model.scanFinished()
             model.startScan(showSheet: false)
@@ -131,6 +132,21 @@ struct HomeView: View {
             Text(verbatim: Words.moneyEvidence(e) + "\n\n" + Words.string("money_ask_body"))
         }
     }
+
+    /// `-RiyalOpen budget` or `goal`: that sheet, opened once, for its screenshots (M21).
+    private func openDemoSheet() async {
+        guard let opens = AppModel.demoOpens, ["budget", "goal"].contains(opens), !Self.demoSheetShown else { return }
+        Self.demoSheetShown = true
+        while !model.storeReady { try? await Task.sleep(for: .milliseconds(50)) }
+        try? await Task.sleep(for: .seconds(1))
+        if opens == "budget" {
+            editingBudget = model.budgets.first
+        } else {
+            editingGoal = Goal(id: "", name: "", targetMinor: 0, currency: model.defaultCurrency)
+        }
+    }
+
+    @MainActor private static var demoSheetShown = false
 
     // MARK: - Needs your attention
 

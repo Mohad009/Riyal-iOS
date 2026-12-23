@@ -94,8 +94,12 @@ for appearance in light dark; do
         for tab in home transactions analysis accounts settings; do
           shoot "empty-$tab" 7 -RiyalEmpty -RiyalTab "$tab"
         done
-        for step in history capture accounts done; do
+        for step in history capture done; do
           shoot "empty-setup-$step" 7 -RiyalEmpty -RiyalSetup "$step"
+        done
+        # The plans' sheets, live capture's guide and what it handed over, subscriptions.
+        for page in budget goal liveCapture captured subscriptions; do
+          shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
         done
       fi
     done

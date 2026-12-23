@@ -165,7 +165,8 @@ final class DesignUITests: WalkCase {
     func testEmptySetupEnglish() { emptySetup(.en) }
     func testEmptySetupArabic() { emptySetup(.ar) }
 
-    /// The first launch with no messages anywhere: every step shot, ending on Home.
+    /// The first launch with no messages anywhere: every step shot, ending on Home. No page
+    /// asks about accounts there are none of, and the last one says Riyal is ready.
     private func emptySetup(_ lang: Lang) {
         launch(lang, fresh: true, empty: true)
         tap(drawn(el("onboarding-start"), "Get started", timeout: 30), "Get started")
@@ -173,28 +174,63 @@ final class DesignUITests: WalkCase {
         drawn(history, "the history step")
         tap(el("setup-continue"), "Continue")
         gone(history, "the history step")
-        drawn(el("setup-continue"), "the capture step's way on")
+        drawn(el("setup-continue"), "I've made it")
+        drawn(el("setup-later"), "Set up later")
         step("setup-capture-nothing-yet")
-        tap(el("setup-continue"), "the capture step's way on")
+        // Said to be made in one language, left for later in the other.
+        tap(el(lang == .en ? "setup-continue" : "setup-later"), "the capture step's way on")
         allowSystemAlert()
 
         let end = Date().addingTimeInterval(60)
         let tabs = app.tabBars.firstMatch
-        let accounts = button("setup_continue")
+        let ready = text("setup_ready_title", table: "IOS")
         var shot = 0
         while Date() < end && !tabs.exists {
-            if accounts.exists && accounts.isHittable {
+            if button("setup_continue").exists {
                 step("setup-accounts-none")
-                accounts.tap()
+                XCTFail("a page asks about accounts, and there are none")
+                return
             }
-            if shot < 4 && text("setup_done_title").exists {
+            if shot < 4 && ready.exists {
                 shot += 1
                 step("setup-done-nothing")
             }
             settle(0.3)
         }
+        XCTAssertGreaterThan(shot, 0, "the last page never said Riyal is ready")
         XCTAssertTrue(tabs.waitForExistence(timeout: 15), "Home never came after the setup")
         settle(1)
         step("home-after-empty-setup")
+    }
+
+    // MARK: - The live-capture guide
+
+    func testLiveCaptureGuideEnglish() { liveCaptureGuide(.en) }
+    func testLiveCaptureGuideArabic() { liveCaptureGuide(.ar) }
+
+    /// The guide from Settings: its video where it shows (iOS 27), its last step in reach,
+    /// and "I've made it", after which Riyal waits instead of asking.
+    private func liveCaptureGuide(_ lang: Lang) {
+        launch(lang, tab: "settings", empty: true)
+        let row = el("setting-capture")
+        scrollTo(row)
+        tap(row, "Live capture")
+        settle()
+        drawn(text("capture_never", table: "IOS"), "no message yet")
+        step("captured-empty")
+        tap(text("capture_guide_title", table: "IOS"), "the guide")
+        settle()
+        step("guide")
+        if #available(iOS 27, *) {
+            drawn(el("guide-video"), "the guide's video")
+        } else {
+            XCTAssertFalse(el("guide-video").exists, "the video shows another iOS's Shortcuts")
+        }
+        scrollTo(text("capture_open_shortcuts", table: "IOS"))
+        step("guide-steps")
+        tap(el("capture-made"), "I've made it")
+        settle()
+        drawn(text("capture_waiting", table: "IOS"), "waiting for the first message")
+        step("captured-waiting")
     }
 }

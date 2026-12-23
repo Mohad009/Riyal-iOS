@@ -98,6 +98,15 @@ extension AppModel {
                 InboxEntry(sender: $0.sender, body: $0.body, atMillis: $0.atMillis, route: .shortcut,
                            capturedAtMillis: $0.atMillis)
             })
+            // And two that aren't read: a friend's test, and a shop's.
+            let hour: Int64 = 3_600_000
+            let now = Prefs.nowMillis()
+            try? inbox.append(contentsOf: [
+                InboxEntry(sender: "ExampleShop", body: "Your order is ready. Total OMR 4.500.",
+                           atMillis: now - 5 * hour, route: .shortcut, capturedAtMillis: now - 5 * hour),
+                InboxEntry(sender: "+968 9000 0000", body: "OMR test", atMillis: now - 2 * hour, route: .shortcut,
+                           capturedAtMillis: now - 2 * hour),
+            ])
         }
 
         let model = AppModel(prefs: prefs, inbox: inbox, storeFile: file)
@@ -110,6 +119,9 @@ extension AppModel {
         case "review": model.homeOpens = .review
         case "needsCategory": model.homeOpens = .needsCategory
         case "add": model.manualAddVisible = true
+        case "liveCapture": model.homeOpens = .liveCapture
+        case "captured": model.homeOpens = .captured
+        case "subscriptions": model.homeOpens = .subscriptions
         default: break
         }
         return model

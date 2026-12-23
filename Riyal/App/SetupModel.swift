@@ -100,7 +100,7 @@ final class SetupModel {
     }
 
     /// A sender the first read may have missed: a name, not a phone number or an advertiser.
-    static func couldBeBank(_ sender: String) -> Bool {
+    nonisolated static func couldBeBank(_ sender: String) -> Bool {
         sender.contains(where: \.isLetter) && !SenderLists.isAdvertSender(sender) && !SenderLists.isPhoneNumber(sender)
     }
 
