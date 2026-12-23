@@ -25,6 +25,9 @@ struct CategoriesView: View {
         let empty = all.filter { (counts[$0.id] ?? 0) == 0 }
         let moved = Stats.transferTotalIn(txns, slice.start, slice.endExclusive, currency)
 
+        let spending = used(Categories.forType(.EXPENSE), counts)
+        let earning = used(Categories.forType(.INCOME), counts)
+
         List {
             Section {
                 PeriodBar(slice: $slice, txns: txns)
@@ -33,27 +36,33 @@ struct CategoriesView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
-            Section {
-                ForEach(used(Categories.forType(.EXPENSE), counts), id: \.id) { cat in
-                    let row = expenses.first { $0.categoryId == cat.id }
-                    categoryRow(cat, row, count: counts[cat.id] ?? 0, currency)
+            // A heading only over something: a month with nothing in it showed two of them,
+            // bare (M21).
+            if !spending.isEmpty {
+                Section {
+                    ForEach(spending, id: \.id) { cat in
+                        let row = expenses.first { $0.categoryId == cat.id }
+                        categoryRow(cat, row, count: counts[cat.id] ?? 0, currency)
+                    }
+                } header: {
+                    Text("cats_spending")
                 }
-            } header: {
-                Text("cats_spending")
             }
 
-            Section {
-                ForEach(used(Categories.forType(.INCOME), counts), id: \.id) { cat in
-                    let row = incomes.first { $0.categoryId == cat.id }
-                    categoryRow(cat, row, count: counts[cat.id] ?? 0, currency)
-                }
-            } header: {
-                Text("cats_income")
-            } footer: {
-                if moved > 0 {
-                    MoneyAwareText(text: Words.string("cats_transfers_note", "\u{2066}" + Money.format(moved, currency) + "\u{2069}"),
-                                   style: .caption1)
-                        .foregroundStyle(colors.onSurfaceVariant)
+            if !earning.isEmpty || moved > 0 {
+                Section {
+                    ForEach(earning, id: \.id) { cat in
+                        let row = incomes.first { $0.categoryId == cat.id }
+                        categoryRow(cat, row, count: counts[cat.id] ?? 0, currency)
+                    }
+                } header: {
+                    if !earning.isEmpty { Text("cats_income") }
+                } footer: {
+                    if moved > 0 {
+                        MoneyAwareText(text: Words.string("cats_transfers_note", "\u{2066}" + Money.format(moved, currency) + "\u{2069}"),
+                                       style: .caption1)
+                            .foregroundStyle(colors.onSurfaceVariant)
+                    }
                 }
             }
 

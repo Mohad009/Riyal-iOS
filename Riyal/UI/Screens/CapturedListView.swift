@@ -49,7 +49,8 @@ struct CapturedListView: View {
                         Image(systemName: "tray")
                     }
                 } description: {
-                    Text("capture_empty_body", tableName: "IOS")
+                    Text(LocalizedStringKey(model.captureHealth == .waiting ? "capture_waiting_detail" : "capture_empty_body"),
+                         tableName: "IOS")
                 }
                 .listRowBackground(Color.clear)
             }
