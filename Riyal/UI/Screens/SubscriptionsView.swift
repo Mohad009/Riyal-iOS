@@ -146,6 +146,7 @@ struct SubscriptionsView: View {
                     .riyalFont(.caption1)
                     .foregroundStyle(colors.onSurfaceVariant)
             }
+            .accessibilityIdentifier("subs-found")
             let answers = typeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             answers {

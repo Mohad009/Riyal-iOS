@@ -28,15 +28,17 @@ final class SubscriptionsWalkUITests: WalkCase {
         let yes = el("subs-yes")
         if yes.waitForExistence(timeout: 3) {
             scrollTo(yes)
-            let found = all("subs-yes").count
+            // By name: the list draws only the rows in view, so as one goes another comes,
+            // and their number says nothing.
+            let offered = drawn(el("subs-found"), "a found one").label
             tap(yes, "Follow")
             notice("subs_added", table: "IOS")
             step("found-followed")
             tapNoticeAction()
-            XCTAssertEqual(all("subs-yes").count, found, "Undo didn't put the found one back")
+            XCTAssertTrue(isOffered(offered), "Undo didn't put the found one back")
             tap(el("subs-no"), "Not a subscription")
             notice("subs_turned_down", table: "IOS")
-            XCTAssertEqual(all("subs-yes").count, found - 1, "the turned-down one is still offered")
+            XCTAssertFalse(isOffered(offered), "the turned-down one is still offered")
             step("found-turned-down")
         } else {
             print("SUBS: none found in the demo's records")
@@ -56,5 +58,10 @@ final class SubscriptionsWalkUITests: WalkCase {
         drawn(app.navigationBars.staticTexts[s("subs_edit", table: "IOS")].firstMatch, "the edit title")
         step("subscription-edit")
         closeSheet()
+    }
+
+    /// Whether the found one saying `label` is in the list.
+    private func isOffered(_ label: String) -> Bool {
+        all("subs-found").matching(NSPredicate(format: "label == %@", label)).firstMatch.waitForExistence(timeout: 2)
     }
 }
