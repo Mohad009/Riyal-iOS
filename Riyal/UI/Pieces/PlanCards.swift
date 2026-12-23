@@ -225,7 +225,7 @@ private struct PaceBar: View {
 }
 
 /// The caps of one plan, set together and saved together (Android's `BudgetEditor`). The
-/// category chips are the list of what is capped (tap one to cap it, again to drop it), and
+/// category tiles are the list of what is capped (tap one to cap it, again to drop it), and
 /// each capped category gets its amount, with what went on it the period before as a guide.
 struct BudgetEditor: View {
     let plan: BudgetPlan
@@ -239,7 +239,7 @@ struct BudgetEditor: View {
     /// Each capped category with what is typed for it, biggest caps first, new ones last.
     @State private var caps: [(id: String, text: String)]
     @State private var deleting = false
-    /// Frozen for this sheet, so the chips don't move between two taps.
+    /// Frozen for this sheet, so the tiles don't move between two taps.
     @State private var use: [String: Int]?
 
     init(plan: BudgetPlan, currency: String, before: TimeSlice) {
@@ -251,7 +251,6 @@ struct BudgetEditor: View {
     }
 
     var body: some View {
-        let categories = Stats.rankCategories(Categories.forType(.EXPENSE), use ?? model.categoryUse)
         let amounts = caps.map { cap in Numerals.decimal(cap.text).flatMap { $0 > 0 ? $0 : nil } }
         let complete = !caps.isEmpty && amounts.allSatisfy { $0 != nil }
         let total = amounts.reduce(Int64(0)) { $0 + ($1.map { Money.toMinor($0, currency) } ?? 0) }
@@ -259,23 +258,12 @@ struct BudgetEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHGrid(rows: Array(repeating: GridItem(.fixed(40), spacing: 8), count: 3), spacing: 8) {
-                            ForEach(categories, id: \.id) { c in
-                                let capped = caps.contains { $0.id == c.id }
-                                Chip(selected: capped) {
-                                    if capped { caps.removeAll { $0.id == c.id } } else { caps.append((id: c.id, text: "")) }
-                                } label: {
-                                    HStack(spacing: 6) {
-                                        CategoryIcon(categoryId: c.id, size: 18)
-                                        Text(verbatim: c.name)
-                                    }
-                                }
-                                .fixedSize()
-                                .accessibilityIdentifier("cap-" + c.id)
-                            }
+                    CategoryTiles(type: .EXPENSE, several: Set(caps.map(\.id)), use: use ?? model.categoryUse) { id in
+                        if caps.contains(where: { $0.id == id }) {
+                            caps.removeAll { $0.id == id }
+                        } else {
+                            caps.append((id: id, text: ""))
                         }
-                        .padding(.vertical, 4)
                     }
                 } footer: {
                     Text("budget_editor_hint")

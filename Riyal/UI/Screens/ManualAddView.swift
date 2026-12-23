@@ -39,7 +39,7 @@ struct ManualAddView: View {
     @State private var categoryId = Categories.DEFAULT_EXPENSE
     @State private var from: String?
     @State private var to: String?
-    /// Frozen for this sheet, so the chips don't move between two taps.
+    /// Frozen for this sheet, so the tiles don't move between two taps.
     @State private var use: [String: Int]?
     @State private var when = Prefs.nowMillis()
 

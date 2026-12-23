@@ -430,7 +430,7 @@ struct KeywordRuleSheet: View {
     @State private var text = ""
     @State private var type = TxnType.EXPENSE
     @State private var categoryId = Categories.DEFAULT_EXPENSE
-    /// Frozen for this sheet, so the chips don't move between two taps.
+    /// Frozen for this sheet, so the tiles don't move between two taps.
     @State private var use: [String: Int]?
 
     var body: some View {
