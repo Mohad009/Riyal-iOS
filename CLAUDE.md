@@ -611,10 +611,14 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   51269704052. The taps that "did nothing" on iOS 27 were the tests' own (a
   row under the title bar, a button named together with the bar behind it). Reviewed (`git
   diff origin/main..design-2`). Waiting for the owner's iPhone check of v1.0.4.
-- **2026-12-23:** M22 (`design-3`, from `design-2`, whose check is still open): the owner
+- **2026-12-23:** M21 merged on the owner's word (PR #16, main 81cf64a).
+- **2026-12-23:** M22 (`design-3`, begun on `design-2`): the owner
   asked for a design review of 1.0.4 and took its recommendations: 26 small things out of
   balance, and the build on the iOS 27 SDK. Version 1.0.5. 670 engine tests. Reviewed
-  (`git diff design-2..design-3`), nothing found.
+  (`git diff design-2..design-3`), nothing found. Built green first time on run 51287150052
+  (670 engine, 74 app tests, no compiler warnings; Xcode 27.2's altool still has
+  `--upload-app`). Screenshots from now on are on iOS 27 alone (the owner: one version is
+  enough, two take too long).
 - **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
@@ -1397,14 +1401,15 @@ Live capture:
       reaching the action noted and said — 2026-12-23 (`CaptureHealth.waiting`, `.empty`)
 - [x] 6. The setup's last pages when nothing was found: no accounts page, and a last page
       that says Riyal is ready and waits for the first message — 2026-12-23
-- [ ] iPhone check (owner): one tap opens the budget and the goal; Accounts with nothing
+- [x] iPhone check (owner) — 2026-12-23, merged on the owner's word (anything found later goes
+      to the findings): one tap opens the budget and the goal; Accounts with nothing
       in it; the category tiles in Add, a record, the budget, Needs a category; Home's
       "Expense" whole; a cash payment dated yesterday; the live-capture guide's video and
       steps against the real Shortcuts app; the setup from the start with nothing brought
       in; Home's bell and Settings after "I've made it"; whether ▶ in Shortcuts reaches
       Riyal
 
-### M22 — Design balance and the iOS 27 SDK (branch `design-3`, from `design-2`)
+### M22 — Design balance and the iOS 27 SDK (branch `design-3`, begun on `design-2`)
 From a design review of 1.0.4 the owner asked for (2026-12-23; section P of the findings
 list has each one). Nothing in the engine or the data changes.
 - [x] Built with Xcode 27, on the iOS 27 SDK — 2026-12-23
