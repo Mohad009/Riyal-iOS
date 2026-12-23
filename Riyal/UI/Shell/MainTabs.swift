@@ -136,6 +136,7 @@ struct MainTabs: View {
                                             Image(systemName: "plus")
                                         }
                                     }
+                                    .barInk()
                                     .accessibilityIdentifier("add")
                                 }
                             }

@@ -167,10 +167,7 @@ struct AccountChips: View {
 struct SortMenu: View {
     @Binding var sort: TxnSort
 
-    @Environment(\.riyal) private var colors
-
     var body: some View {
-        let ink = sort == .NEWEST ? colors.onSurface : colors.primary
         Menu {
             Picker(selection: $sort) {
                 ForEach(TxnSort.allCases, id: \.self) { order in
@@ -184,10 +181,10 @@ struct SortMenu: View {
             Label {
                 Text(LocalizedStringKey(sort.label))
             } icon: {
-                Image(systemName: "arrow.up.arrow.down").foregroundStyle(ink)
+                Image(systemName: "arrow.up.arrow.down")
             }
         }
-        .tint(ink)
+        .barInk(on: sort != .NEWEST)
         .accessibilityIdentifier("sort")
     }
 }

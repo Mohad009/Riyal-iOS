@@ -90,6 +90,7 @@ struct PlacesList<Header: View>: View {
                     } label: {
                         Text(choosing ? "action_cancel" : "places_select")
                     }
+                    .barInk()
                     .accessibilityIdentifier("places-select")
                 }
             }
@@ -432,6 +433,7 @@ struct PlaceDetailView: View {
                     Button { renaming = true } label: {
                         Label { Text("place_rename") } icon: { Image(systemName: "pencil") }
                     }
+                    .barInk()
                 }
             }
             ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }

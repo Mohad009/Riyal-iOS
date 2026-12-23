@@ -71,6 +71,7 @@ struct SubscriptionsView: View {
                 Button { editing = fresh } label: {
                     Label { Text("subs_add", tableName: "IOS") } icon: { Image(systemName: "plus") }
                 }
+                .barInk()
                 .accessibilityIdentifier("subs-add")
             }
         }

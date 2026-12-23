@@ -11,9 +11,10 @@ struct HelpButton: View {
     var body: some View {
         Button { open = true } label: {
             Label { Text(verbatim: Words.string("help_about", Words.string(title))) } icon: {
-                Image(systemName: "questionmark.circle")
+                Image(systemName: "questionmark")
             }
         }
+        .barInk()
         .alert(Text(verbatim: Words.string(title)), isPresented: $open) {
             Button(role: .cancel) {} label: { Text("action_got_it") }
         } message: {

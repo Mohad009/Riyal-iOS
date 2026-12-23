@@ -1,8 +1,8 @@
 import RiyalEngine
 import SwiftUI
 
-/// The filter's toolbar button. Filled while something is chosen, as Mail's is; the
-/// count is spoken (Android's `FilterButton`, whose badge iOS's toolbar has no form of).
+/// The filter's toolbar button. Blue while something is chosen; the count is spoken
+/// (Android's `FilterButton`, whose badge iOS's toolbar has no form of).
 struct FilterButton: View {
     @Environment(AppModel.self) private var model
     @State private var open = false
@@ -13,10 +13,10 @@ struct FilterButton: View {
             Label {
                 Text("txn_filters")
             } icon: {
-                Image(systemName: count > 0 ? "line.3.horizontal.decrease.circle.fill"
-                                            : "line.3.horizontal.decrease.circle")
+                Image(systemName: "line.3.horizontal.decrease")
             }
         }
+        .barInk(on: count > 0)
         .accessibilityValue(count > 0 ? Text(verbatim: String(count)) : Text(verbatim: ""))
         .sheet(isPresented: $open) { FilterSheet() }
         .accessibilityIdentifier("filter")

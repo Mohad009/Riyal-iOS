@@ -291,6 +291,7 @@ private struct AttentionBell: View {
                     }
             }
         }
+        .barInk()
         .disabled(count == 0)
         .accessibilityValue(Text(verbatim: count > 0 ? String(count) : ""))
         .accessibilityIdentifier("bell")
