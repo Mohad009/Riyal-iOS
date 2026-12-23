@@ -40,14 +40,12 @@ struct TxnRow: View {
     var moneyBack = false
 
     @Environment(\.riyal) private var colors
-    /// The badge grows with the text beside it.
-    @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 40
 
     var body: some View {
         let category = Categories.byId(txn.categoryId)
         let transfer = txn.type == .TRANSFER
-        HStack(spacing: 14) {
-            CategoryBadge(categoryId: category.id, size: badgeSize)
+        HStack(spacing: RowBadge.gap) {
+            RowBadge(categoryId: category.id)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: transfer ? Words.string("label_transfer") : txn.merchant.map(Bits.unmasked) ?? category.name)
                     .riyalFont(.body)

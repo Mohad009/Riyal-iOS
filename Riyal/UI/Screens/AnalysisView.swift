@@ -11,9 +11,8 @@ struct AnalysisView: View {
     /// Which side of the ledger the wheel shows.
     @State private var wheelType = TxnType.EXPENSE
     @State private var tab = AnalysisTab.overview
-    /// A category's dot and an insight's icon grow with the text beside them.
+    /// A category's dot grows with the text beside it.
     @ScaledMetric(relativeTo: .body) private var dotSize: CGFloat = 10
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 38
 
     private enum AnalysisTab: Hashable { case overview, places }
 
@@ -243,8 +242,8 @@ struct AnalysisView: View {
     private func recurringSection(_ recurring: [Stats.Recurring], _ currency: String) -> some View {
         Section {
             ForEach(recurring, id: \.self) { r in
-                HStack(spacing: 10) {
-                    CategoryIcon(categoryId: r.categoryId, size: 18)
+                HStack(spacing: RowBadge.gap) {
+                    RowBadge(categoryId: r.categoryId)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: r.merchant).riyalFont(.body)
                         Text(verbatim: Words.string("an_recurring_line", Words.cadence(r.intervalDays),
@@ -260,9 +259,7 @@ struct AnalysisView: View {
             }
             // Followed there, with a reminder before each renews (iOS only).
             NavigationLink(value: Page.subscriptions) {
-                Label { Text("subs_follow", tableName: "IOS") } icon: {
-                    Image(systemName: "bell.badge").foregroundStyle(colors.primary)
-                }
+                RowAction(symbol: "bell.badge", title: Text("subs_follow", tableName: "IOS"))
             }
         } header: {
             Text("an_recurring")
@@ -310,12 +307,8 @@ struct AnalysisView: View {
     }
 
     private func insightRow(_ symbol: String, _ label: LocalizedStringKey, _ value: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.body.weight(.medium))
-                .foregroundStyle(colors.primary)
-                .frame(width: iconSize, height: iconSize)
-                .background(colors.primaryContainer, in: .circle)
+        HStack(spacing: RowBadge.gap) {
+            RowBadge(symbol: symbol, ink: colors.primary, fill: colors.primaryContainer)
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).riyalFont(.subheadline).foregroundStyle(colors.onSurfaceVariant)
                 MoneyAwareText(text: value, style: .body, weight: 600)

@@ -9,13 +9,11 @@ struct BudgetLineRow: View {
     let currency: String
 
     @Environment(\.riyal) private var colors
-    /// The badge grows with the text beside it.
-    @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 36
 
     var body: some View {
         let category = Categories.byId(line.categoryId)
-        HStack(spacing: 12) {
-            CategoryBadge(categoryId: category.id, size: badgeSize)
+        HStack(spacing: RowBadge.gap) {
+            RowBadge(categoryId: category.id)
             VStack(alignment: .leading, spacing: 6) {
                 // On one line when both fit whole, the amounts under the name when not:
                 // never "43.100 /" broken from its cap.

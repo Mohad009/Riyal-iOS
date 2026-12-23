@@ -147,12 +147,8 @@ private struct MerchantRow: View {
             }
             .contentShape(.rect)
         } else {
-            HStack(spacing: 12) {
-                Image(systemName: group.type.symbol)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(tone.ink)
-                    .frame(width: 36, height: 36)
-                    .background(tone.fill, in: .circle)
+            HStack(spacing: RowBadge.gap) {
+                RowBadge(symbol: group.type.symbol, ink: tone.ink, fill: tone.fill)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: group.merchant).riyalFont(.body).lineLimit(2)
                     detail

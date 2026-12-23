@@ -9,8 +9,6 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
-    /// The category badges grow with the text beside them.
-    @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 36
     @State private var askingAbout: SenderEvidence?
     /// The bell's tray is open.
     @State private var showAttention = false
@@ -228,8 +226,8 @@ struct HomeView: View {
 
     private func topRow(_ s: Stats.Slice, _ currency: String) -> some View {
         let category = Categories.byId(s.categoryId)
-        return HStack(spacing: 12) {
-            CategoryBadge(categoryId: category.id, size: badgeSize)
+        return HStack(spacing: RowBadge.gap) {
+            RowBadge(categoryId: category.id)
             VStack(spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: category.name).riyalFont(.body).lineLimit(1)

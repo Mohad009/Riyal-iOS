@@ -12,8 +12,6 @@ struct SubscriptionsView: View {
     @Environment(\.riyal) private var colors
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// The icons grow with the words beside them.
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
     @State private var editing: Subscription?
 
     var body: some View {
@@ -123,7 +121,7 @@ struct SubscriptionsView: View {
                         @ViewBuilder about: () -> some View) -> some View {
         let large = typeSize.isAccessibilitySize
         let amount = MoneyText(minor: minor, currency: currency, sign: .NONE, role: .row)
-        return HStack(alignment: large ? .top : .center, spacing: 12) {
+        return HStack(alignment: large ? .top : .center, spacing: RowBadge.gap) {
             icon(categoryId)
             VStack(alignment: .leading, spacing: 2) {
                 // A long word at the largest text is wider than the smallest iPhone's row.
@@ -173,13 +171,9 @@ struct SubscriptionsView: View {
     @ViewBuilder
     private func icon(_ categoryId: String?) -> some View {
         if let categoryId {
-            CategoryIcon(categoryId: categoryId, size: iconSize)
+            RowBadge(categoryId: categoryId)
         } else {
-            Image(systemName: "repeat")
-                .font(.system(size: iconSize * 0.8, weight: .medium))
-                .foregroundStyle(colors.onSecondaryContainer)
-                .frame(width: iconSize * 1.75, height: iconSize * 1.75)
-                .background(colors.secondaryContainer, in: .circle)
+            RowBadge(symbol: "repeat", ink: colors.onSecondaryContainer, fill: colors.secondaryContainer)
         }
     }
 }

@@ -68,12 +68,9 @@ struct BudgetSection: View {
     /// No caps for these dates yet: what a budget is for, and the one tap that starts it.
     @ViewBuilder
     private func none(previous: BudgetPlan?, draft: BudgetPlan) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "chart.bar.doc.horizontal")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(colors.onSecondaryContainer)
-                .frame(width: 40, height: 40)
-                .background(colors.secondaryContainer, in: .circle)
+        HStack(spacing: RowBadge.gap) {
+            RowBadge(symbol: "chart.bar.doc.horizontal", ink: colors.onSecondaryContainer,
+                     fill: colors.secondaryContainer)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Words.string("budget_none", slice.title)).riyalFont(.subheadline, weight: 500)
                 Text("budget_none_body").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
@@ -87,17 +84,13 @@ struct BudgetSection: View {
                 copy.lines = previous.lines
                 model.saveBudget(copy, copiedFrom: previous)
             } label: {
-                Label { Text(verbatim: Words.string("budget_copy_from", previous.label)) } icon: {
-                    Image(systemName: "doc.on.doc")
-                }
+                RowAction(symbol: "doc.on.doc", title: Text(verbatim: Words.string("budget_copy_from", previous.label)))
             }
-            Button { onEdit(draft) } label: { Text("budget_start_fresh") }
-            .accessibilityIdentifier("budget-start")
+            Button { onEdit(draft) } label: { RowAction(symbol: "plus", title: Text("budget_start_fresh")) }
+                .accessibilityIdentifier("budget-start")
         } else {
-            Button { onEdit(draft) } label: {
-                Label { Text("budget_start") } icon: { Image(systemName: "plus") }
-            }
-            .accessibilityIdentifier("budget-start")
+            Button { onEdit(draft) } label: { RowAction(symbol: "plus", title: Text("budget_start")) }
+                .accessibilityIdentifier("budget-start")
         }
     }
 
@@ -321,8 +314,8 @@ struct BudgetEditor: View {
 
     private func capRow(_ i: Int, spentBefore: Int64) -> some View {
         let id = caps[i].id
-        return HStack(spacing: 10) {
-            CategoryBadge(categoryId: id, size: 36)
+        return HStack(spacing: RowBadge.gap) {
+            RowBadge(categoryId: id)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Categories.byId(id).name)
                     .riyalFont(.caption1)
@@ -375,21 +368,15 @@ struct GoalsSection: View {
         let estimates = Dictionary(goals.map { ($0.id, Goals.estimate($0, txns)) }, uniquingKeysWith: { a, _ in a })
         Section {
             if goals.isEmpty {
-                HStack(spacing: 12) {
-                    Image(systemName: "flag")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(colors.onSecondaryContainer)
-                        .frame(width: 40, height: 40)
-                        .background(colors.secondaryContainer, in: .circle)
+                HStack(spacing: RowBadge.gap) {
+                    RowBadge(symbol: "flag", ink: colors.onSecondaryContainer, fill: colors.secondaryContainer)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("goals_none_title").riyalFont(.subheadline, weight: 500)
                         Text("goals_none_body").riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
                     }
                 }
-                Button { onEdit(fresh) } label: {
-                    Label { Text("goals_add") } icon: { Image(systemName: "plus") }
-                }
-                .accessibilityIdentifier("goal-add")
+                Button { onEdit(fresh) } label: { RowAction(symbol: "plus", title: Text("goals_add")) }
+                    .accessibilityIdentifier("goal-add")
             } else {
                 ForEach(goals, id: \.id) { goal in
                     if let estimate = estimates[goal.id] {

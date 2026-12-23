@@ -203,14 +203,16 @@ private struct PlaceRowLabel: View {
         let detail = Words.counted("count_records", place.count) + " · " +
             (place.merged ? place.mergedFrom.map(Bits.unmasked).joined(separator: ", ")
                           : Categories.byId(place.categoryId).name)
-        HStack(spacing: 12) {
+        HStack(spacing: RowBadge.gap) {
             if let chosen {
-                Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(chosen ? colors.primary : colors.onSurfaceVariant)
-                    .frame(width: 40, height: 40)
+                // The tick in the badge's own room, so the names don't move as choosing starts.
+                RowBadge(categoryId: place.categoryId).hidden().overlay {
+                    Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                        .font(.title2)
+                        .foregroundStyle(chosen ? colors.primary : colors.onSurfaceVariant)
+                }
             } else {
-                CategoryBadge(categoryId: place.categoryId, size: 40)
+                RowBadge(categoryId: place.categoryId)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Bits.unmasked(place.name))

@@ -17,9 +17,8 @@ struct DeletedView: View {
                 Section {
                     ForEach(accounts, id: \.account.id) { entry in
                         row(restore: { model.restoreAccount(entry) }) {
-                            Image(systemName: "building.columns")
-                                .foregroundStyle(colors.onSurfaceVariant)
-                                .frame(width: 40)
+                            RowBadge(symbol: "building.columns", ink: colors.onSecondaryContainer,
+                                     fill: colors.secondaryContainer)
                         } text: {
                             Text(verbatim: entry.account.displayName).riyalFont(.body).lineLimit(1)
                             Text(verbatim: Words.string("deleted_when", Words.relativeTime(entry.atMillis)))
@@ -36,7 +35,7 @@ struct DeletedView: View {
                     ForEach(records, id: \.shown.id) { entry in
                         let t = entry.shown
                         row(restore: { model.restoreRecord(entry) }) {
-                            CategoryBadge(categoryId: t.categoryId, size: 40)
+                            RowBadge(categoryId: t.categoryId)
                         } text: {
                             Text(verbatim: t.merchant.map(Bits.unmasked) ?? Categories.byId(t.categoryId).name)
                                 .riyalFont(.body)
@@ -67,9 +66,7 @@ struct DeletedView: View {
                 Section {
                     ForEach(senders, id: \.self) { sender in
                         row(restore: { model.restoreSender(sender) }) {
-                            Image(systemName: "nosign")
-                                .foregroundStyle(colors.onSurfaceVariant)
-                                .frame(width: 40)
+                            RowBadge(symbol: "nosign", ink: colors.onSecondaryContainer, fill: colors.secondaryContainer)
                         } text: {
                             Text(verbatim: sender).riyalFont(.body).lineLimit(1)
                         }
@@ -84,7 +81,7 @@ struct DeletedView: View {
 
     private func row<Leading: View, Body: View>(restore: @escaping () -> Void, @ViewBuilder leading: () -> Leading,
                                                 @ViewBuilder text: () -> Body) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: RowBadge.gap) {
             leading()
             VStack(alignment: .leading, spacing: 2) { text() }
             Spacer(minLength: 0)

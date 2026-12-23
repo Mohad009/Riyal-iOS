@@ -227,11 +227,8 @@ private struct ReviewCard: View {
                     amountText
                 }
             } else {
-                HStack(spacing: 12) {
-                    Image(systemName: "envelope.open")
-                        .foregroundStyle(colors.onSecondaryContainer)
-                        .frame(width: 40, height: 40)
-                        .background(colors.secondaryContainer, in: .circle)
+                HStack(spacing: RowBadge.gap) {
+                    RowBadge(symbol: "envelope.open", ink: colors.onSecondaryContainer, fill: colors.secondaryContainer)
                     senderLines
                     Spacer(minLength: 0)
                     amountText

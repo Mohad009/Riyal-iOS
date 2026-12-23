@@ -86,7 +86,7 @@ struct CategoriesView: View {
                 Button {
                     editing = RiyalEngine.Category("", "", color: Categories.PALETTE.randomElement() ?? 0, custom: true)
                 } label: {
-                    Label { Text("cats_add") } icon: { Image(systemName: "plus") }
+                    RowAction(symbol: "plus", title: Text("cats_add"))
                 }
                 .accessibilityIdentifier("cats-add")
             }
@@ -126,8 +126,8 @@ struct CategoriesView: View {
         let amount = row?.amountMinor ?? 0
         let fraction = Double(row?.fraction ?? 0)
         return NavigationLink(value: Page.category(cat.id, slice, nil)) {
-            HStack(spacing: 12) {
-                CategoryBadge(categoryId: cat.id, size: 40)
+            HStack(spacing: RowBadge.gap) {
+                RowBadge(categoryId: cat.id)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(verbatim: cat.name).riyalFont(.body).lineLimit(1)
