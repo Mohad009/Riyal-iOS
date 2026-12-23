@@ -2810,6 +2810,40 @@
           }
         }
       }
+    },
+    "capture_video_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video: making the automation in Shortcuts"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيديو: إنشاء الأتمتة في تطبيق الاختصارات"
+          }
+        }
+      }
+    },
+    "capture_video_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same steps are written below."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات نفسها مكتوبة أدناه. الفيديو مسجّل على iPhone لغته الإنجليزية."
+          }
+        }
+      }
     }
   }
 }

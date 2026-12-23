@@ -23,6 +23,12 @@ import Testing
         #expect(AppStrings.format("no_such_key") == nil)
     }
 
+    /// The live-capture guide's video (M21): a file left out of the app shows no error,
+    /// only a guide without it.
+    @Test func theGuidesVideoIsInTheApp() {
+        #expect(Bundle.main.url(forResource: "LiveCaptureGuide", withExtension: "mp4") != nil)
+    }
+
     @Test func theEnginesWordsComeFromTheAppsTables() {
         let strings = AppStrings()
         #expect(strings.string("tab_home_a11y", []) == "Home")

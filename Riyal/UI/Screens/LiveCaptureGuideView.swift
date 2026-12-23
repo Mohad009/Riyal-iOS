@@ -1,12 +1,10 @@
-import AVKit
 import SwiftUI
 
 /// How to make the Shortcuts automation that hands bank messages to Riyal. An app cannot
 /// make the automation itself, so this guide is part of setup.
 ///
-/// The owner's screen recording goes in `Riyal/Resources/Guide/LiveCaptureGuide.mp4`
-/// (and `LiveCaptureGuide-ar.mp4` for Arabic, if recorded). Until then, the written steps
-/// stand alone.
+/// The owner's screen recording is `Riyal/Resources/Guide/LiveCaptureGuide.mp4` (and
+/// `LiveCaptureGuide-ar.mp4` for Arabic, if recorded).
 struct LiveCaptureGuideView: View {
     var body: some View {
         List {
@@ -31,13 +29,11 @@ struct LiveCaptureGuideSections: View {
             }
             if let video = guideVideo {
                 Section {
-                    // A phone's screen recording: its own shape, as tall as most of the
-                    // screen allows on any iPhone.
-                    VideoPlayer(player: AVPlayer(url: video))
-                        .aspectRatio(9.0 / 19.5, contentMode: .fit)
-                        .containerRelativeFrame(.vertical) { height, _ in height * 0.7 }
-                        .frame(maxWidth: .infinity)
+                    GuideVideo(url: video)
                         .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                } footer: {
+                    Text("capture_video_note", tableName: "IOS")
                 }
             }
             Section {
@@ -66,8 +62,11 @@ struct LiveCaptureGuideSections: View {
         }
     }
 
-    /// The recording in the app's language, else the English one, else none.
+    /// The recording in the app's language, else the English one. It shows iOS 27's
+    /// Shortcuts, where an automation is made inside a shortcut; before that the steps were
+    /// others, so there the written ones stand alone.
     private var guideVideo: URL? {
+        guard #available(iOS 27, *) else { return nil }
         let arabic = locale.language.languageCode?.identifier == "ar"
         if arabic, let url = Bundle.main.url(forResource: "LiveCaptureGuide-ar", withExtension: "mp4") {
             return url
