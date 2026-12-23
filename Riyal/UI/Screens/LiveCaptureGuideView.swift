@@ -118,7 +118,9 @@ struct LiveCaptureGuideSections: View {
                     Label {
                         Text(LocalizedStringKey(key), tableName: "IOS")
                     } icon: {
+                        // Latin digits in Arabic too, as everywhere in Riyal.
                         Image(systemName: "\(i + 1).circle.fill")
+                            .environment(\.locale, Locale(identifier: "en"))
                             .foregroundStyle(.tint)
                     }
                 }
