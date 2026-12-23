@@ -257,6 +257,14 @@ struct BudgetEditor: View {
         let txns = model.countedTxns
         NavigationStack {
             Form {
+                // In the form, not the title: with it there the bar cut the title short.
+                Section {
+                    LabeledContent {
+                        Text(verbatim: plan.label)
+                    } label: {
+                        Text("budget_period", tableName: "IOS")
+                    }
+                }
                 Section {
                     CategoryTiles(type: .EXPENSE, several: Set(caps.map(\.id)), use: use ?? model.categoryUse) { id in
                         if caps.contains(where: { $0.id == id }) {
@@ -291,7 +299,7 @@ struct BudgetEditor: View {
                     }
                 }
             }
-            .navigationTitle(Text(verbatim: Words.string("budget_editor_title", plan.label)))
+            .navigationTitle(Text("budget_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
