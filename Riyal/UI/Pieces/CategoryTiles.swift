@@ -106,11 +106,13 @@ struct CategoryTiles: View {
     private func tile(_ c: RiyalEngine.Category) -> some View {
         let chosen = selected.contains(c.id)
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        // It grows with the words, but not past what leaves "Groceries" whole on the SE.
+        let iconSize = min(self.iconSize, 40)
         return Button { onTap(c.id) } label: {
             // Room for the tick between the icon and the name, at every text size.
             HStack(spacing: iconSize * 0.4) {
                 CategoryIcon(categoryId: c.id, size: iconSize)
-                    .overlay(alignment: .bottomTrailing) { if chosen { tick } }
+                    .overlay(alignment: .bottomTrailing) { if chosen { tick(iconSize) } }
                 Text(verbatim: c.name)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -131,7 +133,7 @@ struct CategoryTiles: View {
     }
 
     /// The tick, on the icon's corner and past its edge, so it covers little of it.
-    private var tick: some View {
+    private func tick(_ iconSize: CGFloat) -> some View {
         Image(systemName: "checkmark.circle.fill")
             .font(.system(size: iconSize * 0.6, weight: .bold))
             .symbolRenderingMode(.palette)

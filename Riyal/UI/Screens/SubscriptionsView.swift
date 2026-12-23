@@ -12,6 +12,8 @@ struct SubscriptionsView: View {
     @Environment(\.riyal) private var colors
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// The icons grow with the words beside them.
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
     @State private var editing: Subscription?
 
     var body: some View {
@@ -168,12 +170,12 @@ struct SubscriptionsView: View {
     @ViewBuilder
     private func icon(_ categoryId: String?) -> some View {
         if let categoryId {
-            CategoryIcon(categoryId: categoryId, size: 18)
+            CategoryIcon(categoryId: categoryId, size: iconSize)
         } else {
             Image(systemName: "repeat")
-                .font(.system(size: 15, weight: .medium))
+                .font(.system(size: iconSize * 0.8, weight: .medium))
                 .foregroundStyle(colors.onSecondaryContainer)
-                .frame(width: 32, height: 32)
+                .frame(width: iconSize * 1.75, height: iconSize * 1.75)
                 .background(colors.secondaryContainer, in: .circle)
         }
     }
