@@ -2528,13 +2528,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide a record right and tap Archive to clear it from your list: it stops counting towards your totals and balances. Slide it left to remove it. Nothing happens until you tap the button."
+            "value": "Right to archive it, so it stops counting. Left to remove it."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اسحب السجل يميناً واضغط «أرشفة» ليختفي من قائمتك، ولن يُحتسب بعدها في مجاميعك ولا أرصدتك. واسحبه يساراً لإزالته. لا يحدث شيء حتى تضغط الزر."
+            "value": "يميناً لأرشفته فلا يُحتسب بعدها، ويساراً لإزالته."
           }
         }
       }

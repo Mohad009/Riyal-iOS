@@ -43,7 +43,12 @@ struct ListsView: View {
         let q = Stats.searchKey(query)
         List {
             if tab != .senders {
-                TipView(tip).listRowBackground(Color.clear)
+                TipView(tip)
+                    .tint(colors.primary)
+                    .tipBackground(colors.surfaceContainer)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowSeparator(.hidden)
             }
             switch tab {
             case .keywords: keywords(q)

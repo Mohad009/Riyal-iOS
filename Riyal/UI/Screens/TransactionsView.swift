@@ -51,6 +51,8 @@ struct TransactionsView: View {
                 if page == .records {
                     TipView(swipeTip)
                         .tint(colors.primary)
+                        // The cards' own colour: it had none in light mode.
+                        .tipBackground(colors.surfaceContainer)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                         .listRowSeparator(.hidden)
@@ -235,7 +237,8 @@ struct TransactionsView: View {
 /// Swiping is the only way to archive or remove a record and nothing on screen says so.
 /// Android opens the first row each way by itself, once; iOS cannot open a row's swipe from
 /// code, so the first time the list has records a tip over it says what each way does. It
-/// goes when closed, or once a swipe has been used.
+/// goes when closed, or once a swipe has been used. Its words are few, as the first record
+/// waits under it.
 struct SwipeTip: Tip {
     var title: Text { Text("tour_ios_swipe_title", tableName: "IOS") }
     var message: Text? { Text("tour_ios_swipe_text", tableName: "IOS") }
