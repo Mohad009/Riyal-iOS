@@ -111,25 +111,14 @@ struct TransactionsView: View {
 
             // One row, four chips: the answers to "what kind of thing am I looking at?".
             // Categories and accounts have dozens of options each and live in the sheet.
-            ScrollView(.horizontal) {
-                HStack(spacing: 6) {
-                    Chip(selected: kind == nil) { kind = nil } label: { Text("label_all") }
-                    .accessibilityIdentifier("kind-all")
-                    ForEach(TxnType.allCases, id: \.self) { type in
-                        let tone = colors.tone(type)
-                        Chip(selected: kind == type, fill: tone.fill, ink: tone.ink) {
-                            kind = kind == type ? nil : type
-                        } label: {
-                            Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
-                        }
-                        .accessibilityIdentifier("kind-\(type)")
-                    }
-                }
+            // Without their symbols where those don't fit (the smallest iPhones), rather than
+            // the last one cut; sideways only at the largest text.
+            ViewThatFits(in: .horizontal) {
+                kinds(symbols: true)
+                kinds(symbols: false)
+                ScrollView(.horizontal) { kinds(symbols: true) }
+                    .scrollIndicators(.hidden)
             }
-            .scrollIndicators(.hidden)
-            // On the smallest iPhones they are wider than the cards: on to the screen's
-            // edge, rather than cut in the middle of the page.
-            .scrollClipDisabled()
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
 
             if model.filter.count > 0 {
@@ -140,6 +129,28 @@ struct TransactionsView: View {
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .listSectionSpacing(.compact)
+    }
+
+    private func kinds(symbols: Bool) -> some View {
+        HStack(spacing: 6) {
+            Chip(selected: kind == nil) { kind = nil } label: { Text("label_all") }
+                .fixedSize()
+                .accessibilityIdentifier("kind-all")
+            ForEach(TxnType.allCases, id: \.self) { type in
+                let tone = colors.tone(type)
+                Chip(selected: kind == type, fill: tone.fill, ink: tone.ink) {
+                    kind = kind == type ? nil : type
+                } label: {
+                    if symbols {
+                        Label { Text(type.labelKey) } icon: { Image(systemName: type.symbol) }
+                    } else {
+                        Text(type.labelKey)
+                    }
+                }
+                .fixedSize()
+                .accessibilityIdentifier("kind-\(type)")
+            }
+        }
     }
 
     // MARK: - The records

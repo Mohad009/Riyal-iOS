@@ -122,7 +122,6 @@ struct ActiveFilters: View {
                         chip(Categories.byId(id).name) { model.toggleFilterCategory(id) }
                     }
                 }
-                .padding(.horizontal, 16)
             }
         }
     }

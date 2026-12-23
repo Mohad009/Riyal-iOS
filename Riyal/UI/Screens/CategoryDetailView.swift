@@ -153,7 +153,6 @@ struct AccountChips: View {
                     .fixedSize()
                 }
             }
-            .padding(.horizontal, 16)
         }
         .scrollIndicators(.hidden)
     }
