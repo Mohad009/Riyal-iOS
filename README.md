@@ -8,12 +8,13 @@ whose engine, wording and artwork it follows. All credit for the original app go
 authors and contributors.
 
 iPhones give apps no access to SMS, so Riyal gets bank messages through a Shortcuts
-automation that runs its *Save Bank Message* action, and history through an import
-(an Android Riyal backup, a Messages export, or pasted messages).
+automation that runs its *Save Bank Message* action ([how to make it, step by
+step](docs/live-capture.md)), and history through an import (an Android Riyal backup, a
+Messages export, or pasted messages).
 
 - `RiyalEngine/` — the message-reading engine, a pure Swift package (`swift test`).
 - `Riyal/` — the SwiftUI app; built on GitHub Actions (`.github/workflows/ios.yml`).
-- `docs/` — the features and the port plan.
+- `docs/` — the live-capture guide, the features and the port plan.
 
 ## Install with TestFlight
 
@@ -54,12 +55,10 @@ there. Once the TestFlight copy has your records:
    is left, so its action is the only one Shortcuts offers.
 2. Open **Shortcuts** and open the shortcut with your *Message* automation (the one with
    OMR) for editing. Before iOS 27 it is under **Automation** at the bottom.
-3. Remove the old **Save Bank Message** action (swipe it to the left, or tap ⊗ on it).
-4. Tap the search field at the bottom, type **Riyal**, and tap **Save Bank Message**.
-5. Set **Text** to the message's **Content** and **Sender** to its **Sender**, as the
-   guide in the app shows (**Settings › Live capture › Turn on live capture**). Before
-   iOS 27, tap **Done** at the end. Do the same for a second automation, if you made one for ر.ع.
-6. The Home Screen widget, if you had it: remove the old one (hold it, **Remove
+3. Remove the old **Save Bank Message** action (tap ⊗ on it), and add the new copy's as in
+   [the live-capture guide](docs/live-capture.md), from step 4 on iOS 27 or step 5 before
+   it. Do the same for a second automation, if you made one for ر.ع.
+4. The Home Screen widget, if you had it: remove the old one (hold it, **Remove
    Widget**) and add Riyal's again.
 
 To keep the SideStore copy instead for a while, leave both installed: Shortcuts then
