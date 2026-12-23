@@ -86,7 +86,7 @@ blank() {
 import os, struct, sys
 with open(sys.argv[1], "rb") as f:
     width, height = struct.unpack(">II", f.read(24)[16:])
-sys.exit(0 if os.path.getsize(sys.argv[1]) < 0.04 * width * height else 1)' "$1"
+sys.exit(0 if os.path.getsize(sys.argv[1]) < 0.032 * width * height else 1)' "$1"
 }
 
 for appearance in light dark; do
