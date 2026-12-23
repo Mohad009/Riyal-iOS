@@ -451,7 +451,7 @@ jobs:
   # Every tab on the made-up demo store (-RiyalDemo), on the smallest iPhone, a 6.1" with
   # Dynamic Island and a Pro Max, light and dark, English and Arabic, standard and largest
   # text (M16), then the empty store (M21). Only when asked for (run: screenshots or both);
-  # one artifact per iPhone.
+  # one artifact per job.
   shots:
     name: Screenshots (${{ matrix.slot }}, iOS ${{ matrix.ios }})
     if: github.event_name == 'workflow_dispatch' && (inputs.run == 'screenshots' || inputs.run == 'both')
@@ -461,7 +461,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slot: [se, mid, max]
+        # Five side by side, as many Macs as run at once: about half the time of three.
+        slot: [se-en, se-ar, mid-en, mid-ar, max]
         ios: ${{ fromJSON(inputs.ios == 'both' && '["26", "27"]' || inputs.ios == '27' && '["27"]' || '["26"]') }}
     steps:
       - uses: actions/checkout@v7

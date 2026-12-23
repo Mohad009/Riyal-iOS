@@ -4,7 +4,9 @@
 #
 #   tools/screenshots/shoot.sh <slot> <Riyal.app> <out-dir>
 #
-# <slot> is se, mid or max: the smallest iPhone, a 6.1" with Dynamic Island, a Pro Max.
+# <slot> is se, mid or max: the smallest iPhone, a 6.1" with Dynamic Island, a Pro Max;
+# with -en or -ar after it, in that language alone, so two jobs share an iPhone's pictures.
+# The Pro Max is shot at the standard text size only: the largest one breaks sooner on the others.
 # The first device type the runtime has from the slot's list is used. Each tab, and the
 # pages and sheets -RiyalOpen names, is shot in
 # light and dark, English and Arabic, at the standard text size and the largest. The app
@@ -12,7 +14,11 @@
 # The empty store (-RiyalEmpty) is shot too: every tab and the setup, as a new user has them.
 set -euo pipefail
 
-slot=$1
+slot=${1%-*}
+langs="en ar"
+case $1 in *-en | *-ar) langs=${1#*-} ;; esac
+sizes="large accessibility-extra-extra-extra-large"
+[ "$slot" != max ] || sizes=large
 app=$2
 out=$3
 mkdir -p "$out"
@@ -91,10 +97,10 @@ sys.exit(0 if os.path.getsize(sys.argv[1]) < 0.032 * width * height else 1)' "$1
 
 for appearance in light dark; do
   xcrun simctl ui "$udid" appearance "$appearance"
-  for size in large accessibility-extra-extra-extra-large; do
+  for size in $sizes; do
     xcrun simctl ui "$udid" content_size "$size"
     short=$([ "$size" = large ] && echo std || echo ax5)
-    for lang in en ar; do
+    for lang in $langs; do
       locale=$([ "$lang" = en ] && echo en_OM || echo ar_OM)
       for tab in home transactions analysis accounts settings; do
         shoot "$tab" 8 -RiyalTab "$tab"
