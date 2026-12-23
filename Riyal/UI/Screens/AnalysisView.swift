@@ -214,8 +214,14 @@ struct AnalysisView: View {
                 BudgetLineRow(line: line, currency: currency)
             }
         } header: {
-            Text("an_pacing")
+            header("an_pacing")
         }
+        .headerProminence(.increased)
+    }
+
+    /// A section's title, as Home's are.
+    private func header(_ title: LocalizedStringKey) -> some View {
+        Text(title).foregroundStyle(colors.onSurface).textCase(nil)
     }
 
     private func moversSection(_ movers: [Stats.Mover], slice: TimeSlice, accountId: String?,
@@ -237,10 +243,11 @@ struct AnalysisView: View {
                 }
             }
         } header: {
-            Text("an_movers")
+            header("an_movers")
         } footer: {
             Text(verbatim: Words.string("an_movers_against", Words.counted("count_days", Int(slice.lengthDays))))
         }
+        .headerProminence(.increased)
     }
 
     private func recurringSection(_ recurring: [Stats.Recurring], _ currency: String) -> some View {
@@ -266,10 +273,11 @@ struct AnalysisView: View {
                 RowAction(symbol: "bell.badge", title: Text("subs_follow", tableName: "IOS"))
             }
         } header: {
-            Text("an_recurring")
+            header("an_recurring")
         } footer: {
             Text("an_recurring_note")
         }
+        .headerProminence(.increased)
     }
 
     private func statistics(_ txns: [Txn], slice: TimeSlice, accountId: String?, totals: Stats.MonthTotals,
@@ -301,13 +309,14 @@ struct AnalysisView: View {
                          ink: saved >= 0 ? colors.success : colors.error)
             }
         } header: {
-            Text("an_stats")
+            header("an_stats")
         } footer: {
             if totals.otherCurrencyCount > 0 {
                 Text(verbatim: Words.string("an_other_currencies", currency,
                                             Words.counted("count_transactions", totals.otherCurrencyCount)))
             }
         }
+        .headerProminence(.increased)
     }
 
     private func insightRow(_ symbol: String, _ label: LocalizedStringKey, _ value: String) -> some View {
