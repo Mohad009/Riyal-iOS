@@ -1,10 +1,14 @@
 import RiyalEngine
 import SwiftUI
+import UIKit
 
 /// How each kind of record is named, marked and coloured, as Home's totals are (Android's
 /// `typeLabel`, `typeIcon` and `typeTone` in `Sheets.kt`).
 extension TxnType {
-    var labelKey: LocalizedStringKey {
+    var labelKey: LocalizedStringKey { LocalizedStringKey(labelName) }
+
+    /// The same as the string's name, for text built outside SwiftUI (`Words.string`).
+    var labelName: String {
         switch self {
         case .EXPENSE: "label_expense"
         case .INCOME: "label_income"
@@ -72,16 +76,67 @@ struct KindPicker: View {
 }
 
 /// The kinds as a segmented control, inside a card with other things (Analysis's wheel).
-struct KindSwitch: View {
+/// The chosen one stands in its money's colour: red for an expense, green for an income, iOS's
+/// own grey for a transfer, which is neither (the owner, 2026-12-23). SwiftUI's segmented
+/// picker takes no colour, so this is the control it is made of.
+struct KindSwitch: UIViewRepresentable {
     let kinds: [TxnType]
     @Binding var kind: TxnType
 
-    var body: some View {
-        Picker(selection: $kind) {
-            ForEach(kinds, id: \.self) { Text($0.labelKey).tag($0) }
-        } label: {
-            EmptyView()
+    func makeUIView(context: Context) -> UISegmentedControl {
+        let control = UISegmentedControl()
+        control.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        // As wide as it is given, as tall as it is.
+        control.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        control.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return control
+    }
+
+    func updateUIView(_ control: UISegmentedControl, context: Context) {
+        context.coordinator.parent = self
+        let titles = kinds.map { Words.string($0.labelName) }
+        if (0..<control.numberOfSegments).map({ control.titleForSegment(at: $0) ?? "" }) != titles {
+            control.removeAllSegments()
+            for (i, title) in titles.enumerated() { control.insertSegment(withTitle: title, at: i, animated: false) }
         }
-        .pickerStyle(.segmented)
+        let chosen = kinds.firstIndex(of: kind) ?? UISegmentedControl.noSegment
+        if control.selectedSegmentIndex != chosen { control.selectedSegmentIndex = chosen }
+        control.selectedSegmentTintColor = kind.switchFill
+        control.setTitleTextAttributes([.foregroundColor: kind.switchFill == nil ? UIColor.label : .white], for: .selected)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView control: UISegmentedControl, context: Context) -> CGSize? {
+        let own = control.intrinsicContentSize
+        // Asked for its best width (nil) or for as much as it wants (infinite), it says its own.
+        guard let width = proposal.width, width.isFinite else { return own }
+        return CGSize(width: width, height: own.height)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var parent: KindSwitch
+
+        init(parent: KindSwitch) { self.parent = parent }
+
+        @objc func changed(_ control: UISegmentedControl) {
+            let i = control.selectedSegmentIndex
+            if parent.kinds.indices.contains(i) { parent.kind = parent.kinds[i] }
+        }
+    }
+}
+
+private extension TxnType {
+    /// What the chosen kind stands on: the system's red and green in the shades iOS keeps
+    /// for Increase Contrast on white, in the dark too, as the words on them are white (on
+    /// the plain ones they are 3.6 and 2.2 to 1).
+    var switchFill: UIColor? {
+        let strong = UITraitCollection { $0.userInterfaceStyle = .light; $0.accessibilityContrast = .high }
+        return switch self {
+        case .EXPENSE: UIColor.systemRed.resolvedColor(with: strong)
+        case .INCOME: UIColor.systemGreen.resolvedColor(with: strong)
+        case .TRANSFER: nil
+        }
     }
 }

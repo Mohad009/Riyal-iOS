@@ -22,6 +22,8 @@ struct AmountField: UIViewRepresentable {
     var label: String?
     var style: UIFont.TextStyle = .body
     var weight: UIFont.Weight = .regular
+    /// The figure's colour, where it says which way the money goes (Add).
+    var color: UIColor = .label
     /// Takes the keyboard as it first appears (Add's amount, which the form is for).
     var focusOnAppear = false
     var identifier: String?
@@ -33,7 +35,7 @@ struct AmountField: UIViewRepresentable {
         field.keyboardType = .decimalPad
         field.adjustsFontForContentSizeCategory = true
         field.font = Self.font(style, weight)
-        field.textColor = .label
+        field.textColor = color
         field.delegate = context.coordinator
         field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
         // Wide as the row allows, as tall as its font.
@@ -53,6 +55,7 @@ struct AmountField: UIViewRepresentable {
         field.placeholder = placeholder
         if let label { field.accessibilityLabel = label }
         field.font = Self.font(style, weight)
+        if field.textColor != color { field.textColor = color }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView field: UITextField, context: Context) -> CGSize? {

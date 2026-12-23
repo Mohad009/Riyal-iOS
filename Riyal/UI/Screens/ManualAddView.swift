@@ -57,13 +57,15 @@ struct ManualAddView: View {
                 Section { KindPicker(kind: $type) }
 
                 Section {
-                    // The amount is what the form is for, so it is written large.
+                    // The amount is what the form is for, so it is written large, and in the
+                    // colour the record will have.
                     HStack(spacing: 8) {
                         AmountField(text: $amount, placeholder: Words.string("label_amount"),
-                                    style: .title2, weight: .medium, focusOnAppear: true, identifier: "amount")
+                                    style: .title2, weight: .medium, color: ink,
+                                    focusOnAppear: true, identifier: "amount")
                             .separatorFromHere()
                         CurrencySign(code: code, style: .title2, weight: 500)
-                            .foregroundStyle(colors.onSurfaceVariant)
+                            .foregroundStyle(amount.isEmpty ? colors.onSurfaceVariant : Color(uiColor: ink))
                     }
                     CurrencyField(code: code) { currency = $0 }
                 }
@@ -96,7 +98,13 @@ struct ManualAddView: View {
                     Section {
                         CategoryTiles(type: type, selected: categoryId, use: use ?? model.categoryUse) { categoryId = $0 }
                     } header: {
-                        Text("label_category").textCase(nil)
+                        // The chosen one named, wherever the tiles have been swiped to.
+                        HStack {
+                            Text("label_category")
+                            Spacer()
+                            Text(verbatim: Categories.byId(categoryId).name)
+                        }
+                        .textCase(nil)
                     }
                 } else {
                     Section {
@@ -155,6 +163,15 @@ struct ManualAddView: View {
                 from = live.first?.id
                 to = (live.count > 1 ? live[1] : live.first)?.id
             }
+        }
+    }
+
+    /// Money out in red and money in in green, as in the records; a transfer is neither.
+    private var ink: UIColor {
+        switch type {
+        case .EXPENSE: .systemRed
+        case .INCOME: .riyalIncome
+        case .TRANSFER: .label
         }
     }
 
