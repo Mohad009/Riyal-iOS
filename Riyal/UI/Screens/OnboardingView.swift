@@ -39,7 +39,7 @@ struct OnboardingView: View {
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.surfaceContainerHighest, in: .rect(cornerRadius: 12))
+                .card(colors)
                 .padding(.top, 24)
             }
             .padding(.horizontal, 20)

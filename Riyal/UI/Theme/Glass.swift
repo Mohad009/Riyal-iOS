@@ -26,3 +26,19 @@ extension View {
         }
     }
 }
+
+extension CGFloat {
+    /// The corners of a List's own cards, for a card drawn outside a List: iOS 26 rounded
+    /// them more.
+    static var cardCorner: CGFloat {
+        if #available(iOS 26, *) { 26 } else { 10 }
+    }
+}
+
+extension View {
+    /// A card outside a List, looking like a List's: its colour on the page's grey (the
+    /// next grey down, which these had, is the page's own in light mode, 2026-12-23).
+    func card(_ colors: RiyalColors) -> some View {
+        background(colors.surfaceContainer, in: .rect(cornerRadius: .cardCorner, style: .continuous))
+    }
+}

@@ -363,7 +363,8 @@ private struct SetupQuestionsStep: View {
                         }
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
                 .frame(maxWidth: 640)
                 .frame(maxWidth: .infinity)
             }
@@ -408,7 +409,7 @@ private struct SetupQuestionsStep: View {
         }
         .riyalFont(.headline, weight: 500)
         .controlSize(.large)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .background(.bar)
     }
@@ -442,8 +443,8 @@ private struct QuestionCard: View {
                 .textSelection(.enabled)
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(colors.outlineVariant))
+                .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(colors.outlineVariant))
             Divider()
             Text("setup_read_as")
                 .riyalFont(.subheadline, weight: 500)
@@ -480,7 +481,7 @@ private struct QuestionCard: View {
             }
         }
         .padding(16)
-        .background(colors.surfaceContainerHighest, in: .rect(cornerRadius: 12))
+        .card(colors)
     }
 }
 
@@ -568,7 +569,7 @@ private struct Correction: View {
             .buttonBorderShape(.capsule)
         }
         .padding(16)
-        .background(colors.surfaceContainerHighest, in: .rect(cornerRadius: 12))
+        .card(colors)
         .onAppear { if use == nil { use = model.categoryUse } }
     }
 }

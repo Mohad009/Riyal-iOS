@@ -84,6 +84,8 @@ struct RiyalColors: Sendable {
     var onSurfaceVariant: Color { Color(uiColor: .secondaryLabel) }
     /// Behind a whole screen that is not a list.
     var background: Color { Color(uiColor: .systemGroupedBackground) }
+    /// A card on a page: a List's rows.
+    var surfaceContainer: Color { Color(uiColor: .secondarySystemGroupedBackground) }
     /// A card or a field standing on a list's row.
     var surfaceContainerLowest: Color { Color(uiColor: .systemBackground) }
     var surfaceContainerHigh: Color { Color(uiColor: .tertiarySystemGroupedBackground) }
