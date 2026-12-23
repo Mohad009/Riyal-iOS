@@ -196,6 +196,28 @@ import Testing
         #expect(m.captureHealth == .quiet(days: 8))
     }
 
+    /// Nothing brought in: no page asks "Are these your accounts?" about none (M21), and the
+    /// accounts found later are still to be checked.
+    @Test(arguments: [false, true]) func aSetupWithNothingToCheckEndsAtOnce(aFriendsText: Bool) async throws {
+        let m = model()
+        await m.load()
+        if aFriendsText {
+            let at = Prefs.nowMillis()
+            try InboxStore(url: dir.appending(path: "Inbox.jsonl")).append(
+                InboxEntry(sender: "+96890000000", body: "OMR test", atMillis: at, route: .shortcut, capturedAtMillis: at))
+        }
+        m.startSetup()
+        let setup = try #require(m.setup)
+        setup.continueFromHistory()
+        setup.continueFromCapture()
+        for _ in 0..<800 where setup.step == .reading {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        #expect(setup.step == .done)
+        #expect(m.prefs.setupDone)
+        #expect(!m.prefs.accountsConfirmed)
+    }
+
     /// iOS can't say whether the Shortcut is made, so Riyal takes the user's word and never
     /// says it isn't on (M21).
     @Test func theUsersWordForTheShortcutStandsForAWeek() async {

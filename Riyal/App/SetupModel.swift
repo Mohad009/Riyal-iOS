@@ -81,8 +81,27 @@ final class SetupModel {
             app.startScan(showSheet: false, full: true)
             await app.scanFinished()
             guard !Task.isCancelled else { return }
-            step = .accounts
+            if nothingToCheck {
+                // Straight to the end, and not by `confirmAccounts`: the accounts found
+                // later are still to be checked, and Home asks then.
+                finish()
+            } else {
+                step = .accounts
+            }
         }
+    }
+
+    /// The accounts step would be an empty page: no account was found, and nothing brought
+    /// in has a sender that could be a bank (M21). Asked of the store, since what the
+    /// screens follow comes a moment after the scan ends.
+    private var nothingToCheck: Bool {
+        guard let store = app.store else { return false }
+        return store.accounts.allSatisfy(\.archived) && !store.senders.contains(where: Self.couldBeBank)
+    }
+
+    /// A sender the first read may have missed: a name, not a phone number or an advertiser.
+    static func couldBeBank(_ sender: String) -> Bool {
+        sender.contains(where: \.isLetter) && !SenderLists.isAdvertSender(sender) && !SenderLists.isPhoneNumber(sender)
     }
 
     /// The accounts step's "this is right": the questions come next.

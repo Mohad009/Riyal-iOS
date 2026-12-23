@@ -126,8 +126,7 @@ private struct SetupAccountsStep: View {
         return model.senders
             .filter { s in
                 let k = s.kTrim.lowercased()
-                return !held.contains(k) && !money.contains(k) && s.contains(where: \.isLetter)
-                    && !SenderLists.isAdvertSender(s) && !SenderLists.isPhoneNumber(s)
+                return !held.contains(k) && !money.contains(k) && SetupModel.couldBeBank(s)
             }
             .sorted { $0.lowercased() < $1.lowercased() }
             .filter { seen.insert($0.kTrim.lowercased()).inserted }
@@ -618,6 +617,12 @@ private struct SetupDoneStep: View {
     @State private var ring: CGFloat = 0
     @State private var tick: CGFloat = 0
 
+    /// Nothing was brought in, or no bank was in it: there is nothing learned to say (M21:
+    /// "Riyal knows your banks now", over no accounts and no records).
+    private var nothingYet: Bool {
+        !model.accounts.contains { !$0.archived } && model.countedTxns.isEmpty && setup.taught == 0
+    }
+
     var body: some View {
         VStack(spacing: 16) {
             Spacer()
@@ -633,21 +638,32 @@ private struct SetupDoneStep: View {
             // A tick is the same way round in Arabic.
             .drawnAsIs()
             .accessibilityHidden(true)
-            Text("setup_done_title")
-                .riyalFont(.title2, weight: 500)
-                .accessibilityAddTraits(.isHeader)
-            Text(verbatim: [
-                Words.counted("count_accounts", model.accounts.count(where: { !$0.archived })),
-                Words.counted("count_records", model.countedTxns.count),
-                Words.counted("setup_kinds_taught", setup.taught),
-            ].joined(separator: " · "))
-                .riyalFont(.subheadline)
-                .foregroundStyle(colors.onSurfaceVariant)
-                .multilineTextAlignment(.center)
-            Text("setup_done_body")
-                .riyalFont(.footnote)
-                .foregroundStyle(colors.onSurfaceVariant)
-                .multilineTextAlignment(.center)
+            if nothingYet {
+                Text("setup_ready_title", tableName: "IOS")
+                    .riyalFont(.title2, weight: 500)
+                    .accessibilityAddTraits(.isHeader)
+                Text(LocalizedStringKey(model.captureHealth == .never ? "setup_ready_later" : "setup_ready_waits"),
+                     tableName: "IOS")
+                    .riyalFont(.subheadline)
+                    .foregroundStyle(colors.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
+            } else {
+                Text("setup_done_title")
+                    .riyalFont(.title2, weight: 500)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: [
+                    Words.counted("count_accounts", model.accounts.count(where: { !$0.archived })),
+                    Words.counted("count_records", model.countedTxns.count),
+                    Words.counted("setup_kinds_taught", setup.taught),
+                ].joined(separator: " · "))
+                    .riyalFont(.subheadline)
+                    .foregroundStyle(colors.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
+                Text("setup_done_body")
+                    .riyalFont(.footnote)
+                    .foregroundStyle(colors.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
+            }
             Spacer()
         }
         .padding(32)
@@ -664,7 +680,8 @@ private struct SetupDoneStep: View {
             }
             // The demo opened on this step stays on it, to be shot.
             guard AppModel.demoSetupStep != .done else { return }
-            try? await Task.sleep(for: .seconds(2))
+            // Longer when what it says is where to go next.
+            try? await Task.sleep(for: .seconds(nothingYet ? 3 : 2))
             model.closeSetup()
         }
     }

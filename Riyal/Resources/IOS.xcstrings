@@ -3099,6 +3099,57 @@
           }
         }
       }
+    },
+    "setup_ready_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riyal is ready"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ريال جاهز"
+          }
+        }
+      }
+    },
+    "setup_ready_waits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your bank's first message shows up here as soon as it arrives."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستظهر أول رسالة من بنكك هنا فور وصولها."
+          }
+        }
+      }
+    },
+    "setup_ready_later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up live capture or bring in your messages from Settings, whenever you like."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّل الالتقاط المباشر أو أحضر رسائلك من الإعدادات متى شئت."
+          }
+        }
+      }
     }
   }
 }
