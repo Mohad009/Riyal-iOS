@@ -328,6 +328,7 @@ private struct SetupQuestionsStep: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var correcting = false
 
     var body: some View {
@@ -399,14 +400,10 @@ private struct SetupQuestionsStep: View {
                 .buttonBorderShape(.circle)
             }
             Spacer()
-            Button { correcting = true } label: {
-                Label { Text("setup_no") } icon: { Image(systemName: "xmark") }
-            }
+            Button { correcting = true } label: { answer("setup_no", "xmark") }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            Button { setup.answer(right: true) } label: {
-                Label { Text("setup_yes") } icon: { Image(systemName: "checkmark") }
-            }
+            Button { setup.answer(right: true) } label: { answer("setup_yes", "checkmark") }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
         }
@@ -415,6 +412,16 @@ private struct SetupQuestionsStep: View {
         .scenePadding(.horizontal)
         .padding(.vertical, 12)
         .background(.bar)
+    }
+
+    /// The word alone at the largest text: beside its symbol it broke into letters.
+    @ViewBuilder
+    private func answer(_ title: LocalizedStringKey, _ symbol: String) -> some View {
+        if typeSize.isAccessibilitySize {
+            Text(title).fixedSize()
+        } else {
+            Label { Text(title) } icon: { Image(systemName: symbol) }
+        }
     }
 }
 
@@ -426,19 +433,24 @@ private struct QuestionCard: View {
     @Environment(\.riyal) private var colors
     /// One width for the kind's arrow and the category's icon, so their words line up.
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let q = question
+        // At the largest text the date goes under the bank's name, which broke beside it.
+        let heading = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout())
         let tint: Color = switch q.guess {
         case .OUT: colors.error
         case .IN: colors.success
         default: colors.onSurfaceVariant
         }
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            heading {
                 let bank = Account.bankLabel(q.sender)
-                Text(verbatim: bank.isEmpty ? q.sender : bank).riyalFont(.subheadline, weight: 500)
-                Spacer()
+                Text(verbatim: bank.isEmpty ? q.sender : bank)
+                    .riyalFont(.subheadline, weight: 500)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: Dates.pattern("d MMM uuuu").string(from: Date(timeIntervalSince1970: Double(q.atMillis) / 1000)))
                     .riyalFont(.caption1)
                     .foregroundStyle(colors.onSurfaceVariant)

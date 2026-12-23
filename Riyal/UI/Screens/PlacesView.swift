@@ -200,8 +200,13 @@ private struct PlaceRowLabel: View {
     let chosen: Bool?
 
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // At the largest text the amount goes under the name, which it left no room beside it.
+        let large = typeSize.isAccessibilitySize
+        let words = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: RowBadge.gap))
         let detail = Words.counted("count_records", place.count) + " · " +
             (place.merged ? place.mergedFrom.map(Bits.unmasked).joined(separator: ", ")
                           : Categories.byId(place.categoryId).name)
@@ -216,18 +221,21 @@ private struct PlaceRowLabel: View {
             } else {
                 RowBadge(categoryId: place.categoryId)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Bits.unmasked(place.name))
-                    .riyalFont(.body)
-                    .lineLimit(1)
-                Text(verbatim: detail)
-                    .riyalFont(.footnote)
-                    .foregroundStyle(colors.onSurfaceVariant)
-                    .lineLimit(1)
+            words {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: Bits.unmasked(place.name))
+                        .riyalFont(.body)
+                        .lineLimit(large ? 3 : 1)
+                    Text(verbatim: detail)
+                        .riyalFont(.footnote)
+                        .foregroundStyle(colors.onSurfaceVariant)
+                        .lineLimit(large ? 3 : 1)
+                }
+                // All the room up to the amount, as a record's name has.
+                .frame(maxWidth: .infinity, alignment: .leading)
+                MoneyText(minor: place.amountMinor, currency: currency, sign: .NONE, role: .row)
+                    .layoutPriority(1)
             }
-            Spacer(minLength: 0)
-            MoneyText(minor: place.amountMinor, currency: currency, sign: .NONE, role: .row)
-                .layoutPriority(1)
         }
         .accessibilityElement(children: .combine)
     }

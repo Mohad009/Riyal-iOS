@@ -8,6 +8,7 @@ import SwiftUI
 struct AnalysisView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.riyal) private var colors
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Which side of the ledger the wheel shows.
     @State private var wheelType = TxnType.EXPENSE
     @State private var tab: AnalysisTab = AppModel.demoOpens == "places" ? .places : .overview
@@ -324,7 +325,10 @@ struct AnalysisView: View {
 
     private func insightRow(_ symbol: String, _ label: LocalizedStringKey, _ value: String) -> some View {
         HStack(spacing: RowBadge.gap) {
-            RowBadge(symbol: symbol, ink: colors.primary, fill: colors.primaryContainer)
+            // At the largest text its room goes to the words, which broke in the middle.
+            if !typeSize.isAccessibilitySize {
+                RowBadge(symbol: symbol, ink: colors.primary, fill: colors.primaryContainer)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).riyalFont(.subheadline).foregroundStyle(colors.onSurfaceVariant)
                 MoneyAwareText(text: value, style: .body, weight: 600)
