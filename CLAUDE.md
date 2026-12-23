@@ -668,7 +668,10 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   than the cards on the Pro Max, a record's name and the categories broken at the largest text,
   and in Arabic the picker opening with the chosen category half off the edge. The screenshots
   can now take named pages alone (`-f pages="record budget"`), in about ten minutes; the fixes
-  seen in place on every iPhone and in both languages (run 51383160446).
+  seen in place on every iPhone and in both languages (run 51383160446). Published as v1.0.6
+  (build 10) by run 51387289362, green first time (Apple took 27 minutes to process it): the
+  latest Release, first in the SideStore source, every address answering. PR #17, waiting for
+  the owner's iPhone check.
 - **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
