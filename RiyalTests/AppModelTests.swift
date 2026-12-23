@@ -40,9 +40,10 @@ import Testing
     }
 
     func settle(_ m: AppModel) async {
-        // Up to 20 s: scans run below the screen's priority (1.8.7), and a busy CI
-        // simulator has taken over 5 s. It returns as soon as the scan ends.
-        for _ in 0..<800 {
+        // Up to 90 s: scans run below the screen's priority (1.8.7), and a CI simulator that
+        // has only just started kept two of them waiting past 20 s, where the same scans take
+        // 0.2 s a minute later. It returns as soon as the scan ends.
+        for _ in 0..<3600 {
             if case .done = m.scanState { break }
             if case .failed = m.scanState { break }
             try? await Task.sleep(for: .milliseconds(25))
