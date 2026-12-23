@@ -14,13 +14,22 @@ struct GuideVideo: View {
 
     @State private var player: AVPlayer?
 
+    /// The room it stands in, as wide as the row: that makes it 6 to 7 tenths of the
+    /// screen's height on every iPhone, all of it in view at once. Said by the row's width,
+    /// since in a List a frame relative to its container takes the row's own height, and
+    /// the video came out the size of an icon.
+    private static let room: CGFloat = 0.72
+
     var body: some View {
-        VideoPlayer(player: player)
-            .aspectRatio(Self.shape, contentMode: .fit)
-            .clipShape(.rect(cornerRadius: 16))
-            // As tall as most of the screen allows on any iPhone: the words in it are small.
-            .containerRelativeFrame(.vertical) { height, _ in height * 0.7 }
+        Color.clear
+            .aspectRatio(Self.room, contentMode: .fit)
             .frame(maxWidth: .infinity)
+            .overlay {
+                VideoPlayer(player: player)
+                    .aspectRatio(Self.shape, contentMode: .fit)
+                    .clipShape(.rect(cornerRadius: 16))
+            }
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("capture_video_label", tableName: "IOS"))
             .accessibilityIdentifier("guide-video")
             .onAppear {
