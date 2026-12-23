@@ -236,6 +236,9 @@ final class DesignUITests: WalkCase {
             // Large enough to follow: it came out the size of an icon once.
             let video = drawn(el("guide-video"), "the guide's video").frame
             XCTAssertGreaterThan(video.height, app.windows.firstMatch.frame.height * 0.45, "the video is small")
+            tap(el("guide-video-play"), "the video's play button")
+            gone(el("guide-video-play"), "the play button")
+            step("guide-playing")
         } else {
             XCTAssertFalse(el("guide-video").exists, "the video shows another iOS's Shortcuts")
         }

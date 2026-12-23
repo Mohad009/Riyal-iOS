@@ -13,6 +13,9 @@ struct GuideVideo: View {
     private static let shape: CGFloat = 720 / 1484
 
     @State private var player: AVPlayer?
+    /// The system's controls show only once it is touched, and its first picture is of the
+    /// Shortcuts app: with no button on it, it read as a part of the page.
+    @State private var started = false
 
     /// The room it stands in, as wide as the row: that makes it 6 to 7 tenths of the
     /// screen's height on every iPhone, all of it in view at once. Said by the row's width,
@@ -27,7 +30,12 @@ struct GuideVideo: View {
             .overlay {
                 VideoPlayer(player: player)
                     .aspectRatio(Self.shape, contentMode: .fit)
+                    .overlay { if !started { play } }
                     .clipShape(.rect(cornerRadius: 16))
+                    // Its picture is black, as the page is in the dark.
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16).strokeBorder(.quaternary).allowsHitTesting(false)
+                    }
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("capture_video_label", tableName: "IOS"))
@@ -39,5 +47,24 @@ struct GuideVideo: View {
                 player = made
             }
             .onDisappear { player?.pause() }
+    }
+
+    private var play: some View {
+        Button {
+            started = true
+            player?.play()
+        } label: {
+            Image(systemName: "play.fill")
+                .font(.title)
+                .foregroundStyle(.white)
+                .padding(24)
+                .background(.ultraThinMaterial, in: .circle)
+                .environment(\.colorScheme, .dark)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text("capture_video_play", tableName: "IOS"))
+        .accessibilityIdentifier("guide-video-play")
     }
 }
