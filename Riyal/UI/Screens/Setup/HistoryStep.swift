@@ -19,7 +19,7 @@ struct SetupHistoryStep: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("history_title", tableName: "IOS").riyalFont(.title2, weight: 500)
+                    Text("history_title", tableName: "IOS").riyalFont(.title2, weight: 700)
                     Text("history_body", tableName: "IOS")
                         .riyalFont(.subheadline)
                         .foregroundStyle(colors.onSurfaceVariant)

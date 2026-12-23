@@ -16,7 +16,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(spacing: 0) {
                 Text("app_name")
-                    .riyalFont(.largeTitle, weight: 500)
+                    .riyalFont(.largeTitle, weight: 700)
                     .accessibilityAddTraits(.isHeader)
                 Text("onboarding_pitch")
                     .riyalFont(.body)

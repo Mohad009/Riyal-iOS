@@ -65,7 +65,7 @@ private struct SetupReadingStep: View {
             ProgressView()
                 .controlSize(.large)
             Text("setup_reading_title")
-                .riyalFont(.title3, weight: 500)
+                .riyalFont(.title3, weight: 700)
             Group {
                 if case .running(let done, let total, _, let noun) = model.scanState, total > 0 {
                     Text(verbatim: Words.string("scan_progress", done, total, Words.string(noun)))
@@ -138,7 +138,7 @@ private struct SetupAccountsStep: View {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("setup_accounts_title")
-                        .riyalFont(.title2, weight: 500)
+                        .riyalFont(.title2, weight: 700)
                     Text(verbatim: live.isEmpty
                          ? Words.string("setup_accounts_none")
                          : Words.string("setup_accounts_found",
@@ -341,7 +341,7 @@ private struct SetupQuestionsStep: View {
                         .riyalFont(.subheadline, weight: 500)
                         .foregroundStyle(colors.onSurfaceVariant)
                     Text("setup_question_title")
-                        .riyalFont(.title2, weight: 500)
+                        .riyalFont(.title2, weight: 700)
                     QuestionCard(question: q)
                     if let answer = flow.previous {
                         Label {
@@ -670,7 +670,7 @@ private struct SetupDoneStep: View {
             .accessibilityHidden(true)
             if nothingYet {
                 Text("setup_ready_title", tableName: "IOS")
-                    .riyalFont(.title2, weight: 500)
+                    .riyalFont(.title2, weight: 700)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 Text(LocalizedStringKey(model.captureHealth == .never ? "setup_ready_later" : "setup_ready_waits"),
@@ -680,7 +680,7 @@ private struct SetupDoneStep: View {
                     .multilineTextAlignment(.center)
             } else {
                 Text("setup_done_title")
-                    .riyalFont(.title2, weight: 500)
+                    .riyalFont(.title2, weight: 700)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: [
