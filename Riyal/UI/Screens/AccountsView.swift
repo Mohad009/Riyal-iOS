@@ -43,10 +43,10 @@ struct AccountsView: View {
             Section { addButton }
         }
         .listSectionSpacing(.compact)
-        .navigationTitle(Text("acct_title"))
+        .navigationTitle(Text("tab_accounts", tableName: "IOS"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HelpButton(title: "acct_title", text: "help_accounts")
+                HelpButton(title: "tab_accounts", text: "help_accounts")
             }
         }
         .refreshable {

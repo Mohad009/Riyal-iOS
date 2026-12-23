@@ -17,7 +17,7 @@ struct CapturedListView: View {
                 } label: {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("capture_guide_title", tableName: "IOS")
+                            Text(LocalizedStringKey(Words.captureGuide(model.captureHealth)), tableName: "IOS")
                             Text(verbatim: Words.capture(model.captureHealth, last: messages.first?.capturedAtMillis))
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
@@ -59,7 +59,7 @@ struct CapturedListView: View {
             }
         }
         .listSectionSpacing(.compact)
-        .navigationTitle(Text("app_captured_title", tableName: "IOS"))
+        .navigationTitle(Text("set_capture", tableName: "IOS"))
         // Pulled down, it reads what is new, as every tab does.
         .refreshable {
             await model.scanFinished()

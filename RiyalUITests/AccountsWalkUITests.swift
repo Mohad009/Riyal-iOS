@@ -8,7 +8,7 @@ final class AccountsWalkUITests: WalkCase {
 
     private func walk(_ lang: Lang) {
         launch(lang, tab: "accounts")
-        drawn(title("acct_title"), "Accounts' title")
+        drawn(title("tab_accounts", table: "IOS"), "Accounts' title")
         drawn(el("acct-demo_main"), "the bank account")
         drawn(el("acct-demo_wallet"), "the wallet")
         step("accounts")

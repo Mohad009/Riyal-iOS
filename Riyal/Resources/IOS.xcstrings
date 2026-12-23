@@ -2,23 +2,6 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
-    "app_captured_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Captured"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الرسائل الملتقطة"
-          }
-        }
-      }
-    },
     "backup_no_text_ios": {
       "extractionState": "manual",
       "localizations": {
@@ -3351,6 +3334,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "صُرف %1$lld‎%%‎ من %2$@"
+          }
+        }
+      }
+    },
+    "capture_guide_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to set it up"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة الإعداد"
           }
         }
       }

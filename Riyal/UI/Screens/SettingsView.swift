@@ -292,14 +292,14 @@ struct SettingsView: View {
         // top says how that went, so no row of its own is needed for it.
         Section {
             NavigationLink(value: Page.captured) {
-                row("bolt.horizontal.circle", "set_capture", table: "IOS", chevron: false,
+                row("tray.and.arrow.down", "set_capture", table: "IOS", chevron: false,
                     warning: model.captureHealth.needsLooking) {
                     Text(verbatim: Words.capture(model.captureHealth, last: lastCapture))
                 }
             }
             .accessibilityIdentifier("setting-capture")
             Button { model.startSetup() } label: {
-                row("graduationcap", "set_teach") { Text("set_teach_short") }
+                row("checkmark.bubble", "set_teach") { Text("set_teach_short") }
             }
             .disabled(model.isScanning)
             .accessibilityIdentifier("setting-teach")
@@ -329,7 +329,7 @@ struct SettingsView: View {
     private var money: some View {
         Section {
             Button { model.tab = .accounts } label: {
-                row("building.columns", "acct_title") {
+                row("building.columns", "tab_accounts", table: "IOS") {
                     Text(verbatim: model.accounts.isEmpty ? Words.string("an_none_yet")
                          : Words.counted("count_accounts", model.accounts.count))
                 }

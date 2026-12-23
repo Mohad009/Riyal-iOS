@@ -165,17 +165,17 @@ struct HomeView: View {
         case .fine, .waiting:
             break
         case .never:
-            items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
+            items.append(Attention(id: "capture", symbol: "tray.and.arrow.down",
                                    title: Words.string("home_ios_capture_never_title"),
                                    detail: Words.string("home_ios_capture_never_detail"),
                                    page: .liveCapture, action: nil))
         case .quiet(let days):
-            items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
+            items.append(Attention(id: "capture", symbol: "tray.and.arrow.down",
                                    title: Words.string("home_ios_capture_quiet_title"),
                                    detail: Words.string("home_ios_capture_quiet_detail", Words.counted("count_days", days)),
                                    page: .liveCapture, action: nil))
         case .empty:
-            items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
+            items.append(Attention(id: "capture", symbol: "tray.and.arrow.down",
                                    title: Words.string("capture_blank_title"),
                                    detail: Words.string("home_ios_capture_blank_detail"),
                                    page: .liveCapture, action: nil))

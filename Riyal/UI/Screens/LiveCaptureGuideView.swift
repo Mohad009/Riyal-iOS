@@ -14,7 +14,7 @@ struct LiveCaptureGuideView: View {
             CaptureHealthSection()
             LiveCaptureGuideSections()
         }
-        .navigationTitle(Text("capture_guide_title", tableName: "IOS"))
+        .navigationTitle(Text(LocalizedStringKey(Words.captureGuide(model.captureHealth)), tableName: "IOS"))
         .navigationBarTitleDisplayMode(.inline)
         // Only the user can say it is made or still on, so the page asks where that is in
         // doubt, and their word is kept (`AppModel.captureMade`).

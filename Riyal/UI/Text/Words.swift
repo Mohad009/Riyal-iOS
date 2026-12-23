@@ -37,6 +37,15 @@ enum Words {
         return string(health == .waiting ? "capture_waiting" : "capture_never")
     }
 
+    /// The guide's name, as a key, on its page and the row that opens it: an invitation until
+    /// messages arrive, then only how it was done ("Turn on" read as if it were off).
+    static func captureGuide(_ health: CaptureHealth) -> String {
+        switch health {
+        case .fine, .quiet: "capture_guide_again"
+        case .never, .waiting, .empty: "capture_guide_title"
+        }
+    }
+
     /// A payment's rhythm in words: a week, two weeks, a month, three months or a year
     /// when the gap is near one, else the days (Android's `cadenceLabel`).
     static func cadence(_ days: Int) -> String {
