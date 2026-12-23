@@ -145,9 +145,10 @@ struct HomeView: View {
 
     private var attentionItems: [Attention] {
         var items: [Attention] = []
-        // iOS: a deleted or switched-off automation fails silently, so Home asks.
+        // iOS: a deleted or switched-off automation fails silently, so Home asks. One just
+        // made has nothing to ask about until a week has gone by.
         switch model.captureHealth {
-        case .fine:
+        case .fine, .waiting:
             break
         case .never:
             items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
@@ -158,6 +159,11 @@ struct HomeView: View {
             items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
                                    title: Words.string("home_ios_capture_quiet_title"),
                                    detail: Words.string("home_ios_capture_quiet_detail", Words.counted("count_days", days)),
+                                   page: .liveCapture, action: nil))
+        case .empty:
+            items.append(Attention(id: "capture", symbol: "bolt.horizontal.circle",
+                                   title: Words.string("capture_blank_title"),
+                                   detail: Words.string("home_ios_capture_blank_detail"),
                                    page: .liveCapture, action: nil))
         }
         let transfers = model.pendingTransfers.count

@@ -220,6 +220,20 @@ public final class Prefs: @unchecked Sendable {
         set { sp.set(newValue, forKey: "capture_notices") }
     }
 
+    /// iOS only: when the user said they made the Shortcut that hands messages over, or 0.
+    /// iOS tells no app whether one exists, so their word is all there is until a message
+    /// comes (`CaptureHealth`).
+    public var captureMadeAt: Int64 {
+        get { long("capture_made_at", 0) }
+        set { sp.set(NSNumber(value: newValue), forKey: "capture_made_at") }
+    }
+
+    /// iOS only: when the Shortcut last ran Riyal's action with no text in it, or 0.
+    public var captureEmptyAt: Int64 {
+        get { long("capture_empty_at", 0) }
+        set { sp.set(NSNumber(value: newValue), forKey: "capture_empty_at") }
+    }
+
     public var lastScanAt: Int64 {
         get { long("last_scan_at", 0) }
         set { sp.set(NSNumber(value: newValue), forKey: "last_scan_at") }
@@ -252,6 +266,7 @@ public final class Prefs: @unchecked Sendable {
         "backup_include_messages", "sender_filter_enabled", "sender_allowlist", "allowlist_cleaned",
         "excluded_senders", "setup_done", "teach_right", "teach_wrong", "kw_expense", "kw_income",
         "scan_high_water", "scan_fingerprint", "last_scan_at", "scan_history_added_at", "capture_notices",
+        "capture_made_at", "capture_empty_at",
     ]
 
     /// How far before the high-water mark a scan starts reading: twice the widest window

@@ -293,12 +293,8 @@ struct SettingsView: View {
         Section {
             NavigationLink(value: Page.captured) {
                 row("bolt.horizontal.circle", "set_capture", table: "IOS", chevron: false,
-                    warning: model.captureHealth != .fine) {
-                    if let lastCapture {
-                        Text(verbatim: Words.string("capture_last_at", Words.relativeTime(lastCapture)))
-                    } else {
-                        Text("capture_never", tableName: "IOS")
-                    }
+                    warning: model.captureHealth.needsLooking) {
+                    Text(verbatim: Words.capture(model.captureHealth, last: lastCapture))
                 }
             }
             .accessibilityIdentifier("setting-capture")

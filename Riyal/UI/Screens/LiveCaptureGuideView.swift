@@ -6,12 +6,84 @@ import SwiftUI
 /// The owner's screen recording is `Riyal/Resources/Guide/LiveCaptureGuide.mp4` (and
 /// `LiveCaptureGuide-ar.mp4` for Arabic, if recorded).
 struct LiveCaptureGuideView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         List {
+            CaptureHealthSection()
             LiveCaptureGuideSections()
         }
         .navigationTitle(Text("capture_guide_title", tableName: "IOS"))
         .navigationBarTitleDisplayMode(.inline)
+        // Only the user can say it is made or still on, so the page asks where that is in
+        // doubt, and their word is kept (`AppModel.captureMade`).
+        .safeAreaInset(edge: .bottom) {
+            if let said {
+                Button {
+                    model.captureMade()
+                    dismiss()
+                } label: {
+                    Text(LocalizedStringKey(said), tableName: "IOS")
+                        .riyalFont(.headline, weight: 500)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .background(.bar)
+                .accessibilityIdentifier("capture-made")
+            }
+        }
+        .task { await model.refreshCaptureHealth() }
+    }
+
+    private var said: String? {
+        switch model.captureHealth {
+        case .never: "capture_made"
+        case .quiet, .empty: "capture_checked"
+        case .fine, .waiting: nil
+        }
+    }
+}
+
+/// What is known of the Shortcut, over the guide, when there is something to say.
+private struct CaptureHealthSection: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.riyal) private var colors
+
+    var body: some View {
+        switch model.captureHealth {
+        case .fine, .never:
+            EmptyView()
+        case .waiting:
+            note("hourglass", colors.onSurfaceVariant, Words.string("capture_waiting"),
+                 Words.string("capture_waiting_detail"))
+        case .quiet(let days):
+            note("exclamationmark.triangle", colors.error, Words.string("home_ios_capture_quiet_title"),
+                 Words.string("home_ios_capture_quiet_detail", Words.counted("count_days", days)))
+        case .empty:
+            note("exclamationmark.triangle", colors.error, Words.string("capture_blank_title"),
+                 Words.string("capture_blank_body"))
+        }
+    }
+
+    private func note(_ symbol: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
+        Section {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title).riyalFont(.body)
+                    Text(verbatim: detail)
+                        .riyalFont(.footnote)
+                        .foregroundStyle(colors.onSurfaceVariant)
+                }
+            } icon: {
+                Image(systemName: symbol).foregroundStyle(tint)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 

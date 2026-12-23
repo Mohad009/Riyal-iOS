@@ -196,6 +196,38 @@ import Testing
         #expect(m.captureHealth == .quiet(days: 8))
     }
 
+    /// iOS can't say whether the Shortcut is made, so Riyal takes the user's word and never
+    /// says it isn't on (M21).
+    @Test func theUsersWordForTheShortcutStandsForAWeek() async {
+        let m = model()
+        let now = Prefs.nowMillis()
+        m.captureMade(now: now)
+        #expect(m.prefs.captureMadeAt == now)
+        await m.refreshCaptureHealth(now: now + hour)
+        #expect(m.captureHealth == .waiting)
+        #expect(!m.captureHealth.needsLooking)
+        #expect(Words.capture(m.captureHealth, last: nil) == "Waiting for the first message")
+        await m.refreshCaptureHealth(now: now + 8 * 24 * hour)
+        #expect(m.captureHealth == .quiet(days: 8))
+        #expect(m.captureHealth.needsLooking)
+    }
+
+    @Test func aRunWithNoTextIsRemembered() async throws {
+        let m = model()
+        m.captureNotices = false
+        let now = Prefs.nowMillis()
+        // The first proves the Shortcut exists: run by hand while making it.
+        await m.capturedNothing(now: now)
+        #expect(m.prefs.captureMadeAt == now)
+        #expect(m.captureHealth == .waiting)
+        // One hours later was a message with nothing handed over.
+        await m.capturedNothing(now: now + 5 * hour)
+        #expect(m.prefs.captureMadeAt == now)
+        #expect(m.captureHealth == .empty)
+        // Nothing of it is kept as a message.
+        #expect(m.inbox.load().entries.isEmpty)
+    }
+
     @Test func transactionsListIsKeptUntilSomethingChanges() {
         let day: Int64 = 24 * hour
         let now = LocalDate.now().atStartOfDay() + 12 * hour

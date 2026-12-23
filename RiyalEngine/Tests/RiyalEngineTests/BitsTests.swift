@@ -34,6 +34,36 @@ import Testing
         #expect(CaptureHealth.of([], now: now) == .never)
     }
 
+    /// iOS can't say whether the Shortcut is on, so the user's word stands for a week.
+    @Test func madeButNothingYetWaitsAWeek() {
+        #expect(CaptureHealth.of([], madeAt: now - 1, now: now) == .waiting)
+        #expect(CaptureHealth.of([], madeAt: now - 7 * day, now: now) == .waiting)
+        #expect(CaptureHealth.of([], madeAt: now - 8 * day, now: now) == .quiet(days: 8))
+        // A message since: how often they come decides from there, as before.
+        #expect(CaptureHealth.of([now - day], madeAt: now - 8 * day, now: now) == .fine)
+    }
+
+    @Test func madeAgainAfterGoingQuietWaitsAfresh() {
+        let old = [now - 30 * day]
+        #expect(CaptureHealth.of(old, now: now) == .quiet(days: 30))
+        #expect(CaptureHealth.of(old, madeAt: now - day, now: now) == .waiting)
+        // Still nothing a week later: the days are since the last message.
+        #expect(CaptureHealth.of(old, madeAt: now - 8 * day, now: now) == .quiet(days: 30))
+    }
+
+    @Test func aRunWithNoTextIsATryAtFirstAndAFaultLater() {
+        let hour: Int64 = 3_600_000
+        // Run by hand right after making it: there is no message to hand over.
+        #expect(CaptureHealth.of([], madeAt: now - hour, emptyAt: now - hour / 2, now: now) == .waiting)
+        // Hours later, a bank's message with nothing in it.
+        #expect(CaptureHealth.of([], madeAt: now - 5 * hour, emptyAt: now - hour, now: now) == .empty)
+        #expect(CaptureHealth.of([now - day], emptyAt: now - hour, now: now) == .empty)
+        // Put right: the next message came whole.
+        #expect(CaptureHealth.of([now - 1], madeAt: now - 5 * hour, emptyAt: now - hour, now: now) == .fine)
+        // Or said to be made again since.
+        #expect(CaptureHealth.of([], madeAt: now - 1, emptyAt: now - hour, now: now) == .waiting)
+    }
+
     @Test func aFewMessagesWaitAWeek() {
         let few = [now - 6 * day, now - 5 * day]
         #expect(CaptureHealth.of(few, now: now) == .fine)

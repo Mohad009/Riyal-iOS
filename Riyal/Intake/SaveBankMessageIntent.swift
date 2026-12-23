@@ -15,8 +15,10 @@ struct SaveBankMessageIntent: AppIntent {
     )
     static let openAppWhenRun: Bool = false
 
+    /// Optional, so that a run with nothing in it still reaches `perform` and can be said
+    /// (M21): were it required, Shortcuts would ask for it, or stop, and Riyal never hear.
     @Parameter(title: "Text")
-    var text: String
+    var text: String?
 
     @Parameter(title: "Sender")
     var sender: String?
@@ -26,9 +28,11 @@ struct SaveBankMessageIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !body.isEmpty else { return .result() }
         let now = Date()
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            await AppModel.shared.capturedNothing(now: Self.millis(now))
+            return .result()
+        }
         let entry = InboxEntry(
             sender: sender ?? "",
             body: text,

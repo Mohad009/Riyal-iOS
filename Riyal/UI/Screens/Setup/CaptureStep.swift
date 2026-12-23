@@ -18,6 +18,8 @@ struct SetupCaptureStep: View {
     @State private var openedAt = Int64((Date().timeIntervalSince1970 * 1000).rounded())
     @State private var seenStamp: Date?
     @State private var last: InboxEntry?
+    /// The Shortcut has run since the step opened, with no text in it: ▶, most likely.
+    @State private var ranEmpty = false
 
     var body: some View {
         List {
@@ -39,21 +41,35 @@ struct SetupCaptureStep: View {
             } footer: {
                 Text("notif_setup_reason", tableName: "IOS")
             }
+            // What leaving it for later means, at the end of what it is about.
+            if last == nil {
+                Section {} footer: {
+                    Text("setup_capture_later_note", tableName: "IOS")
+                }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 if last == nil {
-                    Text("setup_capture_later_note", tableName: "IOS")
-                        .riyalFont(.footnote)
-                        .foregroundStyle(colors.onSurfaceVariant)
-                        .multilineTextAlignment(.center)
+                    // Riyal can't see whether it was made, so the user says so, and Home
+                    // takes their word instead of saying it isn't on (M21).
+                    Button {
+                        model.captureMade()
+                        onContinue()
+                    } label: {
+                        Text("capture_made", tableName: "IOS")
+                            .riyalFont(.headline, weight: 500)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("setup-continue")
                     Button(action: onContinue) {
                         Text("setup_capture_later", tableName: "IOS")
                             .riyalFont(.headline, weight: 500)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .accessibilityIdentifier("setup-continue")
+                    .accessibilityIdentifier("setup-later")
                 } else {
                     Button(action: onContinue) {
                         Text("setup_continue")
@@ -79,6 +95,8 @@ struct SetupCaptureStep: View {
                     seenStamp = stamp
                     last = await model.lastShortcutMessage()
                 }
+                let empty = model.prefs.captureEmptyAt >= openedAt
+                if empty != ranEmpty { ranEmpty = empty }
                 try? await Task.sleep(for: .seconds(2))
             }
         }
@@ -111,6 +129,19 @@ struct SetupCaptureStep: View {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(colors.success)
             }
         } else {
+            if ranEmpty {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("capture_blank_title", tableName: "IOS").riyalFont(.body)
+                        Text("capture_blank_body", tableName: "IOS")
+                            .riyalFont(.footnote)
+                            .foregroundStyle(colors.onSurfaceVariant)
+                    }
+                } icon: {
+                    Image(systemName: "info.circle").foregroundStyle(colors.primary)
+                }
+                .accessibilityElement(children: .combine)
+            }
             HStack(spacing: 12) {
                 ProgressView()
                 Text("setup_capture_waiting", tableName: "IOS")

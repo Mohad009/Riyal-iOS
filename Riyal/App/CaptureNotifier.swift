@@ -39,14 +39,25 @@ final class CaptureNotifier: NSObject, UNUserNotificationCenterDelegate {
 
     /// Shows `notice` for the message `messageId`, if the user allowed notifications.
     func post(_ notice: CaptureNotice, messageId: String) async {
+        await post(id: messageId, body: Self.text(notice), opens: notice.opens)
+    }
+
+    /// The Shortcut ran with no text in it (M21). One at a time, however often it happens.
+    func postNothing() async {
+        await post(id: "capture-nothing", title: Words.string("capture_blank_title"),
+                   body: Words.string("capture_blank_body"), opens: .guide)
+    }
+
+    private func post(id: String, title: String = "", body: String, opens: CaptureNotice.Opens) async {
         let allowed = await status()
         guard allowed == .authorized || allowed == .provisional || allowed == .ephemeral else { return }
         let content = UNMutableNotificationContent()
-        content.body = Self.text(notice)
+        content.title = title
+        content.body = body
         content.sound = .default
         content.threadIdentifier = Self.THREAD
-        content.userInfo = [Self.OPENS_KEY: notice.opens.rawValue]
-        let request = UNNotificationRequest(identifier: messageId, content: content, trigger: nil)
+        content.userInfo = [Self.OPENS_KEY: opens.rawValue]
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
         try? await center.add(request)
     }
 

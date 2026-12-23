@@ -701,13 +701,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up the Shortcut so new bank messages reach Riyal"
+            "value": "So your bank's new messages reach Riyal by themselves"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أعدّ الاختصار لتصل رسائل بنكك الجديدة إلى ريال"
+            "value": "لتصل رسائل بنكك الجديدة إلى ريال من تلقاء نفسها"
           }
         }
       }
@@ -717,13 +717,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Live capture isn't on"
+            "value": "Set up live capture"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الالتقاط المباشر غير مفعّل"
+            "value": "إعداد الالتقاط المباشر"
           }
         }
       }
@@ -1734,13 +1734,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Until this is set up, Riyal doesn't hear of new messages. The guide is in Settings whenever you want it."
+            "value": "If you leave it for later, Riyal doesn't hear of new messages until it is set up. The guide is in Settings whenever you want it."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما لم تُعدّ هذا، لن تصل رسائلك الجديدة إلى ريال. ستجد الدليل في الإعدادات متى أردته."
+            "value": "إذا أجّلت هذا، فلن تصل رسائلك الجديدة إلى ريال حتى تعدّه. ستجد الدليل في الإعدادات متى أردته."
           }
         }
       }
@@ -2977,6 +2977,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "اضغط سهم الرجوع في الأعلى، ويُحفظ من تلقاء نفسه. إذا كان بنكك يكتب ر.ع بدل OMR، فأنشئ واحدًا ثانيًا لها."
+          }
+        }
+      }
+    },
+    "capture_made": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I've made it"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعددته"
+          }
+        }
+      }
+    },
+    "capture_checked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I've checked it"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقّقت منه"
+          }
+        }
+      }
+    },
+    "capture_waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the first message"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظار أول رسالة"
+          }
+        }
+      }
+    },
+    "capture_waiting_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your bank's next message shows whether the Shortcut works."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رسالة بنكك التالية ستبيّن إن كان الاختصار يعمل."
+          }
+        }
+      }
+    },
+    "capture_blank_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Shortcut ran without a message"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمل الاختصار من دون رسالة"
+          }
+        }
+      }
+    },
+    "capture_blank_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's normal if you ran it yourself with ▶. If a message had just arrived, set Text in the Shortcut to the message's Content."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا طبيعي إذا شغّلته بنفسك بزر ▶. أما إذا كانت رسالة قد وصلت للتو، فاجعل «Text» في الاختصار محتوى الرسالة."
+          }
+        }
+      }
+    },
+    "home_ios_capture_blank_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that its Text is the message's Content"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأكّد أن «Text» فيه هو محتوى الرسالة"
           }
         }
       }
