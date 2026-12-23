@@ -48,7 +48,7 @@ final class SetupModel {
         job?.cancel()
         flow = nil
         taught = 0
-        step = .history
+        step = AppModel.demoSetupStep ?? .history
     }
 
     /// Stops a read in progress, for a setup being thrown away (Delete everything).

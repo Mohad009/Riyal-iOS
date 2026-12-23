@@ -28,8 +28,9 @@ iOS gives apps no access to SMS. So:
 ## Owner and environment
 
 - The owner has **no Mac**: an **Ubuntu server** (where code is written and the engine
-  tested), a **Windows 10 PC** (Sideloadly) and an **iPhone on iOS 26** (the test device,
-  since 2026-12-17; real SMS capture is tested on it). The first builds were checked on an
+  tested), a **Windows 10 PC** (Sideloadly) and an **iPhone on iOS 27** (the test device,
+  since 2026-12-17; real SMS capture is tested on it; the owner corrected its version from
+  26 to 27 on 2026-12-23). The first builds were checked on an
   iPad, which the owner no longer uses for testing.
 - **Engine:** `cd RiyalEngine && swift test` (Swift 6.4.3 via swiftly; in a non-login shell
   run `. ~/.local/share/swiftly/env.sh` first). Count the tests in the output
@@ -1321,8 +1322,8 @@ Live capture:
       shorter README (SideStore's pictures wait for the owner's screenshots)
 - [ ] 3. The guide's video in the app (`Riyal/Resources/Guide/LiveCaptureGuide.mp4`, the
       owner's, approved), its player the video's shape, in the setup and in Settings
-- [ ] 4. The written steps as Shortcuts is on iOS 26 (no Automation tab, no Next or Done),
-      and the older way for the versions that have it; README too
+- [ ] 4. The written steps as Shortcuts is on iOS 27 (the owner's; no Automation tab, no Next
+      or Done), and the older way for iOS 17 to 26, which have it; README too
 - [ ] 5. Never "isn't on" when it isn't known: "waiting for the first message", neutral;
       "I've made it" in the setup, remembered; asked again after a week; an empty Text
       reaching the action noted and said

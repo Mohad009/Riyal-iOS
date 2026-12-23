@@ -758,6 +758,8 @@ private struct SetupDoneStep: View {
                 try? await Task.sleep(for: .milliseconds(220))
                 withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.42)) { tick = 1 }
             }
+            // The demo opened on this step stays on it, to be shot.
+            guard AppModel.demoSetupStep != .done else { return }
             try? await Task.sleep(for: .seconds(2))
             model.closeSetup()
         }

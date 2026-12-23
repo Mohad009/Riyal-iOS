@@ -14,6 +14,24 @@ extension AppModel {
     /// empty store and the demo's made-up messages in the inbox for the setup to read (M18).
     static let isFreshDemo = isDemo && ProcessInfo.processInfo.arguments.contains("-RiyalFresh")
 
+    /// `-RiyalEmpty` with `-RiyalDemo`: nothing in the store and nothing in the inbox, as on
+    /// the phone of someone who has just installed Riyal; with `-RiyalFresh` too, from the
+    /// welcome on (M21: the empty pages had never been shot, and a button on one was broken).
+    static let isEmptyDemo = isDemo && ProcessInfo.processInfo.arguments.contains("-RiyalEmpty")
+
+    /// `-RiyalSetup capture` with `-RiyalDemo`: the setup, opened on that step and staying on
+    /// it, for its screenshots (M21).
+    static var demoSetupStep: SetupModel.Step? {
+        guard isDemo else { return nil }
+        switch UserDefaults.standard.string(forKey: "RiyalSetup") {
+        case "history": return .history
+        case "capture": return .capture
+        case "accounts": return .accounts
+        case "done": return .done
+        default: return nil
+        }
+    }
+
     /// `-RiyalAppearance dark` with `-RiyalDemo`: the demo in dark mode whatever the
     /// simulator's setting, for the UI tests (M18).
     static var demoScheme: ColorScheme? {
@@ -43,7 +61,7 @@ extension AppModel {
         defaults.removePersistentDomain(forName: suite)
         let prefs = Prefs(defaults)
         prefs.onboardingDone = !isFreshDemo
-        prefs.setupDone = !isFreshDemo
+        prefs.setupDone = !isFreshDemo && demoSetupStep == nil
         prefs.accountsConfirmed = !isFreshDemo
         prefs.scanOnLaunch = false
         prefs.budgetsEnabled = true
@@ -54,7 +72,9 @@ extension AppModel {
         let months = UserDefaults.standard.integer(forKey: "RiyalDemoMonths")
         let contents = DemoData.build(now: Prefs.nowMillis(), months: months > 0 ? months : 3)
         let inbox = InboxStore(url: folder.appending(path: "Inbox.jsonl"))
-        if isFreshDemo {
+        if isEmptyDemo {
+            // Nothing at all: no records, no messages.
+        } else if isFreshDemo {
             // Nothing read yet: only the messages, as the Shortcut would have handed them over.
             try? inbox.append(contentsOf: contents.txns.map {
                 InboxEntry(sender: $0.sender, body: $0.body, atMillis: $0.atMillis, route: .shortcut,

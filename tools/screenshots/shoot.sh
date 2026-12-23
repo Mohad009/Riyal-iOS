@@ -9,6 +9,7 @@
 # pages and sheets -RiyalOpen names, is shot in
 # light and dark, English and Arabic, at the standard text size and the largest. The app
 # opens with -RiyalDemo, its own throwaway store: no real data can reach a screenshot.
+# The empty store (-RiyalEmpty) is shot too: every tab and the setup, as a new user has them.
 set -euo pipefail
 
 slot=$1
@@ -17,9 +18,9 @@ out=$3
 mkdir -p "$out"
 
 case $slot in
-  se)  wanted=("iPhone SE (3rd generation)" "iPhone SE (2nd generation)" "iPhone 16e") ;;
+  se)  wanted=("iPhone SE (3rd generation)" "iPhone SE (2nd generation)" "iPhone 17e" "iPhone 16e") ;;
   mid) wanted=("iPhone 16" "iPhone 15" "iPhone 17") ;;
-  max) wanted=("iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 15 Pro Max") ;;
+  max) wanted=("iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 18 Pro Max") ;;
   *) echo "unknown slot $slot"; exit 2 ;;
 esac
 
@@ -55,6 +56,18 @@ xcrun simctl install "$udid" "$app"
 bundle=com.mohad009.riyal
 tag=$(echo "$device_name" | tr -cd '[:alnum:]')
 
+# One shot: the app launched afresh with these arguments, given time for the splash, the
+# figures rolling in and whatever it opens, then written under this name.
+shoot() { # name, seconds, arguments…
+  local name=$1 wait=$2
+  shift 2
+  xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
+  xcrun simctl launch "$udid" "$bundle" -RiyalDemo "$@" \
+    -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
+  sleep "$wait"
+  xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$name.png" > /dev/null
+}
+
 for appearance in light dark; do
   xcrun simctl ui "$udid" appearance "$appearance"
   for size in large accessibility-extra-extra-extra-large; do
@@ -63,21 +76,23 @@ for appearance in light dark; do
     for lang in en ar; do
       locale=$([ "$lang" = en ] && echo en_OM || echo ar_OM)
       for tab in home transactions analysis accounts settings; do
-        xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
-        xcrun simctl launch "$udid" "$bundle" -RiyalDemo -RiyalTab "$tab" \
-          -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
-        # The splash, the figures rolling in, the tab drawing.
-        sleep 8
-        xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$tab.png" > /dev/null
+        shoot "$tab" 8 -RiyalTab "$tab"
       done
       # Pages and sheets opened from Home (M17): Review, Needs a category, Add.
       for page in review needsCategory add; do
-        xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
-        xcrun simctl launch "$udid" "$bundle" -RiyalDemo -RiyalTab home -RiyalOpen "$page" \
-          -AppleLanguages "($lang)" -AppleLocale "$locale" > /dev/null
-        sleep 9
-        xcrun simctl io "$udid" screenshot --type=png "$out/$tag-$appearance-$short-$lang-$page.png" > /dev/null
+        shoot "$page" 9 -RiyalTab home -RiyalOpen "$page"
       done
+      # Nothing in the store, as on a phone Riyal was just installed on (M21): every tab,
+      # and the setup's steps with nothing brought in. In one appearance per text size:
+      # the colours are the full store's.
+      if { [ "$appearance" = dark ] && [ "$short" = std ]; } || { [ "$appearance" = light ] && [ "$short" = ax5 ]; }; then
+        for tab in home transactions analysis accounts settings; do
+          shoot "empty-$tab" 7 -RiyalEmpty -RiyalTab "$tab"
+        done
+        for step in history capture accounts done; do
+          shoot "empty-setup-$step" 7 -RiyalEmpty -RiyalSetup "$step"
+        done
+      fi
     done
   done
 done
