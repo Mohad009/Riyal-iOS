@@ -47,6 +47,15 @@ struct HomeView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
+            // A message from someone Riyal doesn't know, with money in it: the one thing here
+            // that comes before the figures, since they are waiting on it. The newest; the
+            // others are in the bell's tray.
+            if let new = model.newSenders.first {
+                Section {
+                    NewSenderCard(new: new) { model.addNewSender(new.sender) } onRefuse: { model.turnAwaySender(new.sender) }
+                }
+            }
+
             Section { PeriodSummary(totals: totals, currency: currency) }
 
             // Plans for all of the money: the filter does not narrow them.
@@ -69,8 +78,8 @@ struct HomeView: View {
                 .headerProminence(.increased)
             }
 
-            // Nothing read yet: what the cards above are waiting for.
-            if txns.isEmpty {
+            // Nothing read yet: what the cards above are waiting for, unless it is an answer.
+            if txns.isEmpty && model.newSenders.isEmpty {
                 Section {
                     ContentUnavailableView {
                         Label { Text("home_empty_title") } icon: { Image(systemName: "tray") }
@@ -193,6 +202,12 @@ struct HomeView: View {
             items.append(Attention(id: "needs", symbol: "square.grid.2x2", title: Words.string("needs_title"),
                                    detail: Words.counted("count_records", model.needsCategoryCount),
                                    page: .needsCategory, action: nil))
+        }
+        // Each on its page with its message, to add or to turn away.
+        for new in model.newSenders {
+            items.append(Attention(id: "new-" + new.id, symbol: "building.columns",
+                                   title: Words.string("new_sender_title", new.sender),
+                                   detail: Words.string("new_sender_detail"), page: .captured, action: nil))
         }
         // A wallet or card named like no bank: left out until the user says it is theirs.
         for e in model.moneySenders.prefix(Self.MONEY_SENDERS_SHOWN) {

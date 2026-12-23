@@ -306,14 +306,7 @@ private struct MerchantSheet: View {
             }
             if isShowing {
                 // Quoted, not restated: the bank's own words, in a block of their own.
-                Text(verbatim: txn.body)
-                    .riyalFont(.footnote)
-                    .foregroundStyle(colors.onSurfaceVariant)
-                    .textSelection(.enabled)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(colors.outlineVariant))
+                BankMessage(txn.body, quiet: true).textSelection(.enabled)
             }
         }
     }

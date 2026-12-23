@@ -96,6 +96,7 @@ struct RecordSheet: View {
                     .riyalFont(.footnote)
                     .foregroundStyle(colors.onSurfaceVariant)
                     .lineLimit(3)
+                    .ownDirection(txn.body)
                 // Bought abroad: what the bank charged, and what it counts as here.
                 if txn.isConverted, let amount = txn.originalAmountMinor, let currency = txn.originalCurrency {
                     MoneyAwareText(text: Words.string("cur_counted_as", Money.format(amount, currency),

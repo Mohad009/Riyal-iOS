@@ -113,6 +113,9 @@ final class AppModel {
     /// Everyone who sent a message the scan saw, read or not.
     private(set) var senders: Set<String> = []
     private(set) var senderEvidence: [SenderEvidence] = []
+    /// Everyone in the inbox whose messages say money moved, read or not
+    /// (`AppModel+Capture`, as the inbox changes); `newSenders` are those to ask about.
+    var foundSenders: [NewSender] = []
     private(set) var templates: [TemplateStat] = []
     /// Names filed under a category without asking (Lists' keywords).
     private(set) var rules: [UserRule] = []
@@ -230,11 +233,12 @@ final class AppModel {
 
     /// Senders the gate leaves out whose messages look like a bank's or a wallet's, the
     /// strongest evidence first: Home, the setup and Lists ask about them. Gone once the
-    /// user has read, ignored or added the sender.
+    /// user has read, ignored or added the sender. Not the ones already asked about as new.
     var moneySenders: [SenderEvidence] {
-        senderEvidence
+        let asked = Set(newSenders.map(\.id))
+        return senderEvidence
             .filter {
-                $0.looksLikeMoney
+                $0.looksLikeMoney && !asked.contains($0.sender.kTrim.lowercased())
                     && SenderLists.statusOf($0.sender, accounts, ignoredSenders, addedSenders) == .LEFT_OUT
             }
             .enumerated()
@@ -294,9 +298,7 @@ final class AppModel {
 
     /// A bank the first read missed: its messages are read from now on.
     func includeSender(_ sender: String) {
-        let key = sender.kTrim.lowercased()
-        prefs.excludedSenders = prefs.excludedSenders.filter { $0.kTrim.lowercased() != key }
-        prefs.senderAllowlist = prefs.senderAllowlist.union([sender.kTrim])
+        prefs.addSender(sender)
         refreshSenderLists()
         Verbose.shared.info(key: "log_sender_included", sender)
         Verbose.shared.flush()
@@ -306,10 +308,11 @@ final class AppModel {
     /// moment later. Only a sender the gate would not read anyway goes on the list of added
     /// ones, as on Android: a bank is read by its name or its accounts.
     func readSender(_ sender: String) {
-        let key = sender.kTrim.lowercased()
-        prefs.excludedSenders = prefs.excludedSenders.filter { $0.kTrim.lowercased() != key }
-        if !Banks.looksLikeBank(sender) && !AccountDiscovery.isKnownSender(accounts, sender) {
-            prefs.senderAllowlist = prefs.senderAllowlist.union([sender.kTrim])
+        if Banks.looksLikeBank(sender) || AccountDiscovery.isKnownSender(accounts, sender) {
+            let key = sender.kTrim.lowercased()
+            prefs.excludedSenders = prefs.excludedSenders.filter { $0.kTrim.lowercased() != key }
+        } else {
+            prefs.addSender(sender)
         }
         refreshSenderLists()
         Verbose.shared.info(key: "log_sender_included", sender)
@@ -593,6 +596,8 @@ final class AppModel {
     var captureHealth: CaptureHealth = .fine
     @ObservationIgnored var captureStamp: Date?
     @ObservationIgnored var captureTimes: [Int64] = []
+    /// The inbox being read for it, which whoever asks next waits for.
+    @ObservationIgnored var captureRead: Task<Void, Never>?
 
     /// Which accounts and categories Home, Transactions and Analysis show. Empty is all.
     var filter = RecordFilter()

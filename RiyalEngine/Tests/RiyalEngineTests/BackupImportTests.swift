@@ -105,6 +105,23 @@ extension SharedState {
         #expect(iphone.store.reviews.count == 1)
     }
 
+    /// The first scan drops added senders not named like a bank, once (`Prefs.addSender`):
+    /// a backup's are the user's own answers and must outlive it.
+    @Test func addedSendersOutliveTheFirstScan() throws {
+        let a = android()
+        a.prefs.senderAllowlist = ["ExamplePay"]
+        receive(a, "OMR 2.100 is debited from your a/c 0427XXXXXXXX5678 on 06/03/2027 10:05:11. New Available Balance is OMR 97.900.",
+                at: 9, from: "ExamplePay")
+        scan(a, full: true)
+        let iphone = phone("iphone")
+        let offer = try #require(BackupImport.open(try backup(a), store: iphone.store, log: VerboseLog(), now: base))
+        BackupImport.apply(offer, Set(Backup.Part.allCases), store: iphone.store, prefs: iphone.prefs,
+                           log: VerboseLog()) { iphone.inbox += $0 }
+        scan(iphone, full: true)
+        #expect(iphone.prefs.senderAllowlist == a.prefs.senderAllowlist)
+        #expect(iphone.store.txns.count == a.store.txns.count)
+    }
+
     @Test func aBackupWithoutMessageTextSaysSoAndBringsNoMessages() throws {
         let a = android()
         let iphone = phone("iphone")

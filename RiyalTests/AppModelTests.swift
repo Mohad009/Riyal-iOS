@@ -219,6 +219,76 @@ import Testing
         #expect(!m.prefs.accountsConfirmed)
     }
 
+    // MARK: - A sender Riyal doesn't know (M22)
+
+    func fromNewSender(_ body: String = "OMR 4.100 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 17:05:11. New Available Balance is OMR 100.500.",
+                       sender: String = "alerts@example.com") throws -> InboxEntry {
+        let at = Prefs.nowMillis()
+        let entry = InboxEntry(sender: sender, body: body, atMillis: at, route: .shortcut, capturedAtMillis: at)
+        try InboxStore(url: dir.appending(path: "Inbox.jsonl")).append(entry)
+        return entry
+    }
+
+    @Test func aNewSenderIsAskedAboutAndAYesMakesTheRecord() async throws {
+        let m = model()
+        setUp(m)
+        let entry = try fromNewSender()
+        await m.readCaptured(entry)
+        #expect(m.newSenders.map(\.message) == [entry])
+        #expect(m.store?.txns.isEmpty == true)
+        m.addNewSender(entry.sender)
+        #expect(m.newSenders.isEmpty)
+        for _ in 0..<1_200 where m.store?.txns.isEmpty != false { try? await Task.sleep(for: .milliseconds(25)) }
+        await settle(m)
+        #expect(m.store?.txns.map(\.amountMinor) == [4_100])
+        guard case .read = m.outcome(of: entry) else { Issue.record("\(m.outcome(of: entry))"); return }
+    }
+
+    @Test func aNewSenderTurnedAwayStaysAwayUnlessUndone() async throws {
+        let m = model()
+        setUp(m)
+        await m.load()
+        _ = try fromNewSender()
+        await m.refreshCaptureHealth()
+        #expect(m.newSenders.map(\.sender) == ["alerts@example.com"])
+        m.turnAwaySender("alerts@example.com")
+        #expect(m.newSenders.isEmpty)
+        let again = try fromNewSender("OMR 1.250 is debited from your a/c 0427XXXXXXXX1234 on 28/08/2026 18:05:11. New Available Balance is OMR 99.250.")
+        await m.readCaptured(again)
+        #expect(m.newSenders.isEmpty)
+        #expect(m.outcome(of: again) == .notRead(.IGNORED))
+        m.notices.current?.perform?()
+        #expect(m.newSenders.map(\.message) == [again])
+    }
+
+    /// The setup's accounts page asks too, and an answer goes on from there.
+    @Test(arguments: [true, false]) func theSetupAsksAboutANewSender(yes: Bool) async throws {
+        let m = model()
+        await m.load()
+        let entry = try fromNewSender()
+        m.startSetup()
+        let setup = try #require(m.setup)
+        setup.continueFromHistory()
+        setup.continueFromCapture()
+        func read() async {
+            for _ in 0..<1_200 where setup.step == .reading { try? await Task.sleep(for: .milliseconds(25)) }
+        }
+        await read()
+        #expect(setup.step == .accounts)
+        #expect(m.newSenders.map(\.message) == [entry])
+        if yes {
+            setup.add(entry.sender)
+            await read()
+            #expect(setup.step == .accounts)
+            #expect(m.store?.accounts.count == 1)
+            #expect(m.newSenders.isEmpty)
+        } else {
+            setup.turnAway(entry.sender)
+            #expect(setup.step == .done)
+            #expect(m.store?.txns.isEmpty == true)
+        }
+    }
+
     /// iOS can't say whether the Shortcut is made, so Riyal takes the user's word and never
     /// says it isn't on (M21).
     @Test func theUsersWordForTheShortcutStandsForAWeek() async {

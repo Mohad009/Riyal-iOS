@@ -121,7 +121,7 @@ private struct SetupAccountsStep: View {
     /// offered above, and never a phone number or an advertiser.
     private var missing: [String] {
         let held = Set(model.accounts.flatMap(\.senderIds).map { $0.kTrim.lowercased() })
-        let money = Set(model.moneySenders.map { $0.sender.kTrim.lowercased() })
+        let money = Set(model.moneySenders.map { $0.sender.kTrim.lowercased() } + model.newSenders.map(\.id))
         var seen = Set<String>()
         return model.senders
             .filter { s in
@@ -137,9 +137,10 @@ private struct SetupAccountsStep: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("setup_accounts_title")
+                    Text(verbatim: Words.string(asksFirst ? "setup_new_title" : "setup_accounts_title"))
                         .riyalFont(.title2, weight: 700)
-                    Text(verbatim: live.isEmpty
+                    Text(verbatim: asksFirst ? Words.string("setup_new_body")
+                         : live.isEmpty
                          ? Words.string("setup_accounts_none")
                          : Words.string("setup_accounts_found",
                                         Words.counted("count_accounts", live.count),
@@ -150,6 +151,9 @@ private struct SetupAccountsStep: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
             }
+            // Riyal doesn't know them, and their messages say money moved: asked before
+            // anything else on a page that has no accounts yet, after them on one that has.
+            if groups.isEmpty { newSenderCards }
             ForEach(groups, id: \.sender) { group in
                 Section {
                     ForEach(group.accounts, id: \.id) { account in
@@ -160,6 +164,7 @@ private struct SetupAccountsStep: View {
                     bankHeader(group.sender, bankName: group.accounts.first?.bankName ?? "")
                 }
             }
+            if !groups.isEmpty { newSenderCards }
             // Named like no bank, but their balances move with their amounts.
             if !model.moneySenders.isEmpty {
                 Section {
@@ -193,16 +198,7 @@ private struct SetupAccountsStep: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Button { setup.confirmAccounts() } label: {
-                Label {
-                    Text(live.isEmpty ? "setup_continue" : "setup_accounts_right")
-                } icon: {
-                    Image(systemName: "checkmark")
-                }
-                .riyalFont(.headline, weight: 500)
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
+            onward
             .buttonBorderShape(.capsule)
             .controlSize(.large)
             .scenePadding(.horizontal)
@@ -232,6 +228,39 @@ private struct SetupAccountsStep: View {
             Button(role: .cancel) { dropping = nil } label: { Text("action_cancel") }
         } message: { _ in
             Text("setup_not_my_bank_body")
+        }
+    }
+
+    /// Nothing on the page but a new sender to answer for.
+    private var asksFirst: Bool { live.isEmpty && !model.newSenders.isEmpty }
+
+    private var newSenderCards: some View {
+        ForEach(model.newSenders) { new in
+            Section {
+                NewSenderCard(new: new) { setup.add(new.sender) } onRefuse: { setup.turnAway(new.sender) }
+            }
+        }
+    }
+
+    /// The way on: a yes to the accounts, or, with none, only Continue, quieter while a
+    /// sender's own answer is what the page waits for.
+    @ViewBuilder private var onward: some View {
+        if live.isEmpty {
+            let button = Button { setup.confirmAccounts() } label: {
+                Text("setup_continue").riyalFont(.headline, weight: 500).frame(maxWidth: .infinity)
+            }
+            if asksFirst {
+                button.buttonStyle(.bordered)
+            } else {
+                button.buttonStyle(.borderedProminent)
+            }
+        } else {
+            Button { setup.confirmAccounts() } label: {
+                Label { Text("setup_accounts_right") } icon: { Image(systemName: "checkmark") }
+                    .riyalFont(.headline, weight: 500)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
         }
     }
 
@@ -455,13 +484,7 @@ private struct QuestionCard: View {
                     .riyalFont(.caption1)
                     .foregroundStyle(colors.onSurfaceVariant)
             }
-            Text(verbatim: q.body)
-                .riyalFont(.subheadline)
-                .textSelection(.enabled)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(colors.outlineVariant))
+            BankMessage(q.body).textSelection(.enabled)
             Divider()
             Text("setup_read_as")
                 .riyalFont(.subheadline, weight: 500)
@@ -587,6 +610,8 @@ private struct Correction: View {
         }
         .padding(16)
         .card(colors)
+        // The category tiles run on past the padding, to the card's edge and no further.
+        .clipShape(.rect(cornerRadius: .cardCorner, style: .continuous))
         .onAppear { if use == nil { use = model.categoryUse } }
     }
 }

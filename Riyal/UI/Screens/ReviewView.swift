@@ -239,14 +239,7 @@ private struct ReviewCard: View {
                 .padding(.vertical, 4)
                 .background(item.directionOnly ? colors.secondaryContainer : colors.errorContainer, in: .capsule)
             // The bank's words: three lines, and the rest on a tap.
-            Text(verbatim: item.body)
-                .riyalFont(.footnote)
-                .foregroundStyle(colors.onSurfaceVariant)
-                .lineLimit(expanded ? nil : 3)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.surfaceContainerLowest, in: .rect(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(colors.outlineVariant))
+            BankMessage(item.body, lines: expanded ? nil : 3, quiet: true)
                 .contentShape(.rect)
                 .onTapGesture { expanded.toggle() }
 
