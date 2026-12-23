@@ -28,6 +28,11 @@ on:
         type: choice
         options: ["26", "27", both]
         default: "27"
+      iphones:
+        description: "With screenshots: all of them, or one job's alone, to look again at one thing"
+        type: choice
+        options: [all, se-en, se-ar, mid-en, mid-ar, max]
+        default: all
 
 # The Xcode everything is built with (M22: the iOS 27 SDK, on the owner's word; Apple asks for
 # it from April 2027). Named, not the runner's default, which moves by itself: a release is
@@ -462,7 +467,7 @@ jobs:
       fail-fast: false
       matrix:
         # Five side by side, as many Macs as run at once: about half the time of three.
-        slot: [se-en, se-ar, mid-en, mid-ar, max]
+        slot: ${{ fromJSON(inputs.iphones == 'all' && '["se-en", "se-ar", "mid-en", "mid-ar", "max"]' || format('["{0}"]', inputs.iphones)) }}
         ios: ${{ fromJSON(inputs.ios == 'both' && '["26", "27"]' || inputs.ios == '27' && '["27"]' || '["26"]') }}
     steps:
       - uses: actions/checkout@v7
