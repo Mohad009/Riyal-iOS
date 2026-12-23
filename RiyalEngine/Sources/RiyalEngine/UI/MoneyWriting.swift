@@ -33,6 +33,7 @@ public enum MoneyWriting {
     public static let SIGN_EM = 0.78
 
     public static let LRI = "\u{2066}"
+    public static let RLI = "\u{2067}"
     public static let PDI = "\u{2069}"
     public static let NARROW_SPACE = "\u{202F}"
     public static let MINUS = "\u{2212}"
@@ -72,12 +73,17 @@ public enum MoneyWriting {
 
     /// `text` with every written amount of a known currency turned into a figure and its
     /// sign, and the codes whose signs it needs.
-    public static func sentence(_ text: String) -> [Piece] {
+    ///
+    /// `rightToLeft`: the screen reads that way. iOS isolates what is put into an Arabic
+    /// sentence, and an isolate with no letter in it (a figure and a drawn sign) reads left
+    /// to right, so the sign landed right of the figure there and left of it everywhere
+    /// else. The amount then says its own direction, whatever stands round it.
+    public static func sentence(_ text: String, rightToLeft: Bool = false) -> [Piece] {
         var out: [Piece] = []
         var last = 0
         for m in WRITTEN_AMOUNT.findAll(text) {
             let code = m.groupValues[2]
-            if Currencies.of(code) == nil { continue }
+            guard let info = Currencies.of(code) else { continue }
             // Only take the isolate marks when both ends of one were matched: half a pair
             // left behind would throw the rest of the line out of order.
             let opened = m.value.unicodeScalars.first == "\u{2066}"
@@ -85,7 +91,10 @@ public enum MoneyWriting {
             let start = opened && !closed ? m.first + 1 : m.first
             let end = closed && !opened ? m.last : m.last + 1
             out.append(.text(text.k(last, start)))
+            let turned = rightToLeft && info.symbolAfter
+            if turned { out.append(.text(RLI)) }
             out += pieces(prefix: m.groupValues[1].kTrim, number: m.groupValues[3], code: code)
+            if turned { out.append(.text(PDI)) }
             last = end
         }
         out.append(.text(text.k(from: last)))

@@ -169,7 +169,8 @@ struct MoneyAwareText: View {
         let font = RiyalFont.uiFont(style, weight: weight, dynamicType: dynamicType, boldText: legibility == .bold)
         // In the screen's direction: a line of amounts alone ("− 12.500 · − 3.000", a day's
         // spending) has no word to set it by.
-        MoneyLine.text(MoneyWriting.sentence(text), font: font, scale: scale, direction: direction)
+        MoneyLine.text(MoneyWriting.sentence(text, rightToLeft: direction == .rightToLeft),
+                       font: font, scale: scale, direction: direction)
             .font(Font(font as CTFont))
             .accessibilityLabel(Text(verbatim: text))
     }

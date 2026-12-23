@@ -49,6 +49,16 @@ import Testing
             == [.text(L + "1.000" + P + N), .sign("OMR"), .text(" and " + L), .sign("EUR"), .text("2.00" + P)])
     }
 
+    /// iOS puts "OMR 270.000" into an Arabic sentence inside an isolate that reads left to
+    /// right for want of a letter: the amount turns itself, so its sign stays left of it.
+    @Test func inArabicAnAmountInASentenceSaysItsOwnDirection() {
+        let F = "\u{2068}", R = MoneyWriting.RLI
+        #expect(MoneyWriting.sentence("من " + F + "OMR 270.000" + P, rightToLeft: true)
+            == [.text("من " + F + R + L + "270.000" + P + N), .sign("OMR"), .text(P + P)])
+        // A sign in front of its figure is part of it, either way round.
+        #expect(MoneyWriting.sentence("من USD 9.99", rightToLeft: true) == [.text("من " + L + "$9.99" + P)])
+    }
+
     @Test func halfAnIsolateIsLeftInTheText() {
         // Only the opening mark was matched: it stays where it was, and the amount brings
         // its own pair.
