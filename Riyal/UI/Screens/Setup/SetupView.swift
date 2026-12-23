@@ -624,8 +624,35 @@ private struct SetupDoneStep: View {
     }
 
     var body: some View {
+        // In the middle of the screen; at the largest text it scrolls instead of being cut.
+        GeometryReader { screen in
+            ScrollView {
+                content
+                    .padding(32)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity, minHeight: screen.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .task {
+            if reduceMotion {
+                ring = 1
+                tick = 1
+            } else {
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { ring = 1 }
+                try? await Task.sleep(for: .milliseconds(220))
+                withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.42)) { tick = 1 }
+            }
+            // The demo opened on this step stays on it, to be shot.
+            guard AppModel.demoSetupStep != .done else { return }
+            // Longer when what it says is where to go next.
+            try? await Task.sleep(for: .seconds(nothingYet ? 3 : 2))
+            model.closeSetup()
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 16) {
-            Spacer()
             ZStack {
                 Circle()
                     .fill(colors.primary)
@@ -641,6 +668,7 @@ private struct SetupDoneStep: View {
             if nothingYet {
                 Text("setup_ready_title", tableName: "IOS")
                     .riyalFont(.title2, weight: 500)
+                    .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 Text(LocalizedStringKey(model.captureHealth == .never ? "setup_ready_later" : "setup_ready_waits"),
                      tableName: "IOS")
@@ -650,6 +678,7 @@ private struct SetupDoneStep: View {
             } else {
                 Text("setup_done_title")
                     .riyalFont(.title2, weight: 500)
+                    .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: [
                     Words.counted("count_accounts", model.accounts.count(where: { !$0.archived })),
@@ -664,25 +693,6 @@ private struct SetupDoneStep: View {
                     .foregroundStyle(colors.onSurfaceVariant)
                     .multilineTextAlignment(.center)
             }
-            Spacer()
-        }
-        .padding(32)
-        .frame(maxWidth: 560)
-        .frame(maxWidth: .infinity)
-        .task {
-            if reduceMotion {
-                ring = 1
-                tick = 1
-            } else {
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { ring = 1 }
-                try? await Task.sleep(for: .milliseconds(220))
-                withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.42)) { tick = 1 }
-            }
-            // The demo opened on this step stays on it, to be shot.
-            guard AppModel.demoSetupStep != .done else { return }
-            // Longer when what it says is where to go next.
-            try? await Task.sleep(for: .seconds(nothingYet ? 3 : 2))
-            model.closeSetup()
         }
     }
 }

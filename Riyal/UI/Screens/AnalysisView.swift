@@ -65,7 +65,12 @@ struct AnalysisView: View {
         return List {
             if counted.isEmpty {
                 ContentUnavailableView {
-                    Label { Text("an_empty_title") } icon: { Image(systemName: "chart.pie") }
+                    Label {
+                        // At the largest text its last word was cut.
+                        Text("an_empty_title").fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "chart.pie")
+                    }
                 } description: {
                     Text("an_empty_subtitle")
                 }
