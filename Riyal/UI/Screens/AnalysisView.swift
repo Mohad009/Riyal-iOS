@@ -164,7 +164,7 @@ struct AnalysisView: View {
                     .riyalFont(.footnote)
                     .foregroundStyle(colors.onSurfaceVariant)
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             MoneyText(minor: moved, currency: currency, sign: .NONE, role: .row, roll: true)
                 .layoutPriority(1)
         }
@@ -224,7 +224,7 @@ struct AnalysisView: View {
                     HStack(spacing: 10) {
                         Circle().fill(colors.category(mover.categoryId)).frame(width: dotSize, height: dotSize)
                         Text(verbatim: Categories.byId(mover.categoryId).name).riyalFont(.body)
-                        Spacer(minLength: 8)
+                        Spacer(minLength: 0)
                         MoneyAwareText(text: Words.string(up ? "an_up_amount" : "an_down_amount",
                                                           Money.format(abs(mover.deltaMinor), currency)),
                                        style: .body, weight: 600)
@@ -252,7 +252,7 @@ struct AnalysisView: View {
                             .riyalFont(.footnote)
                             .foregroundStyle(colors.onSurfaceVariant)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                     MoneyText(minor: r.typicalMinor, currency: currency, sign: .NONE, role: .row)
                         .layoutPriority(1)
                 }
@@ -327,7 +327,7 @@ struct AnalysisView: View {
     private func statLine(_ label: LocalizedStringKey, _ value: String, ink: Color? = nil) -> some View {
         HStack {
             Text(label).riyalFont(.body).foregroundStyle(colors.onSurfaceVariant)
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             MoneyAwareText(text: value, style: .body, weight: 600)
                 .foregroundStyle(ink ?? colors.onSurface)
         }
@@ -381,7 +381,7 @@ struct AnalysisView: View {
                 // More coming in is good news, more going out is not.
                 DeltaText(now: s.amountMinor, previous: before, upIsGood: wheelType == .INCOME)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 2) {
                 MoneyText(minor: s.amountMinor, currency: currency, sign: .NONE, role: .row)
                 // Its share, under the amount rather than in a column of its own.

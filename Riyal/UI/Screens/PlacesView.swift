@@ -153,7 +153,7 @@ struct PlacesList<Header: View>: View {
             Text(verbatim: Words.counted("places_selected", chosen.count))
                 .riyalFont(.headline)
                 .lineLimit(1)
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             if canChooseMore {
                 Button {
                     for p in shown where !chosen.contains(p.key) { chosen.append(p.key) }
@@ -180,7 +180,7 @@ struct PlacesList<Header: View>: View {
     private func line(_ text: String, _ minor: Int64) -> some View {
         HStack(spacing: 12) {
             Text(verbatim: text)
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             MoneyText(minor: minor, currency: currency, sign: .NONE, role: .second)
         }
         .riyalFont(.subheadline)
@@ -221,7 +221,7 @@ private struct PlaceRowLabel: View {
                     .foregroundStyle(colors.onSurfaceVariant)
                     .lineLimit(1)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             MoneyText(minor: place.amountMinor, currency: currency, sign: .NONE, role: .row)
                 .layoutPriority(1)
         }
@@ -381,7 +381,7 @@ struct PlaceDetailView: View {
                                 Text(verbatim: Bits.unmasked(member.value))
                                     .riyalFont(.subheadline)
                                     .lineLimit(1)
-                                Spacer(minLength: 8)
+                                Spacer(minLength: 0)
                                 Button {
                                     model.separatePlace(group.id, member: member.key, memberName: member.value,
                                                         placeName: group.name)

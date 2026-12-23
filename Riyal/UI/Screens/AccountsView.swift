@@ -139,7 +139,7 @@ struct AccountsView: View {
                 Spacer(minLength: 0)
             } else {
                 names
-                Spacer(minLength: 8)
+                Spacer(minLength: 0)
                 amount.layoutPriority(1)
             }
         }

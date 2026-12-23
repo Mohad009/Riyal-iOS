@@ -131,7 +131,7 @@ struct CategoriesView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(verbatim: cat.name).riyalFont(.body).lineLimit(1)
-                        Spacer(minLength: 8)
+                        Spacer(minLength: 0)
                         MoneyText(minor: amount, currency: currency, sign: .NONE, role: .row)
                             .layoutPriority(1)
                             .foregroundStyle(amount == 0 ? colors.onSurfaceVariant

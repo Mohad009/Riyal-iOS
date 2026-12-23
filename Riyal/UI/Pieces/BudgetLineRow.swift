@@ -22,7 +22,7 @@ struct BudgetLineRow: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline) {
                         name(category)
-                        Spacer(minLength: 8)
+                        Spacer(minLength: 0)
                         amounts.fixedSize()
                     }
                     VStack(alignment: .leading, spacing: 2) {

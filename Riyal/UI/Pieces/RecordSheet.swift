@@ -87,7 +87,7 @@ struct RecordSheet: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: txn.merchant.map(Bits.unmasked) ?? txn.sender)
                         .riyalFont(.headline, weight: 500)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                     MoneyText(minor: txn.amountMinor, currency: txn.currency,
                               sign: txn.isTransfer ? .NONE : txn.isExpense ? .OUT : .IN,
                               role: .figure)

@@ -27,7 +27,7 @@ struct CurrencyPickerSheet: View {
                                 .riyalFont(.footnote)
                                 .foregroundStyle(colors.onSurfaceVariant)
                         }
-                        Spacer(minLength: 8)
+                        Spacer(minLength: 0)
                         if info.code == selected {
                             Image(systemName: "checkmark").foregroundStyle(colors.primary)
                         } else {
@@ -154,7 +154,7 @@ struct ExchangeRatesSheet: View {
                                style: .footnote)
                     .foregroundStyle(colors.onSurfaceVariant)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             if info.pegged {
                 Text("cur_fixed_peg")
                     .riyalFont(.caption1, weight: 500)

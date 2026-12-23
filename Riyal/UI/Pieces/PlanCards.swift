@@ -154,7 +154,7 @@ struct BudgetSection: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     status.fixedSize()
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                     spent
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -428,7 +428,7 @@ struct GoalsSection: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(verbatim: goal.name).riyalFont(.body).lineLimit(1)
-                Spacer(minLength: 8)
+                Spacer(minLength: 0)
                 // Floored, so a goal one baisa short never reads 100%.
                 Text(verbatim: Words.string("an_percent", Int(estimate.fraction * 100)))
                     .riyalFont(.subheadline, weight: 500)

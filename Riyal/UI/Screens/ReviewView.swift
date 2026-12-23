@@ -122,7 +122,7 @@ struct ReviewView: View {
                     .foregroundStyle(colors.onSurfaceVariant)
                     .lineLimit(3)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             Button { model.restoreReview(item) } label: { Text("action_restore") }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("restore")
@@ -233,7 +233,7 @@ private struct ReviewCard: View {
                         .frame(width: 40, height: 40)
                         .background(colors.secondaryContainer, in: .circle)
                     senderLines
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                     amountText
                 }
             }

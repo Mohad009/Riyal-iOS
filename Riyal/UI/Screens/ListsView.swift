@@ -260,7 +260,7 @@ struct ListsView: View {
                     Text(verbatim: row.sender).riyalFont(.body).lineLimit(1)
                     Text(verbatim: detail).riyalFont(.footnote).foregroundStyle(colors.onSurfaceVariant)
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.footnote)
                     .foregroundStyle(.tertiary)

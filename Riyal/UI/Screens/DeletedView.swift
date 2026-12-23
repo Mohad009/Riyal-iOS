@@ -87,7 +87,7 @@ struct DeletedView: View {
         HStack(spacing: 12) {
             leading()
             VStack(alignment: .leading, spacing: 2) { text() }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             Button(action: restore) { Text("action_restore") }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("restore")

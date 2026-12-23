@@ -194,7 +194,7 @@ struct TransactionsView: View {
         let line = order.map { "− " + Money.format(spent[$0]!, $0) }.joined(separator: " · ")
         return HStack {
             Text(verbatim: Days.label(day))
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             if !line.isEmpty {
                 MoneyAwareText(text: line, style: .footnote)
             }

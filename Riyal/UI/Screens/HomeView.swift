@@ -233,7 +233,7 @@ struct HomeView: View {
             VStack(spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: category.name).riyalFont(.body).lineLimit(1)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                     MoneyText(minor: s.amountMinor, currency: currency, sign: .NONE, role: .row)
                         .layoutPriority(1)
                 }
@@ -352,7 +352,7 @@ private struct AttentionTray: View {
                             } icon: {
                                 Image(systemName: a.symbol).foregroundStyle(colors.primary)
                             }
-                            Spacer(minLength: 8)
+                            Spacer(minLength: 0)
                             Image(systemName: "chevron.forward")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.tertiary)
