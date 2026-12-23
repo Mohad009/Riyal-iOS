@@ -255,11 +255,13 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **The guide's video is iOS 27's (M21):** it shows Shortcuts as it is there, so it is
   shown only there; earlier versions get their own written steps. Arabic shows the English
   one until there is a `LiveCaptureGuide-ar.mp4`.
-- **Rows of a List (M21), three things that broke:** a `.sheet` or `.alert` on a `Section`
+- **Rows of a List (M21), what broke:** a `.sheet` or `.alert` on a `Section`
   goes to each of its rows, and one tap opens and closes it: hang it on the List. A `Label`
   anywhere in a row gets the list's wide icon column: `.labelStyle(.inline)` unless it is
   the row's one label. A `Label` button as a `ContentUnavailableView`'s action in a List is
-  drawn as a tall empty column: give the action a row of its own.
+  drawn as a tall empty column: give the action a row of its own. And
+  `containerRelativeFrame` in a row takes the row as its container, not the screen (the
+  guide's video came out 40 points tall).
 - **One category picker (M21):** `CategoryTiles`, for one or several, takes the row's own
   insets, and a tile is the same size chosen or not.
 - **Drawn art and direction (M17):** SwiftUI mirrors a `Shape`'s path in a right-to-left
@@ -583,6 +585,16 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   owner's OK, then merged (PR #15).
 - **2026-12-23:** M21 (`design-2`, from `main`) started: the design errors and the live
   capture findings from the owner's and a tester's iPhone, the owner's guide video with it.
+- **2026-12-23:** M21 built: run 51263929992 green (670 engine, 74 app tests, no compiler
+  warnings), version 1.0.4. Its screenshots on iOS 26 and 27 (the SE, 16 and Pro Max) found
+  and fixed: the guide's video the size of an icon, names cut with room to spare, tiles and
+  subscriptions breaking words at the largest text, iOS 27's badge growing over the bell.
+  `DesignUITests` and the walks that touch these screens pass in both languages on both
+  versions (run 51264358671; three passed on their retry, a launch or a query timed out on
+  a slow runner); the bell's dot at the largest text came after it and is seen in run
+  51269704052. The taps that "did nothing" on iOS 27 were the tests' own (a
+  row under the title bar, a button named together with the bar behind it). Reviewed (`git
+  diff origin/main..design-2`). Waiting for the owner's iPhone check of v1.0.4.
 - **Next:** after M21, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
@@ -1316,39 +1328,55 @@ app-wide rather than on one screen; the engine and data formats don't change. Th
 were read from the code: each is reproduced before it is fixed.
 
 Design:
-- [ ] See the bugs first: an empty demo store (a launch argument) and screenshots of every
+- [x] See the bugs first: an empty demo store (a launch argument) and screenshots of every
       tab and the setup on it; UI tests that fail before the fixes (one tap on Start a
       budget / Add a goal and the sheet still open two seconds later; a category tile's
       frame the same before and after it is chosen; the empty Accounts page's button no
-      taller than a button)
-- [ ] 1. The budget and goal sheets open on one tap and stay open (`.sheet` hangs on a
-      `Section`, so on each of its rows): hung on Home's List, one presenter each
-- [ ] 2. Accounts, empty: "Add an account" is a button, not a tall blue column; every
-      other empty state checked
-- [ ] 3. A category tile keeps its size when it is chosen (the tick's room, one weight)
-- [ ] 4. The category tiles keep the form's own inset, everywhere the picker is used
-- [ ] 5. The budget's categories are the same tiles, several chosen, with Show all
-- [ ] 6. Home's "Expense" isn't cut with room to spare; no wide gap between icon and word
-      (Home, Analysis, Add)
-- [ ] 7. The budget's title fits: "Budget", the period in the form
-- [ ] 8. New goal says each thing once
-- [ ] 9. Add's three kinds in one row, in both languages
-- [ ] 10. Add takes a date and a time (a cash payment from yesterday)
+      taller than a button) — 2026-12-23 (`-RiyalEmpty`, `-RiyalSetup`, more `-RiyalOpen`
+      pages, `DesignUITests`; all three failed on iOS 26 and 27, runs 51218275607 and
+      51218280037)
+- [x] 1. The budget and goal sheets open on one tap and stay open (`.sheet` hangs on a
+      `Section`, so on each of its rows): hung on Home's List, one presenter each —
+      2026-12-23
+- [x] 2. Accounts, empty: "Add an account" is a button, not a tall blue column; every
+      other empty state checked — 2026-12-23 (a row of its own; Subscriptions, Deleted,
+      Categories, Analysis and the captured messages' page put right too)
+- [x] 3. A category tile keeps its size when it is chosen (the tick's room, one weight) —
+      2026-12-23 (the tick on the icon's corner)
+- [x] 4. The category tiles keep the form's own inset, everywhere the picker is used —
+      2026-12-23 (`CategoryTiles`, the one picker)
+- [x] 5. The budget's categories are the same tiles, several chosen, with Show all —
+      2026-12-23
+- [x] 6. Home's "Expense" isn't cut with room to spare; no wide gap between icon and word
+      (Home, Analysis, Add) — 2026-12-23 (`.labelStyle(.inline)`; names in rows take all
+      the room up to their amount)
+- [x] 7. The budget's title fits: "Budget", the period in the form — 2026-12-23
+- [x] 8. New goal says each thing once — 2026-12-23 (an account's and a subscription's
+      forms too)
+- [x] 9. Add's three kinds in one row, in both languages — 2026-12-23 (`KindPicker`, a
+      segmented control, everywhere a kind is chosen)
+- [x] 10. Add takes a date and a time (a cash payment from yesterday) — 2026-12-23
 
 Live capture:
-- [ ] 1. A captured message that isn't read: does the app say why (a sender that is a
-      person's number is never read), and a read put off after an update
-- [ ] 2. The live-capture guide as a page in `docs/`, one step per picture, linked from a
-      shorter README (SideStore's pictures wait for the owner's screenshots)
-- [ ] 3. The guide's video in the app (`Riyal/Resources/Guide/LiveCaptureGuide.mp4`, the
-      owner's, approved), its player the video's shape, in the setup and in Settings
-- [ ] 4. The written steps as Shortcuts is on iOS 27 (the owner's; no Automation tab, no Next
-      or Done), and the older way for iOS 17 to 26, which have it; README too
-- [ ] 5. Never "isn't on" when it isn't known: "waiting for the first message", neutral;
+- [x] 1. A captured message that isn't read: does the app say why (a sender that is a
+      person's number is never read), and a read put off after an update —
+      2026-12-23, 670 engine tests (`CaptureOutcome` beside each captured message; up to
+      500 messages read again at once, past that a notification says it waits)
+- [x] 2. The live-capture guide as a page in `docs/`, one step per picture, linked from a
+      shorter README (SideStore's pictures wait for the owner's screenshots) —
+      2026-12-23 (`docs/live-capture.md`, stills from the owner's video; step 7, Allow
+      Running When Locked, has none: the video doesn't show it)
+- [x] 3. The guide's video in the app (`Riyal/Resources/Guide/LiveCaptureGuide.mp4`, the
+      owner's, approved), its player the video's shape, in the setup and in Settings —
+      2026-12-23 (`GuideVideo`, on iOS 27 only: it shows iOS 27's Shortcuts)
+- [x] 4. The written steps as Shortcuts is on iOS 27 (the owner's; no Automation tab, no Next
+      or Done), and the older way for iOS 17 to 26, which have it; README too —
+      2026-12-23
+- [x] 5. Never "isn't on" when it isn't known: "waiting for the first message", neutral;
       "I've made it" in the setup, remembered; asked again after a week; an empty Text
-      reaching the action noted and said
-- [ ] 6. The setup's last pages when nothing was found: no accounts page, and a last page
-      that says Riyal is ready and waits for the first message
+      reaching the action noted and said — 2026-12-23 (`CaptureHealth.waiting`, `.empty`)
+- [x] 6. The setup's last pages when nothing was found: no accounts page, and a last page
+      that says Riyal is ready and waits for the first message — 2026-12-23
 - [ ] iPhone check (owner): one tap opens the budget and the goal; Accounts with nothing
       in it; the category tiles in Add, a record, the budget, Needs a category; Home's
       "Expense" whole; a cash payment dated yesterday; the live-capture guide's video and
