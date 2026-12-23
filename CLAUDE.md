@@ -630,6 +630,12 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   turned round by the first percent fix; the setup and the notices 4 points narrower than the
   cards; the Transfer chip still cut on the SE; two rows of chips out of line; "08 Dec"; and at
   the largest text, places without a name and Yes and No in pieces. 671 engine tests.
+- **2026-12-23:** M22's second pictures (run 51301823822, all five jobs) show those fixes in
+  place; one more, categories' names cut at the largest text (the badge now makes way), seen
+  whole in run 51310268736. 671 engine and 74 app tests, no compiler warnings. The app tests
+  failed once there and passed unchanged on the second try: two launch scans waited past
+  20 s on a simulator that had only just started (`settle` now waits up to 90 s). Published as
+  v1.0.5 by its tag; PR #17, waiting for the owner's iPhone check.
 - **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
