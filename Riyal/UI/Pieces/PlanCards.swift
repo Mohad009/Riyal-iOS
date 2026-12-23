@@ -336,9 +336,13 @@ struct BudgetEditor: View {
                 }
             }
             Button { caps.removeAll { $0.id == id } } label: {
+                // Named by its colour: a plain "tertiary" inside a button is the button's
+                // own blue, paler. The mark stays at the row's edge, its room to tap reaches in.
                 Label { Text("action_remove") } icon: { Image(systemName: "xmark.circle.fill") }
                     .labelStyle(.iconOnly)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                    .contentShape(.rect)
             }
             .buttonStyle(.borderless)
         }
