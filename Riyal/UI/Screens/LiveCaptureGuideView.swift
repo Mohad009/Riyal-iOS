@@ -31,10 +31,11 @@ struct LiveCaptureGuideView: View {
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
+                // On the button itself: named after its background, its middle was the tab bar.
+                .accessibilityIdentifier("capture-made")
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
                 .background(.bar)
-                .accessibilityIdentifier("capture-made")
             }
         }
         .task { await model.refreshCaptureHealth() }

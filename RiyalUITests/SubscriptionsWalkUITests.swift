@@ -18,7 +18,8 @@ final class SubscriptionsWalkUITests: WalkCase {
         // The page's own question first (a followed one with a reminder would ask anyway,
         // over the page): iOS's alert answered, the row goes.
         let allow = app.buttons[s("notif_allow", table: "IOS")].firstMatch
-        if allow.waitForExistence(timeout: 2) {
+        // The row comes once iOS has said what was answered, seconds on a slow simulator.
+        if allow.waitForExistence(timeout: 12) {
             tap(allow, "Allow notifications")
             allowSystemAlert(timeout: 5)
             gone(allow, "the notifications row once allowed")

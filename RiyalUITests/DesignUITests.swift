@@ -158,11 +158,14 @@ final class DesignUITests: WalkCase {
 
         goTo("settings")
         step("empty-settings")
-        for (row, name) in [("setting-capture", "captured"), ("setting-subscriptions", "subscriptions"),
-                            ("setting-categories", "categories"), ("setting-lists", "lists"),
-                            ("setting-deleted", "deleted")] {
+        // In the page's own order, so each is further down; and clear of the title bar, where
+        // a tap takes the list back to its top instead (Categories, on iOS 27).
+        for (row, name) in [("setting-capture", "captured"), ("setting-categories", "categories"),
+                            ("setting-lists", "lists"), ("setting-deleted", "deleted"),
+                            ("setting-subscriptions", "subscriptions")] {
             let link = el(row)
             scrollTo(link)
+            clearOfBars(link)
             // The list at rest: a tap while it still slides only stops it.
             settle(1)
             step("before-" + name)
