@@ -24,10 +24,16 @@ on:
         type: string
         default: ""
       ios:
-        description: "With screenshots or uitests: the simulator's iOS (the app is always built with Xcode 26, as releases are)"
+        description: "With screenshots or uitests: the simulator's iOS (the app is always built with Xcode 27, as releases are)"
         type: choice
         options: ["26", "27", both]
-        default: "26"
+        default: "27"
+
+# The Xcode everything is built with (M22: the iOS 27 SDK, on the owner's word; Apple asks for
+# it from April 2027). Named, not the runner's default, which moves by itself: a release is
+# built with the Xcode its screenshots were taken with. The path is on the `xcode-27` runner.
+env:
+  XCODE_27: /Applications/Xcode_27.2.app/Contents/Developer
 
 concurrency:
   # One of each kind at a time per branch: the screenshots don't stop the UI tests.
@@ -62,7 +68,7 @@ jobs:
     name: iPhone build (.ipa; TestFlight on a tag)
     if: (github.event_name == 'workflow_dispatch' && (inputs.run == 'build' || inputs.run == 'both')) || startsWith(github.ref, 'refs/tags/v')
     needs: engine
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 100 # a tag build waits for App Store Connect's processing (up to 45)
     permissions:
       contents: write # the release, on a tag
@@ -73,6 +79,11 @@ jobs:
       BUNDLE_ID: com.mohad009.riyal
     steps:
       - uses: actions/checkout@v7
+      - name: Xcode 27
+        run: |
+          echo "DEVELOPER_DIR=$XCODE_27" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE_27" xcodebuild -version
+          DEVELOPER_DIR="$XCODE_27" xcrun --sdk iphoneos --show-sdk-version
       # A release's build number is one past the last published one (or project.yml's, if
       # that is higher), worked out here so it can't be forgotten: SideStore offers an
       # Update only for a new build, and the scan fingerprint re-reads once on it.
@@ -142,6 +153,12 @@ jobs:
           STATE=$(python3 tools/testflight/asc.py state --bundle-id "$BUNDLE_ID" --version "$RELEASE_VERSION" --build "$BUILD_NUMBER")
           echo "In App Store Connect, $RELEASE_VERSION ($BUILD_NUMBER): $STATE"
           if [ "$STATE" != NONE ]; then echo "TESTFLIGHT_UPLOADED=true" >> "$GITHUB_ENV"; fi
+      # What this Xcode's altool can upload with, seen on every build, so that a release
+      # isn't the first to find a command gone.
+      - name: altool's upload commands
+        run: |
+          xcrun altool --help > altool.txt 2>&1 || true
+          grep -E -- '--upload-(app|package)' altool.txt | head -8 || { echo "::warning::altool lists no upload command"; head -40 altool.txt; }
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -155,7 +172,8 @@ jobs:
           for runtime in sorted(devices, reverse=True):
               if ".iOS-" in runtime:
                   for d in devices[runtime]:
-                      if d["name"].startswith("iPhone"):
+                      # Not the folding one: no layout of its own yet.
+                      if d["name"].startswith("iPhone") and "Duo" not in d["name"]:
                           print(d["udid"]); sys.exit()
           ')
           echo "Simulator: $UDID"
@@ -396,16 +414,21 @@ jobs:
           rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/signing" AppStore Riyal-AppStore.ipa
 
   # The app and its UI tests built once for the simulator, with the Xcode releases are built
-  # with, for the jobs below to run on iOS 26 and iOS 27 simulators (M21: the owner's iPhone is
-  # on iOS 27, and what a release does there is an Xcode 26 build on iOS 27).
+  # with, for the jobs below to run on iOS 26 and iOS 27 simulators (the owner's iPhone is on
+  # iOS 27; iOS 26's simulators are on the macos-26 runner alone).
   simbuild:
     name: Build for the simulator
     if: github.event_name == 'workflow_dispatch' && inputs.run != 'build'
     needs: engine
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+      - name: Xcode 27
+        run: |
+          echo "DEVELOPER_DIR=$XCODE_27" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE_27" xcodebuild -version
+          DEVELOPER_DIR="$XCODE_27" xcrun --sdk iphoneos --show-sdk-version
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -442,6 +465,10 @@ jobs:
         ios: ${{ fromJSON(inputs.ios == 'both' && '["26", "27"]' || inputs.ios == '27' && '["27"]' || '["26"]') }}
     steps:
       - uses: actions/checkout@v7
+      # The same Xcode the build came from, for its simulators' tools.
+      - name: Xcode 27
+        if: matrix.ios == '27'
+        run: echo "DEVELOPER_DIR=$XCODE_27" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
           name: simbuild
@@ -477,6 +504,10 @@ jobs:
     steps:
       # The tests read the app's words from the string catalogs, at the path they were built at.
       - uses: actions/checkout@v7
+      # The same Xcode the build came from, for its simulators' tools.
+      - name: Xcode 27
+        if: matrix.ios == '27'
+        run: echo "DEVELOPER_DIR=$XCODE_27" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
           name: simbuild
