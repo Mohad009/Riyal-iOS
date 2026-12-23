@@ -102,7 +102,7 @@ struct SubscriptionsView: View {
         return charge(sub.categoryId, sub.name, sub.amountMinor, sub.currency) {
             Text(verbatim: line)
                 .riyalFont(.caption1)
-                .foregroundStyle(u.daysLeft <= max(sub.remindDays, 1) ? colors.tertiary : colors.onSurfaceVariant)
+                .foregroundStyle(u.daysLeft <= max(sub.remindDays, 1) ? colors.tertiaryText : colors.onSurfaceVariant)
             HStack(spacing: 4) {
                 Text(verbatim: SubscriptionWords.every(sub.every))
                 if sub.remindDays == 0 {

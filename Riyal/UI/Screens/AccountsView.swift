@@ -123,7 +123,7 @@ struct AccountsView: View {
             Text(verbatim: account.displayName).riyalFont(.body, weight: 500)
             Text(LocalizedStringKey(account.needsBalance ? "acct_needs_balance" : account.shownKind.labelKey))
                 .riyalFont(.footnote)
-                .foregroundStyle(account.needsBalance ? colors.tertiary : colors.onSurfaceVariant)
+                .foregroundStyle(account.needsBalance ? colors.tertiaryText : colors.onSurfaceVariant)
         }
         // At the largest text sizes the balance goes under the name, as iOS's own rows do,
         // so the name is never squeezed to a letter a line.
