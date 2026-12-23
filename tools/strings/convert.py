@@ -10,6 +10,8 @@ catalogue. Generated, never edited by hand: run again when Android's strings cha
   whitespace folded to one space and the ends trimmed.
 - Placeholders: %s and %1$s become %@ and %1$@; %d and %1$d become %lld and %1$lld
   (a Swift Int is 64-bit). %% stays.
+- Arabic is set as Arabic is: straight quotes become «», and a percent sign stays on the
+  right of its number, as iOS writes it (after an Arabic letter it lands on the left).
 - <plurals> become plural variations: one/other in English, all six forms in Arabic.
 - Fails if the two languages do not hold the same names, if a string's placeholders
   differ between them, if an Arabic plural lacks a form, or if a key is also in the
@@ -64,6 +66,19 @@ def ios_format(text):
     return PLACEHOLDER.sub(lambda m: "%" + (m.group(1) or "") + ("@" if m.group(2) == "s" else "lld"), text)
 
 
+ARABIC_LETTER = re.compile("[\u0621-\u064A]")
+QUOTED = re.compile('"([^"]*)"')
+LRM = "\u200E"
+
+
+def arabic_type(text):
+    """Arabic text with Arabic's own quotes, and its percent signs held beside their numbers.
+    A percentage with no letter near it is already the right way round, and a mark would set
+    the direction of the whole line."""
+    text = QUOTED.sub("«\\1»", text)
+    return text.replace("%%", LRM + "%%" + LRM) if ARABIC_LETTER.search(text) else text
+
+
 def placeholders(text):
     return sorted(m.group(0) for m in ANY_PLACEHOLDER.finditer(text) if m.group(0) != "%%")
 
@@ -85,10 +100,10 @@ def unit(value):
     return {"stringUnit": {"state": "translated", "value": ios_format(value)}}
 
 
-def localization(value):
+def localization(value, typeset=lambda text: text):
     if isinstance(value, dict):
-        return {"variations": {"plural": {q: unit(v) for q, v in value.items()}}}
-    return unit(value)
+        return {"variations": {"plural": {q: unit(typeset(v)) for q, v in value.items()}}}
+    return unit(typeset(value))
 
 
 def convert(en, ar, ios_keys=()):
@@ -120,7 +135,7 @@ def convert(en, ar, ios_keys=()):
     for name in sorted(en):
         strings[name] = {
             "extractionState": "manual",
-            "localizations": {"ar": localization(ar[name]), "en": localization(en[name])},
+            "localizations": {"ar": localization(ar[name], arabic_type), "en": localization(en[name])},
         }
     return {"sourceLanguage": "en", "strings": strings, "version": "1.0"}
 
