@@ -106,6 +106,7 @@ struct CategoriesView: View {
                 }
             }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text("cats_title"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

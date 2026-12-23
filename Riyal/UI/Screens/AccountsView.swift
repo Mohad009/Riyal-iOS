@@ -42,6 +42,7 @@ struct AccountsView: View {
             // a List, it was drawn as a tall column with no words (M21).
             Section { addButton }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text("acct_title"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

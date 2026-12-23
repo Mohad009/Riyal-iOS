@@ -99,6 +99,7 @@ struct CategoryDetailView: View {
                 Text("cat_detail_records").textCase(nil)
             }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text(verbatim: category.name))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { SortMenu(sort: $sort) }

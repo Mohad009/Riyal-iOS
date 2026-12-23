@@ -121,6 +121,8 @@ struct AnalysisView: View {
                 insights(txns, slice: slice, accountId: accountId, totals: totals, currency)
             }
         }
+        // Cards as close as Home's.
+        .listSectionSpacing(.compact)
     }
 
     /// Overview and Places, at the top of either list. It scrolls with the list: pinned
@@ -140,7 +142,6 @@ struct AnalysisView: View {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .listSectionSpacing(.compact)
     }
 
     private func cameFromHome() {

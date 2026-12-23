@@ -58,6 +58,7 @@ struct CapturedListView: View {
                 ForEach(messages, id: \.self) { CapturedRow(message: $0) }
             }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text("app_captured_title", tableName: "IOS"))
         // Pulled down, it reads what is new, as every tab does.
         .refreshable {

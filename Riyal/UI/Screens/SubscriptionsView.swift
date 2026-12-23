@@ -64,6 +64,7 @@ struct SubscriptionsView: View {
                 }
             }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text("subs_title", tableName: "IOS"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

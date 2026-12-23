@@ -78,6 +78,7 @@ struct PlacesList<Header: View>: View {
                 .listRowBackground(Color.clear)
             }
         }
+        .listSectionSpacing(.compact)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
                     prompt: Text("places_search"))
         .toolbar {
@@ -423,6 +424,7 @@ struct PlaceDetailView: View {
                 Text("cat_detail_records").textCase(nil)
             }
         }
+        .listSectionSpacing(.compact)
         .navigationTitle(Text(verbatim: Bits.unmasked(group?.name ?? placeName)))
         .toolbar {
             if group != nil {
