@@ -689,7 +689,8 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   51606066758: 683 engine, 77 app tests, no compiler warnings). Reviewed (`git diff
   origin/main..fixes-3`). Published as v1.0.7 (build 11) by run 51616957701, green first time:
   VALID and in TestFlight, the latest Release, first in the SideStore source, every address
-  answering. PR #18, waiting for the owner's iPhone check.
+  answering. PR #18.
+- **2026-12-24:** M23 checked by the owner and merged on their word (PR #18).
 - **Next:** after M23, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
@@ -1526,10 +1527,11 @@ own movement writes `column`, the picker is drawn again and the position is appl
 - [x] Seen on the iOS 27 simulator first: a UI test that swipes Add's picker, recorded — 2026-12-24
 - [x] S1: the row flashes to its resting place for a frame while it is swiped — 2026-12-24
 - [x] S2: the row snaps the last points to its column instead of gliding — 2026-12-24
-- [ ] S3: a slow swipe let go part-way is pulled back: see how it feels once S1 and S2 are gone
-      (it still is, in English, smoothly: that is resting on columns; the owner's to say)
+- [x] S3: a slow swipe let go part-way is pulled back: see how it feels once S1 and S2 are gone
+      (it still is, in English, smoothly: that is resting on columns) — 2026-12-24, asked about
+      with 1.0.7, the owner: "looks good"; kept
 - [x] Arabic looked at again (resting on columns, off there since M22), and every place with the
       picker, in both languages and at the largest text — 2026-12-24
-- [ ] iPhone check (owner), of 1.0.7: swipe the categories in Add quickly, slowly and several times
+- [x] iPhone check (owner), of 1.0.7 — 2026-12-24, "looks good": swipe the categories in Add quickly, slowly and several times
       in a row (one swipe on top of another can't be tested on the simulator), in both languages:
       no flash, no jump at the end; a record opens on its category
