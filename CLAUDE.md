@@ -672,7 +672,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   (build 10) by run 51387289362, green first time (Apple took 27 minutes to process it): the
   latest Release, first in the SideStore source, every address answering.
 - **2026-12-23:** M22 merged on the owner's word (PR #17).
-- **Next:** after M22, M14 (Apple Pay), which starts with a spike on a real iPhone.
+- **2026-12-24:** M23 (`fixes-3`, from `main`) started: the category picker jumps while it is
+  swiped (the owner's video of 1.0.6).
+- **Next:** after M23, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
 ## Milestones and tasks
@@ -1500,3 +1502,16 @@ list has each one). Nothing in the engine or the data changes.
       and the goal's bar; a record's time always whole; Analysis from top to bottom;
       Settings › Live capture and its guide; Needs review's and Subscriptions' answers;
       and, as the SDK is new, anything that looks or works differently from 1.0.4
+
+### M23 — Glitches in the category picker (branch `fixes-3`, from `main`)
+From the owner's video of 1.0.6 (2026-12-24; section S of the findings list). Nothing else: no
+redesign, no leftovers. Likely cause: `.scrollPosition(id: $column)` goes both ways, so the row's
+own movement writes `column`, the picker is drawn again and the position is applied mid-swipe.
+- [ ] Seen on the iOS 27 simulator first: a UI test that swipes Add's picker, recorded
+- [ ] S1: the row flashes to its resting place for a frame while it is swiped
+- [ ] S2: the row snaps the last points to its column instead of gliding
+- [ ] S3: a slow swipe let go part-way is pulled back: see how it feels once S1 and S2 are gone
+- [ ] Arabic looked at again (resting on columns, off there since M22), and every place with the
+      picker, in both languages and at the largest text
+- [ ] iPhone check (owner), of 1.0.7: swipe the categories in Add quickly, slowly and several times
+      in a row, in both languages: no flash, no jump at the end; a record opens on its category
