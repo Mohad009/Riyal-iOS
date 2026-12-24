@@ -8,8 +8,8 @@ import SwiftUI
 ///
 /// Android's rows were turned down here once (M17), for looking scattered: every chip its
 /// own width, no two of them in line, cut off at both edges. So these stand in columns,
-/// each as wide as its longest name, and a swipe comes to rest on a whole column (but in
-/// Arabic, `RestsOnColumns`): only the far edge cuts one, which is what says there are more.
+/// each as wide as its longest name, and a swipe comes to rest on a whole column: only the
+/// far edge cuts one, which is what says there are more.
 ///
 /// The chosen one is filled with the accent, and nothing else about it changes: no tick, no
 /// new size, so a tap moves nothing.
@@ -24,11 +24,8 @@ struct CategoryTiles: View {
 
     @Environment(\.riyal) private var colors
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.layoutDirection) private var direction
     @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 20
-    /// The column at the start of the picker, by its first category.
-    @State private var column: String?
-    /// It has been set on the chosen one's column. Scrolling away and back must not do it again.
+    /// It has been put on the chosen one's column. Scrolling away and back must not do it again.
     @State private var opened = false
 
     static let ROWS = 3
@@ -48,37 +45,41 @@ struct CategoryTiles: View {
 
     var body: some View {
         let columns = Self.columns(Stats.rankCategories(Categories.forType(type), use))
-        ScrollView(.horizontal) {
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(columns, id: \.first!.id) { c in
-                    if typeSize.isAccessibilitySize {
-                        // Names too long for one line there: a column takes nearly all of
-                        // the width, its names wrapped, and the next one's edge shows past it
-                        // (any narrower, and "Groceries" broke).
-                        tiles(c).containerRelativeFrame(.horizontal) { width, _ in width * 0.94 }
-                    } else {
-                        tiles(c).fixedSize(horizontal: true, vertical: false)
+        // The row's place is only ever given to it, never read back: `scrollPosition(id:)` also
+        // writes where the row has got to, which drew the picker again and put the row on that
+        // column in the middle of a swipe (M23).
+        ScrollViewReader { row in
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(columns, id: \.first!.id) { c in
+                        if typeSize.isAccessibilitySize {
+                            // Names too long for one line there: a column takes nearly all of
+                            // the width, its names wrapped, and the next one's edge shows past it
+                            // (any narrower, and "Groceries" broke).
+                            tiles(c).containerRelativeFrame(.horizontal) { width, _ in width * 0.94 }
+                        } else {
+                            tiles(c).fixedSize(horizontal: true, vertical: false)
+                        }
                     }
                 }
+                .scrollTargetLayout()
             }
-            .scrollTargetLayout()
-        }
-        .scrollIndicators(.hidden)
-        .modifier(RestsOnColumns(on: direction == .leftToRight))
-        .scrollPosition(id: $column, anchor: .leading)
-        .scrollClipDisabled()
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("categories")
-        // The other side of the ledger is another list: from its start.
-        .onChange(of: type) { column = columns.first?.first?.id }
-        // Opened on a record already filed, it shows where. Only as it opens: a tapped one is
-        // on the screen, and must not move under the finger. Once the row has been laid out:
-        // set any sooner, the place is lost.
-        .onAppear {
-            guard !opened else { return }
-            opened = true
-            let first = Self.opening(columns, selected)
-            DispatchQueue.main.async { column = first }
+            .scrollIndicators(.hidden)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollClipDisabled()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("categories")
+            // The other side of the ledger is another list: a new row, from its start.
+            .id(type)
+            // Opened on a record already filed, it shows where. Only as it opens: a tapped one
+            // is on the screen, and must not move under the finger. Once the row has been laid
+            // out: any sooner, the place is lost.
+            .onAppear {
+                guard !opened else { return }
+                opened = true
+                guard let first = Self.opening(columns, selected), first != columns.first?.first?.id else { return }
+                DispatchQueue.main.async { row.scrollTo(first, anchor: .leading) }
+            }
         }
     }
 
@@ -126,16 +127,5 @@ struct CategoryTiles: View {
         .buttonStyle(.borderless)
         .accessibilityAddTraits(chosen ? .isSelected : [])
         .accessibilityIdentifier("category-" + c.id)
-    }
-}
-
-/// A swipe rests with a column at the start. Not in a right-to-left screen: iOS 27 works out
-/// the column's place there as if it were left to right, and the picker, opened on the chosen
-/// one, came to rest with it half off the edge (2026-12-23, tried every other way round).
-private struct RestsOnColumns: ViewModifier {
-    let on: Bool
-
-    func body(content: Content) -> some View {
-        if on { content.scrollTargetBehavior(.viewAligned) } else { content }
     }
 }
