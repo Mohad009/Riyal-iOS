@@ -2,6 +2,19 @@ Riyal for iPhone: what changed in each release, newest first. Settings › Chang
 it in the app's language. Each release starts with a `release:` mark; its Arabic follows
 a `lang:ar` mark.
 
+<!-- release: 1.0.7 2026-12-24 -->
+# What's Changed
+
+## Choosing a category
+- The categories follow your finger and glide to a stop: they no longer flash or jump while you
+  swipe them
+
+<!-- lang:ar -->
+# ما الجديد
+
+## اختيار التصنيف
+- التصنيفات تتبع إصبعك وتقف بسلاسة، فلا تومض ولا تقفز وأنت تسحبها
+
 <!-- release: 1.0.6 2026-12-23 -->
 # What's Changed
 
