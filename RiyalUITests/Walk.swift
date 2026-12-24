@@ -70,15 +70,16 @@ class WalkCase: XCTestCase {
     // MARK: - Launching
 
     /// The demo store in `lang`, on `tab`, opening `open` (a page or sheet the demo knows);
-    /// `empty`: with nothing in it, as just installed.
+    /// `empty`: with nothing in it, as just installed; `setup`: a fresh one's setup, on that step.
     func launch(_ lang: Lang, tab: String = "home", open: String? = nil, dark: Bool = false,
-                largestText: Bool = false, fresh: Bool = false, empty: Bool = false) {
+                largestText: Bool = false, fresh: Bool = false, empty: Bool = false, setup: String? = nil) {
         self.lang = lang
         app = XCUIApplication()
         var args = ["-RiyalDemo", "-RiyalTab", tab, "-AppleLanguages", "(\(lang.rawValue))", "-AppleLocale", lang.locale]
         if let open { args += ["-RiyalOpen", open] }
         if dark { args += ["-RiyalAppearance", "dark"] }
         if fresh { args += ["-RiyalFresh"] }
+        if let setup { args += ["-RiyalSetup", setup] }
         if empty { args += ["-RiyalEmpty"] }
         if largestText {
             args += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]

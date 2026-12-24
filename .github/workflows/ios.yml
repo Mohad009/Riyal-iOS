@@ -537,7 +537,7 @@ jobs:
         if: always()
         run: |
           grep -E "error: -\[|XCTAssert|failed \(" ui.log | head -80 || true
-          grep -E "AMOUNT\[|TXNS\[|SETUP\[|SUBS:|WALK:" ui.log || true
+          grep -E "AMOUNT\[|TXNS\[|SETUP\[|SUBS:|WALK:|PICKER\[" ui.log || true
       - name: Export screenshots
         if: always()
         run: |
@@ -545,6 +545,7 @@ jobs:
           xcrun xcresulttool export attachments --path ui.xcresult --output-path ui-shots || true
           python3 tools/uitests/shots.py ui-shots || true
           cp ui.log ui-shots/ || true
+          [ ! -f ui-screen.mp4 ] || cp ui-screen.mp4 ui-shots/
       - uses: actions/upload-artifact@v7
         if: always()
         with:
