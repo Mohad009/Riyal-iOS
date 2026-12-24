@@ -687,7 +687,9 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
   picker, the largest text): no flash, and every glide ends in steps of a point. The large steps
   left are frames the recording dropped under the moving finger. Version 1.0.7, built green (run
   51606066758: 683 engine, 77 app tests, no compiler warnings). Reviewed (`git diff
-  origin/main..fixes-3`). Waiting for the owner's iPhone check.
+  origin/main..fixes-3`). Published as v1.0.7 (build 11) by run 51616957701, green first time:
+  VALID and in TestFlight, the latest Release, first in the SideStore source, every address
+  answering. PR #18, waiting for the owner's iPhone check.
 - **Next:** after M23, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
