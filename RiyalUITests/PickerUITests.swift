@@ -36,6 +36,16 @@ final class PickerUITests: WalkCase {
         settle(1.5)
         rest("on top", row)
         step("swiped")
+
+        // The other kind's categories from their start, wherever these were swiped to.
+        let kinds = el("record-kind")
+        scrollTo(kinds, up: false)
+        kinds.buttons.element(boundBy: 1).tap()
+        settle()
+        XCTAssertTrue(el("category-salary").exists, "Income's categories aren't there")
+        let off = rest("other kind", row)
+        XCTAssertEqual(off ?? 99, 0, accuracy: 2, "the other kind's row isn't at its start")
+        step("other-kind")
     }
 
     // MARK: - Opening
@@ -127,12 +137,14 @@ final class PickerUITests: WalkCase {
         rest(what, row)
     }
 
-    /// Where the row stands: how far the nearest column's start is from the row's own.
-    private func rest(_ what: String, _ row: XCUIElement) {
+    /// Where the row stands: how far the nearest column's start is from the row's own; returned,
+    /// how far the first one's is.
+    @discardableResult
+    private func rest(_ what: String, _ row: XCUIElement) -> CGFloat? {
         // One look at the whole row: asked tile by tile, it took the simulator ten seconds.
         guard let whole = try? row.snapshot() else {
             print("PICKER[\(lang.rawValue)] \(now) \(what): no row")
-            return
+            return nil
         }
         var tiles: [(String, CGRect)] = [], left: [XCUIElementSnapshot] = [whole]
         while let e = left.popLast() {
@@ -142,10 +154,11 @@ final class PickerUITests: WalkCase {
         let offs = tiles.map { ($0.0, lang == .en ? $0.1.minX - edge : edge - $0.1.maxX) }
         guard let near = offs.min(by: { abs($0.1) < abs($1.1) }) else {
             print("PICKER[\(lang.rawValue)] \(now) \(what): no tiles")
-            return
+            return nil
         }
         let all = offs.map { "\($0.0.dropFirst(9)) \(Int($0.1.rounded()))" }.joined(separator: ", ")
         print("PICKER[\(lang.rawValue)] \(now) \(what): rests \(String(format: "%.1f", near.1)) from \(near.0) (\(all))")
+        return offs.map(\.1).min()
     }
 
     /// The chosen category is whole on the screen without a swipe, its column at the row's start.
