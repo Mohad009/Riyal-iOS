@@ -90,7 +90,8 @@ final class PickerUITests: WalkCase {
         let row = el("categories")
         scrollTo(row)
         clearOfBars(row)
-        drawn(row, "the categories (\(place))")
+        // Not touchable at its middle at the largest text, where it can run on under the screen's edge.
+        drawn(row, "the categories (\(place))", touchable: false)
         settle()
         let f = row.frame, window = app.windows.firstMatch.frame
         print("PICKER[\(lang.rawValue)] \(now) \(place): row \(f) in \(window)")
@@ -123,9 +124,16 @@ final class PickerUITests: WalkCase {
 
     /// Where the row stands: how far the nearest column's start is from the row's own.
     private func rest(_ what: String, _ row: XCUIElement) {
-        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'category-'"))
-            .allElementsBoundByIndex.map { ($0.identifier, $0.frame) }
-        let edge = lang == .en ? row.frame.minX : row.frame.maxX
+        // One look at the whole row: asked tile by tile, it took the simulator ten seconds.
+        guard let whole = try? row.snapshot() else {
+            print("PICKER[\(lang.rawValue)] \(now) \(what): no row")
+            return
+        }
+        var tiles: [(String, CGRect)] = [], left: [XCUIElementSnapshot] = [whole]
+        while let e = left.popLast() {
+            if e.identifier.hasPrefix("category-") { tiles.append((e.identifier, e.frame)) } else { left += e.children }
+        }
+        let edge = lang == .en ? whole.frame.minX : whole.frame.maxX
         let offs = tiles.map { ($0.0, lang == .en ? $0.1.minX - edge : edge - $0.1.maxX) }
         guard let near = offs.min(by: { abs($0.1) < abs($1.1) }) else {
             print("PICKER[\(lang.rawValue)] \(now) \(what): no tiles")
