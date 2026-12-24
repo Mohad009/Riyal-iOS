@@ -85,10 +85,17 @@ final class PickerUITests: WalkCase {
 
     private func largestText(_ lang: Lang) {
         launch(lang, tab: "transactions", open: "record", largestText: true)
+        settle(1.5)
+        // The row is nearly half the screen high here: the sheet at its full height.
+        fullSheet()
         let row = shown("record-largest")
         chosenShows("entertainment", row, "record-largest")
-        launch(lang, tab: "home", open: "add", largestText: true)
-        thereAndBack("add-largest")
+        // Not in Add, whose number pad covers the row at this size.
+        let start = tileEdge("entertainment", row)
+        swipe(row, forward: true, 0.6, .fast, "record-largest on")
+        XCTAssertGreaterThan(abs(tileEdge("entertainment", row) - start), 100, "the row didn't move")
+        step("record-largest-swiped")
+        swipe(row, forward: false, 0.6, .fast, "record-largest back")
     }
 
     // MARK: - Pieces
@@ -169,6 +176,12 @@ final class PickerUITests: WalkCase {
         XCTAssertTrue(f.minX >= window.minX && f.maxX <= window.maxX, "\(place): \(id) is cut, \(f) in \(window)")
         XCTAssertEqual(lang == .en ? f.minX : f.maxX, lang == .en ? row.frame.minX : row.frame.maxX, accuracy: 2,
                        "\(place): \(id)'s column isn't at the start")
+    }
+
+    /// How far `id`'s tile starts from the row's start, on the screen or off it.
+    private func tileEdge(_ id: String, _ row: XCUIElement) -> CGFloat {
+        let f = el("category-" + id).frame
+        return lang == .en ? f.minX - row.frame.minX : row.frame.maxX - f.maxX
     }
 
     private var now: String { String(format: "%.3f", Date().timeIntervalSince1970) }
