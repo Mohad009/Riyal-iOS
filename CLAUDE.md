@@ -265,7 +265,10 @@ Carried over from the Android repo's owner rules, translated to iOS:
 - **One category picker (M21, M22):** `CategoryTiles`, for one or several: three rows that
   swipe sideways together in lined-up columns, the most used first, no Show all and no tick (the
   owner, 2026-12-23; ragged rows cut at both edges were turned down in M17, so a swipe rests on
-  a whole column; not in Arabic, where iOS 27's `.viewAligned` stops at the wrong place). The
+  a whole column; not in Arabic, where iOS 27's `.viewAligned` stops some 80 points off, seen
+  again in M23). Its place is only ever set (`ScrollViewReader`, once, as it opens), never bound:
+  `scrollPosition(id:)` also writes where the row has got to, and each write drew the picker
+  again and put the row there in the middle of a swipe (M23). The
   chosen one is filled with the accent and keeps its size; the picker opens on it, and takes
   the row's own insets.
 - **A sender Riyal doesn't know (M22, iOS only):** the Shortcut picks messages by a word banks
@@ -304,7 +307,8 @@ Carried over from the Android repo's owner rules, translated to iOS:
   took over an hour), in ten jobs side by side: English and Arabic, each
   in five parts shared out by each class's measured time (`tools/uitests/run.sh <en|ar>
   <result> <part> 5`; give a new class its time there). A failed test runs once more
-  and fails only twice. Demo launch
+  and fails only twice. With classes named (`-f tests=Picker`) the simulator is recorded too
+  (`ui-screen.mp4` in the artifact), for what lasts one frame (M23). Demo launch
   arguments: `-RiyalOpen review|needsCategory|add|restore` (a page or sheet; `restore`
   offers a made-up backup as iOS's picker would hand one over; since M22 also
   `insights|stats|places|lists|categories|deleted|category|filtered|notice`, what the
@@ -674,6 +678,16 @@ Ported as they are (parity first); worth fixing in **both** apps together, then 
 - **2026-12-23:** M22 merged on the owner's word (PR #17).
 - **2026-12-24:** M23 (`fixes-3`, from `main`) started: the category picker jumps while it is
   swiped (the owner's video of 1.0.6).
+- **2026-12-24:** M23's glitches seen on the simulator (run 51587344526, `PickerUITests`, the
+  screen recorded and the row followed frame by frame): in most swipes one frame leapt some 90
+  points ahead and the next came back, and some ended in one jump of 80 to 95, in Arabic too,
+  where nothing rested on columns, so the two-way position was the cause. Fixed; with resting on
+  columns tried again in Arabic (run 51596769768) every swipe stopped some 80 points off, so it
+  is off there still. Followed again (run 51612152825, both languages, every place with the
+  picker, the largest text): no flash, and every glide ends in steps of a point. The large steps
+  left are frames the recording dropped under the moving finger. Version 1.0.7, built green (run
+  51606066758: 683 engine, 77 app tests, no compiler warnings). Reviewed (`git diff
+  origin/main..fixes-3`). Waiting for the owner's iPhone check.
 - **Next:** after M23, M14 (Apple Pay), which starts with a spike on a real iPhone.
   Spending under Other (no shop found in those messages) is to look at with the owner.
 
@@ -1507,11 +1521,13 @@ list has each one). Nothing in the engine or the data changes.
 From the owner's video of 1.0.6 (2026-12-24; section S of the findings list). Nothing else: no
 redesign, no leftovers. Likely cause: `.scrollPosition(id: $column)` goes both ways, so the row's
 own movement writes `column`, the picker is drawn again and the position is applied mid-swipe.
-- [ ] Seen on the iOS 27 simulator first: a UI test that swipes Add's picker, recorded
-- [ ] S1: the row flashes to its resting place for a frame while it is swiped
-- [ ] S2: the row snaps the last points to its column instead of gliding
+- [x] Seen on the iOS 27 simulator first: a UI test that swipes Add's picker, recorded — 2026-12-24
+- [x] S1: the row flashes to its resting place for a frame while it is swiped — 2026-12-24
+- [x] S2: the row snaps the last points to its column instead of gliding — 2026-12-24
 - [ ] S3: a slow swipe let go part-way is pulled back: see how it feels once S1 and S2 are gone
-- [ ] Arabic looked at again (resting on columns, off there since M22), and every place with the
-      picker, in both languages and at the largest text
+      (it still is, in English, smoothly: that is resting on columns; the owner's to say)
+- [x] Arabic looked at again (resting on columns, off there since M22), and every place with the
+      picker, in both languages and at the largest text — 2026-12-24
 - [ ] iPhone check (owner), of 1.0.7: swipe the categories in Add quickly, slowly and several times
-      in a row, in both languages: no flash, no jump at the end; a record opens on its category
+      in a row (one swipe on top of another can't be tested on the simulator), in both languages:
+      no flash, no jump at the end; a record opens on its category
