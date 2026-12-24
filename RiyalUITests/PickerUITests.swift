@@ -21,8 +21,9 @@ final class PickerUITests: WalkCase {
 
     // MARK: - Swiping
 
-    /// Add's picker swiped quickly there and back, slowly, let go part-way, and with one swipe
-    /// on top of another.
+    /// Add's picker swiped quickly there and back, slowly, let go part-way, and three times in a
+    /// row. Not one swipe on top of another: XCTest waits for the row to stop before the next
+    /// touch, so that is for the iPhone.
     private func swipes(_ lang: Lang) {
         launch(lang, tab: "home", open: "add")
         let row = shown("add")
@@ -31,10 +32,9 @@ final class PickerUITests: WalkCase {
         for i in 1...2 { swipe(row, forward: true, 0.45, XCUIGestureVelocity(rawValue: 180), "slow \(i)") }
         swipe(row, forward: true, 0.12, XCUIGestureVelocity(rawValue: 80), hold: 0.3, "part-way")
         for i in 1...2 { swipe(row, forward: false, 0.6, .default, "back \(i)") }
-        // The second starts as the first still glides.
-        for i in 1...3 { swipe(row, forward: true, 0.3, .fast, wait: 0, "on top \(i)") }
+        for i in 1...3 { swipe(row, forward: true, 0.3, .fast, wait: 0, "in a row \(i)") }
         settle(1.5)
-        rest("on top", row)
+        rest("in a row", row)
         step("swiped")
 
         // The other kind's categories from their start, wherever these were swiped to.
@@ -85,9 +85,6 @@ final class PickerUITests: WalkCase {
 
     private func largestText(_ lang: Lang) {
         launch(lang, tab: "transactions", open: "record", largestText: true)
-        settle(1.5)
-        // The row is nearly half the screen high here: the sheet at its full height.
-        fullSheet()
         let row = shown("record-largest")
         chosenShows("entertainment", row, "record-largest")
         // Not in Add, whose number pad covers the row at this size.
@@ -107,10 +104,11 @@ final class PickerUITests: WalkCase {
         let row = el("categories")
         scrollTo(row)
         clearOfBars(row)
-        // Whole on the screen: a drag along its middle, under the edge, would move nothing.
+        // Enough of it to drag along: at the largest text it is nearly half the screen high.
         var left = 4
-        while left > 0 && row.exists && row.frame.maxY > app.windows.firstMatch.frame.maxY - 40 {
-            nudgeUp()
+        while left > 0 && row.exists && seen(row).height < 100 {
+            // Gone up under the title bar, or still below the edge?
+            if row.frame.minY < seen(row).minY { scrollList(up: false) } else { nudgeUp() }
             left -= 1
         }
         drawn(row, "the categories (\(place))", touchable: false)
@@ -130,13 +128,25 @@ final class PickerUITests: WalkCase {
         swipe(row, forward: false, 0.5, .fast, place + " back")
     }
 
-    /// One drag along the row's middle, by a share of its width: forward is towards the
-    /// categories further along, leftwards in English and rightwards in Arabic.
+    /// The part of the row that can be touched: below its sheet's title bar, above the screen's
+    /// edge and the keyboard.
+    private func seen(_ row: XCUIElement) -> CGRect {
+        let f = row.frame, keyboard = app.keyboards.firstMatch
+        let bars = app.navigationBars.allElementsBoundByIndex.filter(\.exists).map(\.frame.maxY)
+        let top = max(f.minY, bars.max() ?? 0)
+        let bottom = min(f.maxY, app.windows.firstMatch.frame.maxY - 30, keyboard.exists ? keyboard.frame.minY : .infinity)
+        return CGRect(x: f.minX, y: min(top, bottom), width: f.width, height: max(bottom - top, 0))
+    }
+
+    /// One drag along the middle of what shows of the row, by a share of its width: forward is
+    /// towards the categories further along, leftwards in English and rightwards in Arabic.
     private func swipe(_ row: XCUIElement, forward: Bool, _ share: Double, _ velocity: XCUIGestureVelocity,
                        hold: TimeInterval = 0, wait: Double = 1.5, _ what: String) {
         let left = forward == (lang == .en)
-        let from = row.coordinate(withNormalizedOffset: CGVector(dx: left ? 0.8 : 0.2, dy: 0.5))
-        let to = row.coordinate(withNormalizedOffset: CGVector(dx: left ? 0.8 - share : 0.2 + share, dy: 0.5))
+        let f = seen(row)
+        let from = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: f.minX + f.width * (left ? 0.8 : 0.2), dy: f.midY))
+        let to = from.withOffset(CGVector(dx: f.width * (left ? -share : share), dy: 0))
         print("PICKER[\(lang.rawValue)] \(now) \(what): starts")
         from.press(forDuration: 0.02, thenDragTo: to, withVelocity: velocity, thenHoldForDuration: hold)
         guard wait > 0 else { return }
