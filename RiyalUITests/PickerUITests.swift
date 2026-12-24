@@ -90,7 +90,12 @@ final class PickerUITests: WalkCase {
         let row = el("categories")
         scrollTo(row)
         clearOfBars(row)
-        // Not touchable at its middle at the largest text, where it can run on under the screen's edge.
+        // Whole on the screen: a drag along its middle, under the edge, would move nothing.
+        var left = 4
+        while left > 0 && row.exists && row.frame.maxY > app.windows.firstMatch.frame.maxY - 40 {
+            nudgeUp()
+            left -= 1
+        }
         drawn(row, "the categories (\(place))", touchable: false)
         settle()
         let f = row.frame, window = app.windows.firstMatch.frame
@@ -143,12 +148,14 @@ final class PickerUITests: WalkCase {
         print("PICKER[\(lang.rawValue)] \(now) \(what): rests \(String(format: "%.1f", near.1)) from \(near.0) (\(all))")
     }
 
-    /// The chosen category is whole on the screen without a swipe.
+    /// The chosen category is whole on the screen without a swipe, its column at the row's start.
     private func chosenShows(_ id: String, _ row: XCUIElement, _ place: String) {
         let tile = el("category-" + id)
         XCTAssertTrue(tile.exists && tile.isSelected, "\(place): \(id) isn't the chosen one")
         let f = tile.frame, window = app.windows.firstMatch.frame
         XCTAssertTrue(f.minX >= window.minX && f.maxX <= window.maxX, "\(place): \(id) is cut, \(f) in \(window)")
+        XCTAssertEqual(lang == .en ? f.minX : f.maxX, lang == .en ? row.frame.minX : row.frame.maxX, accuracy: 2,
+                       "\(place): \(id)'s column isn't at the start")
     }
 
     private var now: String { String(format: "%.3f", Date().timeIntervalSince1970) }
