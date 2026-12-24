@@ -12,7 +12,8 @@
 # measured time: CI runs the parts side by side so each job stays well inside its limit.
 #
 # TESTS="Design Plans" in the environment runs those classes only (their names, with or
-# without Walk and UITests).
+# without Walk and UITests). The simulator's screen is then recorded to ui-screen.mp4 beside
+# the result bundle, for what only shows between two pictures (M23); the log says when it began.
 #
 # Each walk keeps a screenshot per step; the result bundle holds them. A failed test runs
 # once more (the simulator sometimes loses the app or a screenshot); it fails only twice.
@@ -37,7 +38,7 @@ part, parts, files = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3:]
 seconds = {"Settings": 650, "Add": 650, "Home": 640, "Plans": 500, "Transactions": 480,
            "RecordSheet": 420, "Accounts": 400, "SettingsPages": 400, "Appearance": 370,
            "Analysis": 340, "Data": 290, "Subscriptions": 170, "Review": 150,
-           "AmountEntry": 70, "Setup": 70, "Design": 200, "TransactionsTiming": 30, "NeedsCategory": 22}
+           "AmountEntry": 70, "Setup": 70, "Design": 200, "Picker": 400, "TransactionsTiming": 30, "NeedsCategory": 22}
 wanted = {re.sub(r"(Walk)?(UITests)?$", "", t) for t in os.environ.get("TESTS", "").replace(",", " ").split()}
 classes = []
 for f in files:
@@ -93,7 +94,22 @@ if [ -n "$built" ]; then
 else
   how=(-project Riyal.xcodeproj -scheme RiyalUITests) action=test
 fi
+if [ -n "${TESTS:-}" ]; then
+  xcrun simctl boot "$udid" 2> /dev/null || true
+  xcrun simctl bootstatus "$udid" -b > /dev/null
+  xcrun simctl io "$udid" recordVideo --codec=h264 --force "$(dirname "$result")/ui-screen.mp4" 2> recording.log &
+  recorder=$!
+  for _ in $(seq 30); do grep -q "Recording started" recording.log && break; sleep 0.2; done
+  echo "Recording since $(python3 -c 'import time; print(f"{time.time():.3f}")')"
+fi
+status=0
 xcodebuild "${how[@]}" \
   -destination "id=$udid" -derivedDataPath build-ui -resultBundlePath "$result" \
   -retry-tests-on-failure -test-iterations 2 \
-  "${only[@]}" "$action"
+  "${only[@]}" "$action" || status=$?
+if [ -n "${recorder:-}" ]; then
+  # An interrupt, not a kill: it writes the file's end then.
+  kill -INT "$recorder" || true
+  wait "$recorder" || true
+fi
+exit $status
